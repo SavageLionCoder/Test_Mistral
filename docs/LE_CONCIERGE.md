@@ -50,7 +50,7 @@ résolues en mode **enquête**. Un seul immeuble actif à la fois ; d'autres dé
 - Mode enquête : overlay DOM plein écran + zoom caméra sur la pièce + indices cliquables (Raycaster).
 - Jour/nuit : variation de la couleur de fond + intensité des lumières (ambiante + directionnelle), pas de Light2D.
 
-## 4. Arborescence projet web (à générer)
+## 4. Arborescence projet web (réelle)
 
 ```
 package.json  vite.config.ts  tsconfig.json  index.html
@@ -101,12 +101,12 @@ rechargée au boot. (IndexedDB si besoin plus tard.)
 - Paiement one-shot : Stripe/PayPal (web) ou Google Play Billing via plugin Capacitor IAP (APK).
 - Idéalement vérification côté serveur du statut payé (note pour plus tard ; MVP = flag local).
 
-## 9. Build, distribution, CI
+## 9. Build, distribution, CI (en place)
 
-- `npm run dev` (Vite HMR) / `npm run build` → `dist/` statique.
-- APK Android : `npm i @capacitor/core @capacitor/android`, `npx cap add android`, ouvrir `android/` dans Android Studio (ou CI avec SDK Android + Gradle). Debug key auto ; keystore release **jamais commité**.
-- CI à recréer avec le code (workflow web) : `setup-node` → `npm ci` → `npm test` (Vitest) → `npm run build` → artifact `dist/`. **Zéro secret, ~1–2 min.** Le workflow Unity/APK a été supprimé.
-- Repo privé : pas de GitHub Pages public → distribution par APK ou partage privé de `dist/`.
+- `npm run dev` (Vite HMR) / `npm run build` → `dist/` statique (`tsc --noEmit && vite build`).
+- APK Android : `npm run build` puis `npx cap add android` + `npx cap sync android`, ouvrir `android/` dans Android Studio (ou CI avec SDK Android + Gradle). Debug key auto ; keystore release **jamais commité**.
+- CI en place : `.github/workflows/web.yml` (détail dans [CI_SETUP.md](CI_SETUP.md)) — `npm install` → `npm test` (Vitest) → `npm run build` → artifact `dist-web` → `cap add/sync` → `gradlew assembleDebug` → artifact `concierge-apk` → commit auto de `releases/concierge-latest.apk` sur la branche. **Zéro secret, ~2–5 min.** Le workflow Unity/APK a été supprimé.
+- Repo privé : pas de GitHub Pages public → distribution par l'APK commité dans `releases/` ou partage privé de `dist/`.
 
 ## 10. Sprites
 
@@ -123,7 +123,7 @@ même nom de fichier. Voir [SPRITES.md](SPRITES.md).
 4. Paiement one-shot (Stripe/PayPal ou Play Billing), vérification serveur.
 5. Audio, tutoriel, localisation FR/EN.
 
-## 12. Quickstart (dès que le code sera généré)
+## 12. Quickstart
 
 ```bash
 npm install
@@ -131,6 +131,8 @@ npm run dev      # http://localhost:5173
 npm test         # Vitest
 npm run build    # -> dist/
 ```
+
+Voir le [README](../README.md) pour le gameplay, les commandes complètes et la CI.
 
 ## 13. Historique
 
