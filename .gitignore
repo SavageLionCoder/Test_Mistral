@@ -1,0 +1,23 @@
+# Node / Vite
+node_modules/
+dist/
+*.log
+
+# Capacitor / Android (wrapper APK)
+android/
+ios/
+*.apk
+*.aab
+# sauf l'APK auto-buildée par la CI, committée volontairement dans releases/
+!releases/concierge-latest.apk
+
+# Secrets — JAMAIS commités
+*.keystore
+*.jks
+*.key
+*.pem
+*.ulf
+.env
+.env.*
+local.properties
+keystore.properties

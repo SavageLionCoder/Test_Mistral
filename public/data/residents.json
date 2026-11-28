@@ -1,0 +1,8 @@
+[
+  { "id": "mme_dubois", "name": "Mme Dubois", "color": "#E58BB0", "apartment": 0 },
+  { "id": "lucas", "name": "Lucas l'étudiant", "color": "#4A7FD4", "apartment": 1 },
+  { "id": "martin", "name": "Les Martin", "color": "#5FA05A", "apartment": 2 },
+  { "id": "karim", "name": "Karim", "color": "#E8B93C", "apartment": 3 },
+  { "id": "mamie", "name": "Mamie du 3B", "color": "#B39DDB", "apartment": 4 },
+  { "id": "couple1a", "name": "Le couple du 1A", "color": "#E88C3C", "apartment": 5 }
+]
