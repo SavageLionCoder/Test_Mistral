@@ -8,6 +8,8 @@ android/
 ios/
 *.apk
 *.aab
+# sauf l'APK auto-buildée par la CI, committée volontairement dans releases/
+!releases/concierge-latest.apk
 
 # Secrets — JAMAIS commités
 *.keystore
