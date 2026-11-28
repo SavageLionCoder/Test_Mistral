@@ -24,7 +24,7 @@ jobs:
         uses: actions/setup-node@v4
         with:
           node-version: 20
-          cache: npm
+          # pas de cache: npm ici (pas de package-lock.json commité pour l'instant)
 
       - name: Java 17 (pour Gradle/APK)
         uses: actions/setup-java@v4
