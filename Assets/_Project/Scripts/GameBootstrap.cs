@@ -27,11 +27,12 @@ public class GameBootstrap : MonoBehaviour
 
         var bg = new GameObject("Background");
         bg.transform.SetParent(world.transform, false);
+        bg.transform.position = new Vector3(0f, 0.5f, 0f);
         var bgSr = bg.AddComponent<SpriteRenderer>();
-        bgSr.sprite = ProceduralSprite.Create(64, 64, new Color(0.12f, 0.16f, 0.3f));
+        bgSr.sprite = ArtLoader.LoadOrProcedural("background", 64, 64, new Color(0.12f, 0.16f, 0.3f));
         bgSr.sortingLayerName = "Background";
         bgSr.sortingOrder = -10;
-        bg.transform.localScale = new Vector3(40f, 40f, 1f);
+        ArtLoader.FitCover(bgSr, 24f, 16f);
 
         dayNight = new GameObject("DayNight");
         dayNight.transform.SetParent(world.transform, false);

@@ -16,9 +16,12 @@ public class Resident : MonoBehaviour
         phase = Random.value * 10f;
 
         var sr = gameObject.AddComponent<SpriteRenderer>();
-        sr.sprite = ProceduralSprite.Create(48, 64, data != null ? data.color : Color.gray);
+        sr.sprite = data != null
+            ? ArtLoader.LoadOrProcedural("resident_" + data.residentId, 48, 64, data.color)
+            : ProceduralSprite.Create(48, 64, Color.gray);
         sr.sortingLayerName = "Characters";
         sr.sortingOrder = 0;
+        ArtLoader.FitHeight(sr, 0.64f);
 
         emotionText = UIBuilder.MakeWorldText(transform, "emotion", ":)", 8f, Color.black, new Vector3(0f, 0.55f, 0f), new Vector2(1f, 0.4f));
     }

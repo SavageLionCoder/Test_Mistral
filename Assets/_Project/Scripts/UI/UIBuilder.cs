@@ -145,7 +145,15 @@ public static class UIBuilder
         overPanel.SetActive(false);
         var over = overPanel.AddComponent<GameOverUI>();
         over.panel = overPanel;
-        over.text = MakeUIText(overPanel.transform, "overText", "", 34f, Color.white, new Vector2(0, 80), new Vector2(760, 380));
+        var logoGo = Panel(overPanel.transform, "logo", new Vector2(0.5f, 0.5f), new Vector2(0.5f, 0.5f), new Vector2(0, 240), new Vector2(120, 120), new Color(1f, 1f, 1f, 0f));
+        var logoImg = logoGo.GetComponent<Image>();
+        var logoSprite = ArtLoader.Load("logo");
+        if (logoSprite != null)
+        {
+            logoImg.sprite = logoSprite;
+            logoImg.color = Color.white;
+        }
+        over.text = MakeUIText(overPanel.transform, "overText", "", 34f, Color.white, new Vector2(0, 60), new Vector2(760, 340));
         over.restartBtn = MakeButton(overPanel.transform, "restartBtn", "Rejouer", new Vector2(0, -230), new Vector2(400, 90), new Color(0.3f, 0.6f, 0.3f));
 
         var toast = Panel(root.transform, "Toast", new Vector2(0.5f, 0f), new Vector2(0.5f, 0f), new Vector2(0, 400), new Vector2(920, 90), new Color(0f, 0f, 0f, 0.8f));

@@ -1,18 +1,21 @@
-# Test_Mistral — Le Concierge (prototype Unity)
+# Test_Mistral — Le Concierge (prototype Unity 6.6)
 
 Prototype de jeu de gestion Android « Le Concierge » : vous gérez un immeuble résidentiel
 (doléances des voisins, jauges argent/réputation/suspicion, mode enquête sur les mystères).
 
-- Doc complète du concept et des décisions : [docs/LE_CONCIERGE.md](docs/LE_CONCIERGE.md)
-- Code du prototype : `Assets/_Project/`
+**Ce repo racine est directement un projet Unity** (ouvrable dans Unity Hub 6.6 / 6000.6.11f1).
+
+- Doc concept & décisions : [docs/LE_CONCIERGE.md](docs/LE_CONCIERGE.md)
+- CI APK (build auto + `releases/concierge-latest.apk`) : [docs/CI_SETUP.md](docs/CI_SETUP.md)
+- Sprites IA à intégrer : [docs/SPRITES.md](docs/SPRITES.md)
 
 ## Quickstart
 
-1. Unity Hub → New Project → **Unity 6.6 (6000.6.11f1)** → template **2D (URP)**.
-2. Copier le dossier `Assets/` à la racine du projet Unity.
-3. Menu **LeConcierge → Setup Project** (sorting layers, réglages Android, contenu, build settings).
-4. Ouvrir `Assets/_Project/Scenes/Game.unity` → **Play**.
-5. Build : menu **LeConcierge → Build Android APK** → `Builds/concierge.apk`.
+1. Unity Hub → Add → ce dossier → ouvrir avec **6000.6.11f1**.
+2. Menu **LeConcierge → Setup Project**.
+3. Ouvrir `Assets/_Project/Scenes/Game.unity` → **Play**.
+4. Build APK local : **LeConcierge → Build Android APK** → `Builds/concierge.apk`.
+   Build APK auto dans le repo : push sur `main`/`vibe/**` → `releases/concierge-latest.apk`.
 
 ## Boucle MVP
 

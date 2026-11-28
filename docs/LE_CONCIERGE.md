@@ -106,13 +106,27 @@ Modèle **démo + déblocage** : `GameConfig.IsFullVersion = false` en démo (1 
 
 ## 10. Lancer le prototype
 
-1. Unity Hub → New Project → **Unity 6.6 (6000.6.11f1)** → template **2D (URP)**.
-2. Copier `Assets/` dans le projet.
-3. Menu **LeConcierge → Setup Project** (crée les sorting layers, les réglages Android, le contenu SO dans `Resources/Content`, et ajoute la scène aux Build Settings).
-4. Ouvrir `Assets/_Project/Scenes/Game.unity` → **Play**.
-5. Tester la boucle, puis menu **LeConcierge → Build Android APK** → `Builds/concierge.apk`.
+Le repo racine est un **projet Unity valide** (ProjectSettings + Packages commités) :
 
-## 11. Risques / notes
+1. Unity Hub → **Add** → sélectionner le dossier du repo → il s'ouvre avec Unity 6.6 (6000.6.11f1).
+2. Menu **LeConcierge → Setup Project** (sorting layers, réglages Android, contenu SO dans `Resources/Content`, scène en Build Settings).
+3. Ouvrir `Assets/_Project/Scenes/Game.unity` → **Play**.
+4. Build local : menu **LeConcierge → Build Android APK** → `Builds/concierge.apk`.
+
+## 11. APK directement dans le repo (CI)
+
+Voir [CI_SETUP.md](CI_SETUP.md) : le workflow `.github/workflows/build-apk.yml` build l'APK en headless
+(Unity 6000.6.11f1) à chaque push et le commit automatiquement dans **`releases/concierge-latest.apk`**,
+plus un artifact téléchargeable. Secrets requis côté GitHub : `UNITY_LICENSE`, `UNITY_EMAIL`, `UNITY_PASSWORD`.
+APK signé debug key (installable tel quel) ; keystore release jamais commité.
+
+## 12. Sprites IA
+
+Voir [SPRITES.md](SPRITES.md) : 14 assets (fond, façade, logo, 5 markers, 6 portraits) à déposer dans
+`Assets/_Project/Resources/Sprites/` puis menu **LeConcierge → Fix Sprite Importers**.
+Sans sprites, le jeu tourne avec des placeholders procéduraux (`ArtLoader` fallback).
+
+## 13. Risques / notes
 
 - Support de Unity 6.6 court (6.7 LTS imminente) : le code 2D/uGUI/SO est stable, la migration sera triviale ; re-tester le build Android après upgrade.
 - Ne jamais commiter de keystore, `local.properties`, licences ou secrets Android.
