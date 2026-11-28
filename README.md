@@ -1,35 +1,69 @@
 # Test_Mistral — Le Concierge (Three.js / Vite / TypeScript)
 
-Jeu de gestion 3D « Le Concierge » : vous gérez un immeuble résidentiel en maquette 3D cutaway
-(doléances des voisins, jauges argent/réputation/suspicion, mode enquête sur les mystères).
+**Le Concierge** est un jeu de gestion/simulation 3D jouable dans le navigateur (et en APK Android) :
+vous êtes le concierge de l'immeuble « Les Lilas », un petit bâtiment résidentiel affiché en maquette 3D
+en coupe (cutaway). Vous gérez les doléances des 6 voisins en temps réel, entre deux jauges qui décident
+de votre survie : **argent** et **réputation** (plus une troisième, **suspicion**).
 
-Stack : **Three.js (WebGL) + Vite + TypeScript** ; APK Android via **Capacitor**.
+Stack : **Three.js (WebGL) + Vite + TypeScript** ; APK Android via **Capacitor**. Zéro licence, zéro secret CI.
 
-- Doc complète (décisions + impacts) : [docs/LE_CONCIERGE.md](docs/LE_CONCIERGE.md)
-- CI (web + APK auto dans `releases/`) : [docs/CI_SETUP.md](docs/CI_SETUP.md)
-- Textures (14 PNG dans `public/sprites/`) : [docs/SPRITES.md](docs/SPRITES.md)
+## Comment ça se joue
 
-## Quickstart
+- Le temps passe en continu : un **jour dure 180 s** (le fond passe au noir la nuit), et une **nouvelle
+  quête arrive toutes les 8 s** (5 maximum en file d'attente). Chaque quête est signalée par un
+  marqueur au-dessus d'un appartement et une carte en bas de l'écran.
+- Cliquez sur un **appartement** (ou sur sa carte) pour ouvrir la quête : un texte de voisin et
+  **3 choix**, chacun avec un impact sur les jauges (ex. « Payer un plombier » = −10 argent, +5 réputation).
+- Si vous ignorez une quête trop longtemps, elle **s'échelonne** : −5 réputation, +2 suspicion.
+- Certaines quêtes sont des **mystères** (ex. le colis volé) : choisissez « Enquêter » (ou la loupe 🔍)
+  pour passer en **mode enquête** — la caméra zoome sur la pièce, vous cliquez sur **3 indices**, puis vous
+  désignez **1 coupable parmi 3 suspects**. Bonne accusation = récompense ; mauvaise = −5 réputation, +5 suspicion.
+- **Game over** si l'argent ou la réputation tombe à 0. Écran de score avec le nombre de jours tenus
+  et de quêtes résolues, et bouton pour recommencer.
+- **Sauvegarde automatique** dans le `localStorage` du navigateur après chaque action : recharger la page
+  reprend la partie (argent, réputation, suspicion, jour, quêtes résolues).
+- Boutons HUD : **pause**, **vitesse ×2**, **loupe** (ouvre le premier mystère en attente), **recommencer**.
+
+Données du jeu (modifiables sans toucher au code) : `public/data/` — `residents.json` (6 voisins),
+`quests.json` (5 quêtes + leurs 3 choix), `cases.json` (cas d'enquête : indices, suspects, coupable),
+`building.json` (immeuble 2×3, 6 appartements).
+
+## Lancer le jeu en local
+
+Prérequis : **Node.js 20** (et npm).
 
 ```bash
 npm install
-npm run dev     # Vite hot reload -> http://localhost:5173
-npm test        # Vitest
-npm run build   # tsc + vite build -> dist/
+npm run dev        # serveur Vite avec hot reload -> http://localhost:5173
+```
+
+Autres commandes utiles :
+
+```bash
+npm test           # tests Vitest (logique pure GameRules)
+npm run typecheck  # tsc --noEmit
+npm run build      # typecheck + build Vite -> dist/ (site statique)
+npm run preview    # sert le dist/ localement
 ```
 
 ## APK Android
 
+Build local (nécessite Android Studio / SDK Android) :
+
 ```bash
 npm run build
-npx cap add android
-npx cap sync android
+npx cap add android     # une seule fois (crée le projet android/)
+npm run cap:sync        # copie dist/ dans android/
 # ouvrir android/ dans Android Studio -> Build APK (debug key auto)
 ```
 
-En CI (repo privé) : le workflow `.github/workflows/web.yml` build `dist/` + l'APK debug
-et commit automatiquement dans **`releases/`** : `concierge-latest.apk` + `bundle.zip` +
-`version.json` (plus artifacts). Aucun secret requis. Keystore release : local uniquement, jamais commité.
+**APK prêt à l'emploi** : la CI build automatiquement un APK debug à chaque push sur `main` et le
+commit dans le repo : [`releases/concierge-latest.apk`](releases/concierge-latest.apk) (aussi disponible
+en artifact du run CI, nom `concierge-apk`). Le keystore de release reste local et n'est jamais commité
+(voir `.gitignore`).
+
+En CI, les livrables auto-commités dans **`releases/`** sont : `concierge-latest.apk` + `bundle.zip`
+(dist/ zippé) + `version.json` (manifeste de mise à jour). Aucun secret requis.
 
 ## Mise à jour auto de l'app (live update)
 
@@ -37,8 +71,44 @@ L'app vérifie `releases/version.json` au démarrage et applique le nouveau `bun
 au prochain lancement (plugin `@capawesome/capacitor-live-update`, rollback auto).
 Déploiement = un push sur `main`. Détails & hébergement (repo privé) : [docs/LIVE_UPDATE.md](docs/LIVE_UPDATE.md).
 
-## Boucle MVP
+## La CI
 
-Quête toutes les 8 s → carte en bas → 3 choix → jauges → sauvegarde localStorage.
-Quête mystère (colis volé) → enquête : zoom caméra + 3 indices + 3 suspects.
-Game over si argent = 0 ou réputation = 0.
+Workflow : [`.github/workflows/web.yml`](.github/workflows/web.yml) — détail complet dans
+[docs/CI_SETUP.md](docs/CI_SETUP.md).
+
+- **Déclencheurs** : push sur `main`, pull request, ou manuel (`workflow_dispatch`) — en ignorant les
+  changements purement doc (`docs/**`, `*.md`, `tools/**`, `public/sprites/**`).
+- **Étapes** : Node 20 → Java 17 → SDK Android → `npm install` → `npm test` (Vitest) →
+  `npm run build` → artifact `dist-web` → `npx cap add/sync android` → `./gradlew assembleDebug` →
+  artifact `concierge-apk` → copie de l'APK dans `releases/concierge-latest.apk` et **commit + push
+  automatique sur la branche** (avec `fetch` + `rebase` pour éviter les rejets, message
+  `chore: APK auto build <sha> [skip ci]`).
+- **Aucun secret requis** (plus de licence Unity depuis le passage à Three.js) ; le workflow a
+  `permissions: contents: write` uniquement pour pouvoir commiter l'APK.
+
+## Arborescence
+
+```
+index.html  vite.config.ts  tsconfig.json  package.json  capacitor.config.ts
+public/sprites/*.png    14 textures (background, façade, 6 résidents, 5 marqueurs, logo)
+public/data/*.json      contenu du jeu (résidents, quêtes, cas, immeuble)
+src/main.ts             bootstrap : scène 3D, boucle de rendu, wiring UI/systèmes
+src/core/               GameConfig (constantes), GameRules (pur, testé), GameManager (état),
+                        SaveSystem (localStorage), TimeSystem (jour/nuit), types
+src/systems/            QuestSystem (spawn/résolution), IncidentSystem (escalade),
+                        InvestigationController (mode enquête)
+src/world/              Building, Apartment, Resident (meshes Three.js)
+src/ui/                 UI (HUD, cartes de quêtes, fiche, enquête, game over) en DOM/CSS
+src/utils/              CameraController (ortho + zoom), ArtLoader, InputRaycaster (clic 3D)
+tests/                  tests Vitest
+tools/gen_sprites.py    régénère les sprites pixel art (Python stdlib)
+docs/                   LE_CONCIERGE.md (vision/décisions), CI_SETUP.md, SPRITES.md
+.github/workflows/      web.yml (CI web + APK auto)
+releases/               concierge-latest.apk (buildé par la CI)
+```
+
+## Docs
+
+- [docs/LE_CONCIERGE.md](docs/LE_CONCIERGE.md) — vision, décisions de conception, mapping Unity → Three.js, roadmap
+- [docs/CI_SETUP.md](docs/CI_SETUP.md) — détail du workflow CI (étapes, artifacts, APK auto)
+- [docs/SPRITES.md](docs/SPRITES.md) — les 14 textures et comment les remplacer

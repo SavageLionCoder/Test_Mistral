@@ -1,47 +1,72 @@
-# CI — v2 (Three.js / Vite), aucun secret requis
+# CI — Web + APK auto (Three.js / Vite / Capacitor), aucun secret requis
 
 La CI Unity (build APK headless + secrets de licence) a été **supprimée** avec le code Unity.
+La CI actuelle est un seul workflow : [`.github/workflows/web.yml`](../.github/workflows/web.yml).
 
-## CI web (à ajouter avec le code Three.js)
-
-Workflow `.github/workflows/web.yml` prévu :
+## Déclencheurs
 
 ```yaml
-name: Web CI
 on:
   push:
     branches: [main]
+    paths-ignore: ['docs/**', '*.md', 'tools/**', 'public/sprites/**']
   pull_request:
+    paths-ignore: ['docs/**', '*.md', 'tools/**', 'public/sprites/**']
   workflow_dispatch:
-jobs:
-  build:
-    runs-on: ubuntu-latest
-    steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-node@v4
-        with: { node-version: 20, cache: npm }
-      - run: npm install --no-audit --no-fund   # puis npm ci une fois package-lock.json commité
-      - run: npm test          # Vitest
-      - run: npm run build     # -> dist/
-      - uses: actions/upload-artifact@v4
-        with: { name: dist, path: dist/ }
 ```
 
-- Repo privé : minutes décomptées, mais un run web ≈ 1–2 min → négligeable.
-- Aucun secret nécessaire (plus de licence Unity).
+Un changement purement documentaire (ce fichier, le README, les sprites, les outils) ne lance **pas** la CI.
+Sur une PR, `paths-ignore` s'applique aussi : seules les PR qui touchent au code déclenchent un run.
 
-## APK Android (optionnel, via Capacitor)
+## Permissions
 
-```bash
-npm i @capacitor/core @capacitor/android
-npx cap add android
-npx cap sync android
-# ouvrir android/ dans Android Studio -> build APK (debug key auto)
+```yaml
+permissions:
+  contents: write
 ```
 
-- En CI (optionnel) : runner ubuntu + Android cmdline-tools + Gradle, puis build debug APK en artifact. Pas de licence Unity.
-- Keystore **release** pour le store : généré localement, **jamais commité** (`.gitignore` : `*.keystore`, `*.jks`, `*.key`, `*.pem`, `*.ulf`, `.env`).
+`contents: write` sert uniquement à la dernière étape (commit + push de l'APK dans `releases/`).
+**Aucun secret** n'est utilisé : plus de licence Unity depuis le passage à Three.js.
 
-## Distribution (repo privé)
+## Job unique `build` (runner `ubuntu-latest`)
 
-- `dist/` n'est pas publiquement servi (pas de GitHub Pages sur repo privé) : partage privé du dossier, ou distribution via l'APK Capacitor, ou hébergement privé (Vercel/Netlify avec auth).
+| # | Étape | Détail |
+|---|---|---|
+| 1 | Checkout | `actions/checkout@v4` |
+| 2 | Node 20 | `actions/setup-node@v4` (`node-version: 20`, **pas de cache npm** car aucun `package-lock.json` n'est commité pour l'instant) |
+| 3 | Java 17 | `actions/setup-java@v4` (Temurin) — requis par Gradle pour l'APK |
+| 4 | Android SDK | SDK **déjà préinstallé** sur `ubuntu-latest` (`$ANDROID_HOME`) : acceptation des licences + `sdkmanager "platforms;android-34" "build-tools;34.0.0" "platform-tools"` |
+| 5 | `npm install` | `npm install --no-audit --no-fund` (pas `npm ci` : pas de lockfile commité ; TODO : commiter `package-lock.json` puis repasser à `npm ci`) |
+| 6 | Tests | `npm test` → `vitest run` (logique pure, ex. `GameRules`) — **échec = build stoppé** |
+| 7 | Build web | `npm run build` → `tsc --noEmit && vite build` → `dist/` statique (~quelques centaines de Ko, three tree-shaken) |
+| 8 | Artifact `dist-web` | `actions/upload-artifact@v4` sur `dist/` |
+| 9 | Projet Android | `npx cap add android` + `npx cap sync android` + `sdk.dir=$ANDROID_HOME` dans `android/local.properties` |
+| 10 | APK debug | `cd android && ./gradlew assembleDebug` → `android/app/build/outputs/apk/debug/app-debug.apk` (debug key auto, keystore release **jamais commité**) |
+| 11 | Artifact `concierge-apk` | `actions/upload-artifact@v4`, rétention 30 jours |
+| 12 | Commit auto de l'APK | copie vers `releases/concierge-latest.apk`, commit `chore: APK auto build <sha> [skip ci]`, puis `git fetch` + `rebase` sur `origin/<branche>` et `git push origin HEAD:<branche>` |
+
+Durée totale visée : ~2–5 min (contre ~10–25 min pour l'ancienne CI Unity headless).
+
+Notes sur l'étape 12 :
+
+- Le `[skip ci]` dans le message évite une boucle infinie (le push de l'APK ne redéclenche pas la CI).
+- Le `fetch` + `rebase` avant le push évite les rejets quand plusieurs PR buildent en parallèle.
+- Sur une PR, l'APK est pushé sur la **branche head de la PR** (`github.head_ref`), pas sur `main`.
+- Si l'APK est identique au précédent, le commit est vide (`|| echo "Rien à commiter"`) et aucun push n'a lieu.
+- `*.apk` est dans `.gitignore`, avec une exception `!releases/concierge-latest.apk` pour autoriser ce fichier précis.
+
+## Où récupérer les builds
+
+- **APK** : [`releases/concierge-latest.apk`](../releases/concierge-latest.apk) commité dans le repo,
+  ou artifact `concierge-apk` du run (30 jours).
+- **Site web** : artifact `dist-web` du run. Le repo étant privé, pas de GitHub Pages public :
+  partage privé du `dist/`, de l'APK, ou hébergement privé (Vercel/Netlify avec auth).
+
+## Lancer la CI à la main
+
+Onglet **Actions** → workflow « Web CI + APK (commit dans releases/) » → **Run workflow** (`workflow_dispatch`).
+
+## Keystore release (hors CI)
+
+Pour publier sur le Play Store plus tard : keystore généré **localement**, jamais commité
+(`.gitignore` : `*.keystore`, `*.jks`, `*.key`, `*.pem`, `*.ulf`, `.env`, `local.properties`, `keystore.properties`).
