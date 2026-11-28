@@ -9,10 +9,11 @@ télécharger un **nouveau bundle web** depuis GitHub à chaque lancement, sans 
    - `concierge-latest.apk` (APK debug, installable manuellement)
    - `bundle.zip` (le `dist/` zippé = contenu web de l’app)
    - `version.json` (manifeste : version = sha court, urls du bundle et de l’APK)
-2. **App** (`src/updater.ts`, plugin `@capawesome/capacitor-live-update`) : au démarrage,
-   `LiveUpdate.sync({ updateUrl })` compare la version embarquée au manifeste, télécharge le
-   bundle si plus récent, et l’applique **au prochain lancement**, avec rollback automatique
-   en cas de crash (`LiveUpdate.ready()` / `reset()`).
+2. **App** (`src/updater.ts`, plugin `@capawesome/capacitor-live-update`, mode self-hosted) :
+   au démarrage, `LiveUpdate.ready()` (rollback auto si crash), puis fetch du manifeste
+   `version.json`, comparaison avec `getCurrentBundle()`, et si plus récent :
+   `downloadBundle({ url: bundleUrl, bundleId: version })` + `setNextBundle(...)` →
+   le bundle est appliqué **au prochain lancement**.
 
 ## Le point clé : rendre le manifeste lisible par l’app (repo privé)
 
