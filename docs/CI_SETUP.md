@@ -20,7 +20,7 @@ jobs:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
         with: { node-version: 20, cache: npm }
-      - run: npm ci
+      - run: npm install --no-audit --no-fund   # puis npm ci une fois package-lock.json commité
       - run: npm test          # Vitest
       - run: npm run build     # -> dist/
       - uses: actions/upload-artifact@v4

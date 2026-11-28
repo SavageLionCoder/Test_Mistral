@@ -40,8 +40,10 @@ jobs:
           yes | "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" --licenses
           "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" "platforms;android-34" "build-tools;34.0.0" "platform-tools"
 
-      - name: npm ci
-        run: npm ci
+      # npm install (pas de lockfile commité pour l'instant) ; plus tard: commiter
+      # package-lock.json (après un npm install local) et repasser à `npm ci`.
+      - name: npm install
+        run: npm install --no-audit --no-fund
 
       - name: Tests (Vitest)
         run: npm test
