@@ -10,9 +10,11 @@ import { QuestSystem } from './systems/QuestSystem';
 import { IncidentSystem } from './systems/IncidentSystem';
 import { InvestigationController } from './systems/InvestigationController';
 import { UI } from './ui/UI';
+import { initLiveUpdate } from './updater';
 import type { BuildingData, CaseData, QuestData, ResidentData } from './core/types';
 
 async function init(): Promise<void> {
+  void initLiveUpdate();
   const app = document.getElementById('app') as HTMLElement;
 
   const renderer = new THREE.WebGLRenderer({ antialias: false });

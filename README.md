@@ -62,6 +62,15 @@ commit dans le repo : [`releases/concierge-latest.apk`](releases/concierge-lates
 en artifact du run CI, nom `concierge-apk`). Le keystore de release reste local et n'est jamais commité
 (voir `.gitignore`).
 
+En CI, les livrables auto-commités dans **`releases/`** sont : `concierge-latest.apk` + `bundle.zip`
+(dist/ zippé) + `version.json` (manifeste de mise à jour). Aucun secret requis.
+
+## Mise à jour auto de l'app (live update)
+
+L'app vérifie `releases/version.json` au démarrage et applique le nouveau `bundle.zip`
+au prochain lancement (plugin `@capawesome/capacitor-live-update`, rollback auto).
+Déploiement = un push sur `main`. Détails & hébergement (repo privé) : [docs/LIVE_UPDATE.md](docs/LIVE_UPDATE.md).
+
 ## La CI
 
 Workflow : [`.github/workflows/web.yml`](.github/workflows/web.yml) — détail complet dans
