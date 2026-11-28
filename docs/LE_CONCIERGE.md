@@ -1,132 +1,138 @@
-# Le Concierge — doc de synthèse du projet
+# Le Concierge — doc de synthèse (v2 — moteur Three.js)
 
-Jeu de gestion/simulation sur Android, développé en Unity avec un workflow IA (code généré par IA, itérations rapides en Play Mode).
+Jeu de gestion/simulation 3D pour navigateur mobile/desktop, développé avec un workflow IA.
+**Changement de stack acté : Unity 6.6 supprimé → Three.js (WebGL) + Vite + TypeScript.**
+Les 14 sprites PNG générés sont conservés et réutilisés comme textures (`public/sprites/`).
 
-## 1. Vision
+## 0. Pourquoi Three.js (impacts majeurs)
 
-Tu es le **concierge d'un immeuble résidentiel**. Les voisins viennent te voir avec des problèmes du quotidien ; tes choix modifient trois jauges (argent du syndic, réputation, suspicion). Certaines doléances sont des **mystères** résolubles en mode **enquête**. Ton comique, ton léger, immeuble banal.
-
-Un seul immeuble est actif et gérable à la fois. D'autres immeubles pourront être débloqués plus tard (par réputation ou argent) — toujours un seul en jeu à la fois.
-
-## 2. Les 10 décisions validées
-
-| # | Sujet | Choix retenu |
+| Aspect | Avant (Unity 6.6) | Maintenant (Three.js) |
 |---|---|---|
-| 1 | Moteur | **Unity 6.6 (6000.6.11f1)**, template **2D (URP)**, projet créé neuf (skip du domain reload en Play Mode pour itérations IA instantanées) |
-| 2 | Scope du prototype | MVP jouable : 6 appartements, 5 quêtes, 1 cas d'enquête, 3 jauges, avec le niveau de design de la capture générée |
-| 3 | Visuels du MVP | Sprites générés par IA image (le prototype code embarque des placeholders procéduraux en attendant) |
-| 4 | Rythme | **Temps réel avec pause auto** à l'ouverture d'une carte (Time.timeScale = 0) |
-| 5 | Enquête dans le MVP | **Oui, 1 cas complet** : zoom caméra, 3 indices cliquables, 3 suspects, effets sur les jauges |
-| 6 | Immeuble | **6 appartements en grille 2×3** |
-| 7 | Fin de partie | **Game over si réputation = 0 OU argent = 0**, avec écran de score (jours tenus, quêtes résolues) |
-| 8 | Thème / ton | Résidentiel banal, **comédie légère** ; autres immeubles débloquables plus tard (un seul actif) |
-| 9 | Sauvegarde | **Auto JSON local à chaque action** (`Application.persistentDataPath`) |
-| 10 | Monétisation | **Démo gratuite + déblocage payant du jeu complet** → flag `GameConfig.IsFullVersion`, contenu verrouillé avec bouton « Débloquer le jeu complet » |
+| Licence | Licence Unity requise, secrets CI | **Aucune licence**, CI 100 % gratuite |
+| Build local | Éditeur lourd (plusieurs Go) | `npm install` + `npm run dev` (Vite, hot reload instantané) |
+| Build CI | Unity headless ~10–25 min, secrets | `npm ci && npm test && npm run build` en ~1–2 min, zéro secret |
+| APK Android | Build Unity natif | **Capacitor** (WebView + `npx cap add android`), debug key auto, keystore release jamais commité |
+| Distribution | APK uniquement | `dist/` statique (web) **ou** APK Capacitor ; repo privé = pas de Pages public, partage privé ou APK |
+| Code généré par IA | C# (bien) | **TypeScript** (mieux : typé, erreurs à la compile) |
+| Taille | APK ~40–70 Mo | `dist/` ~300–600 Ko (three tree-shaken) |
 
-## 3. Concept visuel
+## 1. Vision (inchangée)
 
-- Représentation : **2D cartoon flat**, immeuble vu **en coupe (dollhouse)**, style « papier découpé » avec parallax léger. Portrait 9:16, référence 1080×1920.
-- **Un seul immeuble jouable** (net, coloré, cliquable) ; l'arrière-plan (ciel, rue, silhouettes sans fenêtres, désaturées) est purement décoratif et non interactif.
-- Voir la capture générée : immeuble en coupe, HUD haut (3 jauges + pause/vitesse/loupe), loge du concierge en bas avec file de cartes, mode enquête à droite (zoom + indices lumineux + ficelles rouges + suspects).
+Tu es le **concierge d'un immeuble résidentiel**, vu comme une maquette 3D en coupe.
+Doléances des voisins en temps réel, 3 jauges (argent, réputation, suspicion), quêtes mystères
+résolues en mode **enquête**. Un seul immeuble actif à la fois ; d'autres débloquables plus tard
+(réputation/argent). Ton comédie légère, immeuble banal.
 
-### Calques (Sorting Layers, ordre exact)
+## 2. Les 10 décisions — avec l'impact Three.js
 
-`Background(0) < BuildingBack(10) < Rooms(20) < Furniture(30) < Characters(40) < Markers(50) < FX(60) < Investigation(70) < Lighting(80) < UI(90)`
+| # | Décision | Impact Three.js |
+|---|---|---|
+| 1 | Moteur | **Three.js (dernier r1xx) + Vite + TypeScript** ; APK via Capacitor si besoin |
+| 2 | Scope MVP | Inchangé : 6 appartements (2×3), 5 quêtes, 1 cas d'enquête, 3 jauges |
+| 3 | Visuels | Sprites PNG existants (`public/sprites/`) chargés comme textures sur des planes/`THREE.Sprite` ; look 3D low-poly cartoon (boxes) en complément. Direction artistique de la capture conservée, transposée en 3D |
+| 4 | Rythme | Temps réel + pause auto à l'ouverture d'une carte (boucle `requestAnimationFrame`, `clock` stoppé = pause) |
+| 5 | Enquête MVP | 1 cas complet : zoom caméra (lerp `OrthographicCamera`), 3 indices cliquables via **Raycaster**, 3 suspects |
+| 6 | Immeuble | 2×3 = bâtiment 3D « cutaway » (coupe), 6 pièces visibles, caméra orthographique fixe |
+| 7 | Fin de partie | Game over si argent = 0 OU réputation = 0, écran de score (logique identique) |
+| 8 | Thème | Identique (résidentiel banal, comédie légère) |
+| 9 | Sauvegarde | **localStorage** JSON, auto à chaque action (remplace `persistentDataPath`) |
+| 10 | Monétisation | Flag `isFullVersion` côté client (MVP) ; achat one-shot : **Stripe/PayPal** (web) ou **Google Play Billing via plugin IAP Capacitor** (APK). Zéro pub, zéro pay-to-win |
 
-### Signaux d'incident
+## 3. Concept visuel 3D
 
-- Barre de criticité sous chaque appartement (vert → rouge), icône flottante au-dessus (calque `Markers`), particules (calque `FX`), bulle d'humeur du PNJ.
-- Mode enquête : calque `Investigation`, le temps s'arrête, zoom caméra sur l'appartement, indices surlignés cliquables, choix parmi 3 suspects.
+- Immeuble = maquette 3D low-poly **en coupe (cutaway)**, caméra **orthographique** fixe :
+  même lisibilité que le dollhouse 2D, mais en 3D.
+- **Un seul immeuble jouable** (interactif, raycastable) ; l'arrière-plan (texture `background.png`
+  sur un grand plane) est non interactif.
+- Calques 2D → en 3D : `mesh.renderOrder` + profondeur Z pour le monde ; **UI en DOM/CSS** par-dessus (z-index).
+- Marqueurs d'incident = `THREE.Sprite` avec les textures `marker_*.png`, toujours face caméra,
+  au-dessus des appartements.
+- Mode enquête : overlay DOM plein écran + zoom caméra sur la pièce + indices cliquables (Raycaster).
+- Jour/nuit : variation de la couleur de fond + intensité des lumières (ambiante + directionnelle), pas de Light2D.
 
-## 4. Plan d'implantation
-
-### Écran (portrait 1080×1920)
-
-- Haut (~110 px) : 3 jauges (💰 argent, ⭐ réputation, 👁 suspicion) + boutons pause / vitesse x1-x2 / loupe.
-- Centre : l'immeuble 2×3, appartements cliquables.
-- Bas (~320 px) : loge du concierge + file horizontale de cartes de doléances (tap → bottom sheet avec 3 choix).
-- Overlays : bottom sheet de quête, enquête plein écran, game over centré, toast de résultat.
-
-### Arborescence projet
+## 4. Arborescence projet web (à générer)
 
 ```
-Assets/_Project/
-  Scenes/Game.unity                 (1 GameObject "Bootstrap", tout est construit au runtime)
-  Scripts/
-    GameBootstrap.cs                (point d'entrée : construit monde + UI + managers)
-    Core/    GameConfig, GameRules (logique pure testable), GameManager, SaveSystem, TimeSystem
-    Data/    ResidentData, QuestData, InvestigationCaseData, BuildingData  (ScriptableObjects)
-    World/   Building, Apartment, Resident
-    Systems/ QuestSystem, IncidentSystem, InvestigationController
-    UI/      UIBuilder, UIManager, Hud, QuestQueueUI, QuestCardUI, QuestSheet, InvestigationUI, GameOverUI
-    Utils/   CameraController, ProceduralSprite
-  Editor/  SetupProject.cs (MenuItem "LeConcierge/Setup Project"), BuildScript.cs (build APK)
-  Resources/Content/                (SO générés par SetupProject, chargés via Resources.Load)
-  Tests/EditMode/                   (tests NUnit de GameRules + asmdef)
+package.json  vite.config.ts  tsconfig.json  index.html
+public/sprites/*.png          (14 sprites existants, textures)
+public/data/*.json            (contenu : residents, quests, cases, buildings)
+src/main.ts                   (bootstrap : scène, boucle, UI)
+src/core/    GameConfig, GameRules (pur, testé), GameManager, SaveSystem(localStorage), TimeSystem
+src/systems/ QuestSystem, IncidentSystem, InvestigationController
+src/world/   Building, Apartment, Resident  (meshes three.js)
+src/ui/      HUD, QuestQueue, QuestSheet, Investigation, GameOver  (DOM/CSS)
+src/utils/   CameraController (ortho), ArtLoader (TextureLoader), RaycastInput
+tests/       Vitest sur la logique pure (GameRules, quêtes)
+tools/gen_sprites.py          (régénère public/sprites, OUT déjà mis à jour)
+docs/
 ```
 
-## 5. Stack technique (Unity 6.6)
+## 5. Mapping Unity → Three.js
 
-- Template **2D (URP)** ; API modernes uniquement (`FindFirstObjectByType<T>()`), code « LTS-friendly » pour faciliter la future migration 6.7 LTS.
-- **TextMeshPro** intégré à uGUI en Unity 6 (`TMPro.TextMeshProUGUI`), aucun package à installer.
-- **Input System actif par défaut** : EventSystem avec `InputSystemUIInputModule` ; interactions uniquement via `Button` et `IPointerClickHandler` (aucun appel legacy `Input.*`).
-- Teinte jour/nuit = sprite plein écran à alpha variable (pas de Light2D URP) → aucune dépendance à la config URP.
-- Placeholder art : `ProceduralSprite` génère des sprites colorés au runtime (`Sprite.Create`) ; les vrais sprites IA se branchent ensuite dans les champs `Sprite`.
-- Android : portrait verrouillé, minSdk 24, ARM64, backend **Mono** pour des builds MVP rapides (IL2CPP plus tard), résolution par défaut 1080×1920.
-- Caméra orthographique, `Screen.orientation = Portrait`, `Screen.sleepTimeout = NeverSleep`.
-- Tri des couches écrit dans `ProjectSettings/TagManager.asset` par `SetupProject`.
-- **Règle éditeur** : Edit → Project Settings → Editor → Enter Play Mode Options, désactiver « Reload Domain » et « Reload Scene » (défaut sur projet neuf 6.6) pour des itérations IA quasi instantanées.
+| Unity (supprimé) | Three.js |
+|---|---|
+| ScriptableObjects | JSON dans `public/data/` (fetch au boot) ou modules TS |
+| Scène `.unity` / GameBootstrap | `main.ts` construit la scène |
+| SpriteRenderer | `Mesh(Plane/BoxGeometry)` + `TextureLoader` ; `THREE.Sprite` pour les markers |
+| Sorting Layers | `renderOrder` + axe Z ; UI en DOM |
+| JsonUtility + persistentDataPath | JSON + `localStorage` |
+| Time.timeScale = 0 | pause de l'horloge (delta = 0) |
+| IPointerClickHandler | `Raycaster` sur `pointerdown` |
+| Caméra orthographique | `THREE.OrthographicCamera` |
+| Canvas uGUI / TMPro | DOM/CSS (divs, flex) — responsive natif, touch natif |
+| Build APK Unity | `npm run build` → `dist/` ; APK via Capacitor |
+| Tests NUnit | Vitest |
 
-## 6. Boucle de jeu (MVP)
+## 6. Perf mobile WebGL
 
-1. Une quête arrive toutes les 8 s dans la file (max 5), avec marqueur sur l'appartement du voisin.
-2. Tap carte → pause auto → bottom sheet → 3 choix (deltas 💰/⭐/👁 + texte de résultat).
-3. Quête mystère → bouton « Lancer l'enquête » → zoom + pause → 3 indices → 3 suspects → résolution (bonne/mauvaise accusation).
-4. La criticité d'une quête non traitée monte ; à 100 % elle s'auto-résout négativement.
-5. Auto-save JSON après chaque action. Game over si 💰=0 ou ⭐=0 → écran de score → restart.
-6. 1 jour = 180 s réelles ; cycle jour/nuit + météo (pluie) en overlay.
+- `renderer.setPixelRatio(min(devicePixelRatio, 2))`, antialias désactivable si besoin.
+- Low-poly (boxes), 1 lumière directionnelle + ambiante, **ombres off** (ou shadow map 512).
+- Textures petites (64–512 px). Pas de post-processing lourd.
+- Test sur vrai téléphone (Chrome Android / Safari iOS).
 
-## 7. Contenu MVP (français, comédie légère)
+## 7. Sauvegarde
 
-- Immeuble « Les Lilas », 6 voisins : Mme Dubois, Lucas l'étudiant, les Martin, Karim, Mamie du 3B, le couple du 1A.
-- 5 quêtes : fuite d'eau, **colis volé (mystère)**, dispute de voisins, chat perdu, facture impayée.
-- 1 cas d'enquête « colis volé » : 3 indices (empreinte, caméra éteinte 2h-3h, gardien), 3 suspects (voisin du 2A, **livreur (correct)**, le concierge lui-même).
+`localStorage["leconcierge_save"]` en JSON, écrite après chaque action (choix / enquête),
+rechargée au boot. (IndexedDB si besoin plus tard.)
 
-## 8. Monétisation
+## 8. Monétisation (démo + déblocage)
 
-Modèle **démo + déblocage** : `GameConfig.IsFullVersion = false` en démo (1 immeuble, contenu limité), bouton « Débloquer le jeu complet » sur le contenu verrouillé. Zéro pub, zéro pay-to-win.
+- MVP : constante `isFullVersion` côté client + bouton « Débloquer le jeu complet ».
+- Paiement one-shot : Stripe/PayPal (web) ou Google Play Billing via plugin Capacitor IAP (APK).
+- Idéalement vérification côté serveur du statut payé (note pour plus tard ; MVP = flag local).
 
-## 9. Roadmap après le prototype
+## 9. Build, distribution, CI
 
-1. Remplacer les placeholders par les sprites IA (immeuble, PNJ, icônes, UI, enquête).
-2. Autres immeubles débloquables (réputation/argent) via `BuildingData` — un seul actif à la fois.
-3. Mur de liège d'enquête (ficelles drag & drop), plus de cas.
-4. Audio, animations, tutoriel, localisations FR/EN.
-5. Build release : IL2CPP, signing, store listing. Migration vers Unity 6.7 LTS à sa sortie.
+- `npm run dev` (Vite HMR) / `npm run build` → `dist/` statique.
+- APK Android : `npm i @capacitor/core @capacitor/android`, `npx cap add android`, ouvrir `android/` dans Android Studio (ou CI avec SDK Android + Gradle). Debug key auto ; keystore release **jamais commité**.
+- CI à recréer avec le code (workflow web) : `setup-node` → `npm ci` → `npm test` (Vitest) → `npm run build` → artifact `dist/`. **Zéro secret, ~1–2 min.** Le workflow Unity/APK a été supprimé.
+- Repo privé : pas de GitHub Pages public → distribution par APK ou partage privé de `dist/`.
 
-## 10. Lancer le prototype
+## 10. Sprites
 
-Le repo racine est un **projet Unity valide** (ProjectSettings + Packages commités) :
+Les 14 PNG restent dans `public/sprites/` (chargés via `TextureLoader`), régénérables avec
+`tools/gen_sprites.py` (chemin de sortie mis à jour). Pour les remplacer par des images IA :
+même nom de fichier. Voir [SPRITES.md](SPRITES.md).
 
-1. Unity Hub → **Add** → sélectionner le dossier du repo → il s'ouvre avec Unity 6.6 (6000.6.11f1).
-2. Menu **LeConcierge → Setup Project** (sorting layers, réglages Android, contenu SO dans `Resources/Content`, scène en Build Settings).
-3. Ouvrir `Assets/_Project/Scenes/Game.unity` → **Play**.
-4. Build local : menu **LeConcierge → Build Android APK** → `Builds/concierge.apk`.
+## 11. Roadmap
 
-## 11. APK directement dans le repo (CI)
+0. Setup projet web (package.json, Vite, TS) + portage du MVP (boucle quêtes + jauges + sauvegarde + enquête).
+1. Habillage 3D (textures existantes sur les meshes, markers en sprites).
+2. APK Capacitor + store (keystore release local).
+3. Autres immeubles débloquables, plus de quêtes/cas, mur de liège d'enquête.
+4. Paiement one-shot (Stripe/PayPal ou Play Billing), vérification serveur.
+5. Audio, tutoriel, localisation FR/EN.
 
-Voir [CI_SETUP.md](CI_SETUP.md) : le workflow `.github/workflows/build-apk.yml` build l'APK en headless
-(Unity 6000.6.11f1) à chaque push et le commit automatiquement dans **`releases/concierge-latest.apk`**,
-plus un artifact téléchargeable. Secrets requis côté GitHub : `UNITY_LICENSE`, `UNITY_EMAIL`, `UNITY_PASSWORD`.
-APK signé debug key (installable tel quel) ; keystore release jamais commité.
+## 12. Quickstart (dès que le code sera généré)
 
-## 12. Sprites IA
+```bash
+npm install
+npm run dev      # http://localhost:5173
+npm test         # Vitest
+npm run build    # -> dist/
+```
 
-Voir [SPRITES.md](SPRITES.md) : 14 assets (fond, façade, logo, 5 markers, 6 portraits) à déposer dans
-`Assets/_Project/Resources/Sprites/` puis menu **LeConcierge → Fix Sprite Importers**.
-Sans sprites, le jeu tourne avec des placeholders procéduraux (`ArtLoader` fallback).
+## 13. Historique
 
-## 13. Risques / notes
-
-- Support de Unity 6.6 court (6.7 LTS imminente) : le code 2D/uGUI/SO est stable, la migration sera triviale ; re-tester le build Android après upgrade.
-- Ne jamais commiter de keystore, `local.properties`, licences ou secrets Android.
+La v1 (Unity 6.6 : prototype C#, scène runtime, CI APK avec licence) a été supprimée sur demande.
+L'historique git conserve les commits précédents si besoin de revenir en arrière.

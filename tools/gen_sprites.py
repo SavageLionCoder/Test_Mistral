@@ -1,6 +1,6 @@
 import os, struct, zlib, random
 
-OUT = os.path.abspath(os.path.join(os.path.dirname(__file__), '..', 'Assets', '_Project', 'Resources', 'Sprites'))
+OUT = os.path.abspath(os.path.join(os.path.dirname(__file__), '..', 'public', 'sprites'))
 os.makedirs(OUT, exist_ok=True)
 
 class C:
