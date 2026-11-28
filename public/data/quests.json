@@ -1,0 +1,67 @@
+[
+  {
+    "id": "fuite",
+    "title": "Fuite d'eau",
+    "description": "Mme Dubois : « La salle de bain du 2A fuit sur mon plafond ! »",
+    "residentId": "mme_dubois",
+    "mystery": false,
+    "caseId": "",
+    "choices": [
+      { "label": "Payer un plombier", "money": -10, "reputation": 5, "suspicion": 0, "result": "Plombier réparé, Mme Dubois est ravie. (-10 argent, +5 réputation)" },
+      { "label": "Colmater vous-même", "money": -2, "reputation": 3, "suspicion": 2, "result": "Colmatage amateur... ça tient pour l'instant. (-2 argent, +3 réputation, +2 suspicion)" },
+      { "label": "Ignorer pour l'instant", "money": 0, "reputation": -8, "suspicion": 3, "result": "L'eau continue de couler... (-8 réputation, +3 suspicion)" }
+    ]
+  },
+  {
+    "id": "colis",
+    "title": "Colis volé",
+    "description": "Lucas : « Mon colis a disparu du hall cette nuit ! »",
+    "residentId": "lucas",
+    "mystery": true,
+    "caseId": "colis_vole",
+    "choices": [
+      { "label": "Le signaler au syndic", "money": 0, "reputation": 0, "suspicion": 0, "result": "Le syndic a pris note." },
+      { "label": "Ne rien faire", "money": 0, "reputation": -2, "suspicion": 0, "result": "Lucas n'est pas content. (-2 réputation)" },
+      { "label": "Enquêter", "money": 0, "reputation": 0, "suspicion": 0, "result": "Lancer l'enquête." }
+    ]
+  },
+  {
+    "id": "dispute",
+    "title": "Dispute de voisins",
+    "description": "Les Martin : « Le voisin du dessus fait du bruit depuis 3 nuits ! »",
+    "residentId": "martin",
+    "mystery": false,
+    "caseId": "",
+    "choices": [
+      { "label": "Médier calmement", "money": 0, "reputation": 4, "suspicion": 0, "result": "Les deux voisins se sont serré la main. (+4 réputation)" },
+      { "label": "Prendre parti pour les Martin", "money": 3, "reputation": -2, "suspicion": 2, "result": "Le voisin du dessus n'a pas apprécié. (+3 argent, -2 réputation, +2 suspicion)" },
+      { "label": "Laisser se débrouiller", "money": 0, "reputation": -4, "suspicion": 1, "result": "La dispute continue. (-4 réputation)" }
+    ]
+  },
+  {
+    "id": "chat",
+    "title": "Chat perdu",
+    "description": "Mamie du 3B : « Mon petit Minou a disparu depuis ce matin... »",
+    "residentId": "mamie",
+    "mystery": false,
+    "caseId": "",
+    "choices": [
+      { "label": "Chercher le chat", "money": -1, "reputation": 5, "suspicion": 0, "result": "Minou retrouvé dans la cave ! Mamie est aux anges. (-1 argent, +5 réputation)" },
+      { "label": "Mettre une affiche", "money": 2, "reputation": 2, "suspicion": 0, "result": "Des dizaines d'appels. (+2 argent, +2 réputation)" },
+      { "label": "Ce n'est pas mon problème", "money": 0, "reputation": -3, "suspicion": 1, "result": "Mamie est déçue. (-3 réputation, +1 suspicion)" }
+    ]
+  },
+  {
+    "id": "facture",
+    "title": "Facture impayée",
+    "description": "Karim : « Je ne peux pas payer les charges ce mois-ci... »",
+    "residentId": "karim",
+    "mystery": false,
+    "caseId": "",
+    "choices": [
+      { "label": "Échelonner le paiement", "money": -2, "reputation": 4, "suspicion": 0, "result": "Un accord est trouvé. (-2 argent, +4 réputation)" },
+      { "label": "Exiger le paiement immédiat", "money": 5, "reputation": -4, "suspicion": 2, "result": "Karim rouspète. (+5 argent, -4 réputation, +2 suspicion)" },
+      { "label": "Offrir un geste commercial", "money": -3, "reputation": 6, "suspicion": 0, "result": "Karim vous recommande à tout le monde. (-3 argent, +6 réputation)" }
+    ]
+  }
+]

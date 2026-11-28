@@ -1,0 +1,86 @@
+name: Web CI + APK (commit dans releases/)
+
+# Repo privé : minutes décomptées -> build sur main / PR / manuel uniquement.
+on:
+  push:
+    branches: [main]
+    paths-ignore: ['docs/**', '*.md', 'tools/**', 'public/sprites/**']
+  pull_request:
+    paths-ignore: ['docs/**', '*.md', 'tools/**', 'public/sprites/**']
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  build:
+    name: Test + build web + APK debug
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Node 20
+        uses: actions/setup-node@v4
+        with:
+          node-version: 20
+          cache: npm
+
+      - name: Java 17 (pour Gradle/APK)
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 17
+
+      - name: Android SDK
+        uses: android-actions/setup-android@v3
+
+      - name: Installer packages Android
+        run: |
+          yes | "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" --licenses
+          "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" "platforms;android-34" "build-tools;34.0.0" "platform-tools"
+
+      - name: npm ci
+        run: npm ci
+
+      - name: Tests (Vitest)
+        run: npm test
+
+      - name: Build web (dist/)
+        run: npm run build
+
+      - name: Artifact dist
+        uses: actions/upload-artifact@v4
+        with:
+          name: dist-web
+          path: dist/
+
+      - name: Générer le projet Android Capacitor
+        run: |
+          npx cap add android
+          npx cap sync android
+          echo "sdk.dir=$ANDROID_HOME" > android/local.properties
+
+      - name: Build APK debug (Gradle)
+        run: |
+          cd android
+          chmod +x gradlew
+          ./gradlew assembleDebug
+
+      - name: Artifact APK
+        uses: actions/upload-artifact@v4
+        with:
+          name: concierge-apk
+          path: android/app/build/outputs/apk/debug/app-debug.apk
+          retention-days: 30
+
+      - name: Intégrer l'APK dans les fichiers du repo (releases/)
+        run: |
+          mkdir -p releases
+          cp android/app/build/outputs/apk/debug/app-debug.apk releases/concierge-latest.apk
+          ls -la releases/
+          git config user.name "github-actions[bot]"
+          git config user.email "github-actions[bot]@users.noreply.github.com"
+          git add releases/concierge-latest.apk
+          git commit -m "chore: APK auto build ${{ github.sha }} [skip ci]" || echo "Rien à commiter (APK identique)"
+          git push origin "HEAD:${{ github.ref_name }}" || echo "Push refusé (branche protégée ?) — l'APK reste téléchargeable en artifact du run"

@@ -1,0 +1,19 @@
+[
+  {
+    "id": "colis_vole",
+    "questId": "colis",
+    "briefing": "Le colis de Lucas a disparu du hall cette nuit. Inspectez les 3 indices, puis désignez un coupable.",
+    "clues": [
+      "Empreinte de chaussure boueuse près de la porte du 2A",
+      "La caméra du hall était éteinte entre 2h et 3h du matin",
+      "Le gardien a vu un colis partir dans une camionnette grise"
+    ],
+    "suspects": ["Le voisin du 2A", "Le livreur habituel", "Le concierge lui-même"],
+    "correct": 1,
+    "success": "Le livreur avoue et rembourse le colis. (+10 argent, +8 réputation)",
+    "fail": "Mauvaise accusation : tout l'immeuble en parle. (-5 réputation, +5 suspicion)",
+    "money": 10,
+    "reputation": 8,
+    "suspicion": 0
+  }
+]

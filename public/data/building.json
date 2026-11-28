@@ -1,0 +1,9 @@
+{
+  "id": "les_lilas",
+  "name": "Immeuble Les Lilas",
+  "columns": 2,
+  "floors": 3,
+  "residents": ["mme_dubois", "lucas", "martin", "karim", "mamie", "couple1a"],
+  "quests": ["fuite", "colis", "dispute", "chat", "facture"],
+  "cases": ["colis_vole"]
+}
