@@ -82,6 +82,9 @@ jobs:
           ls -la releases/
           git config user.name "github-actions[bot]"
           git config user.email "github-actions[bot]@users.noreply.github.com"
+          BRANCH="${{ github.head_ref || github.ref_name }}"
           git add releases/concierge-latest.apk
           git commit -m "chore: APK auto build ${{ github.sha }} [skip ci]" || echo "Rien à commiter (APK identique)"
-          git push origin "HEAD:${{ github.head_ref || github.ref_name }}" || echo "Push refusé (branche protégée ?) — l'APK reste téléchargeable en artifact du run"
+          git fetch origin "$BRANCH"
+          git rebase "origin/$BRANCH" || git rebase --abort
+          git push origin "HEAD:$BRANCH"
