@@ -132,7 +132,14 @@ npm test         # Vitest
 npm run build    # -> dist/
 ```
 
-## 13. Historique
+## 13. Mise à jour autonome (live update)
+
+La CI publie à chaque build, dans `releases/` (commité auto) : l’APK + `bundle.zip` (dist/) +
+`version.json` (manifeste). L’app (`src/updater.ts`, plugin Capawesome Live Update) vérifie le
+manifeste au démarrage et applique le nouveau bundle au **prochain lancement** (rollback auto).
+Détails + options d’hébergement pour repo privé (jamais de token dans l’APK) : [LIVE_UPDATE.md](LIVE_UPDATE.md).
+
+## 14. Historique
 
 La v1 (Unity 6.6 : prototype C#, scène runtime, CI APK avec licence) a été supprimée sur demande.
 L'historique git conserve les commits précédents si besoin de revenir en arrière.

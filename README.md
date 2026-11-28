@@ -28,8 +28,14 @@ npx cap sync android
 ```
 
 En CI (repo privé) : le workflow `.github/workflows/web.yml` build `dist/` + l'APK debug
-et la commit automatiquement dans **`releases/concierge-latest.apk`** (plus artifact).
-Aucun secret requis. Keystore release : local uniquement, jamais commité.
+et commit automatiquement dans **`releases/`** : `concierge-latest.apk` + `bundle.zip` +
+`version.json` (plus artifacts). Aucun secret requis. Keystore release : local uniquement, jamais commité.
+
+## Mise à jour auto de l'app (live update)
+
+L'app vérifie `releases/version.json` au démarrage et applique le nouveau `bundle.zip`
+au prochain lancement (plugin `@capawesome/capacitor-live-update`, rollback auto).
+Déploiement = un push sur `main`. Détails & hébergement (repo privé) : [docs/LIVE_UPDATE.md](docs/LIVE_UPDATE.md).
 
 ## Boucle MVP
 

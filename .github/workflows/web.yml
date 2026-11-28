@@ -75,16 +75,30 @@ jobs:
           path: android/app/build/outputs/apk/debug/app-debug.apk
           retention-days: 30
 
-      - name: Intégrer l'APK dans les fichiers du repo (releases/)
+      - name: Préparer les livrables (APK + bundle live-update + version.json)
         run: |
           mkdir -p releases
           cp android/app/build/outputs/apk/debug/app-debug.apk releases/concierge-latest.apk
+          (cd dist && zip -qr ../releases/bundle.zip .)
+          SHORT=$(git rev-parse --short HEAD)
+          cat > releases/version.json <<EOF
+          {
+            "version": "$SHORT",
+            "sha": "${{ github.sha }}",
+            "builtAt": "$(date -u +%Y-%m-%dT%H:%M:%SZ)",
+            "bundleUrl": "https://raw.githubusercontent.com/SavageLionCoder/Test_Mistral/main/releases/bundle.zip",
+            "apkUrl": "https://raw.githubusercontent.com/SavageLionCoder/Test_Mistral/main/releases/concierge-latest.apk"
+          }
+          EOF
           ls -la releases/
+
+      - name: Commiter les livrables dans le repo (releases/)
+        run: |
           git config user.name "github-actions[bot]"
           git config user.email "github-actions[bot]@users.noreply.github.com"
           BRANCH="${{ github.head_ref || github.ref_name }}"
-          git add releases/concierge-latest.apk
-          git commit -m "chore: APK auto build ${{ github.sha }} [skip ci]" || echo "Rien à commiter (APK identique)"
+          git add releases/
+          git commit -m "chore: livrables auto (APK + live-update) ${{ github.sha }} [skip ci]" || echo "Rien à commiter (identique)"
           git fetch origin "$BRANCH"
           git rebase "origin/$BRANCH" || git rebase --abort
           git push origin "HEAD:$BRANCH"
