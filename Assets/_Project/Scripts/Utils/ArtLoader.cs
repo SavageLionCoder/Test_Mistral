@@ -4,7 +4,12 @@ public static class ArtLoader
 {
     public static Sprite Load(string spriteName)
     {
-        return Resources.Load<Sprite>("Sprites/" + spriteName);
+        var path = "Sprites/" + spriteName;
+        var sprite = Resources.Load<Sprite>(path);
+        if (sprite != null) return sprite;
+        var tex = Resources.Load<Texture2D>(path);
+        if (tex == null) return null;
+        return Sprite.Create(tex, new Rect(0, 0, tex.width, tex.height), new Vector2(0.5f, 0.5f), 100f);
     }
 
     public static Sprite LoadOrProcedural(string spriteName, int w, int h, Color fallbackColor)

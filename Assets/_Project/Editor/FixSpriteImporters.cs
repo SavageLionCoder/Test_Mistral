@@ -1,3 +1,4 @@
+using System.Collections.Generic;
 using System.IO;
 using UnityEditor;
 using UnityEngine;
@@ -15,7 +16,10 @@ public static class FixSpriteImporters
             return;
         }
         int fixedCount = 0;
-        foreach (var file in Directory.GetFiles(SpritesDir, "*.png", SearchOption.AllDirectories))
+        var files = new List<string>();
+        foreach (var pattern in new[] { "*.png", "*.jpg", "*.jpeg" })
+            files.AddRange(Directory.GetFiles(SpritesDir, pattern, SearchOption.AllDirectories));
+        foreach (var file in files)
         {
             var path = file.Replace('\\', '/');
             if (path.EndsWith(".meta")) continue;
