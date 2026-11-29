@@ -70,7 +70,7 @@ Règles de dépendances :
 - Jamais de `alert()` : toasts et textes flottants (+/− sur les jauges) via l'UI.
 - Respecter `prefers-reduced-motion` (réglage « réduction des mouvements ») et les tailles de texte S/M/L.
 
-## 6. Tests et vérifications
+## 6. Tests et vérifications — TDD systématique
 
 Avant chaque commit / PR, tout doit passer (Node 20 requis) :
 
@@ -80,8 +80,18 @@ npm run typecheck  # tsc --noEmit
 npm run build      # typecheck + vite build
 ```
 
-- Toute règle métier ajoutée dans `core/` (ou un module pur) vient **avec un test** dans `tests/*.test.ts`.
+**TDD systématique** (obligatoire, pas optionnel) :
+
+- Toute évolution — feature, bugfix, refactor de logique métier — suit le cycle **red → green → refactor** :
+  écrire le test d'abord (il échoue), puis le code minimal (le test passe), puis refactor.
+- Toute règle métier ajoutée dans `core/` (ou un module pur) vient **avec un test** dans `tests/*.test.ts`,
+  ajouté dans la même PR que le code qu'elle couvre.
+- Tout **bugfix** vient avec un **test de non-régression** qui échoue avant le fix et passe après.
+- Aucun merge sans `npm test` + `npm run typecheck` + `npm run build` verts localement **et** en CI.
 - Pas de dépendance ajoutée sans en discuter d'abord (`three` et `@capacitor/*` sont les seules deps runtime).
+- Les **régressions réelles graves détectées par les tests** (échec de test / typecheck / build sur une branche
+  auparavant verte, causé par du code — pas une panne d'infra CI) sont **loguées** dans
+  [docs/REGRESSIONS.md](REGRESSIONS.md) : date, commit/PR, description, sévérité, run CI, commit de correction.
 
 ## 7. Git, CI et secrets
 
