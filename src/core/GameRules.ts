@@ -33,6 +33,11 @@ export class GameRules {
     return money <= 0 || reputation <= 0;
   }
 
+  /** Libellé d'appartement façon immeuble : étage + lettre de colonne (2A, 2B...). */
+  static apartmentLabel(floor: number, column: number): string {
+    return floor + String.fromCharCode(65 + column);
+  }
+
   static applyDeltas(
     money: number,
     reputation: number,

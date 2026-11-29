@@ -1,6 +1,7 @@
 import * as THREE from 'three';
 import { Apartment, ROOM_D, ROOM_H, ROOM_W } from './Apartment';
 import { ArtLoader } from '../utils/ArtLoader';
+import { GameRules } from '../core/GameRules';
 import type { BuildingData, BuildingTier, ResidentData } from '../core/types';
 
 const HALL_W = 1.04;
@@ -516,6 +517,10 @@ export class Building {
 
   apartmentOfResident(id: string): Apartment | null {
     return this.apartments.find((a) => a.resident?.id === id) ?? null;
+  }
+
+  labelOf(apt: Apartment): string {
+    return GameRules.apartmentLabel(apt.floor, apt.column);
   }
 
   firstFree(): Apartment | null {

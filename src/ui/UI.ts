@@ -8,6 +8,7 @@ import { SaveSystem } from '../core/SaveSystem';
 import { getApkUpdate } from '../updater';
 import type { BuildingTier, CaseData, QuestChoice, QuestData } from '../core/types';
 import type { PendingQuest } from '../systems/QuestSystem';
+import type { DayPhase } from '../core/TimeSystem';
 
 export interface UICallbacks {
   onChoice: (p: PendingQuest, c: QuestChoice) => void;
@@ -22,6 +23,10 @@ export interface UICallbacks {
   onResume: () => void;
   onPauseMenuOpen: () => void;
   onSettingsChanged: (s: Settings) => void;
+  onAgenda: () => void;
+  onPhone: () => void;
+  onLodgeClose: () => void;
+  onLodgeOpen: (p: PendingQuest) => void;
 }
 
 const GAUGE_ICONS: Record<string, string> = { 'g-money': '💰', 'g-rep': '⭐' };
@@ -30,6 +35,28 @@ const TIER_NAMES: Record<BuildingTier, string> = {
   1: 'Niv. 1',
   2: 'Rénové',
   3: 'Prestige'
+};
+
+export interface LodgeItem {
+  quest: PendingQuest;
+  who: string;
+  aptLabel: string;
+  mystery: boolean;
+  urgent: boolean;
+}
+
+export interface AgendaView {
+  day: number;
+  phase: DayPhase;
+  progress: number;
+}
+
+const PHASE_ORDER: DayPhase[] = ['dawn', 'day', 'dusk', 'night'];
+const PHASE_META: Record<DayPhase, { icon: string; label: string; duty: string }> = {
+  dawn: { icon: '🌅', label: 'Aube', duty: 'Ouverture de la loge' },
+  day: { icon: '☀️', label: 'Journée', duty: 'Accueil & doléances' },
+  dusk: { icon: '🌇', label: 'Crépuscule', duty: 'Ronde du soir' },
+  night: { icon: '🌙', label: 'Nuit', duty: 'Veille de nuit' }
 };
 
 export class UI {
@@ -42,6 +69,7 @@ export class UI {
   private cluesRead = 0;
   private cluesTotal = 3;
   private settingsFromPause = false;
+  private lodgeMode: 'agenda' | 'phone' | null = null;
   private projVec = new THREE.Vector3();
   public onSheetOpened: (() => void) | null = null;
 
@@ -63,6 +91,8 @@ export class UI {
         <div class="hud-meta">
           <div id="day-pill"><span id="day">🌙 J1</span><span id="tier-badge">Niv. 1</span></div>
           <div class="hud-actions">
+            <button class="hbtn" id="btn-agenda" aria-label="Agenda" title="Agenda">📅</button>
+            <button class="hbtn" id="btn-phone" aria-label="Téléphone" title="Téléphone">📞<span id="phone-badge" class="cta-badge hidden">0</span></button>
             <button class="hbtn" id="btn-pause" aria-label="Pause" title="Pause">⏸</button>
             <button class="hbtn" id="btn-speed" aria-label="Vitesse" title="Vitesse">×1</button>
           </div>
@@ -97,6 +127,32 @@ export class UI {
         <p class="desc" id="sh-desc"></p>
         <div id="sh-choices"></div>
         <button id="btn-investigate" class="hidden">🔍 Lancer l'enquête</button>
+      </div>
+      <div id="lodge-backdrop" class="hidden"></div>
+      <div id="agenda" class="lodge-sheet hidden">
+        <div class="sheet-handle"></div>
+        <button id="btn-agenda-close" class="sheet-close" aria-label="Fermer">✕</button>
+        <div class="lodge-head">
+          <h2>📅 Agenda</h2>
+          <span class="lodge-pill" id="ag-day">🌙 J1</span>
+        </div>
+        <div class="ag-progress"><div class="ag-progress-fill" id="ag-progress-fill"></div></div>
+        <div class="lodge-section">Rondes de la loge</div>
+        <div id="ag-routines"></div>
+        <div class="lodge-section" id="ag-items-title">Rendez-vous (0)</div>
+        <div id="ag-items"></div>
+        <div id="ag-empty" class="lodge-empty hidden">✨ Aucun rendez-vous en attente.</div>
+      </div>
+      <div id="phone" class="lodge-sheet hidden">
+        <div class="sheet-handle"></div>
+        <button id="btn-phone-close" class="sheet-close" aria-label="Fermer">✕</button>
+        <div class="lodge-head">
+          <h2>📞 Standard</h2>
+          <span class="lodge-pill" id="ph-count">0 appel</span>
+        </div>
+        <div class="lodge-section">Appels en attente</div>
+        <div id="ph-items"></div>
+        <div id="ph-empty" class="lodge-empty hidden">🔇 Aucun appel pour l'instant.</div>
       </div>
       <div id="investigation" class="hidden">
         <div class="inv-card">
@@ -152,6 +208,9 @@ export class UI {
       'gameover', 'over-logo', 'over-medal', 'over-text', 'over-best', 'btn-restart', 'btn-title',
       'pausemenu', 'btn-resume', 'btn-settings-pause', 'btn-quit',
       'settings', 'set-sfx', 'set-haptics', 'set-textsize', 'set-motion', 'set-update', 'btn-settings-close',
+      'btn-agenda', 'btn-phone', 'phone-badge', 'lodge-backdrop', 'agenda', 'btn-agenda-close',
+      'ag-day', 'ag-progress-fill', 'ag-routines', 'ag-items', 'ag-items-title', 'ag-empty',
+      'phone', 'btn-phone-close', 'ph-count', 'ph-items', 'ph-empty',
       'toast'
     ]) {
       this.el[id] = root.querySelector('#' + id) as HTMLElement;
@@ -183,6 +242,11 @@ export class UI {
       this.showPauseMenu();
     };
     (this.el['btn-speed'] as HTMLButtonElement).onclick = () => cb.onSpeed();
+    (this.el['btn-agenda'] as HTMLButtonElement).onclick = () => cb.onAgenda();
+    (this.el['btn-phone'] as HTMLButtonElement).onclick = () => cb.onPhone();
+    (this.el['btn-agenda-close'] as HTMLButtonElement).onclick = () => cb.onLodgeClose();
+    (this.el['btn-phone-close'] as HTMLButtonElement).onclick = () => cb.onLodgeClose();
+    this.el['lodge-backdrop'].onclick = () => cb.onLodgeClose();
     (this.el['btn-magnifier'] as HTMLButtonElement).onclick = () => cb.onMagnifier();
     (this.el['btn-sheet-close'] as HTMLButtonElement).onclick = () => cb.onDismissSheet();
     this.el['sheet-backdrop'].onclick = () => cb.onDismissSheet();
@@ -412,6 +476,7 @@ export class UI {
   }
 
   showSheet(p: PendingQuest, who: string): void {
+    this.hideLodge();
     const q = p.data;
     const gm = GameManager.instance;
     this.el['sh-name'].textContent = who;
@@ -458,6 +523,155 @@ export class UI {
   hideSheet(): void {
     this.el['sheet'].classList.add('hidden');
     this.el['sheet-backdrop'].classList.add('hidden');
+  }
+
+  showAgenda(vm: AgendaView, items: LodgeItem[]): void {
+    this.lodgeMode = 'agenda';
+    this.renderAgenda(vm, items);
+    this.el['lodge-backdrop'].classList.remove('hidden');
+    this.el['agenda'].classList.remove('hidden');
+  }
+
+  showPhone(items: LodgeItem[]): void {
+    this.lodgeMode = 'phone';
+    this.renderPhoneItems(items);
+    this.el['lodge-backdrop'].classList.remove('hidden');
+    this.el['phone'].classList.remove('hidden');
+  }
+
+  hideLodge(): void {
+    this.lodgeMode = null;
+    this.el['agenda'].classList.add('hidden');
+    this.el['phone'].classList.add('hidden');
+    this.el['lodge-backdrop'].classList.add('hidden');
+  }
+
+  isLodgeOpen(): boolean {
+    return this.lodgeMode !== null;
+  }
+
+  refreshLodgeItems(items: LodgeItem[]): void {
+    if (this.lodgeMode === 'agenda') this.renderAgendaItems(items);
+    else if (this.lodgeMode === 'phone') this.renderPhoneItems(items);
+  }
+
+  refreshAgendaProgress(progress: number, phase: DayPhase, day: number): void {
+    if (this.lodgeMode !== 'agenda') return;
+    const meta = PHASE_META[phase];
+    this.el['ag-day'].textContent = meta.icon + ' J' + day + ' · ' + meta.label;
+    (this.el['ag-progress-fill'] as HTMLElement).style.width = Math.round(progress * 100) + '%';
+    for (const row of Array.from(this.el['ag-routines'].children)) {
+      row.classList.toggle('current', (row as HTMLElement).dataset.phase === phase);
+    }
+  }
+
+  refreshPhoneBadge(n: number): void {
+    const badge = this.el['phone-badge'];
+    badge.classList.toggle('hidden', n <= 0);
+    badge.textContent = String(n);
+  }
+
+  private renderAgenda(vm: AgendaView, items: LodgeItem[]): void {
+    this.refreshAgendaProgress(vm.progress, vm.phase, vm.day);
+    const routines = this.el['ag-routines'];
+    routines.innerHTML = '';
+    for (const ph of PHASE_ORDER) {
+      const m = PHASE_META[ph];
+      const row = document.createElement('div');
+      row.className = 'ag-routine' + (ph === vm.phase ? ' current' : '');
+      row.dataset.phase = ph;
+      const icon = document.createElement('span');
+      icon.className = 'ag-routine-icon';
+      icon.textContent = m.icon;
+      const txt = document.createElement('div');
+      const name = document.createElement('div');
+      name.className = 'ag-routine-name';
+      name.textContent = m.label;
+      const duty = document.createElement('div');
+      duty.className = 'ag-routine-duty';
+      duty.textContent = m.duty;
+      txt.append(name, duty);
+      row.append(icon, txt);
+      routines.appendChild(row);
+    }
+    this.renderAgendaItems(items);
+  }
+
+  private renderAgendaItems(items: LodgeItem[]): void {
+    this.el['ag-items-title'].textContent = 'Rendez-vous (' + items.length + ')';
+    const list = this.el['ag-items'];
+    list.innerHTML = '';
+    this.el['ag-empty'].classList.toggle('hidden', items.length > 0);
+    for (const it of items) list.appendChild(this.buildAgendaRow(it));
+  }
+
+  private renderPhoneItems(items: LodgeItem[]): void {
+    this.el['ph-count'].textContent = items.length + (items.length > 1 ? ' appels' : ' appel');
+    const list = this.el['ph-items'];
+    list.innerHTML = '';
+    this.el['ph-empty'].classList.toggle('hidden', items.length > 0);
+    for (const it of items) list.appendChild(this.buildPhoneRow(it));
+  }
+
+  private buildAgendaRow(it: LodgeItem): HTMLElement {
+    const q = it.quest.data;
+    const row = document.createElement('button');
+    row.type = 'button';
+    row.className = 'ag-row' + (it.urgent ? ' urgent' : '') + (it.mystery ? ' mystery' : '');
+    const apt = document.createElement('span');
+    apt.className = 'ag-apt';
+    apt.textContent = it.aptLabel;
+    const info = document.createElement('div');
+    info.className = 'ag-info';
+    const title = document.createElement('div');
+    title.className = 'ag-title';
+    title.textContent = q.title + (it.mystery ? ' 🔍' : '');
+    const sub = document.createElement('div');
+    sub.className = 'ag-sub';
+    sub.textContent = it.who;
+    const bar = document.createElement('div');
+    bar.className = 'qb-bar';
+    const fill = document.createElement('div');
+    fill.className = 'qb-bar-fill';
+    const crit = it.quest.apartment?.criticality ?? 0;
+    fill.style.width = Math.max(4, Math.round((1 - crit) * 100)) + '%';
+    bar.appendChild(fill);
+    info.append(title, sub, bar);
+    row.append(apt, info);
+    row.onclick = () => this.cb.onLodgeOpen(it.quest);
+    return row;
+  }
+
+  private buildPhoneRow(it: LodgeItem): HTMLElement {
+    const q = it.quest.data;
+    const row = document.createElement('button');
+    row.type = 'button';
+    row.className = 'ph-row' + (it.urgent ? ' urgent' : '') + (it.mystery ? ' mystery' : '');
+    const avatar = document.createElement('div');
+    avatar.className = 'ph-avatar';
+    const img = document.createElement('img');
+    img.src =
+      ArtLoader.base() +
+      'sprites/' +
+      (it.mystery ? 'marker_' + q.id : 'portrait_' + (it.quest.apartment?.resident?.id ?? q.residentId)) +
+      '.png';
+    img.alt = '';
+    avatar.appendChild(img);
+    const info = document.createElement('div');
+    info.className = 'ph-info';
+    const name = document.createElement('div');
+    name.className = 'ph-name';
+    name.textContent = it.mystery ? 'Numéro masqué' : it.who;
+    const sub = document.createElement('div');
+    sub.className = 'ph-sub';
+    sub.textContent = (it.aptLabel !== '—' ? 'Appart ' + it.aptLabel + ' · ' : '') + q.title;
+    info.append(name, sub);
+    const answer = document.createElement('span');
+    answer.className = 'ph-answer';
+    answer.textContent = 'Décrocher';
+    row.append(avatar, info, answer);
+    row.onclick = () => this.cb.onLodgeOpen(it.quest);
+    return row;
   }
 
   showInvestigation(_p: PendingQuest, c: CaseData | null): void {
