@@ -81,8 +81,8 @@ afterEach(() => {
 });
 
 describe('QuestSystem (spawn des quêtes)', () => {
-  it('1re quête après 2 s (timer pré-chargé), puis une toutes les questInterval (8 s)', () => {
-    expect(CONFIG.questInterval).toBe(8);
+  it('1re quête après 2 s (timer pré-chargé), puis une toutes les questInterval (18 s)', () => {
+    expect(CONFIG.questInterval).toBe(18);
     qs.update(1.9);
     expect(qs.queue.length).toBe(0);
     qs.update(0.2);
