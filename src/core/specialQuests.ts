@@ -1,7 +1,7 @@
-import type { QuestData } from './types';
+import type { QuestData, QuestWhen } from './types';
 
-function base(id: string, title: string, description: string, residentId: string, marker: string, urgence: 1 | 2 | 3, xpTrack: 'bricolage' | 'mediation' | 'enquete'): QuestData {
-  return {
+function base(id: string, title: string, description: string, residentId: string, marker: string, urgence: 1 | 2 | 3, xpTrack: 'bricolage' | 'mediation' | 'enquete', when?: QuestWhen): QuestData {
+  const q: QuestData = {
     id,
     title,
     description,
@@ -14,6 +14,8 @@ function base(id: string, title: string, description: string, residentId: string
     xpTrack,
     choices: []
   };
+  if (when) q.when = when;
+  return q;
 }
 
 /** Fuite qui s'est propagée à l'appartement du dessous (cascade de la quête "fuite"). */
@@ -44,7 +46,8 @@ export function loyerImpaye(residentId: string): QuestData {
     residentId,
     'facture',
     2,
-    'mediation'
+    'mediation',
+    'day'
   );
   q.choices = [
     { label: 'Négocier un échelonnement', money: -2, reputation: 4, result: 'Un accord est trouvé, il paiera en deux fois. (-2 argent, +4 réputation)' },
@@ -63,7 +66,8 @@ export function arroserPlantes(residentId: string): QuestData {
     residentId,
     'chat',
     1,
-    'mediation'
+    'mediation',
+    'day'
   );
   q.choices = [
     { label: 'Arroser vous-même', money: -1, reputation: 4, result: 'Les plantes sont sauvées. (-1 argent, +4 réputation)' },
@@ -82,7 +86,8 @@ export function recupererCourrier(residentId: string): QuestData {
     residentId,
     'colis',
     2,
-    'mediation'
+    'mediation',
+    'day'
   );
   q.choices = [
     { label: 'Récupérer et trier le courrier', money: -1, reputation: 4, result: 'Boîte vide, tout est trié. (-1 argent, +4 réputation)' },
@@ -101,7 +106,8 @@ export function cambriolage(residentId: string): QuestData {
     residentId,
     'colis',
     3,
-    'enquete'
+    'enquete',
+    'night'
   );
   q.choices = [
     { label: 'Appeler la police', money: -5, reputation: 6, result: 'Constat dressé, une piste est ouverte. (-5 argent, +6 réputation)' },
@@ -120,7 +126,8 @@ export function etatDesLieux(): QuestData {
     'mme_dubois',
     'facture',
     1,
-    'mediation'
+    'mediation',
+    'day'
   );
   q.choices = [
     { label: 'Faire une ronde complète', money: -3, reputation: 5, result: 'Hall, paliers, cave, toit inspectés. (-3 argent, +5 réputation)' },
@@ -139,7 +146,8 @@ export function visiteAppartement(): QuestData {
     'mme_dubois',
     'dispute',
     1,
-    'mediation'
+    'mediation',
+    'day'
   );
   q.choices = [
     { label: 'Visite guidée complète', money: 2, reputation: 4, result: 'Le candidat est conquis. (+2 argent, +4 réputation)' },

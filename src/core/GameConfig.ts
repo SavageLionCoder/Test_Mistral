@@ -1,7 +1,8 @@
 export const CONFIG = {
   isFullVersion: false,
   dayDuration: 180,
-  questInterval: 8,
+  questInterval: 18,
+  nightQuestIntervalMultiplier: 2,
   councilInterval: 7,
   maxQueue: 5,
   startMoney: 50,

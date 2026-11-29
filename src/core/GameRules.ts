@@ -1,4 +1,5 @@
 import { CONFIG } from './GameConfig';
+import type { DayPhase } from './TimeSystem';
 import type {
   ApartmentStatus,
   BuildingTier,
@@ -65,6 +66,22 @@ export class GameRules {
 
   static poolQuests(quests: QuestData[]): QuestData[] {
     return quests.filter((q) => !q.chain || q.part === 1);
+  }
+
+  /** Intervalle de spawn selon la phase : la nuit, les quêtes arrivent moins souvent. */
+  static questIntervalForPhase(
+    phase: DayPhase,
+    base = CONFIG.questInterval,
+    nightMult = CONFIG.nightQuestIntervalMultiplier
+  ): number {
+    return phase === 'night' ? base * nightMult : base;
+  }
+
+  /** Quête taguée `when` : ne sort que dans sa phase (day = aube/jour, night = crépuscule/nuit). */
+  static questAllowedInPhase(q: Pick<QuestData, 'when'>, phase: DayPhase): boolean {
+    if (!q.when) return true;
+    if (q.when === 'day') return phase === 'dawn' || phase === 'day';
+    return phase === 'dusk' || phase === 'night';
   }
 
   static isCouncilDay(day: number, interval = CONFIG.councilInterval): boolean {
