@@ -105,7 +105,7 @@ rechargée au boot. (IndexedDB si besoin plus tard.)
 
 - `npm run dev` (Vite HMR) / `npm run build` → `dist/` statique (`tsc --noEmit && vite build`).
 - APK Android : `npm run build` puis `npx cap add android` + `npx cap sync android`, ouvrir `android/` dans Android Studio (ou CI avec SDK Android + Gradle). Debug key auto ; keystore release **jamais commité**.
-- CI en place : `.github/workflows/web.yml` (détail dans [CI_SETUP.md](CI_SETUP.md)) — `npm install` → `npm test` (Vitest) → `npm run build` → artifact `dist-web` → `cap add/sync` → `gradlew assembleDebug` → artifact `concierge-apk` → commit auto de `releases/concierge-latest.apk` sur la branche. **Zéro secret, ~2–5 min.** Le workflow Unity/APK a été supprimé.
+- CI en place : `.github/workflows/web.yml` (détail dans [CI_SETUP.md](CI_SETUP.md)) — `npm install` → `npm test` (Vitest) → `npm run build` → artifact `dist-web` → `cap add/sync` → `gradlew assembleDebug` → artifact `concierge-apk` → commit auto de `releases/apk/concierge-<build>.apk` (version = n° de build, 5 derniers conservés) sur la branche. **Zéro secret, ~2–5 min.** Le workflow Unity/APK a été supprimé.
 - Repo privé : pas de GitHub Pages public → distribution par l'APK commité dans `releases/` ou partage privé de `dist/`.
 
 ## 10. Sprites
@@ -136,9 +136,11 @@ Voir le [README](../README.md) pour le gameplay, les commandes complètes et la 
 
 ## 13. Mise à jour autonome (live update)
 
-La CI publie à chaque build, dans `releases/` (commité auto) : l’APK + `bundle.zip` (dist/) +
-`version.json` (manifeste). L’app (`src/updater.ts`, plugin Capawesome Live Update) vérifie le
-manifeste au démarrage et applique le nouveau bundle au **prochain lancement** (rollback auto).
+La CI publie à chaque build, dans `releases/` (commité auto) : l’APK versionné
+`apk/concierge-<build>.apk` (5 derniers conservés) + `bundle.zip` (dist/) + `version.json` (manifeste :
+`build` = n° de build, `apkUrl`, `bundleUrl`). L’app (`src/updater.ts`, plugin Capawesome Live Update)
+vérifie le manifeste au démarrage, applique le nouveau bundle (bundleId = n° de build) au
+**prochain lancement** (rollback auto), et signale un nouvel APK dans les réglages.
 Détails + options d’hébergement pour repo privé (jamais de token dans l’APK) : [LIVE_UPDATE.md](LIVE_UPDATE.md).
 
 ## 14. Historique

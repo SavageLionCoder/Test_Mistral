@@ -41,9 +41,9 @@ permissions:
 | 7 | Build web | `npm run build` → `tsc --noEmit && vite build` → `dist/` statique (~quelques centaines de Ko, three tree-shaken) |
 | 8 | Artifact `dist-web` | `actions/upload-artifact@v4` sur `dist/` |
 | 9 | Projet Android | `npx cap add android` + `npx cap sync android` + `sdk.dir=$ANDROID_HOME` dans `android/local.properties` |
-| 10 | APK debug | `cd android && ./gradlew assembleDebug` → `android/app/build/outputs/apk/debug/app-debug.apk` (debug key auto, keystore release **jamais commité**) |
+| 10 | APK debug versionné | bloc `android { defaultConfig { versionCode/versionName depuis APK_VERSION_CODE/APK_VERSION_NAME } }` ajouté à `app/build.gradle`, puis `APK_VERSION_CODE=$BUILD_NUM APK_VERSION_NAME=$BUILD_NUM ./gradlew assembleDebug` avec `BUILD_NUM = github.run_number` → **version de l'APK = n° de build**, `android/app/build/outputs/apk/debug/app-debug.apk` (debug key auto, keystore release **jamais commité**) |
 | 11 | Artifact `concierge-apk` | `actions/upload-artifact@v4`, rétention 30 jours |
-| 12 | Commit auto de l'APK | copie vers `releases/concierge-latest.apk`, commit `chore: APK auto build <sha> [skip ci]`, puis `git fetch` + `rebase` sur `origin/<branche>` et `git push origin HEAD:<branche>` |
+| 12 | Commit auto des livrables | copie de l'APK vers `releases/apk/concierge-<build>.apk`, **rétention : seuls les 5 derniers numéros de build sont gardés** (`git rm` des plus anciens), `version.json` mis à jour (`build`, `apkUrl` → APK du build), commit `chore: livrables auto (APK build <n> + live-update) <sha> [skip ci]`, puis `git fetch` + `rebase` sur `origin/<branche>` et `git push origin HEAD:<branche>` |
 
 Durée totale visée : ~2–5 min (contre ~10–25 min pour l'ancienne CI Unity headless).
 
@@ -53,11 +53,12 @@ Notes sur l'étape 12 :
 - Le `fetch` + `rebase` avant le push évite les rejets quand plusieurs PR buildent en parallèle.
 - Sur une PR, l'APK est pushé sur la **branche head de la PR** (`github.head_ref`), pas sur `main`.
 - Si l'APK est identique au précédent, le commit est vide (`|| echo "Rien à commiter"`) et aucun push n'a lieu.
-- `*.apk` est dans `.gitignore`, avec une exception `!releases/concierge-latest.apk` pour autoriser ce fichier précis.
+- `*.apk` est dans `.gitignore`, avec une exception `!releases/apk/*.apk` pour autoriser les APK versionnés committés par la CI (rétention 5 derniers gérée par le workflow).
 
 ## Où récupérer les builds
 
-- **APK** : [`releases/concierge-latest.apk`](../releases/concierge-latest.apk) commité dans le repo,
+- **APK** : `releases/apk/concierge-<build>.apk` commités dans le repo (**5 derniers conservés** ;
+  le build courant est donné par le champ `apkUrl` de [`releases/version.json`](../releases/version.json)),
   ou artifact `concierge-apk` du run (30 jours).
 - **Site web** : artifact `dist-web` du run. Le repo étant privé, pas de GitHub Pages public :
   partage privé du `dist/`, de l'APK, ou hébergement privé (Vercel/Netlify avec auth).
