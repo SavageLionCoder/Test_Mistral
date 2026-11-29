@@ -1,0 +1,179 @@
+export const ROOT_HTML = `<div id="bubbles-layer"></div>
+      <div id="float-layer"></div>
+      <div id="flash"></div>
+      <div id="hud">
+        <div class="hud-gauges">
+          <div class="gauge" id="g-money" aria-label="Argent"><div class="fill"></div><div class="label"></div><div class="trend"></div></div>
+          <div class="gauge" id="g-rep" aria-label="Réputation"><div class="fill"></div><div class="label"></div><div class="trend"></div></div>
+        </div>
+        <div class="hud-meta">
+          <div id="day-pill"><span id="day">🌙 J1</span><span id="tier-badge">Niv. 1</span></div>
+          <div id="ap-pill" title="Points d’action restants aujourd’hui">⚡ <span id="ap-val">12</span></div>
+          <div class="hud-actions">
+            <button class="hbtn" id="btn-pause" aria-label="Pause" title="Pause">⏸</button>
+            <button class="hbtn" id="btn-speed" aria-label="Vitesse" title="Vitesse">×1</button>
+          </div>
+        </div>
+        <div id="day-progress" aria-hidden="true"><div id="day-progress-fill"></div></div>
+      </div>
+      <div id="lobby">
+        <div id="queue-wrap">
+          <div id="empty-state" class="hidden">✨ Tout est calme aux Lilas…</div>
+          <div id="queue"></div>
+        </div>
+        <div id="cta-bar">
+          <button id="btn-concierge" class="investigate-cta concierge-cta" aria-label="Concierge" title="Concierge : agenda, téléphone, conseil, immeuble, indices">
+            <span class="cta-icon">🧹</span>
+            <span class="cta-text">CONCIERGE</span>
+            <span id="concierge-badge" class="cta-badge hidden">!</span>
+          </button>
+          <button id="btn-magnifier" class="investigate-cta" aria-label="Enquêter">
+            <span class="cta-icon">🔍</span>
+            <span class="cta-text">ENQUÊTER</span>
+            <span id="cta-badge" class="cta-badge hidden">0</span>
+          </button>
+        </div>
+      </div>
+      <div id="sheet-backdrop" class="hidden"></div>
+      <div id="sheet" class="hidden">
+        <div class="sheet-handle"></div>
+        <button id="btn-sheet-close" class="sheet-close" aria-label="Fermer">✕</button>
+        <div class="who">
+          <div class="portrait" id="sh-portrait"><img id="sh-portrait-img" alt="" /></div>
+          <div class="who-info">
+            <div class="name" id="sh-name"></div>
+            <div class="trust-pill" id="sh-trust"></div>
+            <div class="lore" id="sh-lore"></div>
+          </div>
+        </div>
+        <h2 id="sh-title"></h2>
+        <div id="sh-meta" class="sh-meta"></div>
+        <p class="desc" id="sh-desc"></p>
+        <div id="sh-choices"></div>
+        <button id="btn-postpone" class="postpone-btn hidden">📅 Reporter à demain</button>
+        <button id="btn-investigate" class="hidden">🔍 Lancer l'enquête</button>
+      </div>
+      <div id="lodge-backdrop" class="hidden"></div>
+      <div id="lodge" class="lodge-sheet hidden">
+        <div class="sheet-handle"></div>
+        <button id="btn-lodge-close" class="sheet-close" aria-label="Fermer">✕</button>
+        <div id="lodge-tabs">
+          <button class="ltab" data-tab="agenda">📅 Agenda</button>
+          <button class="ltab" data-tab="phone">📞 Standard</button>
+          <button class="ltab" data-tab="council">🏛 Conseil</button>
+          <button class="ltab" data-tab="immeuble">🏠 Immeuble</button>
+          <button class="ltab" data-tab="clues">🔍 Indices</button>
+        </div>
+      <div id="agenda" class="lodge-pane hidden">
+        <div class="sheet-handle"></div>
+        <button id="btn-agenda-close" class="sheet-close" aria-label="Fermer">✕</button>
+        <div class="lodge-head">
+          <h2>📅 Agenda</h2>
+          <span class="lodge-pill" id="ag-day">🌙 J1</span>
+        </div>
+        <div class="ag-progress"><div class="ag-progress-fill" id="ag-progress-fill"></div></div>
+        <div class="lodge-section">Contrat de la semaine (syndic)</div>
+        <div id="ag-contract"></div>
+        <div class="lodge-section">Rondes de la loge</div>
+        <div id="ag-routines"></div>
+        <div class="lodge-section" id="ag-items-title">Rendez-vous (0)</div>
+        <div id="ag-items"></div>
+        <div id="ag-empty" class="lodge-empty hidden">✨ Aucun rendez-vous en attente.</div>
+      </div>
+      <div id="phone" class="lodge-pane hidden">
+        <div class="sheet-handle"></div>
+        <button id="btn-phone-close" class="sheet-close" aria-label="Fermer">✕</button>
+        <div class="lodge-head">
+          <h2>📞 Standard</h2>
+          <span class="lodge-pill" id="ph-count">0 appel</span>
+        </div>
+        <div class="lodge-section">Appels en attente</div>
+        <div id="ph-items"></div>
+        <div id="ph-empty" class="lodge-empty hidden">🔇 Aucun appel pour l'instant.</div>
+        <div class="lodge-section">Appeler un spécialiste (-12 💰, arrivée dans 1-4 jours)</div>
+        <div id="ph-spec">
+          <button class="ph-spec-btn" data-kind="plombier">🔧 Plombier</button>
+          <button class="ph-spec-btn" data-kind="serrurier">🗝 Serrurier</button>
+          <button class="ph-spec-btn" data-kind="detective">🔍 Détective privé</button>
+        </div>
+        <div id="ph-spec-pending"></div>
+        <div class="lodge-section">Crédit bancaire</div>
+        <div id="ph-loan"><button id="btn-loan" class="ph-spec-btn">💳 Emprunter 30 💰 (remboursé 3/jour)</button></div>
+      </div>
+      <div id="council" class="lodge-pane hidden">
+        <div class="sheet-handle"></div>
+        <button id="btn-council-close" class="sheet-close" aria-label="Fermer">✕</button>
+        <div class="lodge-head">
+          <h2>🏛 Conseil syndical</h2>
+          <span class="lodge-pill" id="cs-pill"></span>
+        </div>
+        <div class="cs-next" id="cs-next"></div>
+        <div class="lodge-section hidden" id="cs-proposals-title">Ordre du jour</div>
+        <div id="cs-proposals" class="hidden"></div>
+        <div id="cs-proposals-empty" class="lodge-empty hidden">✨ Toutes les propositions ont déjà été adoptées.</div>
+        <div id="cs-hint" class="lodge-empty">Hors réunion, retrouve ici les règles et améliorations votées par le conseil.</div>
+        <div class="lodge-section" id="cs-rules-title">Règles de copro en vigueur (0)</div>
+        <div id="cs-rules" class="cs-chips"></div>
+        <div class="lodge-section" id="cs-improvements-title">Améliorations réalisées (0)</div>
+        <div id="cs-improvements" class="cs-chips"></div>
+      </div>
+      <div id="pane-immeuble" class="lodge-pane hidden">
+        <div class="lodge-head"><h2>🏠 Immeuble</h2><span class="lodge-pill" id="im-day"></span></div>
+        <div class="lodge-section">Appartements</div>
+        <div id="im-apts"></div>
+        <div class="lodge-section">Parties communes (ronde : -2 PA, -3 💰, +40)</div>
+        <div id="im-areas"></div>
+        <div class="lodge-section">Compétences du concierge</div>
+        <div id="im-skills"></div>
+      </div>
+      <div id="pane-clues" class="lodge-pane hidden">
+        <div class="lodge-head"><h2>🔍 Indices</h2><span class="lodge-pill" id="cl-count">0</span></div>
+        <div class="lodge-section">Mystère du hall — chaque enquête résolue rapporte un indice</div>
+        <div id="cl-list"></div>
+        <div id="cl-empty" class="lodge-empty hidden">Aucun indice pour l’instant. Résolvez des mystères (🔍).</div>
+        <button id="btn-reveal-clue" class="ph-spec-btn hidden">🔍 Révéler un indice (Enquêteur niv. 3, 1/jour)</button>
+      </div>
+      </div>
+      <div id="investigation" class="hidden">
+        <div class="inv-card">
+          <div class="inv-head">
+            <h1>🔍 ENQUÊTE</h1>
+            <div id="inv-count">Indices : 0/3</div>
+          </div>
+          <p id="inv-briefing"></p>
+          <div id="inv-clues"></div>
+          <div id="inv-info">Inspectez les indices puis désignez un suspect.</div>
+          <div id="inv-note">🔎 Inspectez au moins un indice pour débloquer les suspects.</div>
+          <div id="inv-suspects"></div>
+        </div>
+      </div>
+      <div id="gameover" class="hidden">
+        <div class="over-card">
+          <img id="over-logo" alt="Le Concierge" />
+          <div id="over-medal"></div>
+          <div id="over-text"></div>
+          <div id="over-best"></div>
+          <div class="row">
+            <button id="btn-restart">Rejouer</button>
+            <button id="btn-title">Titre</button>
+          </div>
+        </div>
+      </div>
+      <div id="pausemenu" class="hidden">
+        <h2>Pause</h2>
+        <button id="btn-resume">▶ Reprendre</button>
+        <button id="btn-settings-pause">⚙ Réglages</button>
+        <button id="btn-quit">Quitter vers le titre</button>
+      </div>
+      <div id="settings" class="hidden">
+        <h2>Réglages</h2>
+        <label class="set-row"><input type="checkbox" id="set-sfx" /> Sons</label>
+        <label class="set-row"><input type="checkbox" id="set-haptics" /> Vibrations</label>
+        <label class="set-row">Taille du texte
+          <select id="set-textsize"><option value="S">S</option><option value="M">M</option><option value="L">L</option></select>
+        </label>
+        <label class="set-row"><input type="checkbox" id="set-motion" /> Réduire les animations</label>
+        <div id="set-update" class="set-row hidden"></div>
+        <button id="btn-settings-close">Fermer</button>
+      </div>
+      <div id="toast" class="hidden"></div>`;
