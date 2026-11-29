@@ -58,7 +58,7 @@ public/sprites/*.png          (14 sprites existants, textures)
 public/data/*.json            (contenu : residents, quests, cases, buildings)
 src/main.ts                   (bootstrap : scène, boucle, UI)
 src/core/    GameConfig, GameRules (pur, testé), GameManager, SaveSystem(localStorage), TimeSystem
-src/systems/ QuestSystem, IncidentSystem, InvestigationController
+src/systems/ QuestSystem, IncidentSystem, InvestigationController, CouncilSystem (conseil syndical)
 src/world/   Building, Apartment, Resident  (meshes three.js)
 src/ui/      HUD, QuestQueue, QuestSheet, Investigation, GameOver  (DOM/CSS)
 src/utils/   CameraController (ortho), ArtLoader (TextureLoader), RaycastInput
@@ -167,3 +167,14 @@ L'historique git conserve les commits précédents si besoin de revenir en arri�
   rendez-vous (file de quêtes en cours) ; le téléphone liste les appels en attente avec pastille
   « Décrocher » qui ouvre la fiche quête. Libellé d'appartement cohérent via
   `GameRules.apartmentLabel(floor, column)` + `Building.labelOf()` (+ test unitaire).
+- **Conseil syndical — 3ᵉ vue de la loge** : bouton HUD 🏛 (badge « ! » quand une réunion est en attente) +
+  bottom sheet `lodge-sheet` dédiée, même pattern que 📅 agenda et 📞 téléphone. Réunion **tous les 7 jours**
+  (`CONFIG.councilInterval` = 7 → J7, J14, J21…) : à chaque nouveau jour de réunion, `CouncilSystem.onNewDay()`
+  ouvre automatiquement la loge en pause avec 3 propositions tirées au sort dans `public/data/council.json`
+  (améliorations 🔧 de l'immeuble ou règles de copro 📜). Vote : `GameRules.councilAcceptChance(réputation,
+  confiance moyenne des voisins)` ; effets persistés dans `GameManager.council` (sauvegarde localStorage) :
+  coût/réputation/confiance immédiats, revenu quotidien (`GameRules.councilDailyIncome`), et règles
+  « apaisantes » qui ralentissent l'escalade des doléances (`GameRules.escalationFactor`, appliqué dans
+  `IncidentSystem` via `gm.escalationFactor`). Hors réunion, la vue loge liste les règles et améliorations
+  adoptées + la prochaine réunion (`GameRules.nextCouncilDay`). Logique pure testée : `tests/CouncilRules.test.ts`.
+

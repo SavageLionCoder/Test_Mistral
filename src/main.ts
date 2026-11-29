@@ -9,6 +9,7 @@ import { Building } from './world/Building';
 import { setWorldReducedMotion } from './world/Resident';
 import { QuestSystem } from './systems/QuestSystem';
 import { IncidentSystem } from './systems/IncidentSystem';
+import { CouncilSystem } from './systems/CouncilSystem';
 import { InvestigationController } from './systems/InvestigationController';
 import { UI } from './ui/UI';
 import type { LodgeItem } from './ui/UI';
@@ -18,7 +19,7 @@ import { initLiveUpdate } from './updater';
 import { applySettings, loadSettings, saveSettings } from './core/GameConfig';
 import type { Settings } from './core/GameConfig';
 import { setSfxEnabled, sfx, haptic } from './audio';
-import type { BuildingData, CaseData, QuestData, ResidentData } from './core/types';
+import type { BuildingData, CaseData, CouncilProposalData, QuestData, ResidentData } from './core/types';
 
 function makeStarTexture(): THREE.CanvasTexture {
   const c = document.createElement('canvas');
@@ -147,16 +148,18 @@ async function init(): Promise<void> {
   scene.add(starGroup);
 
   const gm = new GameManager();
-  const [residents, questList, caseList, buildingData] = await Promise.all([
+  const [residents, questList, caseList, buildingData, councilList] = await Promise.all([
     ArtLoader.data<ResidentData[]>('residents.json'),
     ArtLoader.data<QuestData[]>('quests.json'),
     ArtLoader.data<CaseData[]>('cases.json'),
-    ArtLoader.data<BuildingData>('building.json')
+    ArtLoader.data<BuildingData>('building.json'),
+    ArtLoader.data<CouncilProposalData[]>('council.json')
   ]);
   gm.residents = residents;
   gm.quests = questList;
   gm.cases = caseList;
   gm.building = buildingData;
+  gm.councilProposals = councilList;
 
   const building = new Building();
   await building.build(buildingData, residents);
@@ -169,7 +172,12 @@ async function init(): Promise<void> {
   const questSystem = new QuestSystem(building);
   const incidentSystem = new IncidentSystem(building, questSystem);
   const investigation = new InvestigationController(cam, questSystem);
-  const time = new TimeSystem(() => gm.nextDay());
+  const councilSystem = new CouncilSystem();
+  const time = new TimeSystem(() => {
+    gm.nextDay();
+    councilSystem.onNewDay();
+  });
+  councilSystem.onMeetingDue = () => openLodge('council');
 
   let settings = loadSettings();
   applySettings(settings);
@@ -225,7 +233,10 @@ async function init(): Promise<void> {
     },
     onAgenda: () => openLodge('agenda'),
     onPhone: () => openLodge('phone'),
+    onCouncil: () => openLodge('council'),
+    onCouncilPropose: (id) => councilSystem.propose(id),
     onLodgeClose: () => {
+      councilSystem.endMeeting();
       ui.hideLodge();
       gm.setPaused(false);
       ui.refreshPause(gm);
@@ -249,14 +260,16 @@ async function init(): Promise<void> {
       urgent: (p.apartment?.criticality ?? 0) > 0.65
     }));
 
-  function openLodge(mode: 'agenda' | 'phone'): void {
+  function openLodge(mode: 'agenda' | 'phone' | 'council'): void {
     gm.setPaused(true);
     ui.refreshPause(gm);
     sfx.tap();
     if (mode === 'agenda') {
       ui.showAgenda({ day: gm.day, phase: time.cycleWeights.phase, progress: time.progress }, lodgeItems());
-    } else {
+    } else if (mode === 'phone') {
       ui.showPhone(lodgeItems());
+    } else {
+      ui.showCouncil(councilSystem.view());
     }
   }
 
@@ -283,6 +296,11 @@ async function init(): Promise<void> {
   gm.on('gauges', () => ui.refreshGauges(gm));
   gm.on('day', () => ui.setDay(gm.day, time.cycleWeights.phase));
   gm.on('evolution', syncEvolution);
+  gm.on('council', () => {
+    councilSystem.syncEscalation();
+    ui.refreshCouncilBadge(councilSystem.isMeetingDue());
+    ui.refreshCouncil(councilSystem.view());
+  });
   gm.on('gameover', () => {
     sfx.gameover();
     haptic([80, 60, 80, 60, 120]);
@@ -332,6 +350,8 @@ async function init(): Promise<void> {
     ui.refreshSpeed(gm);
     ui.refreshMysteries(0);
     ui.refreshPhoneBadge(0);
+    councilSystem.syncEscalation();
+    ui.refreshCouncilBadge(councilSystem.isMeetingDue());
     ui.hideLodge();
     ui.setEmpty(true);
     if (!Tutorial.isDone()) tutorial.start();

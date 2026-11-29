@@ -28,12 +28,19 @@ Stack : **Three.js (WebGL) + Vite + TypeScript** ; APK Android via **Capacitor**
   phase courante, progression de la journée, et rendez-vous = file de quêtes en cours) et
   📞 **Téléphone** (badge du nombre d'appels en attente, journal des appels, pastille « Décrocher »
   qui ouvre directement la fiche quête).
+- 🏛 **Conseil syndical** (3ᵉ vue de la loge, avec 📅 agenda et 📞 téléphone ; bouton HUD badgé « ! » quand
+  une réunion est en attente) : le conseil se réunit **tous les 7 jours** (J7, J14, J21…) et la loge s'ouvre
+  automatiquement en réunion. Proposez une **amélioration de l'immeuble** (🔧) ou une **règle de copro** (📜) :
+  le conseil vote selon votre réputation et la confiance des voisins. Adoptée = coût, réputation, confiance et
+  effets durables (revenu/jour, règles « apaisantes » qui ralentissent l'escalade des doléances) ; rejetée =
+  −2 réputation. Règles et améliorations votées listées dans la loge et persistées dans la sauvegarde.
 - Boutons HUD : **pause**, **vitesse ×2**, **loupe** (ouvre le premier mystère en attente),
-  📅 **agenda**, 📞 **téléphone**, **recommencer**.
+  📅 **agenda**, 📞 **téléphone**, 🏛 **conseil syndical**, **recommencer**.
 
 Données du jeu (modifiables sans toucher au code) : `public/data/` — `residents.json` (6 voisins),
 `quests.json` (5 quêtes + leurs 3 choix), `cases.json` (cas d'enquête : indices, suspects, coupable),
-`building.json` (immeuble 2×3, 6 appartements).
+`building.json` (immeuble 2×3, 6 appartements), `council.json` (**8 propositions du conseil syndical** :
+4 améliorations 🔧 + 4 règles de copro 📜).
 
 ## Lancer le jeu en local
 
@@ -109,9 +116,9 @@ src/main.ts             bootstrap : scène 3D, boucle de rendu, wiring UI/systè
 src/core/               GameConfig (constantes), GameRules (pur, testé), GameManager (état),
                         SaveSystem (localStorage), TimeSystem (jour/nuit), types
 src/systems/            QuestSystem (spawn/résolution), IncidentSystem (escalade),
-                        InvestigationController (mode enquête)
+                        InvestigationController (mode enquête), CouncilSystem (conseil syndical, réunion J7+)
 src/world/              Building, Apartment, Resident (meshes Three.js)
-src/ui/                 UI (HUD + barre de journée, cartes de quêtes, fiche, loge agenda/téléphone, enquête, game over) en DOM/CSS
+src/ui/                 UI (HUD + barre de journée, cartes de quêtes, fiche, loge agenda/téléphone/conseil, enquête, game over) en DOM/CSS
 src/utils/              CameraController (ortho + zoom), ArtLoader, InputRaycaster (clic 3D)
 tests/                  tests Vitest
 tools/gen_sprites.py    régénère les sprites pixel art (Python stdlib)

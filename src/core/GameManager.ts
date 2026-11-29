@@ -1,7 +1,15 @@
 import { CONFIG } from './GameConfig';
 import { GameRules } from './GameRules';
 import { SaveSystem } from './SaveSystem';
-import type { BuildingData, BuildingTier, CaseData, QuestData, ResidentData } from './types';
+import type {
+  BuildingData,
+  BuildingTier,
+  CaseData,
+  CouncilProposalData,
+  CouncilSave,
+  QuestData,
+  ResidentData
+} from './types';
 
 type Handler = () => void;
 
@@ -16,11 +24,14 @@ export class GameManager {
   speed = 1;
   gameOver = false;
   trust: Record<string, number> = {};
+  council: CouncilSave = { lastMeetingDay: 0, owned: [], meetingsHeld: 0 };
+  escalationFactor = 1;
 
   building!: BuildingData;
   residents: ResidentData[] = [];
   quests: QuestData[] = [];
   cases: CaseData[] = [];
+  councilProposals: CouncilProposalData[] = [];
 
   private handlers: Record<string, Handler[]> = {};
 
@@ -89,7 +100,8 @@ export class GameManager {
       reputation: this.reputation,
       day: this.day,
       questsResolved: this.questsResolved,
-      trust: this.trust
+      trust: this.trust,
+      council: { ...this.council, owned: [...this.council.owned] }
     });
   }
 
@@ -101,9 +113,17 @@ export class GameManager {
     this.day = d.day;
     this.questsResolved = d.questsResolved;
     this.trust = d.trust ? { ...d.trust } : {};
+    this.council = d.council
+      ? {
+          lastMeetingDay: d.council.lastMeetingDay ?? 0,
+          owned: [...(d.council.owned ?? [])],
+          meetingsHeld: d.council.meetingsHeld ?? 0
+        }
+      : { lastMeetingDay: 0, owned: [], meetingsHeld: 0 };
     this.emit('gauges');
     this.emit('day');
     this.emit('evolution');
+    this.emit('council');
   }
 }
 

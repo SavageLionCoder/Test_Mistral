@@ -47,11 +47,44 @@ export interface BuildingData {
 
 export type BuildingTier = 0 | 1 | 2 | 3;
 
+export type CouncilProposalKind = 'improvement' | 'rule';
+
+export interface CouncilProposalData {
+  id: string;
+  kind: CouncilProposalKind;
+  title: string;
+  description: string;
+  cost: number;
+  reputation: number;
+  moneyPerDay: number;
+  calm: boolean;
+  trustAll: number;
+  accepted: string;
+  rejected: string;
+}
+
+export interface CouncilSave {
+  lastMeetingDay: number;
+  owned: string[];
+  meetingsHeld: number;
+}
+
+export interface CouncilView {
+  day: number;
+  nextMeetingDay: number;
+  meetingActive: boolean;
+  money: number;
+  proposals: CouncilProposalData[];
+  rules: CouncilProposalData[];
+  improvements: CouncilProposalData[];
+}
+
 export interface SaveData {
   money: number;
   reputation: number;
   day: number;
   questsResolved: number;
   trust?: Record<string, number>;
+  council?: CouncilSave;
 }
 

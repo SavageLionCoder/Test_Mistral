@@ -1,4 +1,5 @@
-import type { BuildingTier } from './types';
+import { CONFIG } from './GameConfig';
+import type { BuildingTier, CouncilProposalData } from './types';
 
 export class GameRules {
   static clamp(v: number): number {
@@ -48,6 +49,27 @@ export class GameRules {
       money: GameRules.clamp(money + dm),
       reputation: GameRules.clamp(reputation + dr)
     };
+  }
+
+  static isCouncilDay(day: number, interval = CONFIG.councilInterval): boolean {
+    return day > 0 && day % interval === 0;
+  }
+
+  static nextCouncilDay(day: number, interval = CONFIG.councilInterval): number {
+    return (Math.floor(day / interval) + 1) * interval;
+  }
+
+  static councilAcceptChance(reputation: number, avgTrust: number): number {
+    const p = 0.3 + reputation / 250 + avgTrust * 0.12;
+    return Math.max(0.05, Math.min(0.95, p));
+  }
+
+  static councilDailyIncome(proposals: CouncilProposalData[], owned: string[]): number {
+    return proposals.reduce((sum, p) => (owned.includes(p.id) ? sum + p.moneyPerDay : sum), 0);
+  }
+
+  static escalationFactor(calmRules: number): number {
+    return Math.max(0.4, 1 - 0.2 * calmRules);
   }
 }
 

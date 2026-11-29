@@ -10,7 +10,7 @@ export class IncidentSystem {
     if (gm.paused || gm.gameOver) return;
     for (const apt of this.building.apartments) {
       if (!apt.activeQuest) continue;
-      apt.tickCriticality(dt);
+      apt.tickCriticality(dt * gm.escalationFactor);
       if (apt.criticality >= 1) this.quests.escalate(apt);
     }
   }
