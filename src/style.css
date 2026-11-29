@@ -1098,3 +1098,77 @@ html[data-reducedmotion="1"] *, html[data-reducedmotion="1"] *::before, html[dat
 }
 #btn-phone { overflow: visible; }
 #phone-badge { top: -0.4rem; right: -0.35rem; }
+#btn-council { overflow: visible; }
+#council-badge { top: -0.4rem; right: -0.35rem; }
+
+/* Conseil syndical — 3e vue de la loge */
+.cs-next {
+  font-size: 0.78rem;
+  font-weight: 700;
+  line-height: 1.35;
+  color: var(--ink-muted);
+  padding: 0 0.2rem 0.2rem;
+}
+.cs-row {
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+  width: 100%;
+  margin-top: 0.5rem;
+  padding: 0.6rem 0.7rem;
+  border: 1.5px solid rgba(196, 149, 76, 0.42);
+  border-radius: 0.9rem;
+  background: linear-gradient(180deg, #fff5df, #f3dca8);
+  color: var(--ink);
+  cursor: pointer;
+  text-align: left;
+  box-shadow: 0 2px 6px rgba(102, 70, 22, 0.12);
+  transition: transform 0.12s;
+  animation: cardIn 0.25s ease-out;
+}
+.cs-row:active { transform: scale(0.98); }
+.cs-row:disabled { opacity: 0.55; cursor: not-allowed; }
+.cs-row.improvement {
+  border-color: rgba(37, 148, 94, 0.5);
+  background: linear-gradient(180deg, #effbf2, #d9f2e0);
+}
+.cs-row.rule {
+  border-color: rgba(80, 110, 220, 0.5);
+  background: linear-gradient(180deg, #eef1ff, #dde4ff);
+}
+.cs-kind {
+  flex-shrink: 0;
+  width: 2.1rem;
+  height: 2.1rem;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 0.6rem;
+  background: rgba(27, 36, 56, 0.1);
+  font-size: 1.05rem;
+}
+.cs-info { min-width: 0; flex: 1; }
+.cs-title { font-size: 0.88rem; font-weight: 800; color: var(--ink); }
+.cs-desc { font-size: 0.72rem; font-weight: 600; color: var(--ink-muted); margin-top: 0.05rem; }
+.cs-effects { display: flex; flex-wrap: wrap; gap: 0.3rem; margin-top: 0.25rem; }
+.cs-go {
+  flex-shrink: 0;
+  padding: 0.4rem 0.7rem;
+  border-radius: 999px;
+  background: linear-gradient(180deg, #f0a83c, #d97e1c);
+  color: #fff;
+  font-size: 0.76rem;
+  font-weight: 900;
+  box-shadow: 0 3px 10px rgba(217, 126, 28, 0.4);
+}
+.cs-chips { display: flex; flex-wrap: wrap; gap: 0.35rem; padding-top: 0.15rem; }
+.cs-chip {
+  padding: 0.3rem 0.6rem;
+  border-radius: 999px;
+  font-size: 0.74rem;
+  font-weight: 800;
+  background: rgba(27, 36, 56, 0.08);
+  color: var(--ink);
+}
+.cs-chip.improvement { background: rgba(37, 148, 94, 0.16); color: #1d6b41; }
+.cs-chip.rule { background: rgba(80, 110, 220, 0.14); color: #3a4fae; }

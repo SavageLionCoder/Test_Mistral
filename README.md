@@ -39,15 +39,22 @@ Stack : **Three.js (WebGL) + Vite + TypeScript** ; APK Android via **Capacitor**
 - **Loge du concierge** : boutons HUD 📅 **Agenda** (rondes de la loge avec la phase courante, progression
   de la journée, rendez-vous = file de quêtes en cours) et 📞 **Téléphone** (badge du nombre d'appels en
   attente, journal des appels, pastille « Décrocher » qui ouvre directement la fiche quête).
+- 🏛️ **Conseil syndical** (3ᵉ vue de la loge, avec 📅 agenda et 📞 téléphone ; bouton HUD badgé « ! » quand
+  une réunion est en attente) : le conseil se réunit **tous les 7 jours** (J7, J14, J21…) et la loge s'ouvre
+  automatiquement en réunion. Proposez une **amélioration de l'immeuble** (🔧) ou une **règle de copro** (📜)
+  parmi 3 propositions tirées au sort (`council.json`) : le conseil vote selon votre réputation et la
+  confiance des voisins. Adoptée = coût, réputation, confiance et effets durables (revenu/jour, règles
+  « apaisantes » qui ralentissent l'escalade des doléances) ; rejetée = −2 réputation. Règles et
+  améliorations votées listées dans la loge et persistées dans la sauvegarde.
 - **Évolution** : chaque voisin a une confiance (−2 … +3) qui pilote son humeur 3D (heureux / mécontent) ;
   l'immeuble évolue visuellement par **paliers** — Crise → Niv. 1 → Rénové → Prestige — selon réputation,
   jours tenus et quêtes résolues.
 - **Écrans** : chargement → **titre** (Continuer / Nouvelle partie / Réglages, record affiché ; le jeu
   tourne en pause derrière, immeuble illuminé) → **tutoriel** en 3 étapes à la première partie → jeu.
-  HUD : **pause**, **vitesse ×2**, **loupe**, 📅 **agenda**, 📞 **téléphone**. Menu pause : Reprendre /
-  Réglages / Quitter vers le titre. **Réglages** : effets sonores, vibrations, taille de texte (S/M/L),
-  réduction des mouvements (respecte `prefers-reduced-motion`), et ligne « Télécharger l'APK » si un
-  build plus récent est publié.
+  HUD : **pause**, **vitesse ×2**, **loupe**, 📅 **agenda**, 📞 **téléphone**, 🏛️ **conseil syndical**.
+  Menu pause : Reprendre / Réglages / Quitter vers le titre. **Réglages** : effets sonores, vibrations,
+  taille de texte (S/M/L), réduction des mouvements (respecte `prefers-reduced-motion`), et ligne
+  « Télécharger l'APK » si un build plus récent est publié.
 - **Feedback** : sfx WebAudio synthétisés (`src/audio.ts`), vibrations, textes flottants (+/− sur les
   jauges avec flèche de tendance ▲/▼), toasts et flash d'erreur.
 
@@ -55,7 +62,8 @@ Données du jeu (modifiables sans toucher au code) : `public/data/` — `residen
 **lore** et leur **ton** normal/comique/absurde, affiché dans la fiche de quête), `quests.json` (**167 quêtes** :
 mini-quêtes liées au voisin de palier/du dessus via `involves`, et arcs suivis en 5 parties via
 `chain`/`part`/`next`), `cases.json` (**2 cas d'enquête** : briefing, 3 indices, 3 suspects, coupable,
-récompenses), `building.json` (immeuble **2×4 = 8 appartements**, RDC + 3 étages dont 2 atypiques :
+récompenses), `council.json` (**8 propositions du conseil syndical** : 4 améliorations 🔧 + 4 règles de
+copro 📜), `building.json` (immeuble **2×4 = 8 appartements**, RDC + 3 étages dont 2 atypiques :
 observatoire de Prof. Céleste et atelier de Léon l'inventeur).
 
 ## Lancer le jeu en local
@@ -129,17 +137,17 @@ Workflow : [`.github/workflows/web.yml`](.github/workflows/web.yml) — détail 
 index.html  vite.config.ts  tsconfig.json  package.json  capacitor.config.ts
 public/sprites/*.png    38 textures (3 panoramas jour/crépuscule/nuit, façade, logo, hall + paliers,
                         8 intérieurs d'appartements, 8 résidents, 8 portraits, 7 marqueurs)
-public/data/*.json      contenu du jeu (8 résidents avec lore, 167 quêtes, 2 cas, immeuble 2×4)
+public/data/*.json      contenu du jeu (8 résidents avec lore, 167 quêtes, 2 cas, 8 propositions conseil, immeuble 2×4)
 src/main.ts             bootstrap : chargement, scène 3D, boucle de rendu, écrans (titre, tutoriel),
                         wiring UI/systèmes + live update au démarrage
 src/audio.ts            sfx WebAudio synthétisés + haptique (navigator.vibrate)
 src/core/               GameConfig (constantes + réglages), GameRules (pur, testé), GameManager (état),
                         SaveSystem (localStorage + record), TimeSystem (cycle jour/nuit complet), types
-src/systems/            QuestSystem (spawn/résolution + humeurs), IncidentSystem (escalade),
-                        InvestigationController (enquête guidée : briefing, indices, suspects)
+src/systems/            QuestSystem (spawn/résolution + humeurs + arcs), IncidentSystem (escalade),
+                        InvestigationController (enquête guidée), CouncilSystem (conseil syndical, réunion J7+)
 src/world/              Building (maquette + paliers d'évolution), Apartment, Resident (humeurs 3D)
 src/ui/                 TitleScreen, Tutorial, UI (HUD + barre de journée, file de quêtes, fiche,
-                        loge agenda/téléphone, enquête, pause, réglages, game over + médaille/record) en DOM/CSS
+                        loge agenda/téléphone/conseil, enquête, pause, réglages, game over + médaille/record) en DOM/CSS
 src/updater.ts          live update self-hosted v6 (fetch version.json, downloadBundle, setNextBundle)
 src/utils/              CameraController (ortho + zoom), ArtLoader, InputRaycaster (clic 3D)
 tests/                  tests Vitest (GameRules)

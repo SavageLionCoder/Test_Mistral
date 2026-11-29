@@ -88,14 +88,14 @@ Boucle complète : **chargement** → **écran titre** → **tutoriel** (1re par
 package.json  vite.config.ts  tsconfig.json  index.html  capacitor.config.ts
 public/sprites/*.png          (38 textures : 3 panoramas, façade, logo, hall/paliers, 8 rooms,
                                8 résidents, 8 portraits, 7 marqueurs)
-public/data/*.json            (contenu : residents ×8, quests ×7, cases ×2, building 2×4)
+public/data/*.json            (contenu : residents ×8 avec lore, quests ×167, cases ×2, council ×8, building 2×4)
 src/main.ts                   (bootstrap : chargement, scène, boucle, écrans titre/tutoriel, live update)
 src/audio.ts                  (sfx WebAudio + haptique)
 src/updater.ts                (live update self-hosted v6)
 src/core/    GameConfig (+Settings), GameRules (pur, testé), GameManager, SaveSystem (+record), TimeSystem
-src/systems/ QuestSystem, IncidentSystem, InvestigationController
+src/systems/ QuestSystem, IncidentSystem, InvestigationController, CouncilSystem (conseil syndical J7+)
 src/world/   Building (paliers), Apartment, Resident (humeurs)
-src/ui/      TitleScreen, Tutorial, UI (HUD, file, fiche, enquête, pause, réglages, game over)
+src/ui/      TitleScreen, Tutorial, UI (HUD, file, fiche, loge agenda/téléphone/conseil, enquête, pause, réglages, game over)
 src/utils/   CameraController (ortho), ArtLoader (TextureLoader), RaycastInput
 tests/       Vitest sur la logique pure (GameRules)
 tools/gen_sprites.py          (sprites pixel art d'origine, sous-ensemble ; Python stdlib)
@@ -228,3 +228,14 @@ L'historique git conserve les commits précédents si besoin de revenir en arri�
   `QuestSystem.followups`, label « Partie X/5 » sur carte, bulle et fiche ; seules les parties 1 restent
   dans le pool aléatoire `GameRules.poolQuests`). Marqueurs réutilisant les 7 sprites existants via un
   champ `marker`. Nouveaux tests `tests/QuestData.test.ts` (14 tests au total).
+- **PR #11 — conseil syndical, 3ᵉ vue de la loge** : bouton HUD 🏛️ (badge « ! » quand une réunion est en
+  attente) + bottom sheet `lodge-sheet` dédiée, même pattern que 📅 agenda et 📞 téléphone. Réunion
+  **tous les 7 jours** (`CONFIG.councilInterval` = 7 → J7, J14, J21…) : à chaque nouveau jour de réunion,
+  `CouncilSystem.onNewDay()` ouvre automatiquement la loge en pause avec 3 propositions tirées au sort
+  dans `public/data/council.json` (améliorations 🔧 de l'immeuble ou règles de copro 📜). Vote :
+  `GameRules.councilAcceptChance(réputation, confiance moyenne des voisins)` ; effets persistés dans
+  `GameManager.council` (sauvegarde localStorage) : coût/réputation/confiance immédiats, revenu
+  quotidien (`GameRules.councilDailyIncome`), et règles « apaisantes » qui ralentissent l'escalade des
+  doléances (`GameRules.escalationFactor`, appliqué dans `IncidentSystem` via `gm.escalationFactor`).
+  Hors réunion, la vue loge liste les règles et améliorations adoptées + la prochaine réunion
+  (`GameRules.nextCouncilDay`). Logique pure testée : `tests/CouncilRules.test.ts`.

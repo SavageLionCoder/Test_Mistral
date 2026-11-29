@@ -6,7 +6,15 @@ import type { Settings } from '../core/GameConfig';
 import { loadSettings } from '../core/GameConfig';
 import { SaveSystem } from '../core/SaveSystem';
 import { getApkUpdate } from '../updater';
-import type { BuildingTier, CaseData, QuestChoice, QuestData } from '../core/types';
+import type {
+  BuildingTier,
+  CaseData,
+  CouncilProposalData,
+  CouncilProposalKind,
+  CouncilView,
+  QuestChoice,
+  QuestData
+} from '../core/types';
 import type { PendingQuest } from '../systems/QuestSystem';
 import type { DayPhase } from '../core/TimeSystem';
 
@@ -25,6 +33,8 @@ export interface UICallbacks {
   onSettingsChanged: (s: Settings) => void;
   onAgenda: () => void;
   onPhone: () => void;
+  onCouncil: () => void;
+  onCouncilPropose: (id: string) => void;
   onLodgeClose: () => void;
   onLodgeOpen: (p: PendingQuest) => void;
 }
@@ -51,6 +61,11 @@ export interface AgendaView {
   progress: number;
 }
 
+const COUNCIL_KIND_META: Record<CouncilProposalKind, { icon: string; label: string }> = {
+  improvement: { icon: '🔧', label: "Amélioration de l'immeuble" },
+  rule: { icon: '📜', label: 'Règle de copro' }
+};
+
 const PHASE_ORDER: DayPhase[] = ['dawn', 'day', 'dusk', 'night'];
 const PHASE_META: Record<DayPhase, { icon: string; label: string; duty: string }> = {
   dawn: { icon: '🌅', label: 'Aube', duty: 'Ouverture de la loge' },
@@ -69,7 +84,7 @@ export class UI {
   private cluesRead = 0;
   private cluesTotal = 3;
   private settingsFromPause = false;
-  private lodgeMode: 'agenda' | 'phone' | null = null;
+  private lodgeMode: 'agenda' | 'phone' | 'council' | null = null;
   private projVec = new THREE.Vector3();
   public onSheetOpened: (() => void) | null = null;
 
@@ -93,6 +108,7 @@ export class UI {
           <div class="hud-actions">
             <button class="hbtn" id="btn-agenda" aria-label="Agenda" title="Agenda">📅</button>
             <button class="hbtn" id="btn-phone" aria-label="Téléphone" title="Téléphone">📞<span id="phone-badge" class="cta-badge hidden">0</span></button>
+            <button class="hbtn" id="btn-council" aria-label="Conseil syndical" title="Conseil syndical">🏛<span id="council-badge" class="cta-badge hidden">!</span></button>
             <button class="hbtn" id="btn-pause" aria-label="Pause" title="Pause">⏸</button>
             <button class="hbtn" id="btn-speed" aria-label="Vitesse" title="Vitesse">×1</button>
           </div>
@@ -155,6 +171,23 @@ export class UI {
         <div id="ph-items"></div>
         <div id="ph-empty" class="lodge-empty hidden">🔇 Aucun appel pour l'instant.</div>
       </div>
+      <div id="council" class="lodge-sheet hidden">
+        <div class="sheet-handle"></div>
+        <button id="btn-council-close" class="sheet-close" aria-label="Fermer">✕</button>
+        <div class="lodge-head">
+          <h2>🏛 Conseil syndical</h2>
+          <span class="lodge-pill" id="cs-pill"></span>
+        </div>
+        <div class="cs-next" id="cs-next"></div>
+        <div class="lodge-section hidden" id="cs-proposals-title">Ordre du jour</div>
+        <div id="cs-proposals" class="hidden"></div>
+        <div id="cs-proposals-empty" class="lodge-empty hidden">✨ Toutes les propositions ont déjà été adoptées.</div>
+        <div id="cs-hint" class="lodge-empty">Hors réunion, retrouve ici les règles et améliorations votées par le conseil.</div>
+        <div class="lodge-section" id="cs-rules-title">Règles de copro en vigueur (0)</div>
+        <div id="cs-rules" class="cs-chips"></div>
+        <div class="lodge-section" id="cs-improvements-title">Améliorations réalisées (0)</div>
+        <div id="cs-improvements" class="cs-chips"></div>
+      </div>
       <div id="investigation" class="hidden">
         <div class="inv-card">
           <div class="inv-head">
@@ -209,9 +242,11 @@ export class UI {
       'gameover', 'over-logo', 'over-medal', 'over-text', 'over-best', 'btn-restart', 'btn-title',
       'pausemenu', 'btn-resume', 'btn-settings-pause', 'btn-quit',
       'settings', 'set-sfx', 'set-haptics', 'set-textsize', 'set-motion', 'set-update', 'btn-settings-close',
-      'btn-agenda', 'btn-phone', 'phone-badge', 'lodge-backdrop', 'agenda', 'btn-agenda-close',
+      'btn-agenda', 'btn-phone', 'btn-council', 'phone-badge', 'council-badge', 'lodge-backdrop', 'agenda', 'btn-agenda-close',
       'ag-day', 'ag-progress-fill', 'ag-routines', 'ag-items', 'ag-items-title', 'ag-empty',
       'phone', 'btn-phone-close', 'ph-count', 'ph-items', 'ph-empty',
+      'council', 'btn-council-close', 'cs-pill', 'cs-next', 'cs-hint', 'cs-proposals-title', 'cs-proposals',
+      'cs-proposals-empty', 'cs-rules-title', 'cs-rules', 'cs-improvements-title', 'cs-improvements',
       'toast'
     ]) {
       this.el[id] = root.querySelector('#' + id) as HTMLElement;
@@ -245,8 +280,10 @@ export class UI {
     (this.el['btn-speed'] as HTMLButtonElement).onclick = () => cb.onSpeed();
     (this.el['btn-agenda'] as HTMLButtonElement).onclick = () => cb.onAgenda();
     (this.el['btn-phone'] as HTMLButtonElement).onclick = () => cb.onPhone();
+    (this.el['btn-council'] as HTMLButtonElement).onclick = () => cb.onCouncil();
     (this.el['btn-agenda-close'] as HTMLButtonElement).onclick = () => cb.onLodgeClose();
     (this.el['btn-phone-close'] as HTMLButtonElement).onclick = () => cb.onLodgeClose();
+    (this.el['btn-council-close'] as HTMLButtonElement).onclick = () => cb.onLodgeClose();
     this.el['lodge-backdrop'].onclick = () => cb.onLodgeClose();
     (this.el['btn-magnifier'] as HTMLButtonElement).onclick = () => cb.onMagnifier();
     (this.el['btn-sheet-close'] as HTMLButtonElement).onclick = () => cb.onDismissSheet();
@@ -551,6 +588,7 @@ export class UI {
     this.lodgeMode = null;
     this.el['agenda'].classList.add('hidden');
     this.el['phone'].classList.add('hidden');
+    this.el['council'].classList.add('hidden');
     this.el['lodge-backdrop'].classList.add('hidden');
   }
 
@@ -577,6 +615,98 @@ export class UI {
     const badge = this.el['phone-badge'];
     badge.classList.toggle('hidden', n <= 0);
     badge.textContent = String(n);
+  }
+
+  showCouncil(vm: CouncilView): void {
+    this.lodgeMode = 'council';
+    this.renderCouncil(vm);
+    this.el['lodge-backdrop'].classList.remove('hidden');
+    this.el['council'].classList.remove('hidden');
+  }
+
+  refreshCouncil(vm: CouncilView): void {
+    if (this.lodgeMode !== 'council') return;
+    this.renderCouncil(vm);
+  }
+
+  refreshCouncilBadge(due: boolean): void {
+    this.el['council-badge'].classList.toggle('hidden', !due);
+  }
+
+  private renderCouncil(vm: CouncilView): void {
+    this.el['cs-pill'].textContent = vm.meetingActive ? 'Réunion J' + vm.day : 'Prochaine : J' + vm.nextMeetingDay;
+    this.el['cs-next'].textContent = vm.meetingActive
+      ? "Le conseil se réunit aujourd'hui : proposez une résolution, le vote dépend de votre réputation et de la confiance des voisins."
+      : 'Réunion tous les 7 jours (J7, J14, J21…). Prochaine réunion : jour ' + vm.nextMeetingDay + '.';
+    this.el['cs-hint'].classList.toggle('hidden', vm.meetingActive);
+    const pTitle = this.el['cs-proposals-title'];
+    const pList = this.el['cs-proposals'];
+    pTitle.classList.toggle('hidden', !vm.meetingActive);
+    pList.classList.toggle('hidden', !vm.meetingActive);
+    pList.innerHTML = '';
+    this.el['cs-proposals-empty'].classList.toggle('hidden', !(vm.meetingActive && vm.proposals.length === 0));
+    if (vm.meetingActive) {
+      pTitle.textContent = 'Ordre du jour — propositions (' + vm.proposals.length + ')';
+      for (const p of vm.proposals) pList.appendChild(this.buildCouncilRow(p, vm.money));
+    }
+    this.renderCouncilChips(this.el['cs-rules'], this.el['cs-rules-title'], vm.rules, 'Règles de copro en vigueur');
+    this.renderCouncilChips(
+      this.el['cs-improvements'],
+      this.el['cs-improvements-title'],
+      vm.improvements,
+      'Améliorations réalisées'
+    );
+  }
+
+  private buildCouncilRow(p: CouncilProposalData, money: number): HTMLElement {
+    const meta = COUNCIL_KIND_META[p.kind];
+    const row = document.createElement('button');
+    row.type = 'button';
+    row.className = 'cs-row ' + p.kind;
+    const kind = document.createElement('span');
+    kind.className = 'cs-kind';
+    kind.textContent = meta.icon;
+    kind.title = meta.label;
+    const info = document.createElement('div');
+    info.className = 'cs-info';
+    const title = document.createElement('div');
+    title.className = 'cs-title';
+    title.textContent = p.title;
+    const desc = document.createElement('div');
+    desc.className = 'cs-desc';
+    desc.textContent = p.description;
+    const effects = document.createElement('div');
+    effects.className = 'cs-effects';
+    if (p.cost > 0) effects.appendChild(deltaSpan(-p.cost, '💰', false));
+    if (p.reputation !== 0) effects.appendChild(deltaSpan(p.reputation, '⭐', false));
+    if (p.moneyPerDay > 0) effects.appendChild(deltaSpan(p.moneyPerDay, '💰/jour', false));
+    if (p.calm) effects.appendChild(tagSpan('😌 doléances moins vives'));
+    if (p.trustAll > 0) effects.appendChild(tagSpan('🤝 +' + p.trustAll + ' confiance des voisins'));
+    info.append(title, desc, effects);
+    const go = document.createElement('span');
+    go.className = 'cs-go';
+    go.textContent = 'Proposer';
+    row.append(kind, info, go);
+    row.disabled = p.cost > money;
+    if (row.disabled) row.title = 'Fonds insuffisants (' + p.cost + ' 💰 requis)';
+    row.onclick = () => this.cb.onCouncilPropose(p.id);
+    return row;
+  }
+
+  private renderCouncilChips(
+    list: HTMLElement,
+    titleEl: HTMLElement,
+    items: CouncilProposalData[],
+    label: string
+  ): void {
+    titleEl.textContent = label + ' (' + items.length + ')';
+    list.innerHTML = '';
+    for (const p of items) {
+      const chip = document.createElement('div');
+      chip.className = 'cs-chip ' + p.kind;
+      chip.textContent = COUNCIL_KIND_META[p.kind].icon + ' ' + p.title;
+      list.appendChild(chip);
+    }
   }
 
   private renderAgenda(vm: AgendaView, items: LodgeItem[]): void {
@@ -832,5 +962,12 @@ function deltaSpan(v: number, icon: string, invertColor: boolean): HTMLElement {
   const good = invertColor ? v < 0 : v > 0;
   s.className = 'delta ' + (good ? 'pos' : 'neg');
   s.textContent = (v > 0 ? '+' : '') + v + ' ' + icon;
+  return s;
+}
+
+function tagSpan(text: string): HTMLElement {
+  const s = document.createElement('span');
+  s.className = 'delta pos';
+  s.textContent = text;
   return s;
 }
