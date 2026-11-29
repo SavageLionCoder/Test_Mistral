@@ -4,8 +4,7 @@ export const CONFIG = {
   questInterval: 8,
   maxQueue: 5,
   startMoney: 50,
-  startReputation: 50,
-  startSuspicion: 0
+  startReputation: 50
 };
 
 export type TextSize = 'S' | 'M' | 'L';

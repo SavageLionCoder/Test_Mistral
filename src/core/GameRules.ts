@@ -36,15 +36,12 @@ export class GameRules {
   static applyDeltas(
     money: number,
     reputation: number,
-    suspicion: number,
     dm: number,
-    dr: number,
-    ds: number
-  ): { money: number; reputation: number; suspicion: number } {
+    dr: number
+  ): { money: number; reputation: number } {
     return {
       money: GameRules.clamp(money + dm),
-      reputation: GameRules.clamp(reputation + dr),
-      suspicion: GameRules.clamp(suspicion + ds)
+      reputation: GameRules.clamp(reputation + dr)
     };
   }
 }

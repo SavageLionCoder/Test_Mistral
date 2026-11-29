@@ -7,7 +7,7 @@ const STEPS = [
   },
   {
     title: 'Choisissez bien ⚖️',
-    text: 'Chaque choix affiche son impact avant de cliquer : 💰 argent, ⭐ réputation, 👁 suspicion. La réputation ou l’argent à 0 = game over.'
+    text: 'Chaque choix affiche son impact avant de cliquer : 💰 argent, ⭐ réputation. La réputation ou l’argent à 0 = game over.'
   },
   {
     title: 'Les mystères 🔍',

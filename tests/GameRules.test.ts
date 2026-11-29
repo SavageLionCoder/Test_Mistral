@@ -16,10 +16,9 @@ describe('GameRules', () => {
   });
 
   it('applyDeltas applique et clamp', () => {
-    const r = GameRules.applyDeltas(95, 5, 0, 10, -10, 0);
+    const r = GameRules.applyDeltas(95, 5, 10, -10);
     expect(r.money).toBe(100);
     expect(r.reputation).toBe(0);
-    expect(r.suspicion).toBe(0);
   });
 
   it('clampTrust limite l’affinité des voisins à [-2, 3]', () => {

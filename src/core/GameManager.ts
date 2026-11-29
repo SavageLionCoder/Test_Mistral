@@ -10,7 +10,6 @@ export class GameManager {
 
   money = CONFIG.startMoney;
   reputation = CONFIG.startReputation;
-  suspicion = CONFIG.startSuspicion;
   day = 1;
   questsResolved = 0;
   paused = false;
@@ -52,11 +51,10 @@ export class GameManager {
     return GameRules.buildingTier(this.reputation, this.day, this.questsResolved);
   }
 
-  applyDeltas(dm: number, dr: number, ds: number): void {
-    const r = GameRules.applyDeltas(this.money, this.reputation, this.suspicion, dm, dr, ds);
+  applyDeltas(dm: number, dr: number): void {
+    const r = GameRules.applyDeltas(this.money, this.reputation, dm, dr);
     this.money = r.money;
     this.reputation = r.reputation;
-    this.suspicion = r.suspicion;
     this.emit('gauges');
     this.emit('evolution');
     this.checkGameOver();
@@ -89,7 +87,6 @@ export class GameManager {
     SaveSystem.save({
       money: this.money,
       reputation: this.reputation,
-      suspicion: this.suspicion,
       day: this.day,
       questsResolved: this.questsResolved,
       trust: this.trust
@@ -101,7 +98,6 @@ export class GameManager {
     if (!d) return;
     this.money = d.money;
     this.reputation = d.reputation;
-    this.suspicion = d.suspicion;
     this.day = d.day;
     this.questsResolved = d.questsResolved;
     this.trust = d.trust ? { ...d.trust } : {};

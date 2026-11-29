@@ -3,7 +3,7 @@
 **Le Concierge** est un jeu de gestion/simulation 3D jouable dans le navigateur (et en APK Android) :
 vous êtes le concierge de l'immeuble « Les Lilas », un petit bâtiment résidentiel affiché en maquette 3D
 en coupe (cutaway). Vous gérez les doléances des 6 voisins en temps réel, entre deux jauges qui décident
-de votre survie : **argent** et **réputation** (plus une troisième, **suspicion**).
+de votre survie : **argent** et **réputation**.
 
 Stack : **Three.js (WebGL) + Vite + TypeScript** ; APK Android via **Capacitor**. Zéro licence, zéro secret CI.
 
@@ -14,14 +14,14 @@ Stack : **Three.js (WebGL) + Vite + TypeScript** ; APK Android via **Capacitor**
   marqueur au-dessus d'un appartement et une carte en bas de l'écran.
 - Cliquez sur un **appartement** (ou sur sa carte) pour ouvrir la quête : un texte de voisin et
   **3 choix**, chacun avec un impact sur les jauges (ex. « Payer un plombier » = −10 argent, +5 réputation).
-- Si vous ignorez une quête trop longtemps, elle **s'échelonne** : −5 réputation, +2 suspicion.
+- Si vous ignorez une quête trop longtemps, elle **s'échelonne** : −5 réputation.
 - Certaines quêtes sont des **mystères** (ex. le colis volé) : choisissez « Enquêter » (ou la loupe 🔍)
   pour passer en **mode enquête** — la caméra zoome sur la pièce, vous cliquez sur **3 indices**, puis vous
-  désignez **1 coupable parmi 3 suspects**. Bonne accusation = récompense ; mauvaise = −5 réputation, +5 suspicion.
+  désignez **1 coupable parmi 3 suspects**. Bonne accusation = récompense ; mauvaise = −5 réputation.
 - **Game over** si l'argent ou la réputation tombe à 0. Écran de score avec le nombre de jours tenus
   et de quêtes résolues, et bouton pour recommencer.
 - **Sauvegarde automatique** dans le `localStorage` du navigateur après chaque action : recharger la page
-  reprend la partie (argent, réputation, suspicion, jour, quêtes résolues).
+  reprend la partie (argent, réputation, jour, quêtes résolues).
 - Boutons HUD : **pause**, **vitesse ×2**, **loupe** (ouvre le premier mystère en attente), **recommencer**.
 
 Données du jeu (modifiables sans toucher au code) : `public/data/` — `residents.json` (6 voisins),

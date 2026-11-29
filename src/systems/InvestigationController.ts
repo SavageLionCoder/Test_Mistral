@@ -30,8 +30,7 @@ export class InvestigationController {
     const ok = !!c && suspectIndex === c.correct;
     const dm = ok && c ? c.money : -5;
     const dr = ok && c ? c.reputation : -5;
-    const ds = ok && c ? c.suspicion : 5;
-    gm.applyDeltas(dm, dr, ds);
+    gm.applyDeltas(dm, dr);
     gm.questsResolved++;
     const resId = this.current.apartment?.resident?.id;
     if (resId) gm.adjustTrust(resId, ok ? 2 : -1);
@@ -47,7 +46,7 @@ export class InvestigationController {
       sfx.error();
       haptic([60, 40, 60]);
       ui.flash('rgba(230, 60, 60, 0.35)');
-      ui.floatText('-5 ⭐  +5 👁', 'neg');
+      ui.floatText('-5 ⭐', 'neg');
       ui.toast(c ? c.fail : 'Erreur de cas.');
       this.current.apartment?.residentObj?.setMood('angry');
     }
