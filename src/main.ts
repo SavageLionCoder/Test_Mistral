@@ -352,6 +352,7 @@ async function init(): Promise<void> {
       lastPhase = w.phase;
       ui.setDay(gm.day, w.phase);
     }
+    ui.setDayProgress(time.progress, w.phase);
 
     // Twinkling stars fade cleanly in at dusk/night and vanish during bright day
     const starVis = Math.min(1, w.night + w.dusk * 0.35);
