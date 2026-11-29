@@ -163,17 +163,18 @@ async function init(): Promise<void> {
   scene.add(starGroup);
 
   const gm = new GameManager();
-  const [residents, questList, caseList, buildingData, councilList, contractList, skillList, poolList] =
+  const [residents, caseList, buildingData, councilList, contractList, skillList, poolList, questIndex] =
     await Promise.all([
       ArtLoader.data<ResidentData[]>('residents.json'),
-      ArtLoader.data<QuestData[]>('quests.json'),
       ArtLoader.data<CaseData[]>('cases.json'),
       ArtLoader.data<BuildingData>('building.json'),
       ArtLoader.data<CouncilProposalData[]>('council.json'),
       ArtLoader.data<ContractData[]>('contracts.json'),
       ArtLoader.data<SkillTrackData[]>('skills.json'),
-      ArtLoader.data<ResidentData[]>('residents_pool.json')
+      ArtLoader.data<ResidentData[]>('residents_pool.json'),
+      ArtLoader.data<string[]>('quests/index.json')
     ]);
+  const questList = (await Promise.all(questIndex.map((f) => ArtLoader.data<QuestData[]>('quests/' + f)))).flat();
   gm.residents = residents;
   gm.quests = questList;
   gm.poolQuests = GameRules.poolQuests(questList);

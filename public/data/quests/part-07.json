@@ -1,0 +1,627 @@
+[
+  {
+    "id": "couple1a_v3",
+    "title": "Minou entré chez nous",
+    "description": "Le couple du 2B : « Minou, le chat de Mamie du palier, est entré chez nous par la fenêtre entrouverte. »",
+    "residentId": "couple1a",
+    "mystery": false,
+    "caseId": "",
+    "marker": "chat",
+    "involves": "mamie",
+    "choices": [
+      {
+        "label": "Le rendre à Mamie avec des friandises",
+        "money": 0,
+        "reputation": 4,
+        "result": "Mamie et Minou sont réunis. (+4 réputation)"
+      },
+      {
+        "label": "Garder Minou une soirée",
+        "money": 0,
+        "reputation": 2,
+        "result": "Minou a renversé un verre. (+2 réputation)"
+      },
+      {
+        "label": "Le laisser dehors",
+        "money": 0,
+        "reputation": -3,
+        "result": "Mamie cherche Minou toute la soirée. (-3 réputation)"
+      }
+    ],
+    "urgence": 1,
+    "ap": 1,
+    "xpTrack": "mediation"
+  },
+  {
+    "id": "couple1a_v4",
+    "title": "Vapeur de la machine de Léo",
+    "description": "Le couple du 2B : « La machine de Léo, au-dessus, souffle de la vapeur dans l'escalier. On dirait un sauna. »",
+    "residentId": "couple1a",
+    "mystery": false,
+    "caseId": "",
+    "marker": "automate",
+    "involves": "leon",
+    "choices": [
+      {
+        "label": "Lui demander de décaler la machine",
+        "money": 0,
+        "reputation": 3,
+        "result": "Vapeur à heures fixes, prévisible. (+3 réputation)"
+      },
+      {
+        "label": "Aérer l'escalier en grand",
+        "money": 0,
+        "reputation": 2,
+        "result": "Ça aide un peu. (+2 réputation)"
+      },
+      {
+        "label": "Subir la vapeur",
+        "money": 0,
+        "reputation": -3,
+        "result": "Le palier sent le repassage. (-3 réputation)"
+      }
+    ],
+    "urgence": 1,
+    "ap": 1,
+    "xpTrack": "bricolage"
+  },
+  {
+    "id": "couple1a_v5",
+    "title": "La recette de la soupe",
+    "description": "Le couple du 2B : « Mamie du palier nous a donné sa soupe... on veut la recette pour la refaire. »",
+    "residentId": "couple1a",
+    "mystery": false,
+    "caseId": "",
+    "marker": "dispute",
+    "involves": "mamie",
+    "choices": [
+      {
+        "label": "Organiser un atelier soupe avec Mamie",
+        "money": -3,
+        "reputation": 6,
+        "result": "Atelier soupe du dimanche, tout le monde adore. (-3 argent, +6 réputation)"
+      },
+      {
+        "label": "Lui voler la recette discrètement",
+        "money": 0,
+        "reputation": -2,
+        "result": "Mamie le sait, elle rit. (-2 réputation)"
+      },
+      {
+        "label": "Acheter une soupe industrielle",
+        "money": 0,
+        "reputation": -1,
+        "result": "Rien ne vaut celle de Mamie. (-1 réputation)"
+      }
+    ],
+    "urgence": 1,
+    "ap": 1,
+    "xpTrack": "bricolage"
+  },
+  {
+    "id": "couple1a_v6",
+    "title": "Machine à bulles dans le couloir",
+    "description": "Le couple du 2B : « Léo du dessus teste une machine à bulles dans le couloir du 3e. Il y a de la mousse partout. »",
+    "residentId": "couple1a",
+    "mystery": false,
+    "caseId": "",
+    "marker": "automate",
+    "involves": "leon",
+    "choices": [
+      {
+        "label": "Lui demander d'arrêter dans le couloir",
+        "money": 0,
+        "reputation": 4,
+        "result": "Bulles confinées à son appartement. (+4 réputation)"
+      },
+      {
+        "label": "S'amuser avec les bulles une fois",
+        "money": 0,
+        "reputation": 2,
+        "result": "C'était fun, une fois. (+2 réputation)"
+      },
+      {
+        "label": "Glisser et tomber dans la mousse",
+        "money": 0,
+        "reputation": -3,
+        "result": "Vous êtes trempé, Léo s'excuse. (-3 réputation)"
+      }
+    ],
+    "urgence": 1,
+    "ap": 1,
+    "xpTrack": "bricolage"
+  },
+  {
+    "id": "couple1a_v7",
+    "title": "Chaussettes tricotées",
+    "description": "Le couple du 2B : « Mamie du palier nous a tricoté des chaussettes. Nous ne savons pas comment refuser... »",
+    "residentId": "couple1a",
+    "mystery": false,
+    "caseId": "",
+    "marker": "chat",
+    "involves": "mamie",
+    "choices": [
+      {
+        "label": "Les porter avec fierté",
+        "money": 0,
+        "reputation": 5,
+        "result": "Mamie est aux anges, tout le monde les admire. (+5 réputation)"
+      },
+      {
+        "label": "Les remercier chaleureusement",
+        "money": 0,
+        "reputation": 4,
+        "result": "Mamie offre la prochaine paire. (+4 réputation)"
+      },
+      {
+        "label": "Les cacher au fond du tiroir",
+        "money": 0,
+        "reputation": -2,
+        "result": "Mamie le sait. (-2 réputation)"
+      }
+    ],
+    "urgence": 1,
+    "ap": 1,
+    "xpTrack": "bricolage"
+  },
+  {
+    "id": "couple1a_v8",
+    "title": "Tableau qui tremble",
+    "description": "Le couple du 2B : « Léo du dessus visse quelque chose dans le mur mitoyen : notre grand tableau tremble. »",
+    "residentId": "couple1a",
+    "mystery": false,
+    "caseId": "",
+    "marker": "automate",
+    "involves": "leon",
+    "choices": [
+      {
+        "label": "Lui demander de percer ailleurs",
+        "money": 0,
+        "reputation": 3,
+        "result": "Tableau stabilisé. (+3 réputation)"
+      },
+      {
+        "label": "Déplacer le tableau",
+        "money": 0,
+        "reputation": 2,
+        "result": "Solution temporaire. (+2 réputation)"
+      },
+      {
+        "label": "Visser aussi de votre côté",
+        "money": 0,
+        "reputation": -3,
+        "result": "Le mur entier vibre. (-3 réputation)"
+      }
+    ],
+    "urgence": 1,
+    "ap": 1,
+    "xpTrack": "bricolage"
+  },
+  {
+    "id": "couple1a_v9",
+    "title": "Surveiller Minou",
+    "description": "Le couple du 2B : « Mamie du palier nous demande de surveiller Minou quand elle sort faire ses courses. »",
+    "residentId": "couple1a",
+    "mystery": false,
+    "caseId": "",
+    "marker": "chat",
+    "involves": "mamie",
+    "choices": [
+      {
+        "label": "Accepter volontiers",
+        "money": 0,
+        "reputation": 5,
+        "result": "Minou ronronne sur le canapé du 2B. (+5 réputation)"
+      },
+      {
+        "label": "Refuser poliment",
+        "money": 0,
+        "reputation": -2,
+        "result": "Mamie trouve une autre solution. (-2 réputation)"
+      },
+      {
+        "label": "Faire payer la garde de chat",
+        "money": 5,
+        "reputation": -2,
+        "result": "Mamie paie en râlant. (+5 argent, -2 réputation)"
+      }
+    ],
+    "urgence": 1,
+    "ap": 1,
+    "xpTrack": "bricolage"
+  },
+  {
+    "id": "couple1a_v10",
+    "title": "Tambour à 6h du matin",
+    "description": "Le couple du 2B : « À 6h précises, un bruit de tambour vient du dessus. C'est Léo qui teste un prototype. »",
+    "residentId": "couple1a",
+    "mystery": false,
+    "caseId": "",
+    "marker": "automate",
+    "involves": "leon",
+    "choices": [
+      {
+        "label": "Monter voir ce que c'est",
+        "money": 0,
+        "reputation": 3,
+        "result": "C'est son « réveil musical » expérimental. (+3 réputation)"
+      },
+      {
+        "label": "Se rendormir avec des boules Quiès",
+        "money": -2,
+        "reputation": 1,
+        "result": "Efficace. (-2 argent, +1 réputation)"
+      },
+      {
+        "label": "Frapper au plafond en retour",
+        "money": 0,
+        "reputation": -3,
+        "result": "Léo frappe plus fort le lendemain. (-3 réputation)"
+      }
+    ],
+    "urgence": 2,
+    "ap": 2,
+    "when": "day",
+    "xpTrack": "mediation"
+  },
+  {
+    "id": "couple1a_arc1_p1",
+    "title": "Perceuse le samedi matin",
+    "description": "Le couple du 2B lance les travaux : première perceuse à 8h précises, samedi.",
+    "residentId": "couple1a",
+    "mystery": false,
+    "caseId": "",
+    "marker": "dispute",
+    "chain": "couple1a_arc1",
+    "part": 1,
+    "parts": 5,
+    "choices": [
+      {
+        "label": "Leur rappeler les horaires de travaux",
+        "money": 0,
+        "reputation": 3,
+        "result": "Perceuse repoussée à 10h. (+3 réputation)"
+      },
+      {
+        "label": "Participer aux travaux",
+        "money": -2,
+        "reputation": 4,
+        "result": "Mur monté ensemble, fierté partagée. (-2 argent, +4 réputation)"
+      },
+      {
+        "label": "Se plaindre au syndic",
+        "money": 0,
+        "reputation": -3,
+        "result": "Dossier ouvert, ambiance tendue. (-3 réputation)"
+      }
+    ],
+    "next": "couple1a_arc1_p2",
+    "urgence": 1,
+    "ap": 1,
+    "when": "day",
+    "xpTrack": "bricolage"
+  },
+  {
+    "id": "couple1a_arc1_p2",
+    "title": "Mamie frappe au plafond",
+    "description": "Mamie du palier frappe au sol avec sa canne. Le signal est clair.",
+    "residentId": "couple1a",
+    "mystery": false,
+    "caseId": "",
+    "marker": "dispute",
+    "chain": "couple1a_arc1",
+    "part": 2,
+    "parts": 5,
+    "choices": [
+      {
+        "label": "Arrêter immédiatement et discuter",
+        "money": 0,
+        "reputation": 4,
+        "result": "Nouvel horaire négocié : 10h-12h et 14h-17h. (+4 réputation)"
+      },
+      {
+        "label": "Continuer à fond",
+        "money": 0,
+        "reputation": -4,
+        "result": "Mamie appelle le syndic. (-4 réputation)"
+      },
+      {
+        "label": "Proposer un café à Mamie pour négocier",
+        "money": -2,
+        "reputation": 5,
+        "result": "Café + horaires validés. (-2 argent, +5 réputation)"
+      }
+    ],
+    "next": "couple1a_arc1_p3",
+    "urgence": 1,
+    "ap": 1,
+    "xpTrack": "bricolage"
+  },
+  {
+    "id": "couple1a_arc1_p3",
+    "title": "Léo du dessus se plaint aussi",
+    "description": "Léo, au-dessus, envoie un mot : « Votre perceuse fait vibrer mon laboratoire. »",
+    "residentId": "couple1a",
+    "mystery": false,
+    "caseId": "",
+    "marker": "automate",
+    "chain": "couple1a_arc1",
+    "part": 3,
+    "parts": 5,
+    "choices": [
+      {
+        "label": "Inclure Léo dans la négociation",
+        "money": -1,
+        "reputation": 5,
+        "result": "Tous les voisins signent l'accord d'horaires. (-1 argent, +5 réputation)"
+      },
+      {
+        "label": "Ignorer Léo",
+        "money": 0,
+        "reputation": -3,
+        "result": "Léo visse un absorbeur de vibrations dans le mur. (-3 réputation)"
+      },
+      {
+        "label": "Arrêter les travaux le week-end",
+        "money": 0,
+        "reputation": 3,
+        "result": "Travaux en semaine uniquement. (+3 réputation)"
+      }
+    ],
+    "next": "couple1a_arc1_p4",
+    "urgence": 1,
+    "ap": 1,
+    "xpTrack": "bricolage"
+  },
+  {
+    "id": "couple1a_arc1_p4",
+    "title": "L'affiche des horaires",
+    "description": "Un papier « HORAIRES DE TRAVAUX DU 2B » est affiché dans le hall, signé par tous.",
+    "residentId": "couple1a",
+    "mystery": false,
+    "caseId": "",
+    "marker": "dispute",
+    "chain": "couple1a_arc1",
+    "part": 4,
+    "parts": 5,
+    "choices": [
+      {
+        "label": "Le respecter à la lettre",
+        "money": 0,
+        "reputation": 4,
+        "result": "Aucun conflit pendant un mois. (+4 réputation)"
+      },
+      {
+        "label": "L'enlever discrètement",
+        "money": 0,
+        "reputation": -2,
+        "result": "Les voisins râlent de nouveau. (-2 réputation)"
+      },
+      {
+        "label": "Ajouter « + apéro le vendredi »",
+        "money": -3,
+        "reputation": 5,
+        "result": "Apéro travaux chaque vendredi, nouvelle tradition. (-3 argent, +5 réputation)"
+      }
+    ],
+    "next": "couple1a_arc1_p5",
+    "urgence": 1,
+    "ap": 1,
+    "xpTrack": "mediation"
+  },
+  {
+    "id": "couple1a_arc1_p5",
+    "title": "Crémaillère du 2B rénové",
+    "description": "Les travaux sont finis ! Le couple du 2B organise une crémaillère et invite tout l'immeuble.",
+    "residentId": "couple1a",
+    "mystery": false,
+    "caseId": "",
+    "marker": "dispute",
+    "chain": "couple1a_arc1",
+    "part": 5,
+    "parts": 5,
+    "choices": [
+      {
+        "label": "Venir avec un cadeau et un discours",
+        "money": -5,
+        "reputation": 6,
+        "result": "Crémaillère mémorable, tout le monde applaudit. (-5 argent, +6 réputation)"
+      },
+      {
+        "label": "Venir juste pour l'apéro",
+        "money": 0,
+        "reputation": 4,
+        "result": "Belle soirée, nouveaux murs impeccables. (+4 réputation)"
+      },
+      {
+        "label": "Ne pas venir",
+        "money": 0,
+        "reputation": -2,
+        "result": "Le couple est un peu déçu. (-2 réputation)"
+      }
+    ],
+    "urgence": 1,
+    "ap": 1,
+    "xpTrack": "bricolage"
+  },
+  {
+    "id": "couple1a_arc2_p1",
+    "title": "Un grand tableau",
+    "description": "Sarah accroche un grand tableau au-dessus du canapé du 2B. « C'est notre fierté. »",
+    "residentId": "couple1a",
+    "mystery": false,
+    "caseId": "",
+    "marker": "dispute",
+    "chain": "couple1a_arc2",
+    "part": 1,
+    "parts": 5,
+    "choices": [
+      {
+        "label": "L'admirer",
+        "money": 0,
+        "reputation": 3,
+        "result": "Sarah est ravie. (+3 réputation)"
+      },
+      {
+        "label": "Vérifier la fixation",
+        "money": 0,
+        "reputation": 4,
+        "result": "Deux chevilles, ça tient. (+4 réputation)"
+      },
+      {
+        "label": "Dire que c'est moche",
+        "money": 0,
+        "reputation": -3,
+        "result": "Sarah est vexée. (-3 réputation)"
+      }
+    ],
+    "next": "couple1a_arc2_p2",
+    "urgence": 1,
+    "ap": 1,
+    "xpTrack": "bricolage"
+  },
+  {
+    "id": "couple1a_arc2_p2",
+    "title": "Le tableau penche",
+    "description": "Le tableau penche de plus en plus. Une cheville a lâché.",
+    "residentId": "couple1a",
+    "mystery": false,
+    "caseId": "",
+    "marker": "dispute",
+    "chain": "couple1a_arc2",
+    "part": 2,
+    "parts": 5,
+    "choices": [
+      {
+        "label": "Le redresser tout de suite",
+        "money": 0,
+        "reputation": 4,
+        "result": "Tableau droit, danger écarté. (+4 réputation)"
+      },
+      {
+        "label": "Mettre une cale en attendant",
+        "money": -1,
+        "reputation": 3,
+        "result": "Cale en bois, temporaire. (-1 argent, +3 réputation)"
+      },
+      {
+        "label": "Attendre le week-end",
+        "money": 0,
+        "reputation": -3,
+        "result": "Le tableau penche encore plus. (-3 réputation)"
+      }
+    ],
+    "next": "couple1a_arc2_p3",
+    "urgence": 1,
+    "ap": 1,
+    "xpTrack": "bricolage"
+  },
+  {
+    "id": "couple1a_arc2_p3",
+    "title": "Chute dans la nuit",
+    "description": "À 3h du matin, le tableau tombe avec un fracas. Tout l'immeuble se réveille.",
+    "residentId": "couple1a",
+    "mystery": false,
+    "caseId": "",
+    "marker": "dispute",
+    "chain": "couple1a_arc2",
+    "part": 3,
+    "parts": 5,
+    "choices": [
+      {
+        "label": "Vérifier que tout le monde va bien",
+        "money": 0,
+        "reputation": 5,
+        "result": "Personne n'est blessé, tout le monde est soulagé. (+5 réputation)"
+      },
+      {
+        "label": "Rire de la situation",
+        "money": 0,
+        "reputation": 2,
+        "result": "Fracas mémorable mais sans gravité. (+2 réputation)"
+      },
+      {
+        "label": "Laisser le tableau par terre",
+        "money": 0,
+        "reputation": -3,
+        "result": "Le salon est en désordre. (-3 réputation)"
+      }
+    ],
+    "next": "couple1a_arc2_p4",
+    "urgence": 1,
+    "ap": 1,
+    "when": "night",
+    "xpTrack": "bricolage"
+  },
+  {
+    "id": "couple1a_arc2_p4",
+    "title": "Mamie offre le thé",
+    "description": "Mamie du palier monte avec sa théière : « Après un choc, il faut du thé. »",
+    "residentId": "couple1a",
+    "mystery": false,
+    "caseId": "",
+    "marker": "chat",
+    "chain": "couple1a_arc2",
+    "part": 4,
+    "parts": 5,
+    "choices": [
+      {
+        "label": "Accepter le thé de Mamie",
+        "money": 0,
+        "reputation": 5,
+        "result": "Thé réparateur, Mamie est une sainte. (+5 réputation)"
+      },
+      {
+        "label": "Refuser poliment",
+        "money": 0,
+        "reputation": -2,
+        "result": "Mamie insiste quand même. (-2 réputation)"
+      },
+      {
+        "label": "Rester seuls pour ranger",
+        "money": 0,
+        "reputation": -1,
+        "result": "Le thé attend. (-1 réputation)"
+      }
+    ],
+    "next": "couple1a_arc2_p5",
+    "urgence": 1,
+    "ap": 1,
+    "xpTrack": "bricolage"
+  },
+  {
+    "id": "couple1a_arc2_p5",
+    "title": "Bien accroché cette fois",
+    "description": "Le tableau est réaccroché avec des chevilles à expansion. Il ne bougera plus.",
+    "residentId": "couple1a",
+    "mystery": false,
+    "caseId": "",
+    "marker": "dispute",
+    "chain": "couple1a_arc2",
+    "part": 5,
+    "parts": 5,
+    "choices": [
+      {
+        "label": "Fêter ça avec Mamie",
+        "money": -2,
+        "reputation": 5,
+        "result": "Petit goûter, tableau solide pour la vie. (-2 argent, +5 réputation)"
+      },
+      {
+        "label": "Vérifier une dernière fois",
+        "money": 0,
+        "reputation": 3,
+        "result": "Triple fixation, zéro risque. (+3 réputation)"
+      },
+      {
+        "label": "Rien, c'est bon",
+        "money": 0,
+        "reputation": 2,
+        "result": "Le 2B dort enfin tranquille. (+2 réputation)"
+      }
+    ],
+    "urgence": 1,
+    "ap": 1,
+    "xpTrack": "bricolage"
+  }
+]

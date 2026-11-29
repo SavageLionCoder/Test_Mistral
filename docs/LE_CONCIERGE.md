@@ -229,7 +229,7 @@ L'historique git conserve les commits précédents si besoin de revenir en arri�
 
 - **PR #10 — lore des 8 résidents + 160 mini-quêtes** : chaque résident a un **lore** et un **ton**
   (normal / comique / absurde) dans `residents.json`, affiché dans la fiche de quête. **167 quêtes au
-  total** dans `quests.json` : 10 par voisin de **palier/dessus** (`involves`) et **2 arcs de 5 parties
+  total** dans `public/data/quests/` : 10 par voisin de **palier/dessus** (`involves`) et **2 arcs de 5 parties
   suivies** par résident (`chain`/`part`/`parts`/`next` — la suite se déclenche automatiquement via
   `QuestSystem.followups`, label « Partie X/5 » sur carte, bulle et fiche ; seules les parties 1 restent
   dans le pool aléatoire `GameRules.poolQuests`). Marqueurs réutilisant les 7 sprites existants via un
@@ -272,6 +272,6 @@ L'historique git conserve les commits précédents si besoin de revenir en arri�
 - **PR #16 — rythme des quêtes jour/nuit** : `questInterval` 8 s → **18 s** (≈8 quêtes/jour, dans le budget
   de 12 PA/jour), **moins la nuit** (`nightQuestIntervalMultiplier: 2` → 36 s la nuit, via
   `GameRules.questIntervalForPhase`), champ `when: "day" | "night"` sur les quêtes (28 de nuit, 25 de jour
-  taguées dans `quests.json`, filtrées par phase via `GameRules.questAllowedInPhase`), quêtes spéciales de
+  taguées dans `public/data/quests/`, filtrées par phase via `GameRules.questAllowedInPhase`), quêtes spéciales de
   vacances différées à la bonne phase (`phaseQueue`). Simulation : ~0,1 échelonnement/jour au lieu de ~10.
   +4 tests (`tests/QuestPhases.test.ts`) — **17 fichiers / 174 tests** au total.

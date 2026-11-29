@@ -1,0 +1,145 @@
+[
+  {
+    "id": "leon_arc2_p2",
+    "title": "Bulles partout",
+    "description": "La machine à bulles produit des tonnes de mousse. Le hall ressemble à une baignoire géante.",
+    "residentId": "leon",
+    "mystery": false,
+    "caseId": "",
+    "marker": "automate",
+    "chain": "leon_arc2",
+    "part": 2,
+    "parts": 5,
+    "choices": [
+      {
+        "label": "Aider à balayer la mousse",
+        "money": -1,
+        "reputation": 4,
+        "result": "Hall nettoyé en équipe. (-1 argent, +4 réputation)"
+      },
+      {
+        "label": "Glisser joyeusement dans la mousse",
+        "money": 0,
+        "reputation": 2,
+        "result": "Vous êtes trempé, les voisins rient. (+2 réputation)"
+      },
+      {
+        "label": "Laisser la mousse sécher",
+        "money": 0,
+        "reputation": -4,
+        "result": "Le sol colle pendant des jours. (-4 réputation)"
+      }
+    ],
+    "next": "leon_arc2_p3",
+    "urgence": 1,
+    "ap": 1,
+    "xpTrack": "bricolage"
+  },
+  {
+    "id": "leon_arc2_p3",
+    "title": "Patinoire de mousse",
+    "description": "Mamie, qui passait par là, a failli glisser dans la mousse. Le hall est une patinoire.",
+    "residentId": "leon",
+    "mystery": false,
+    "caseId": "",
+    "marker": "automate",
+    "chain": "leon_arc2",
+    "part": 3,
+    "parts": 5,
+    "choices": [
+      {
+        "label": "Nettoyer en urgence avec tout le monde",
+        "money": -2,
+        "reputation": 6,
+        "result": "Mission nettoyage générale, Mamie est sauvée. (-2 argent, +6 réputation)"
+      },
+      {
+        "label": "Mettre un panneau « ATTENTION MOUSSE »",
+        "money": -1,
+        "reputation": 3,
+        "result": "Panneau visible, plus de chute. (-1 argent, +3 réputation)"
+      },
+      {
+        "label": "Laisser Mamie se débrouiller",
+        "money": 0,
+        "reputation": -5,
+        "result": "Mamie est furieuse. (-5 réputation)"
+      }
+    ],
+    "next": "leon_arc2_p4",
+    "urgence": 1,
+    "ap": 1,
+    "xpTrack": "bricolage"
+  },
+  {
+    "id": "leon_arc2_p4",
+    "title": "Tout le monde nettoie",
+    "description": "Les voisins descendent avec serpillières, balais et bonne humeur. Léo offre des gâteaux.",
+    "residentId": "leon",
+    "mystery": false,
+    "caseId": "",
+    "marker": "automate",
+    "chain": "leon_arc2",
+    "part": 4,
+    "parts": 5,
+    "choices": [
+      {
+        "label": "Participer au nettoyage collectif",
+        "money": -1,
+        "reputation": 5,
+        "result": "Hall nickel, gâteaux partagés. (-1 argent, +5 réputation)"
+      },
+      {
+        "label": "Regarder depuis son appartement",
+        "money": 0,
+        "reputation": -2,
+        "result": "Les voisins trouvent ça lâche. (-2 réputation)"
+      },
+      {
+        "label": "Proposer de passer l'aspirateur-eau",
+        "money": -4,
+        "reputation": 4,
+        "result": "Sol séché en 10 minutes. (-4 argent, +4 réputation)"
+      }
+    ],
+    "next": "leon_arc2_p5",
+    "urgence": 2,
+    "ap": 2,
+    "xpTrack": "mediation"
+  },
+  {
+    "id": "leon_arc2_p5",
+    "title": "Interdit dans le hall",
+    "description": "Règle votée : plus de machine à bulles dans le hall. Les démos se font sur le toit uniquement.",
+    "residentId": "leon",
+    "mystery": false,
+    "caseId": "",
+    "marker": "automate",
+    "chain": "leon_arc2",
+    "part": 5,
+    "parts": 5,
+    "choices": [
+      {
+        "label": "Organiser la première démo sur le toit",
+        "money": -3,
+        "reputation": 6,
+        "result": "Démo au coucher du soleil, spectacle magique. (-3 argent, +6 réputation)"
+      },
+      {
+        "label": "Rédiger l'article « bulles » du règlement",
+        "money": 0,
+        "reputation": 4,
+        "result": "Règlement à jour, paix retrouvée. (+4 réputation)"
+      },
+      {
+        "label": "Rien, la règle est votée",
+        "money": 0,
+        "reputation": 3,
+        "result": "Le hall redevient propre. (+3 réputation)"
+      }
+    ],
+    "urgence": 1,
+    "ap": 1,
+    "xpTrack": "bricolage"
+  }
+]

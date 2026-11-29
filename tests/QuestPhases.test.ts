@@ -2,7 +2,7 @@ import { describe, it, expect } from 'vitest';
 import { GameRules } from '../src/core/GameRules';
 import { CONFIG } from '../src/core/GameConfig';
 import { specialQuest } from '../src/core/specialQuests';
-import questsJson from '../public/data/quests.json';
+import { questsJson } from './helpers/quests';
 import type { DayPhase } from '../src/core/TimeSystem';
 import type { QuestData } from '../src/core/types';
 
@@ -28,7 +28,7 @@ describe('rythme des quêtes selon la phase du jour', () => {
     }
   });
 
-  it('quests.json : tags when valides, présents des deux côtés, et dans le pool de spawn', () => {
+  it('quests/ : tags when valides, présents des deux côtés, et dans le pool de spawn', () => {
     for (const q of quests) {
       expect([undefined, 'day', 'night']).toContain(q.when);
     }

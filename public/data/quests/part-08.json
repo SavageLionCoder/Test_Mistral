@@ -1,0 +1,627 @@
+[
+  {
+    "id": "celeste_v1",
+    "title": "Perceuse à 8h le dimanche",
+    "description": "Prof. Céleste : « Léo, mon voisin de palier, perce le mur mitoyen à 8h le dimanche. Mes nuits d'observation sont finies. »",
+    "residentId": "celeste",
+    "mystery": false,
+    "caseId": "",
+    "marker": "automate",
+    "involves": "leon",
+    "choices": [
+      {
+        "label": "Lui demander de percer en semaine",
+        "money": 0,
+        "reputation": 4,
+        "result": "Accord trouvé, elle dort le dimanche. (+4 réputation)"
+      },
+      {
+        "label": "Lui offrir des boules Quiès de compétition",
+        "money": -3,
+        "reputation": 4,
+        "result": "Elle dort malgré la perceuse. (-3 argent, +4 réputation)"
+      },
+      {
+        "label": "Percer aussi à 8h pour se venger",
+        "money": 0,
+        "reputation": -4,
+        "result": "Guerre des perceuses cosmiques. (-4 réputation)"
+      }
+    ],
+    "urgence": 2,
+    "ap": 2,
+    "when": "day",
+    "xpTrack": "mediation"
+  },
+  {
+    "id": "celeste_v2",
+    "title": "Vapeur dans la fenêtre",
+    "description": "Prof. Céleste : « La vapeur de la machine de Léo, mon voisin de palier, entre par ma fenêtre entrouverte. »",
+    "residentId": "celeste",
+    "mystery": false,
+    "caseId": "",
+    "marker": "automate",
+    "involves": "leon",
+    "choices": [
+      {
+        "label": "Lui demander de déplacer la machine",
+        "money": 0,
+        "reputation": 3,
+        "result": "Vapeur redirigée. (+3 réputation)"
+      },
+      {
+        "label": "Fermer la fenêtre la nuit",
+        "money": 0,
+        "reputation": 2,
+        "result": "Elle rouvre pour observer. (+2 réputation)"
+      },
+      {
+        "label": "Subir la vapeur",
+        "money": 0,
+        "reputation": -3,
+        "result": "Ses cartes du ciel sont gondolées. (-3 réputation)"
+      }
+    ],
+    "urgence": 2,
+    "ap": 2,
+    "xpTrack": "mediation"
+  },
+  {
+    "id": "celeste_v3",
+    "title": "Courant sur la prise du palier",
+    "description": "Prof. Céleste : « Léo du palier a branché son prototype sur la prise du couloir. Mon télescope a bipé toute la nuit. »",
+    "residentId": "celeste",
+    "mystery": false,
+    "caseId": "",
+    "marker": "telescope",
+    "involves": "leon",
+    "choices": [
+      {
+        "label": "Lui demander une prise dédiée chez lui",
+        "money": 0,
+        "reputation": 3,
+        "result": "Prise du couloir libérée. (+3 réputation)"
+      },
+      {
+        "label": "Brancher son télescope sur batterie",
+        "money": -5,
+        "reputation": 3,
+        "result": "Autonomie retrouvée. (-5 argent, +3 réputation)"
+      },
+      {
+        "label": "Débrancher son câble « par erreur »",
+        "money": 0,
+        "reputation": -3,
+        "result": "Léo perd 3h de calculs. (-3 réputation)"
+      }
+    ],
+    "urgence": 1,
+    "ap": 1,
+    "when": "night",
+    "xpTrack": "bricolage"
+  },
+  {
+    "id": "celeste_v4",
+    "title": "Métal à 3h du matin",
+    "description": "Prof. Céleste : « À 3h, un bruit de métal monte du palier : c'est Léo qui teste un prototype. »",
+    "residentId": "celeste",
+    "mystery": false,
+    "caseId": "",
+    "marker": "automate",
+    "involves": "leon",
+    "choices": [
+      {
+        "label": "Noter le bruit dans son « journal des signaux »",
+        "money": 0,
+        "reputation": 2,
+        "result": "« Signal métallique non identifié, 3h. » (+2 réputation)"
+      },
+      {
+        "label": "Aller voir ce que c'est",
+        "money": 0,
+        "reputation": 3,
+        "result": "C'est un ressort. Rien de cosmique. (+3 réputation)"
+      },
+      {
+        "label": "Appeler la police",
+        "money": -5,
+        "reputation": -2,
+        "result": "Fausse alerte nocturne. (-5 argent, -2 réputation)"
+      }
+    ],
+    "urgence": 2,
+    "ap": 2,
+    "when": "night",
+    "xpTrack": "mediation"
+  },
+  {
+    "id": "celeste_v5",
+    "title": "Pièces détachées dans le couloir",
+    "description": "Prof. Céleste : « Léo du palier laisse des pièces détachées dans le couloir. J'ai failli marcher sur un engrenage. »",
+    "residentId": "celeste",
+    "mystery": false,
+    "caseId": "",
+    "marker": "automate",
+    "involves": "leon",
+    "choices": [
+      {
+        "label": "Les ranger dans une boîte dédiée",
+        "money": -1,
+        "reputation": 3,
+        "result": "Couloir propre, Léo organisé. (-1 argent, +3 réputation)"
+      },
+      {
+        "label": "Lui offrir un tapis de travail",
+        "money": -4,
+        "reputation": 4,
+        "result": "Ses pièces restent sur le tapis. (-4 argent, +4 réputation)"
+      },
+      {
+        "label": "Enjamber les pièces chaque jour",
+        "money": 0,
+        "reputation": -3,
+        "result": "Un engrenage a roulé sous son pied. (-3 réputation)"
+      }
+    ],
+    "urgence": 1,
+    "ap": 1,
+    "xpTrack": "bricolage"
+  },
+  {
+    "id": "celeste_v6",
+    "title": "Café renversé par le robot",
+    "description": "Prof. Céleste : « Le robot de Léo, mon voisin de palier, a renversé mon café dans l'escalier. »",
+    "residentId": "celeste",
+    "mystery": false,
+    "caseId": "",
+    "marker": "automate",
+    "involves": "leon",
+    "choices": [
+      {
+        "label": "Nettoyer tout de suite",
+        "money": 0,
+        "reputation": 3,
+        "result": "Escalier propre. (+3 réputation)"
+      },
+      {
+        "label": "Offrir un chiffon au robot",
+        "money": 0,
+        "reputation": 2,
+        "result": "Le robot essuie... en étalant. (+2 réputation)"
+      },
+      {
+        "label": "Laisser sécher",
+        "money": 0,
+        "reputation": -3,
+        "result": "L'escalier colle. (-3 réputation)"
+      }
+    ],
+    "urgence": 2,
+    "ap": 2,
+    "xpTrack": "mediation"
+  },
+  {
+    "id": "celeste_v7",
+    "title": "Lumière bleue de l'atelier",
+    "description": "Prof. Céleste : « La lumière bleue de l'atelier de Léo, au palier, gêne mes observations nocturnes. »",
+    "residentId": "celeste",
+    "mystery": false,
+    "caseId": "",
+    "marker": "telescope",
+    "involves": "leon",
+    "choices": [
+      {
+        "label": "Lui offrir des rideaux occultants pour son atelier",
+        "money": -6,
+        "reputation": 5,
+        "result": "Ciel noir retrouvé, Léo reconnaissant. (-6 argent, +5 réputation)"
+      },
+      {
+        "label": "Observer avec des filtres adaptés",
+        "money": -3,
+        "reputation": 3,
+        "result": "Les filtres sauvent la soirée. (-3 argent, +3 réputation)"
+      },
+      {
+        "label": "Subir la lumière bleue",
+        "money": 0,
+        "reputation": -3,
+        "result": "Ses photos de nébuleuse sont ratées. (-3 réputation)"
+      }
+    ],
+    "urgence": 1,
+    "ap": 1,
+    "when": "night",
+    "xpTrack": "bricolage"
+  },
+  {
+    "id": "celeste_v8",
+    "title": "Calibrer le télescope",
+    "description": "Prof. Céleste : « Léo du palier veut utiliser mon télescope « pour calibrer son invention ». »",
+    "residentId": "celeste",
+    "mystery": false,
+    "caseId": "",
+    "marker": "telescope",
+    "involves": "leon",
+    "choices": [
+      {
+        "label": "Lui accorder 10 minutes de télescope",
+        "money": 0,
+        "reputation": 3,
+        "result": "Il calibre, un peu ému. (+3 réputation)"
+      },
+      {
+        "label": "Refuser catégoriquement",
+        "money": 0,
+        "reputation": -3,
+        "result": "Léo est vexé. (-3 réputation)"
+      },
+      {
+        "label": "Lui apprendre à observer les vraies étoiles",
+        "money": -2,
+        "reputation": 5,
+        "result": "Léo tombe amoureux du ciel. (-2 argent, +5 réputation)"
+      }
+    ],
+    "urgence": 1,
+    "ap": 1,
+    "xpTrack": "bricolage"
+  },
+  {
+    "id": "celeste_v9",
+    "title": "Fuite d'huile sur le palier",
+    "description": "Prof. Céleste : « Une fuite d'huile sort de l'atelier de Léo, mon voisin de palier, et arrive sur mon paillasson. »",
+    "residentId": "celeste",
+    "mystery": false,
+    "caseId": "",
+    "marker": "automate",
+    "involves": "leon",
+    "choices": [
+      {
+        "label": "Mettre un bac de récupération",
+        "money": -2,
+        "reputation": 3,
+        "result": "L'huile est contenue. (-2 argent, +3 réputation)"
+      },
+      {
+        "label": "Lui en parler",
+        "money": 0,
+        "reputation": 4,
+        "result": "Léo répare le joint. (+4 réputation)"
+      },
+      {
+        "label": "Glisser sur la flaque",
+        "money": 0,
+        "reputation": -3,
+        "result": "Vous êtes par terre, Léo s'excuse en panique. (-3 réputation)"
+      }
+    ],
+    "urgence": 3,
+    "ap": 3,
+    "xpTrack": "mediation"
+  },
+  {
+    "id": "celeste_v10",
+    "title": "Démo dans le hall",
+    "description": "Prof. Céleste : « Léo du palier veut faire une démo de ses inventions dans le hall. Tout l'immeuble est invité. »",
+    "residentId": "celeste",
+    "mystery": false,
+    "caseId": "",
+    "marker": "automate",
+    "involves": "leon",
+    "choices": [
+      {
+        "label": "Venir voir la démo",
+        "money": 0,
+        "reputation": 3,
+        "result": "Le robot fait le café, tout le monde applaudit. (+3 réputation)"
+      },
+      {
+        "label": "Refuser, vous avez cours",
+        "money": 0,
+        "reputation": -1,
+        "result": "Dommage. (-1 réputation)"
+      },
+      {
+        "label": "Critiquer la démo publiquement",
+        "money": 0,
+        "reputation": -4,
+        "result": "Léo est humilié. (-4 réputation)"
+      }
+    ],
+    "urgence": 1,
+    "ap": 1,
+    "xpTrack": "bricolage"
+  },
+  {
+    "id": "celeste_arc1_p1",
+    "title": "Bruit métallique à 3h",
+    "description": "Prof. Céleste : « À 3h du matin, un bruit métallique vient du palier. Un signal ? »",
+    "residentId": "celeste",
+    "mystery": false,
+    "caseId": "",
+    "marker": "telescope",
+    "chain": "celeste_arc1",
+    "part": 1,
+    "parts": 5,
+    "choices": [
+      {
+        "label": "Pointer le télescope vers le palier",
+        "money": 0,
+        "reputation": 3,
+        "result": "Elle voit Léo déplacer un ressort. (+3 réputation)"
+      },
+      {
+        "label": "Enregistrer le bruit",
+        "money": -2,
+        "reputation": 3,
+        "result": "« Signal » archivé dans son journal. (-2 argent, +3 réputation)"
+      },
+      {
+        "label": "Ignorer et se rendormir",
+        "money": 0,
+        "reputation": -2,
+        "result": "Le bruit revient le lendemain. (-2 réputation)"
+      }
+    ],
+    "next": "celeste_arc1_p2",
+    "urgence": 2,
+    "ap": 2,
+    "when": "night",
+    "xpTrack": "mediation"
+  },
+  {
+    "id": "celeste_arc1_p2",
+    "title": "Le télescope sur Léo",
+    "description": "Céleste pointe son télescope vers l'atelier de Léo, voisin de palier : « Je capte une forme métallique vivante. »",
+    "residentId": "celeste",
+    "mystery": false,
+    "caseId": "",
+    "marker": "automate",
+    "chain": "celeste_arc1",
+    "part": 2,
+    "parts": 5,
+    "choices": [
+      {
+        "label": "Frapper chez Léo pour vérifier",
+        "money": 0,
+        "reputation": 4,
+        "result": "C'est son prototype de bras robotique. (+4 réputation)"
+      },
+      {
+        "label": "Continuer à observer en secret",
+        "money": 0,
+        "reputation": -2,
+        "result": "Léo la surprend, gêné. (-2 réputation)"
+      },
+      {
+        "label": "Annoncer un « alien » au concierge",
+        "money": 0,
+        "reputation": -4,
+        "result": "Tout l'immeuble pense qu'elle délire. (-4 réputation)"
+      }
+    ],
+    "next": "celeste_arc1_p3",
+    "urgence": 2,
+    "ap": 2,
+    "xpTrack": "mediation"
+  },
+  {
+    "id": "celeste_arc1_p3",
+    "title": "La sonnette-robot",
+    "description": "Le « signal » de 3h était en fait la sonnette du robot-cafetière de Léo.",
+    "residentId": "celeste",
+    "mystery": false,
+    "caseId": "",
+    "marker": "automate",
+    "chain": "celeste_arc1",
+    "part": 3,
+    "parts": 5,
+    "choices": [
+      {
+        "label": "Rire avec Léo de la méprise",
+        "money": 0,
+        "reputation": 4,
+        "result": "Elle baptise le robot « Spoutnik ». (+4 réputation)"
+      },
+      {
+        "label": "Garder le secret sur le « signal »",
+        "money": 0,
+        "reputation": 2,
+        "result": "Elle continue de l'appeler « l'extraterrestre ». (+2 réputation)"
+      },
+      {
+        "label": "Accuser quand même Léo d'espionnage",
+        "money": 0,
+        "reputation": -4,
+        "result": "Léo est vexé pour de vrai. (-4 réputation)"
+      }
+    ],
+    "next": "celeste_arc1_p4",
+    "urgence": 1,
+    "ap": 1,
+    "xpTrack": "bricolage"
+  },
+  {
+    "id": "celeste_arc1_p4",
+    "title": "L'antenne à café",
+    "description": "Léo avoue tester une « antenne qui capte les arômes de café ». Céleste veut la voir.",
+    "residentId": "celeste",
+    "mystery": false,
+    "caseId": "",
+    "marker": "automate",
+    "chain": "celeste_arc1",
+    "part": 4,
+    "parts": 5,
+    "choices": [
+      {
+        "label": "L'aider à la régler scientifiquement",
+        "money": -3,
+        "reputation": 5,
+        "result": "L'antenne capte le café du 2B. (-3 argent, +5 réputation)"
+      },
+      {
+        "label": "La démonter pour analyser",
+        "money": -5,
+        "reputation": 3,
+        "result": "Prototype démonté, Léo mécontent. (-5 argent, +3 réputation)"
+      },
+      {
+        "label": "La laisser telle quelle",
+        "money": 0,
+        "reputation": 2,
+        "result": "L'antenne marche, un peu. (+2 réputation)"
+      }
+    ],
+    "next": "celeste_arc1_p5",
+    "urgence": 1,
+    "ap": 1,
+    "xpTrack": "bricolage"
+  },
+  {
+    "id": "celeste_arc1_p5",
+    "title": "Le pacte du palier",
+    "description": "Céleste et Léo signent un pacte : la science le jour, le silence après 23h.",
+    "residentId": "celeste",
+    "mystery": false,
+    "caseId": "",
+    "marker": "telescope",
+    "chain": "celeste_arc1",
+    "part": 5,
+    "parts": 5,
+    "choices": [
+      {
+        "label": "Rédiger le pacte ensemble et l'afficher",
+        "money": 0,
+        "reputation": 5,
+        "result": "Pacte signé, placardé dans le hall. (+5 réputation)"
+      },
+      {
+        "label": "Fêter ça autour d'un café",
+        "money": -2,
+        "reputation": 5,
+        "result": "Café détecté par l'antenne, pacte scellé. (-2 argent, +5 réputation)"
+      },
+      {
+        "label": "Poignée de main verbale",
+        "money": 0,
+        "reputation": 3,
+        "result": "Le palier retrouve la paix. (+3 réputation)"
+      }
+    ],
+    "urgence": 1,
+    "ap": 1,
+    "xpTrack": "bricolage"
+  },
+  {
+    "id": "celeste_arc2_p1",
+    "title": "Préparation de l'éclipse",
+    "description": "Prof. Céleste : « Une éclipse partielle est annoncée ! Je prépare mon télescope sur le balcon. »",
+    "residentId": "celeste",
+    "mystery": false,
+    "caseId": "",
+    "marker": "telescope",
+    "chain": "celeste_arc2",
+    "part": 1,
+    "parts": 5,
+    "choices": [
+      {
+        "label": "Lui prêter votre chaise longue",
+        "money": -2,
+        "reputation": 4,
+        "result": "Elle observe confortablement. (-2 argent, +4 réputation)"
+      },
+      {
+        "label": "Lui souhaiter beau ciel",
+        "money": 0,
+        "reputation": 3,
+        "result": "Elle vérifie les prévisions météo. (+3 réputation)"
+      },
+      {
+        "label": "Dire que les nuages gâchent tout",
+        "money": 0,
+        "reputation": -2,
+        "result": "Elle espère quand même. (-2 réputation)"
+      }
+    ],
+    "next": "celeste_arc2_p2",
+    "urgence": 1,
+    "ap": 1,
+    "when": "day",
+    "xpTrack": "bricolage"
+  },
+  {
+    "id": "celeste_arc2_p2",
+    "title": "Les nuages arrivent",
+    "description": "Le jour de l'éclipse, le ciel se couvre complètement. Céleste est dévastée.",
+    "residentId": "celeste",
+    "mystery": false,
+    "caseId": "",
+    "marker": "telescope",
+    "chain": "celeste_arc2",
+    "part": 2,
+    "parts": 5,
+    "choices": [
+      {
+        "label": "Lui proposer le live NASA dans son salon",
+        "money": 0,
+        "reputation": 5,
+        "result": "Live NASA + pop-corn, soirée réussie. (+5 réputation)"
+      },
+      {
+        "label": "Lui dire d'attendre la prochaine",
+        "money": 0,
+        "reputation": 2,
+        "result": "Dans 3 ans. Elle soupire. (+2 réputation)"
+      },
+      {
+        "label": "Rire de sa déception",
+        "money": 0,
+        "reputation": -3,
+        "result": "Céleste vous fusille du regard. (-3 réputation)"
+      }
+    ],
+    "next": "celeste_arc2_p3",
+    "urgence": 1,
+    "ap": 1,
+    "when": "day",
+    "xpTrack": "bricolage"
+  },
+  {
+    "id": "celeste_arc2_p3",
+    "title": "Feux d'artifice du voisin d'en face",
+    "description": "Pendant l'éclipse, le voisin d'en face tire des feux d'artifice « pour fêter ça ». Le ciel s'illumine... de artifices.",
+    "residentId": "celeste",
+    "mystery": false,
+    "caseId": "",
+    "marker": "telescope",
+    "chain": "celeste_arc2",
+    "part": 3,
+    "parts": 5,
+    "choices": [
+      {
+        "label": "Aller voir le feu d'artifice avec elle",
+        "money": 0,
+        "reputation": 4,
+        "result": "Beau spectacle, malgré tout. (+4 réputation)"
+      },
+      {
+        "label": "Lui rappeler que ce n'est pas l'éclipse",
+        "money": 0,
+        "reputation": 3,
+        "result": "Elle note « faux positif » dans son carnet. (+3 réputation)"
+      },
+      {
+        "label": "Se plaindre au voisin d'en face",
+        "money": 0,
+        "reputation": -2,
+        "result": "Il s'en fiche, il a fini sa boîte. (-2 réputation)"
+      }
+    ],
+    "next": "celeste_arc2_p4",
+    "urgence": 2,
+    "ap": 2,
+    "when": "day",
+    "xpTrack": "mediation"
+  }
+]

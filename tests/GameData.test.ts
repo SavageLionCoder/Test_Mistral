@@ -3,7 +3,7 @@ import { existsSync } from 'node:fs';
 import { resolve, dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import residentsJson from '../public/data/residents.json';
-import questsJson from '../public/data/quests.json';
+import { questsJson } from './helpers/quests';
 import casesJson from '../public/data/cases.json';
 import councilJson from '../public/data/council.json';
 import buildingJson from '../public/data/building.json';
@@ -87,7 +87,7 @@ describe('council.json (8 propositions du conseil syndical)', () => {
   });
 });
 
-describe('quests.json (167 quêtes) et sprites', () => {
+describe('quests/ (167 quêtes, 10 parties) et sprites', () => {
   it('167 quêtes dont 2 mystères avec un choix « Enquêter »', () => {
     expect(quests.length).toBe(167);
     const mysteries = quests.filter((q) => q.mystery);

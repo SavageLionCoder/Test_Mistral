@@ -1,0 +1,620 @@
+[
+  {
+    "id": "fuite",
+    "title": "Fuite d'eau",
+    "description": "Mme Dubois : « La salle de bain du dessus fuit sur mon plafond ! »",
+    "residentId": "mme_dubois",
+    "mystery": false,
+    "caseId": "",
+    "choices": [
+      {
+        "label": "Payer un plombier",
+        "money": -10,
+        "reputation": 5,
+        "result": "Plombier réparé, Mme Dubois est ravie. (-10 argent, +5 réputation)"
+      },
+      {
+        "label": "Colmater vous-même",
+        "money": -2,
+        "reputation": 3,
+        "result": "Colmatage amateur... ça tient pour l'instant. (-2 argent, +3 réputation)"
+      },
+      {
+        "label": "Ignorer pour l'instant",
+        "money": 0,
+        "reputation": -8,
+        "result": "L'eau continue de couler... (-8 réputation)"
+      }
+    ],
+    "urgence": 3,
+    "ap": 3,
+    "xpTrack": "bricolage",
+    "cascade": "fuite_propagee"
+  },
+  {
+    "id": "colis",
+    "title": "Colis volé",
+    "description": "Lucas : « Mon colis a disparu du hall cette nuit ! »",
+    "residentId": "lucas",
+    "mystery": true,
+    "caseId": "colis_vole",
+    "choices": [
+      {
+        "label": "Le signaler au syndic",
+        "money": 0,
+        "reputation": 0,
+        "result": "Le syndic a pris note."
+      },
+      {
+        "label": "Ne rien faire",
+        "money": 0,
+        "reputation": -2,
+        "result": "Lucas n'est pas content. (-2 réputation)"
+      },
+      {
+        "label": "Enquêter",
+        "money": 0,
+        "reputation": 0,
+        "result": "Lancer l'enquête."
+      }
+    ],
+    "urgence": 3,
+    "ap": 3,
+    "when": "night",
+    "xpTrack": "enquete"
+  },
+  {
+    "id": "dispute",
+    "title": "Dispute de voisins",
+    "description": "Les Martin : « Le voisin du dessus fait du bruit depuis 3 nuits ! »",
+    "residentId": "martin",
+    "mystery": false,
+    "caseId": "",
+    "choices": [
+      {
+        "label": "Médier calmement",
+        "money": 0,
+        "reputation": 4,
+        "result": "Les deux voisins se sont serré la main. (+4 réputation)"
+      },
+      {
+        "label": "Prendre parti pour les Martin",
+        "money": 3,
+        "reputation": -2,
+        "result": "Le voisin du dessus n'a pas apprécié. (+3 argent, -2 réputation)"
+      },
+      {
+        "label": "Laisser se débrouiller",
+        "money": 0,
+        "reputation": -4,
+        "result": "La dispute continue. (-4 réputation)"
+      }
+    ],
+    "urgence": 2,
+    "ap": 2,
+    "when": "night",
+    "xpTrack": "mediation"
+  },
+  {
+    "id": "chat",
+    "title": "Chat perdu",
+    "description": "Mamie : « Mon petit Minou a disparu depuis ce matin... »",
+    "residentId": "mamie",
+    "mystery": false,
+    "caseId": "",
+    "choices": [
+      {
+        "label": "Chercher le chat",
+        "money": -1,
+        "reputation": 5,
+        "result": "Minou retrouvé dans la cave ! Mamie est aux anges. (-1 argent, +5 réputation)"
+      },
+      {
+        "label": "Mettre une affiche",
+        "money": 2,
+        "reputation": 2,
+        "result": "Des dizaines d'appels. (+2 argent, +2 réputation)"
+      },
+      {
+        "label": "Ce n'est pas mon problème",
+        "money": 0,
+        "reputation": -3,
+        "result": "Mamie est déçue. (-3 réputation)"
+      }
+    ],
+    "urgence": 3,
+    "ap": 3,
+    "when": "day",
+    "xpTrack": "mediation"
+  },
+  {
+    "id": "facture",
+    "title": "Facture impayée",
+    "description": "Karim : « Je ne peux pas payer les charges ce mois-ci... »",
+    "residentId": "karim",
+    "mystery": false,
+    "caseId": "",
+    "choices": [
+      {
+        "label": "Échelonner le paiement",
+        "money": -2,
+        "reputation": 4,
+        "result": "Un accord est trouvé. (-2 argent, +4 réputation)"
+      },
+      {
+        "label": "Exiger le paiement immédiat",
+        "money": 5,
+        "reputation": -4,
+        "result": "Karim rouspète. (+5 argent, -4 réputation)"
+      },
+      {
+        "label": "Offrir un geste commercial",
+        "money": -3,
+        "reputation": 6,
+        "result": "Karim vous recommande à tout le monde. (-3 argent, +6 réputation)"
+      }
+    ],
+    "urgence": 2,
+    "ap": 2,
+    "when": "day",
+    "xpTrack": "mediation"
+  },
+  {
+    "id": "automate",
+    "title": "Automate en fuite",
+    "description": "Léon l'Inventeur : « Mon robot-cafetière s'est échappé dans l'escalier en sifflant de la vapeur ! »",
+    "residentId": "leon",
+    "mystery": false,
+    "caseId": "",
+    "choices": [
+      {
+        "label": "L'attraper avec un filet",
+        "money": -2,
+        "reputation": 6,
+        "result": "Automate capturé ! Léon vous offre un café parfait. (-2 argent, +6 réputation)"
+      },
+      {
+        "label": "Facturer les dégâts de vapeur",
+        "money": 6,
+        "reputation": -3,
+        "result": "Léon paye en râlant dans sa moustache. (+6 argent, -3 réputation)"
+      },
+      {
+        "label": "Le laisser tourner dans le hall",
+        "money": 0,
+        "reputation": -5,
+        "result": "L'automate a arrosé le courrier de café brûlant ! (-5 réputation)"
+      }
+    ],
+    "urgence": 3,
+    "ap": 3,
+    "xpTrack": "bricolage"
+  },
+  {
+    "id": "telescope",
+    "title": "Télescope saboté",
+    "description": "Prof. Céleste : « Scandale cosmique ! On a échangé la lentille de mon télescope contre un fond de bocal ! »",
+    "residentId": "celeste",
+    "mystery": true,
+    "caseId": "telescope_sabote",
+    "choices": [
+      {
+        "label": "Enquêter",
+        "money": 0,
+        "reputation": 0,
+        "result": "Lancer l'enquête."
+      }
+    ],
+    "urgence": 3,
+    "ap": 3,
+    "when": "night",
+    "xpTrack": "enquete"
+  },
+  {
+    "id": "mme_dubois_v1",
+    "title": "Vélo dans le hall",
+    "description": "Mme Dubois : « Lucas a laissé son vélo dans le hall, c'est contraire au règlement, article 12 ! »",
+    "residentId": "mme_dubois",
+    "mystery": false,
+    "caseId": "",
+    "marker": "dispute",
+    "involves": "lucas",
+    "choices": [
+      {
+        "label": "Lui demander de le rentrer",
+        "money": -1,
+        "reputation": 4,
+        "result": "Vélo rangé à la cave. Lucas jure que c'était temporaire. (-1 argent, +4 réputation)"
+      },
+      {
+        "label": "Rappel au règlement collé sur le vélo",
+        "money": 2,
+        "reputation": -2,
+        "result": "Lucas râle mais obéit. (+2 argent, -2 réputation)"
+      },
+      {
+        "label": "Laisser le vélo là",
+        "money": 0,
+        "reputation": -4,
+        "result": "Le hall est encombré, tout le monde peste. (-4 réputation)"
+      }
+    ],
+    "urgence": 1,
+    "ap": 1,
+    "xpTrack": "bricolage"
+  },
+  {
+    "id": "mme_dubois_v2",
+    "title": "Fuite de la machine des Martin",
+    "description": "Mme Dubois : « La machine à laver des Martin, au-dessus, fuit sur mon plafond depuis ce matin ! »",
+    "residentId": "mme_dubois",
+    "mystery": false,
+    "caseId": "",
+    "marker": "fuite",
+    "involves": "martin",
+    "choices": [
+      {
+        "label": "Appeler un plombier pour les deux appartements",
+        "money": -8,
+        "reputation": 5,
+        "result": "Fuite réparée, Mme Dubois et les Martin sont soulagés. (-8 argent, +5 réputation)"
+      },
+      {
+        "label": "Monter voir les Martin d'abord",
+        "money": -2,
+        "reputation": 3,
+        "result": "Ils ont fermé le robinet en urgence. (-2 argent, +3 réputation)"
+      },
+      {
+        "label": "Laisser couler dans un seau",
+        "money": 0,
+        "reputation": -6,
+        "result": "Le seau déborde. Le plafond souffre. (-6 réputation)"
+      }
+    ],
+    "urgence": 3,
+    "ap": 3,
+    "xpTrack": "bricolage"
+  },
+  {
+    "id": "mme_dubois_v3",
+    "title": "Odeur de brûlé du palier",
+    "description": "Mme Dubois : « Depuis chez Lucas, mon voisin de palier, ça sent le brûlé depuis ce matin. »",
+    "residentId": "mme_dubois",
+    "mystery": false,
+    "caseId": "",
+    "marker": "dispute",
+    "involves": "lucas",
+    "choices": [
+      {
+        "label": "Toquer chez Lucas pour prévenir",
+        "money": -1,
+        "reputation": 4,
+        "result": "C'était ses pâtes. Lucas est gêné et offre un café. (-1 argent, +4 réputation)"
+      },
+      {
+        "label": "Appeler les pompiers par précaution",
+        "money": -5,
+        "reputation": -1,
+        "result": "Fausse alerte : les pompiers repartent agacés. (-5 argent, -1 réputation)"
+      },
+      {
+        "label": "Ouvrir la fenêtre et attendre",
+        "money": 0,
+        "reputation": -3,
+        "result": "L'odeur persiste toute la journée. (-3 réputation)"
+      }
+    ],
+    "urgence": 2,
+    "ap": 2,
+    "xpTrack": "mediation"
+  },
+  {
+    "id": "mme_dubois_v4",
+    "title": "Rose fait des bonds sur le parquet",
+    "description": "Mme Dubois : « Rose, la petite des Martin du dessus, a appris à courir. À 22h. Sur le parquet. »",
+    "residentId": "mme_dubois",
+    "mystery": false,
+    "caseId": "",
+    "marker": "dispute",
+    "involves": "martin",
+    "choices": [
+      {
+        "label": "Monter leur parler calmement",
+        "money": -1,
+        "reputation": 4,
+        "result": "Les Martin ont acheté un tapis. Le calme revient. (-1 argent, +4 réputation)"
+      },
+      {
+        "label": "Offrir un tapis épais aux Martin",
+        "money": -4,
+        "reputation": 5,
+        "result": "Rose court dessus en chaussettes. Tout le monde dort. (-4 argent, +5 réputation)"
+      },
+      {
+        "label": "Transmettre un constat au syndic",
+        "money": 0,
+        "reputation": -4,
+        "result": "Les Martin se sentent surveillés. (-4 réputation)"
+      }
+    ],
+    "urgence": 1,
+    "ap": 1,
+    "when": "night",
+    "xpTrack": "bricolage"
+  },
+  {
+    "id": "mme_dubois_v5",
+    "title": "Affiche de colocation sauvage",
+    "description": "Mme Dubois : « Lucas a collé une affiche de colocation sur la porte du hall sans autorisation du syndic. »",
+    "residentId": "mme_dubois",
+    "mystery": false,
+    "caseId": "",
+    "marker": "dispute",
+    "involves": "lucas",
+    "choices": [
+      {
+        "label": "Lui demander de l'enlever",
+        "money": 0,
+        "reputation": 3,
+        "result": "Affiche retirée dans l'heure. (+3 réputation)"
+      },
+      {
+        "label": "L'autoriser avec un tampon officiel",
+        "money": -1,
+        "reputation": 4,
+        "result": "Affiche tamponnée « autorisé ». Lucas est ravi. (-1 argent, +4 réputation)"
+      },
+      {
+        "label": "Ignorer",
+        "money": 0,
+        "reputation": -3,
+        "result": "L'affiche reste trois semaines. (-3 réputation)"
+      }
+    ],
+    "urgence": 1,
+    "ap": 1,
+    "xpTrack": "mediation"
+  },
+  {
+    "id": "mme_dubois_v6",
+    "title": "Emprunts quotidiens des Martin",
+    "description": "Mme Dubois : « Les Martin du dessus frappent chez moi tous les jours : du sucre, du lait, des œufs... »",
+    "residentId": "mme_dubois",
+    "mystery": false,
+    "caseId": "",
+    "marker": "dispute",
+    "involves": "martin",
+    "choices": [
+      {
+        "label": "Leur prêter volontiers",
+        "money": -1,
+        "reputation": 3,
+        "result": "Un petit carnet de dettes est ouvert. (-1 argent, +3 réputation)"
+      },
+      {
+        "label": "Installer une boîte à provisions partagée",
+        "money": -3,
+        "reputation": 5,
+        "result": "Plus besoin de frapper : la boîte du palier fait le lien. (-3 argent, +5 réputation)"
+      },
+      {
+        "label": "Refuser poliment",
+        "money": 0,
+        "reputation": -2,
+        "result": "Les Martin sont vexés. (-2 réputation)"
+      }
+    ],
+    "urgence": 1,
+    "ap": 1,
+    "when": "day",
+    "xpTrack": "bricolage"
+  },
+  {
+    "id": "mme_dubois_v7",
+    "title": "Soirée étudiante à 23h",
+    "description": "Mme Dubois : « Lucas, mon voisin de palier, a reçu à 23h. Le bruit monte jusqu'ici. »",
+    "residentId": "mme_dubois",
+    "mystery": false,
+    "caseId": "",
+    "marker": "dispute",
+    "involves": "lucas",
+    "choices": [
+      {
+        "label": "Descendre frapper à sa porte",
+        "money": 0,
+        "reputation": 3,
+        "result": "La musique baisse. Lucas grogne. (+3 réputation)"
+      },
+      {
+        "label": "Rédiger un avertissement écrit",
+        "money": 0,
+        "reputation": 4,
+        "result": "L'avertissement est signé et affiché. (+4 réputation)"
+      },
+      {
+        "label": "Laisser faire",
+        "money": 0,
+        "reputation": -5,
+        "result": "Nuit blanche pour Mme Dubois. (-5 réputation)"
+      }
+    ],
+    "urgence": 2,
+    "ap": 2,
+    "when": "night",
+    "xpTrack": "mediation"
+  },
+  {
+    "id": "mme_dubois_v8",
+    "title": "Jouets dans l'escalier",
+    "description": "Mme Dubois : « Théo Martin laisse les jouets de Rose dans l'escalier entre le RDC et le 1er. »",
+    "residentId": "mme_dubois",
+    "mystery": false,
+    "caseId": "",
+    "marker": "dispute",
+    "involves": "martin",
+    "choices": [
+      {
+        "label": "Les ranger vous-même",
+        "money": 0,
+        "reputation": 3,
+        "result": "Escalier dégagé, Rose retrouve ses voitures. (+3 réputation)"
+      },
+      {
+        "label": "Parler à Théo",
+        "money": -1,
+        "reputation": 4,
+        "result": "Un bac à jouets est installé en bas. (-1 argent, +4 réputation)"
+      },
+      {
+        "label": "Laisser traîner",
+        "money": 0,
+        "reputation": -3,
+        "result": "Quelqu'un trébuche. (-3 réputation)"
+      }
+    ],
+    "urgence": 1,
+    "ap": 1,
+    "xpTrack": "bricolage"
+  },
+  {
+    "id": "mme_dubois_v9",
+    "title": "Récupérer son échelle",
+    "description": "Mme Dubois : « J'ai prêté mon échelle à Lucas il y a un mois. Je la veux de retour. »",
+    "residentId": "mme_dubois",
+    "mystery": false,
+    "caseId": "",
+    "marker": "dispute",
+    "involves": "lucas",
+    "choices": [
+      {
+        "label": "Aller la réclamer chez lui",
+        "money": 0,
+        "reputation": 3,
+        "result": "Échelle rendue, un peu rouillée. (+3 réputation)"
+      },
+      {
+        "label": "Lui envoyer un mot",
+        "money": 0,
+        "reputation": 2,
+        "result": "Lucas répond qu'il la rend « bientôt ». (+2 réputation)"
+      },
+      {
+        "label": "Acheter une échelle neuve et la facturer",
+        "money": 5,
+        "reputation": -3,
+        "result": "Lucas paie en râlant. (+5 argent, -3 réputation)"
+      }
+    ],
+    "urgence": 1,
+    "ap": 1,
+    "xpTrack": "bricolage"
+  },
+  {
+    "id": "mme_dubois_v10",
+    "title": "Constat contre les Martin",
+    "description": "Mme Dubois : « J'ai rédigé un constat pour les bruits de pas de Rose au-dessus. Il faut que ce soit noté. »",
+    "residentId": "mme_dubois",
+    "mystery": false,
+    "caseId": "",
+    "marker": "dispute",
+    "involves": "martin",
+    "choices": [
+      {
+        "label": "Le déchirer et en discuter",
+        "money": 0,
+        "reputation": 4,
+        "result": "Les Martin signent un accord de tranquillité. (+4 réputation)"
+      },
+      {
+        "label": "Le transmettre au syndic",
+        "money": 0,
+        "reputation": -3,
+        "result": "Dossier instruit, ambiance glaciale. (-3 réputation)"
+      },
+      {
+        "label": "Le garder en réserve",
+        "money": 0,
+        "reputation": 1,
+        "result": "Mme Dubois garde son constat au cas où. (+1 réputation)"
+      }
+    ],
+    "urgence": 2,
+    "ap": 2,
+    "when": "night",
+    "xpTrack": "mediation"
+  },
+  {
+    "id": "mme_dubois_arc1_p1",
+    "title": "Affiche sauvage dans le hall",
+    "description": "Mme Dubois : « Une affiche de soirée est collée dans le hall sans autorisation. C'est l'anarchie. »",
+    "residentId": "mme_dubois",
+    "mystery": false,
+    "caseId": "",
+    "marker": "dispute",
+    "chain": "mme_dubois_arc1",
+    "part": 1,
+    "parts": 5,
+    "choices": [
+      {
+        "label": "L'enlever immédiatement",
+        "money": 0,
+        "reputation": 3,
+        "result": "Hall propre, règlement respecté. (+3 réputation)"
+      },
+      {
+        "label": "L'autoriser avec tampon",
+        "money": -1,
+        "reputation": 4,
+        "result": "Affiche tamponnée. Lucas exulte. (-1 argent, +4 réputation)"
+      },
+      {
+        "label": "La laisser",
+        "money": 0,
+        "reputation": -3,
+        "result": "Deux autres affiches apparaissent. (-3 réputation)"
+      }
+    ],
+    "next": "mme_dubois_arc1_p2",
+    "urgence": 1,
+    "ap": 1,
+    "xpTrack": "mediation"
+  },
+  {
+    "id": "mme_dubois_arc1_p2",
+    "title": "Rappel au règlement géant",
+    "description": "Mme Dubois colle un rappel du règlement de 2 mètres sur le mur du hall. La nuit, quelqu'un l'a décollé.",
+    "residentId": "mme_dubois",
+    "mystery": false,
+    "caseId": "",
+    "marker": "dispute",
+    "chain": "mme_dubois_arc1",
+    "part": 2,
+    "parts": 5,
+    "choices": [
+      {
+        "label": "Le recoller",
+        "money": -1,
+        "reputation": 2,
+        "result": "Recollé, mais tagué de « RÈGLEMENT » à côté. (-1 argent, +2 réputation)"
+      },
+      {
+        "label": "Poser une caméra factice",
+        "money": -6,
+        "reputation": 3,
+        "result": "Plus d'affiche sauvage. (-6 argent, +3 réputation)"
+      },
+      {
+        "label": "Abandonner",
+        "money": 0,
+        "reputation": -3,
+        "result": "Le hall ressemble à un mur d'annonces. (-3 réputation)"
+      }
+    ],
+    "next": "mme_dubois_arc1_p3",
+    "urgence": 1,
+    "ap": 1,
+    "when": "night",
+    "xpTrack": "bricolage"
+  }
+]

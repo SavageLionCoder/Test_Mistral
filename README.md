@@ -16,7 +16,7 @@ Stack : **Three.js (WebGL) + Vite + TypeScript** ; APK Android via **Capacitor**
   **nouvelle quête arrive toutes les ~18 s** (5 maximum en file d'attente, et **moins souvent la nuit** :
   intervalle doublé), signalée par un marqueur
   au-dessus de l'appartement et une carte en bas de l'écran. Certaines quêtes ne sortent **que le jour ou que la nuit**
-  (champ `when` dans `quests.json`), un voisin au travail ne génère que des urgences, et un voisin **en vacances**
+  (champ `when` dans `public/data/quests/`), un voisin au travail ne génère que des urgences, et un voisin **en vacances**
   ne génère que des quêtes de vacances (plantes, courrier, cambriolage).
 - Cliquez sur un **appartement** (ou sur sa carte) pour ouvrir la quête : portrait et **confiance** du
   voisin (étoiles), texte de la doléance et **3 choix dont l'impact est affiché avant de cliquer**
@@ -72,7 +72,7 @@ Stack : **Three.js (WebGL) + Vite + TypeScript** ; APK Android via **Capacitor**
   jauges avec flèche de tendance ▲/▼), toasts et flash d'erreur.
 
 Données du jeu (modifiables sans toucher au code) : `public/data/` — `residents.json` (**8 voisins** avec leur
-**lore** et leur **ton** normal/comique/absurde, affiché dans la fiche de quête), `quests.json` (**167 quêtes** :
+**lore** et leur **ton** normal/comique/absurde, affiché dans la fiche de quête), `quests/` (**167 quêtes**, découpées en `part-*.json` via `index.json` :
 mini-quêtes liées au voisin de palier/du dessus via `involves`, et arcs suivis en 5 parties via
 `chain`/`part`/`next`), `cases.json` (**2 cas d'enquête** : briefing, 3 indices, 3 suspects, coupable,
 récompenses), `council.json` (**8 propositions du conseil syndical** : 4 améliorations 🔧 + 4 règles de
@@ -151,7 +151,8 @@ Workflow : [`.github/workflows/web.yml`](.github/workflows/web.yml) — détail 
 index.html  vite.config.ts  tsconfig.json  package.json  capacitor.config.ts
 public/sprites/*.png    38 textures (3 panoramas jour/crépuscule/nuit, façade, logo, hall + paliers,
                         8 intérieurs d'appartements, 8 résidents, 8 portraits, 7 marqueurs)
-public/data/*.json      contenu du jeu (8 résidents avec lore, 167 quêtes, 2 cas, 8 propositions conseil, immeuble 2×4)
+public/data/*.json      contenu du jeu (8 résidents avec lore, 2 cas, 8 propositions conseil, immeuble 2×4) ;
+                        public/data/quests/  167 quêtes en 10 parties part-*.json (index.json)
 src/main.ts             bootstrap : chargement, scène 3D, boucle de rendu, écrans (titre, tutoriel),
                         wiring UI/systèmes + live update au démarrage
 src/audio.ts            sfx WebAudio synthétisés + haptique (navigator.vibrate)
