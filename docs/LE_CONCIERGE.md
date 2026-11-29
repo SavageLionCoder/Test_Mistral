@@ -96,7 +96,7 @@ src/updater.ts                (live update self-hosted v6)
 src/core/    GameConfig (+Settings), GameRules (pur, testé), GameManager, SaveSystem (+record), TimeSystem
 src/systems/ QuestSystem, IncidentSystem, InvestigationController, CouncilSystem (conseil syndical J7+)
 src/world/   Building (paliers), Apartment, Resident (humeurs)
-src/ui/      TitleScreen, Tutorial, UI (HUD, file, fiche, panneau Concierge à onglets, enquête, pause, réglages, game over)
+src/ui/      TitleScreen, Tutorial, ux.ts (helpers d'affichage purs, testés), UI (HUD, file, fiche, panneau Concierge à onglets, enquête, pause, réglages, game over)
 src/utils/   CameraController (ortho), ArtLoader (TextureLoader), RaycastInput
 tests/       Vitest sur la logique pure (GameRules)
 tools/gen_sprites.py          (sprites pixel art d'origine, sous-ensemble ; Python stdlib)
@@ -168,6 +168,8 @@ images IA : même nom de fichier. Voir [SPRITES.md](SPRITES.md).
    Téléphone (PR #8) ; jauge de suspicion supprimée (PR #6).
 7. ✅ Mécaniques de profondeur V1/V2/V3 — PA, économie, alliances, occupancy, contrats, panneau 🧹 Concierge,
    mystère global, skills, parties communes (PR #12) ; règles de codage `docs/CODING_RULES.md` (PR #13).
+8. ✅ Couverture de tests complète (79 tests, PR #14) + inventaire UI/UX et tests UX/responsive (170 tests au total, PR #15) ;
+   régression « enchaînement des arcs » de la PR #12 détectée par les tests et corrigée (voir `docs/REGRESSIONS.md`).
 
 Sprints UI/UX livrés : **P0** lisibilité/décisions (impacts pré-affichés, flèches de tendance),
 **P1** feedback (sfx / haptique / animations / humeurs PNJ / enquête guidée), **P2** écrans (titre,
@@ -256,3 +258,13 @@ L'historique git conserve les commits précédents si besoin de revenir en arri�
 - **PR #13 — règles de codage** : nouveau `docs/CODING_RULES.md` (max 700 lignes/fichier, architecture
   modulaire en couches `core/` ← `systems/`/`ui/` ← `world/`/`utils/`, TS strict, tests Vitest, conventions
   Git/CI), référencé dans le README.
+- **PR #14 — couverture de tests complète** : 12 fichiers / 79 tests couvrant toutes les fonctionnalités
+  (TimeSystem, QuestSystem dont enchaînement des arcs, IncidentSystem, Investigation, CouncilSystem,
+  GameManager/SaveSystem, Updater, validation des 5 JSON + sprites). Petits refactors pour testabilité :
+  `GameRules.medal()`, `trackApkUpdate` exporté ; `package-lock.json` ajouté au `.gitignore`. Doc corrigée :
+  une mauvaise accusation coûte −5 argent **et** −5 réputation.
+- **PR #15 — inventaire UI/UX + tests UX/responsive** : `docs/UI_UX.md` mappe chaque fonctionnalité UI à sa
+  couverture de tests ; logique d'affichage pure extraite dans `src/ui/ux.ts` (`questLabel`, `trustPill`,
+  `deltaInfo`, jauges, `computeBubblePos`, `medalFor`/`gameOverText`, `titleHtml`…) ; +67 tests
+  (`UX.test.ts`, `Settings.test.ts`, `DesignResponsive.test.ts` — contrats responsive/z-index/viewport sur
+  `index.html` + `style.css`). **Total : 16 fichiers / 170 tests.**

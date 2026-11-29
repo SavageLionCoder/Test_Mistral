@@ -89,7 +89,7 @@ npm run dev        # serveur Vite avec hot reload -> http://localhost:5173
 Autres commandes utiles :
 
 ```bash
-npm test           # tests Vitest (règles, systèmes, sauvegarde, données JSON, sprites)
+npm test           # tests Vitest — 16 fichiers / 170 tests (règles, systèmes, UI/UX, responsive, sauvegarde, données JSON)
 npm run typecheck  # tsc --noEmit
 npm run build      # typecheck + build Vite -> dist/ (site statique)
 npm run preview    # sert le dist/ localement
@@ -157,13 +157,13 @@ src/core/               GameConfig (constantes + réglages), GameRules (pur, tes
 src/systems/            QuestSystem (spawn/résolution + humeurs + arcs), IncidentSystem (escalade),
                         InvestigationController (enquête guidée), CouncilSystem (conseil syndical, réunion J7+)
 src/world/              Building (maquette + paliers d'évolution), Apartment, Resident (humeurs 3D)
-src/ui/                 TitleScreen, Tutorial, UI (HUD + barre de journée, file de quêtes, fiche,
+src/ui/                 TitleScreen, Tutorial, ux.ts (helpers purs testés), UI (HUD + barre de journée, file de quêtes, fiche,
                         loge agenda/téléphone/conseil, enquête, pause, réglages, game over + médaille/record) en DOM/CSS
 src/updater.ts          live update self-hosted v6 (fetch version.json, downloadBundle, setNextBundle)
 src/utils/              CameraController (ortho + zoom), ArtLoader, InputRaycaster (clic 3D)
 tests/                  tests Vitest (règles, systèmes, sauvegarde, live-update, données JSON, sprites)
 tools/gen_sprites.py    sprites pixel art d'origine, sous-ensemble (Python stdlib)
-docs/                   LE_CONCIERGE.md (vision/décisions), CODING_RULES.md (règles de codage + TDD), REGRESSIONS.md (journal),
+docs/                   LE_CONCIERGE.md (vision/décisions), UI_UX.md (inventaire), CODING_RULES.md (règles + TDD), REGRESSIONS.md (journal),
                         architecture modulaire), CI_SETUP.md, LIVE_UPDATE.md, SPRITES.md
 .github/workflows/      web.yml (CI web + APK auto versionné par n° de build)
 releases/               apk/concierge-<build>.apk (5 derniers, buildés par la CI), bundle.zip, version.json
@@ -174,6 +174,7 @@ releases/               apk/concierge-<build>.apk (5 derniers, buildés par la C
 - [docs/LE_CONCIERGE.md](docs/LE_CONCIERGE.md) — vision, décisions de conception, écrans & UX, mapping Unity → Three.js, roadmap
 - [docs/CODING_RULES.md](docs/CODING_RULES.md) — règles de codage : max 700 lignes par fichier, architecture modulaire (`core` pur → `systems`/`ui`), données en JSON, conventions TS, tests, CI
 - [docs/REGRESSIONS.md](docs/REGRESSIONS.md) — journal des régressions graves détectées par les tests (format, sévérité, entrées)
+- [docs/UI_UX.md](docs/UI_UX.md) — inventaire des fonctionnalités UI/UX et leur couverture de tests (PR #15)
 - [docs/CI_SETUP.md](docs/CI_SETUP.md) — détail du workflow CI (étapes, artifacts, APK auto versionné)
 - [docs/LIVE_UPDATE.md](docs/LIVE_UPDATE.md) — mise à jour auto de l'app (bundle web + APK) depuis `releases/`
 - [docs/SPRITES.md](docs/SPRITES.md) — les 38 textures et comment les remplacer / étendre l'immeuble
