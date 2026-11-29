@@ -2,7 +2,7 @@
 
 Jeu de gestion/simulation 3D pour navigateur mobile/desktop, développé avec un workflow IA.
 **Changement de stack acté : Unity 6.6 supprimé → Three.js (WebGL) + Vite + TypeScript.**
-Les 14 sprites PNG générés sont conservés et réutilisés comme textures (`public/sprites/`).
+Les PNG de `public/sprites/` (38 textures aujourd'hui : pixel art d'origine + illustrations récentes) sont réutilisés comme textures.
 
 ## 0. Pourquoi Three.js (impacts majeurs)
 
@@ -28,11 +28,11 @@ résolues en mode **enquête**. Un seul immeuble actif à la fois ; d'autres dé
 | # | Décision | Impact Three.js |
 |---|---|---|
 | 1 | Moteur | **Three.js (dernier r1xx) + Vite + TypeScript** ; APK via Capacitor si besoin |
-| 2 | Scope MVP | Inchangé : 6 appartements (2×3), 5 quêtes, 1 cas d'enquête, 2 jauges |
+| 2 | Scope MVP | 8 appartements (2×4 : RDC + 3 étages, dont 2 atypiques), 7 quêtes, 2 cas d'enquête, 2 jauges (argent, réputation — la jauge de suspicion a été retirée) + confiance par voisin |
 | 3 | Visuels | Sprites PNG existants (`public/sprites/`) chargés comme textures sur des planes/`THREE.Sprite` ; look 3D low-poly cartoon (boxes) en complément. Direction artistique de la capture conservée, transposée en 3D |
 | 4 | Rythme | Temps réel + pause auto à l'ouverture d'une carte (boucle `requestAnimationFrame`, `clock` stoppé = pause) |
 | 5 | Enquête MVP | 1 cas complet : zoom caméra (lerp `OrthographicCamera`), 3 indices cliquables via **Raycaster**, 3 suspects |
-| 6 | Immeuble | 2×3 = bâtiment 3D « cutaway » (coupe), 6 pièces visibles, caméra orthographique fixe |
+| 6 | Immeuble | 2×4 = bâtiment 3D « cutaway » (coupe), 8 pièces visibles, caméra orthographique fixe ; paliers d'évolution visuels (Crise / Niv. 1 / Rénové / Prestige) |
 | 7 | Fin de partie | Game over si argent = 0 OU réputation = 0, écran de score (logique identique) |
 | 8 | Thème | Identique (résidentiel banal, comédie légère) |
 | 9 | Sauvegarde | **localStorage** JSON, auto à chaque action (remplace `persistentDataPath`) |
@@ -48,26 +48,61 @@ résolues en mode **enquête**. Un seul immeuble actif à la fois ; d'autres dé
 - Marqueurs d'incident = `THREE.Sprite` avec les textures `marker_*.png`, toujours face caméra,
   au-dessus des appartements.
 - Mode enquête : overlay DOM plein écran + zoom caméra sur la pièce + indices cliquables (Raycaster).
-- Jour/nuit : variation de la couleur de fond + intensité des lumières (ambiante + directionnelle), pas de Light2D.
+- Jour/nuit : **cycle complet** piloté par `TimeSystem` (aube → jour → crépuscule → nuit étoilée, poids en
+  smoothstep sur la progression du jour de 180 s) : les 3 panoramas `background_day/dusk/night` sont
+  fondus en continu + intensité des lumières (ambiante + directionnelle) ; 30 % de pluie au changement de jour.
+- Évolution de l'immeuble : paliers 0→3 (Crise, Niv. 1, Rénové, Prestige) calculés par
+  `GameRules.buildingTier(réputation, jour, quêtes résolues)` et appliqués dans `Building` (ajouts visuels
+  progressifs : plantes en pot, auvent, enseigne lumineuse…).
+- Humeurs des PNJ : `Resident.setMood('happy' | 'angry')` selon les choix et la confiance du voisin
+  (−2…+3), traduites en teinte/échelle du personnage 3D.
 
-## 4. Arborescence projet web (réelle)
+## 4. Écrans & expérience joueur (sprints UI/UX P0–P2)
+
+Boucle complète : **chargement** → **écran titre** → **tutoriel** (1re partie) → **jeu** → pause / réglages → **game over**.
+
+- **Écran titre** (`src/ui/TitleScreen.ts`) : logo, record 🏆, immeuble actif ; boutons Continuer (si
+  sauvegarde), Nouvelle partie, Réglages. Le jeu tourne en pause derrière (immeuble illuminé, cycle jour/nuit).
+- **Tutoriel** (`src/ui/Tutorial.ts`) : 3 étapes contextuelles déclenchées aux bons moments (doléance →
+  choix à impact affiché → mystère/enquête), marqué vu dans `localStorage` (`leconcierge_tuto`).
+- **HUD** (`src/ui/UI.ts`) : 2 jauges (💰 argent / ⭐ réputation) avec flèche de tendance ▲/▼, fine barre
+  de progression de la journée sous le HUD (couleur selon la phase), compteur de jour avec icône de phase,
+  badge de palier de l'immeuble, boutons 📅 agenda et 📞 téléphone (badge d'appels), file de quêtes en bas
+  (badges `!` / `?`), loupe 🔍 badgée du nombre de mystères en attente, pause ⏸, vitesse ×2.
+- **Fiche de quête** : portrait du voisin, **confiance** (étoiles + libellé, plage −2…+3), description,
+  **3 choix avec impact pré-affiché** (💰 / ⭑), bouton « 🔍 Lancer l'enquête » pour les mystères.
+- **Enquête guidée** : overlay plein écran avec briefing, zoom caméra sur la pièce, compteur
+  « Indices x/3 », 3 indices cliquables (Raycaster), 3 suspects à accuser, ligne d'info.
+- **Pause** : Reprendre / Réglages / Quitter vers le titre.
+- **Réglages** (`Settings` dans `GameConfig`, persistés `leconcierge_settings`) : sfx, haptique, taille de
+  texte S/M/L (dataset sur `<html>`), réduction des mouvements (défaut = `prefers-reduced-motion`, propagée
+  au monde 3D), + ligne « Mise à jour : build N — Télécharger l'APK » si un APK plus récent existe.
+- **Game over** : jours tenus + quêtes résolues, **médaille** (🥉 ≥ 3 j, 🥈 ≥ 5 j, 🥇 ≥ 10 j, 🎫 sinon),
+  record 🏆 persisté (`leconcierge_best` via `SaveSystem.submitScore`), boutons Recommencer / Titre.
+- **Feedback** (`src/audio.ts`) : sfx WebAudio synthétisés (tap, quête, indice, succès, erreur, game over),
+  `navigator.vibrate`, textes flottants, toasts, flash d'erreur.
+
+## 5. Arborescence projet web (réelle)
 
 ```
-package.json  vite.config.ts  tsconfig.json  index.html
-public/sprites/*.png          (14 sprites existants, textures)
-public/data/*.json            (contenu : residents, quests, cases, buildings)
-src/main.ts                   (bootstrap : scène, boucle, UI)
-src/core/    GameConfig, GameRules (pur, testé), GameManager, SaveSystem(localStorage), TimeSystem
+package.json  vite.config.ts  tsconfig.json  index.html  capacitor.config.ts
+public/sprites/*.png          (38 textures : 3 panoramas, façade, logo, hall/paliers, 8 rooms,
+                               8 résidents, 8 portraits, 7 marqueurs)
+public/data/*.json            (contenu : residents ×8, quests ×7, cases ×2, building 2×4)
+src/main.ts                   (bootstrap : chargement, scène, boucle, écrans titre/tutoriel, live update)
+src/audio.ts                  (sfx WebAudio + haptique)
+src/updater.ts                (live update self-hosted v6)
+src/core/    GameConfig (+Settings), GameRules (pur, testé), GameManager, SaveSystem (+record), TimeSystem
 src/systems/ QuestSystem, IncidentSystem, InvestigationController
-src/world/   Building, Apartment, Resident  (meshes three.js)
-src/ui/      HUD, QuestQueue, QuestSheet, Investigation, GameOver  (DOM/CSS)
+src/world/   Building (paliers), Apartment, Resident (humeurs)
+src/ui/      TitleScreen, Tutorial, UI (HUD, file, fiche, enquête, pause, réglages, game over)
 src/utils/   CameraController (ortho), ArtLoader (TextureLoader), RaycastInput
-tests/       Vitest sur la logique pure (GameRules, quêtes)
-tools/gen_sprites.py          (régénère public/sprites, OUT déjà mis à jour)
+tests/       Vitest sur la logique pure (GameRules)
+tools/gen_sprites.py          (sprites pixel art d'origine, sous-ensemble ; Python stdlib)
 docs/
 ```
 
-## 5. Mapping Unity → Three.js
+## 6. Mapping Unity → Three.js
 
 | Unity (supprimé) | Three.js |
 |---|---|
@@ -83,47 +118,60 @@ docs/
 | Build APK Unity | `npm run build` → `dist/` ; APK via Capacitor |
 | Tests NUnit | Vitest |
 
-## 6. Perf mobile WebGL
+## 7. Perf mobile WebGL
 
 - `renderer.setPixelRatio(min(devicePixelRatio, 2))`, antialias désactivable si besoin.
 - Low-poly (boxes), 1 lumière directionnelle + ambiante, **ombres off** (ou shadow map 512).
 - Textures petites (64–512 px). Pas de post-processing lourd.
 - Test sur vrai téléphone (Chrome Android / Safari iOS).
 
-## 7. Sauvegarde
+## 8. Sauvegarde
 
 `localStorage["leconcierge_save"]` en JSON, écrite après chaque action (choix / enquête),
-rechargée au boot. (IndexedDB si besoin plus tard.)
+rechargée au boot. S'y ajoutent `leconcierge_best` (record de jours), `leconcierge_settings` (réglages),
+`leconcierge_tuto` (tutoriel vu) et `leconcierge.apkBuildSeen` / `leconcierge.apkUpdate` (suivi de l'APK).
+(IndexedDB si besoin plus tard.)
 
-## 8. Monétisation (démo + déblocage)
+## 9. Monétisation (démo + déblocage)
 
 - MVP : constante `isFullVersion` côté client + bouton « Débloquer le jeu complet ».
 - Paiement one-shot : Stripe/PayPal (web) ou Google Play Billing via plugin Capacitor IAP (APK).
 - Idéalement vérification côté serveur du statut payé (note pour plus tard ; MVP = flag local).
 
-## 9. Build, distribution, CI (en place)
+## 10. Build, distribution, CI (en place)
 
 - `npm run dev` (Vite HMR) / `npm run build` → `dist/` statique (`tsc --noEmit && vite build`).
 - APK Android : `npm run build` puis `npx cap add android` + `npx cap sync android`, ouvrir `android/` dans Android Studio (ou CI avec SDK Android + Gradle). Debug key auto ; keystore release **jamais commité**.
-- CI en place : `.github/workflows/web.yml` (détail dans [CI_SETUP.md](CI_SETUP.md)) — `npm install` → `npm test` (Vitest) → `npm run build` → artifact `dist-web` → `cap add/sync` → `gradlew assembleDebug` → artifact `concierge-apk` → commit auto de `releases/apk/concierge-<build>.apk` (version = n° de build, 5 derniers conservés) sur la branche. **Zéro secret, ~2–5 min.** Le workflow Unity/APK a été supprimé.
+- CI en place : `.github/workflows/web.yml` (détail dans [CI_SETUP.md](CI_SETUP.md)) — `npm install` → `npm test` (Vitest) → `npm run build` → artifact `dist-web` → `cap add/sync` → APK debug versionné (`versionCode`/`versionName` = n° de build) → artifact `concierge-apk` → livrables `releases/` (`apk/concierge-<build>.apk` + `bundle.zip` + `version.json` avec `version`, `build`, `sha`, `builtAt`, `bundleUrl`, `apkUrl` ; rétention : 5 derniers APK) → commit auto **non bloquant** (`continue-on-error`) sur la branche. **Zéro secret, ~2–5 min.** Le workflow Unity/APK a été supprimé.
 - Repo privé : pas de GitHub Pages public → distribution par l'APK commité dans `releases/` ou partage privé de `dist/`.
 
-## 10. Sprites
+## 11. Sprites
 
-Les 14 PNG restent dans `public/sprites/` (chargés via `TextureLoader`), régénérables avec
-`tools/gen_sprites.py` (chemin de sortie mis à jour). Pour les remplacer par des images IA :
-même nom de fichier. Voir [SPRITES.md](SPRITES.md).
+Les 38 PNG sont dans `public/sprites/` (chargés via `TextureLoader`) : `tools/gen_sprites.py` régénère
+les sprites pixel art d'origine (sous-ensemble), les textures récentes (panoramas jour/crépuscule,
+`room_*`, `lobby_*`, portraits) sont des PNG illustrés déposés directement. Pour les remplacer par des
+images IA : même nom de fichier. Voir [SPRITES.md](SPRITES.md).
 
-## 11. Roadmap
+## 12. Roadmap
 
-0. Setup projet web (package.json, Vite, TS) + portage du MVP (boucle quêtes + jauges + sauvegarde + enquête).
-1. Habillage 3D (textures existantes sur les meshes, markers en sprites).
-2. APK Capacitor + store (keystore release local).
-3. Autres immeubles débloquables, plus de quêtes/cas, mur de liège d'enquête.
-4. Paiement one-shot (Stripe/PayPal ou Play Billing), vérification serveur.
-5. Audio ✅, tutoriel ✅ (faits) — reste : localisation FR/EN.
+0. ✅ Setup projet web (Vite/TS) + portage du MVP (boucle quêtes, jauges, sauvegarde, enquête).
+1. ✅ Habillage 3D + style unifié : 8 résidents/appartements, 3e étage (+2 atypiques : observatoire,
+   atelier d'inventeur), cycle jour/nuit complet, refonte esthétique façon maquette.
+2. ◐ APK Capacitor : build auto CI versionné par n° de build ✅ ; reste : publication store
+   (keystore release local, jamais committé).
+3. ◐ Contenu : 8 appartements / 7 quêtes / 2 cas livrés ; reste : autres immeubles débloquables,
+   plus de quêtes/cas, mur de liège d'enquête.
+4. ⬜ Paiement one-shot (Stripe/PayPal ou Play Billing), vérification serveur.
+5. ◐ Audio (sfx ✅), tutoriel (✅), localisation FR/EN (⬜).
+6. ✅ Barre de progression de la journée sous le HUD (PR #7) et loge du concierge — vues Agenda &
+   Téléphone (PR #8) ; jauge de suspicion supprimée (PR #6).
 
-## 12. Quickstart
+Sprints UI/UX livrés : **P0** lisibilité/décisions (impacts pré-affichés, flèches de tendance),
+**P1** feedback (sfx / haptique / animations / humeurs PNJ / enquête guidée), **P2** écrans (titre,
+pause, réglages, game over record+médaille, tutoriel, chargement, accessibilité) — plus le
+**live update autonome** depuis GitHub.
+
+## 13. Quickstart
 
 ```bash
 npm install
@@ -134,16 +182,21 @@ npm run build    # -> dist/
 
 Voir le [README](../README.md) pour le gameplay, les commandes complètes et la CI.
 
-## 13. Mise à jour autonome (live update)
+## 14. Mise à jour autonome (live update)
 
 La CI publie à chaque build, dans `releases/` (commité auto) : l’APK versionné
 `apk/concierge-<build>.apk` (5 derniers conservés) + `bundle.zip` (dist/) + `version.json` (manifeste :
-`build` = n° de build, `apkUrl`, `bundleUrl`). L’app (`src/updater.ts`, plugin Capawesome Live Update)
-vérifie le manifeste au démarrage, applique le nouveau bundle (bundleId = n° de build) au
-**prochain lancement** (rollback auto), et signale un nouvel APK dans les réglages.
+`version` = sha court, `build` = n° de build, `sha`, `builtAt`, `bundleUrl`, `apkUrl`).
+L’app (`src/updater.ts`, plugin Capawesome Live Update v6, mode self-hosted) fetch le manifeste au
+démarrage (`UPDATE_MANIFEST_URL`), versionne le bundle par `bundleId = "build-<build>"` (repli sur
+`version`), le compare à `getCurrentBundle()`, et si plus récent : `downloadBundle({ url: bundleUrl, bundleId })`
++ `setNextBundle({ bundleId })` → appliqué au **prochain lancement** (rollback auto via
+`LiveUpdate.ready()`). (`sync()` / `updateUrl` ne servent qu’au mode Capawesome Cloud, pas au self-hosted.)
+Un APK plus récent (`build` > dernier build vu) est signalé par un toast au démarrage + une ligne
+« Télécharger l’APK » dans les réglages.
 Détails + options d’hébergement pour repo privé (jamais de token dans l’APK) : [LIVE_UPDATE.md](LIVE_UPDATE.md).
 
-## 14. Historique
+## 15. Historique
 
 La v1 (Unity 6.6 : prototype C#, scène runtime, CI APK avec licence) a été supprimée sur demande.
 L'historique git conserve les commits précédents si besoin de revenir en arrière.

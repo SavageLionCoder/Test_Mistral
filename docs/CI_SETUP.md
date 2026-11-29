@@ -43,12 +43,14 @@ permissions:
 | 9 | Projet Android | `npx cap add android` + `npx cap sync android` + `sdk.dir=$ANDROID_HOME` dans `android/local.properties` |
 | 10 | APK debug versionné | bloc `android { defaultConfig { versionCode/versionName depuis APK_VERSION_CODE/APK_VERSION_NAME } }` ajouté à `app/build.gradle`, puis `APK_VERSION_CODE=$BUILD_NUM APK_VERSION_NAME=$BUILD_NUM ./gradlew assembleDebug` avec `BUILD_NUM = github.run_number` → **version de l'APK = n° de build**, `android/app/build/outputs/apk/debug/app-debug.apk` (debug key auto, keystore release **jamais commité**) |
 | 11 | Artifact `concierge-apk` | `actions/upload-artifact@v4`, rétention 30 jours |
-| 12 | Commit auto des livrables | copie de l'APK vers `releases/apk/concierge-<build>.apk`, **rétention : seuls les 5 derniers numéros de build sont gardés** (`git rm` des plus anciens), `version.json` mis à jour (`build`, `apkUrl` → APK du build), commit `chore: livrables auto (APK build <n> + live-update) <sha> [skip ci]`, puis `git fetch` + `rebase` sur `origin/<branche>` et `git push origin HEAD:<branche>` |
+| 12 | Livrables `releases/` | copie de l'APK vers `releases/apk/concierge-<build>.apk` + suppression de l'ancien `releases/concierge-latest.apk`, **rétention : seuls les 5 derniers numéros de build sont gardés** (`sort -n` + `head -n -5` puis `git rm`), `releases/bundle.zip` (le `dist/` zippé), `releases/version.json` (`version` = sha court, `build` = n° de build, `sha`, `builtAt`, `bundleUrl`, `apkUrl` vers raw.githubusercontent.com) |
+| 13 | Commit auto des livrables | étape **`continue-on-error: true`** (non bloquante) ; commit `chore: livrables auto (APK build <n> + live-update) <sha> [skip ci]`, puis `git fetch` + `rebase` sur `origin/<branche>` et `git push origin HEAD:<branche>` |
 
 Durée totale visée : ~2–5 min (contre ~10–25 min pour l'ancienne CI Unity headless).
 
-Notes sur l'étape 12 :
+Notes sur l'étape 13 :
 
+- `continue-on-error: true` : si le `rebase` échoue (deux runs parallèles veulent commiter le même APK binaire), le build reste vert et l'APK reste disponible en artifact `concierge-apk`.
 - Le `[skip ci]` dans le message évite une boucle infinie (le push de l'APK ne redéclenche pas la CI).
 - Le `fetch` + `rebase` avant le push évite les rejets quand plusieurs PR buildent en parallèle.
 - Sur une PR, l'APK est pushé sur la **branche head de la PR** (`github.head_ref`), pas sur `main`.
@@ -58,8 +60,9 @@ Notes sur l'étape 12 :
 ## Où récupérer les builds
 
 - **APK** : `releases/apk/concierge-<build>.apk` commités dans le repo (**5 derniers conservés** ;
-  le build courant est donné par le champ `apkUrl` de [`releases/version.json`](../releases/version.json)),
+  le build courant est donné par les champs `build` + `apkUrl` de [`releases/version.json`](../releases/version.json)),
   ou artifact `concierge-apk` du run (30 jours).
+- **Bundle web (live update)** : `releases/bundle.zip` + manifeste `version.json` — voir [LIVE_UPDATE.md](LIVE_UPDATE.md).
 - **Site web** : artifact `dist-web` du run. Le repo étant privé, pas de GitHub Pages public :
   partage privé du `dist/`, de l'APK, ou hébergement privé (Vercel/Netlify avec auth).
 

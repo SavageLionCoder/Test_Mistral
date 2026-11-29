@@ -1,6 +1,7 @@
 # Sprites / textures du jeu
 
-Les textures illustrées unifiées du jeu sont stockées dans `public/sprites/*.png` et chargées par Three.js (`ArtLoader`) et l'UI DOM.
+Les **38 textures** du jeu sont stockées dans `public/sprites/*.png` et chargées par Three.js (`ArtLoader`) et l'UI DOM.
+`tools/gen_sprites.py` régénère les sprites pixel art d'origine (sous-ensemble : `background.png`, `facade.png`, `logo.png`, marqueurs, résidents) ; les textures récentes (panoramas jour/crépuscule, `room_*`, `lobby_*`, portraits) sont des PNG illustrés déposés directement dans le dossier.
 
 ## Fichiers présents
 
