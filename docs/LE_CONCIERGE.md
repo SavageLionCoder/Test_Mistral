@@ -121,7 +121,7 @@ même nom de fichier. Voir [SPRITES.md](SPRITES.md).
 2. APK Capacitor + store (keystore release local).
 3. Autres immeubles débloquables, plus de quêtes/cas, mur de liège d'enquête.
 4. Paiement one-shot (Stripe/PayPal ou Play Billing), vérification serveur.
-5. Audio, tutoriel, localisation FR/EN.
+5. Audio ✅, tutoriel ✅ (faits) — reste : localisation FR/EN.
 
 ## 12. Quickstart
 
@@ -147,3 +147,23 @@ Détails + options d’hébergement pour repo privé (jamais de token dans l’A
 
 La v1 (Unity 6.6 : prototype C#, scène runtime, CI APK avec licence) a été supprimée sur demande.
 L'historique git conserve les commits précédents si besoin de revenir en arrière.
+
+## 15. Fusions récentes sur `main`
+
+- **PR #4 — UI/UX (3 sprints)** : P0 lisibilité/décisions, P1 feedback (sfx, haptique, animations,
+  humeurs des PNJ, enquête guidée), P2 écrans (titre, pause, réglages, game over record+médaille,
+  tutoriel, chargement, accessibilité).
+- **PR #6 — suppression de la jauge de suspicion** : l'indicateur HUD `g-susp` 👁 et toute la mécanique
+  associée sont retirés (types, `GameConfig.startSuspicion`, `GameManager`, `GameRules.applyDeltas`,
+  `QuestSystem`, `InvestigationController`, données JSON, tests, docs). Il ne reste que les deux jauges
+  **argent** et **réputation** ; une mauvaise accusation coûte désormais uniquement −5 réputation.
+  La mécanique « désigner un suspect » est conservée telle quelle.
+- **PR #7 — barre de progression de la journée** : fine barre (3 px) sous le HUD, sur toute la largeur,
+  mise à jour à chaque frame, couleur selon la phase (aube violet/pêche, jour ambre/or, crépuscule
+  orange/violet, nuit bleu/indigo). Cachée avec le HUD, sans interaction (`pointer-events: none`).
+- **PR #8 — loge du concierge (Agenda & Téléphone)** : boutons HUD 📅 **Agenda** et 📞 **Téléphone**
+  (badge du nombre d'appels en attente) + deux bottom sheets parchemin (même style que la fiche quête) :
+  l'agenda affiche le jour/la phase, la progression de la journée, les rondes de la loge et les
+  rendez-vous (file de quêtes en cours) ; le téléphone liste les appels en attente avec pastille
+  « Décrocher » qui ouvre la fiche quête. Libellé d'appartement cohérent via
+  `GameRules.apartmentLabel(floor, column)` + `Building.labelOf()` (+ test unitaire).

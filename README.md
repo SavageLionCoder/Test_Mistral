@@ -22,7 +22,14 @@ Stack : **Three.js (WebGL) + Vite + TypeScript** ; APK Android via **Capacitor**
   et de quêtes résolues, et bouton pour recommencer.
 - **Sauvegarde automatique** dans le `localStorage` du navigateur après chaque action : recharger la page
   reprend la partie (argent, réputation, jour, quêtes résolues).
-- Boutons HUD : **pause**, **vitesse ×2**, **loupe** (ouvre le premier mystère en attente), **recommencer**.
+- Une fine **barre de progression de la journée** sous le HUD indique l'avancement dans la journée,
+  colorée selon la phase (aube, jour, crépuscule, nuit).
+- **Loge du concierge** : deux boutons HUD supplémentaires — 📅 **Agenda** (rondes de la loge avec la
+  phase courante, progression de la journée, et rendez-vous = file de quêtes en cours) et
+  📞 **Téléphone** (badge du nombre d'appels en attente, journal des appels, pastille « Décrocher »
+  qui ouvre directement la fiche quête).
+- Boutons HUD : **pause**, **vitesse ×2**, **loupe** (ouvre le premier mystère en attente),
+  📅 **agenda**, 📞 **téléphone**, **recommencer**.
 
 Données du jeu (modifiables sans toucher au code) : `public/data/` — `residents.json` (6 voisins),
 `quests.json` (5 quêtes + leurs 3 choix), `cases.json` (cas d'enquête : indices, suspects, coupable),
@@ -104,7 +111,7 @@ src/core/               GameConfig (constantes), GameRules (pur, testé), GameMa
 src/systems/            QuestSystem (spawn/résolution), IncidentSystem (escalade),
                         InvestigationController (mode enquête)
 src/world/              Building, Apartment, Resident (meshes Three.js)
-src/ui/                 UI (HUD, cartes de quêtes, fiche, enquête, game over) en DOM/CSS
+src/ui/                 UI (HUD + barre de journée, cartes de quêtes, fiche, loge agenda/téléphone, enquête, game over) en DOM/CSS
 src/utils/              CameraController (ortho + zoom), ArtLoader, InputRaycaster (clic 3D)
 tests/                  tests Vitest
 tools/gen_sprites.py    régénère les sprites pixel art (Python stdlib)
