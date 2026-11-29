@@ -3,7 +3,10 @@ import { applySettings, loadSettings, saveSettings } from '../src/core/GameConfi
 import type { Settings } from '../src/core/GameConfig';
 import { SaveSystem } from '../src/core/SaveSystem';
 import type { SaveData } from '../src/core/types';
-import { STEPS, Tutorial } from '../src/ui/Tutorial';
+import tutorialJson from '../public/data/tutorial.json';
+import type { TutorialStepData } from '../src/core/types';
+
+const STEPS = tutorialJson as TutorialStepData[];
 
 function memStorage(): Storage {
   const m = new Map<string, string>();
@@ -141,9 +144,9 @@ describe('Tutoriel — 3 étapes contextuelles persistées', () => {
     expect(STEPS[2].text).toContain('3 indices');
   });
 
-  it('isDone() reflète la clé leconcierge_tuto dans localStorage', () => {
-    expect(Tutorial.isDone()).toBe(false);
-    localStorage.setItem('leconcierge_tuto', '1');
-    expect(Tutorial.isDone()).toBe(true);
+  it('flag leconcierge_tuto persisté via SaveSystem (Tutorial.isDone le délègue)', () => {
+    expect(SaveSystem.getFlag('leconcierge_tuto')).toBe(false);
+    SaveSystem.setFlag('leconcierge_tuto');
+    expect(SaveSystem.getFlag('leconcierge_tuto')).toBe(true);
   });
 });

@@ -33,7 +33,8 @@ import type {
   CouncilProposalData,
   QuestData,
   ResidentData,
-  SkillTrackData
+  SkillTrackData,
+  TutorialStepData
 } from './core/types';
 
 async function init(): Promise<void> {
@@ -49,7 +50,7 @@ async function init(): Promise<void> {
   await world.loadBackground();
 
   const gm = new GameManager();
-  const [residents, caseList, buildingData, councilList, contractList, skillList, poolList, questIndex] =
+  const [residents, caseList, buildingData, councilList, contractList, skillList, poolList, questIndex, tutorialSteps] =
     await Promise.all([
       ArtLoader.data<ResidentData[]>('residents.json'),
       ArtLoader.data<CaseData[]>('cases.json'),
@@ -58,7 +59,8 @@ async function init(): Promise<void> {
       ArtLoader.data<ContractData[]>('contracts.json'),
       ArtLoader.data<SkillTrackData[]>('skills.json'),
       ArtLoader.data<ResidentData[]>('residents_pool.json'),
-      ArtLoader.data<string[]>('quests/index.json')
+      ArtLoader.data<string[]>('quests/index.json'),
+      ArtLoader.data<TutorialStepData[]>('tutorial.json')
     ]);
   const questList = (await Promise.all(questIndex.map((f) => ArtLoader.data<QuestData[]>('quests/' + f)))).flat();
   gm.residents = residents;
@@ -108,7 +110,7 @@ async function init(): Promise<void> {
   setSfxEnabled(settings.sfx);
   setWorldReducedMotion(settings.reducedMotion);
 
-  const tutorial = new Tutorial(app);
+  const tutorial = new Tutorial(app, tutorialSteps);
 
   ui.init({
     onChoice: (p, c) => questSystem.resolveChoice(p, c),

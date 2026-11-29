@@ -9,10 +9,9 @@ Ce fichier vit dans `docs/` : une modification purement documentaire ne déclenc
 
 - **Tout fichier source fait au plus 700 lignes** : `.ts`, `.css`, `.md`, et les JSON de `public/data/`.
 - Dès ~600 lignes, anticiper le découpage ; à 700 lignes, c'est un **blocage** : découper avant de merger.
-- On découpe en extrayant un module voisin avec une responsabilité claire (ex. sortir `ui/CouncilView.ts`
-  de `ui/UI.ts`), jamais en créant un "fichier fourre-tout".
-- Dette connue : `src/ui/UI.ts` dépasse la limite (~970 lignes) → le découper en vues
-  (fiche quête, loge agenda/téléphone, conseil, enquête, pause/réglages, game over) dans `src/ui/`.
+- On découpe en extrayant un module voisin avec une responsabilité claire (ex. `ui/LodgeView.ts`,
+  `ui/SheetView.ts` extraits de `ui/UI.ts`), jamais en créant un "fichier fourre-tout".
+- Cette limite est épinglée par un test : `tests/FileSize.test.ts` échoue si un fichier source dépasse 700 lignes.
 - Ne comptent pas : binaires (`public/sprites/*.png`, `releases/**`) et sorties générées (`dist/`, `android/`).
 
 ## 2. Architecture modulaire

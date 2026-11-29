@@ -2,7 +2,7 @@ import { CONFIG } from '../core/GameConfig';
 import { GameManager } from '../core/GameManager';
 import { GameRules } from '../core/GameRules';
 import { callBridge } from '../ui/UiBridge';
-import { Building } from '../world/Building';
+import type { Building } from '../world/Building';
 import { QuestSystem } from './QuestSystem';
 import { sfx } from '../audio';
 

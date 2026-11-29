@@ -41,6 +41,22 @@ export class SaveSystem {
     }
   }
 
+  static getFlag(k: string): boolean {
+    try {
+      return !!storage()?.getItem(k);
+    } catch {
+      return false;
+    }
+  }
+
+  static setFlag(k: string): void {
+    try {
+      storage()?.setItem(k, '1');
+    } catch {
+      /* ignore */
+    }
+  }
+
   /** Enregistre le score si c'est un record. Retourne true si nouveau record. */
   static submitScore(days: number): boolean {
     if (days > SaveSystem.getBest()) {

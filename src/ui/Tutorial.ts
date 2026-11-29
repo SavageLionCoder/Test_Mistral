@@ -1,42 +1,22 @@
-const TUTO_KEY = 'leconcierge_tuto';
+import { SaveSystem } from '../core/SaveSystem';
+import type { TutorialStepData } from '../core/types';
 
-export const STEPS = [
-  {
-    title: 'Bienvenue, concierge ! 👋',
-    text: "Une doléance arrive en bas de l'écran (ou sur l'immeuble). Touchez la carte ou l'appartement pour la lire."
-  },
-  {
-    title: 'Choisissez bien ⚖️',
-    text: 'Chaque choix affiche son impact avant de cliquer : 💰 argent, ⭐ réputation. La réputation ou l’argent à 0 = game over.'
-  },
-  {
-    title: 'Les mystères 🔍',
-    text: "Un « ? » violet = enquête. Bouton Enq. (loupe) : zoomez, inspectez les 3 indices, puis désignez le coupable parmi 3 suspects."
-  }
-];
+const TUTO_KEY = 'leconcierge_tuto';
 
 export class Tutorial {
   static isDone(): boolean {
-    try {
-      return !!localStorage.getItem(TUTO_KEY);
-    } catch {
-      return false;
-    }
+    return SaveSystem.getFlag(TUTO_KEY);
   }
 
   private static markDone(): void {
-    try {
-      localStorage.setItem(TUTO_KEY, '1');
-    } catch {
-      /* ignore */
-    }
+    SaveSystem.setFlag(TUTO_KEY);
   }
 
   private root: HTMLElement;
   private el: HTMLElement | null = null;
   private step = -1;
 
-  constructor(root: HTMLElement) {
+  constructor(root: HTMLElement, private steps: TutorialStepData[]) {
     this.root = root;
   }
 
@@ -73,16 +53,16 @@ export class Tutorial {
   }
 
   private showStep(i: number): void {
-    if (!this.el || i >= STEPS.length) return;
+    if (!this.el || i >= this.steps.length) return;
     this.step = i;
-    this.el.querySelector('#tuto-title')!.textContent = STEPS[i].title;
-    this.el.querySelector('#tuto-text')!.textContent = STEPS[i].text;
-    this.el.querySelector('#tuto-next')!.textContent = i === STEPS.length - 1 ? 'Compris !' : 'Suivant';
+    this.el.querySelector('#tuto-title')!.textContent = this.steps[i].title;
+    this.el.querySelector('#tuto-text')!.textContent = this.steps[i].text;
+    this.el.querySelector('#tuto-next')!.textContent = i === this.steps.length - 1 ? 'Compris !' : 'Suivant';
     this.el.classList.remove('hidden');
   }
 
   private next(): void {
-    if (this.step >= STEPS.length - 1) {
+    if (this.step >= this.steps.length - 1) {
       Tutorial.markDone();
       this.hide();
     } else {

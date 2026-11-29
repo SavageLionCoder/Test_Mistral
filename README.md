@@ -161,11 +161,14 @@ src/core/               GameConfig (constantes + réglages), GameRules (pur, tes
 src/systems/            QuestSystem (spawn/résolution + humeurs + arcs), IncidentSystem (escalade),
                         InvestigationController (enquête guidée), CouncilSystem (conseil syndical, réunion J7+)
 src/world/              Building (maquette + paliers d'évolution), Apartment, Resident (humeurs 3D)
-src/ui/                 TitleScreen, Tutorial, ux.ts (helpers purs testés), UI (HUD + barre de journée, file de quêtes, fiche,
-                        loge agenda/téléphone/conseil, enquête, pause, réglages, game over + médaille/record) en DOM/CSS
+src/ui/                 TitleScreen, Tutorial, ux.ts (helpers purs testés), UiBridge (pont systems->UI), templates.ts,
+                        UI (coquille : HUD, file de quêtes, bulles) + vues SheetView/LodgeView/InvestigationView/OverlaysView,
+                        viewModels.ts, domHelpers.ts — DOM/CSS uniquement
+src/*.css               style.css (base+HUD+bulles), panels.css, screens.css, lodge.css, concierge.css (< 700 lignes chacune)
 src/updater.ts          live update self-hosted v6 (fetch version.json, downloadBundle, setNextBundle)
 src/utils/              CameraController (ortho + zoom), ArtLoader, InputRaycaster (clic 3D)
-tests/                  tests Vitest (règles, systèmes, sauvegarde, live-update, données JSON, sprites)
+tests/                  tests Vitest (règles, systèmes, sauvegarde, live-update, données JSON, sprites, tailles de fichiers)
+tests/helpers/          quests.ts (reassemble public/data/quests/part-*.json pour les tests)
 tools/gen_sprites.py    sprites pixel art d'origine, sous-ensemble (Python stdlib)
 docs/                   LE_CONCIERGE.md (vision/décisions), UI_UX.md (inventaire), CODING_RULES.md (règles + TDD), REGRESSIONS.md (journal),
                         architecture modulaire), CI_SETUP.md, LIVE_UPDATE.md, SPRITES.md

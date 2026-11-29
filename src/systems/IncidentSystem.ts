@@ -1,5 +1,5 @@
 import { GameManager } from '../core/GameManager';
-import { Building } from '../world/Building';
+import type { Building } from '../world/Building';
 import { QuestSystem } from './QuestSystem';
 
 export class IncidentSystem {
