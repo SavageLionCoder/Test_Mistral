@@ -3,6 +3,7 @@ import { GameManager } from '../core/GameManager';
 import { UI } from '../ui/UI';
 import { InvestigationController } from './InvestigationController';
 import { Building } from '../world/Building';
+import { sfx, haptic } from '../audio';
 import type { Apartment } from '../world/Apartment';
 import type { QuestChoice, QuestData } from '../core/types';
 
@@ -14,7 +15,10 @@ export interface PendingQuest {
 
 export class QuestSystem {
   queue: PendingQuest[] = [];
+  onQueueChanged: (() => void) | null = null;
+  onFirstQuest: (() => void) | null = null;
   private timer = 0;
+  private firstSpawned = false;
 
   constructor(private building: Building) {}
 
@@ -40,10 +44,17 @@ export class QuestSystem {
     const pending: PendingQuest = { data: q, apartment: apt, cardEl: null };
     pending.cardEl = UI.instance.spawnCard(q, apt.resident?.name ?? '?', () => this.open(pending));
     this.queue.push(pending);
+    sfx.newQuest();
+    if (!this.firstSpawned) {
+      this.firstSpawned = true;
+      this.onFirstQuest?.();
+    }
+    this.onQueueChanged?.();
   }
 
   open(p: PendingQuest | null): void {
     if (!p) return;
+    sfx.tap();
     GameManager.instance.setPaused(true);
     UI.instance.showSheet(p, p.apartment?.resident?.name ?? '?');
   }
@@ -56,14 +67,31 @@ export class QuestSystem {
     const gm = GameManager.instance;
     gm.applyDeltas(c.money, c.reputation, c.suspicion);
     gm.questsResolved++;
+    const allNegative = c.money < 0 && c.reputation < 0 && c.suspicion >= 0;
+    if (allNegative) sfx.error();
+    else sfx.success();
+    haptic(15);
+    this.showDeltas(c);
+    p.apartment?.residentObj?.setMood('happy');
     UI.instance.toast(c.result);
     this.finish(p);
+  }
+
+  private showDeltas(c: QuestChoice): void {
+    const ui = UI.instance;
+    if (c.money !== 0) ui.floatText((c.money > 0 ? '+' : '') + c.money + ' 💰', c.money > 0 ? 'pos' : 'neg');
+    if (c.reputation !== 0) ui.floatText((c.reputation > 0 ? '+' : '') + c.reputation + ' ⭐', c.reputation > 0 ? 'pos' : 'neg');
+    if (c.suspicion !== 0) ui.floatText((c.suspicion > 0 ? '+' : '') + c.suspicion + ' 👁', c.suspicion > 0 ? 'neg' : 'pos');
   }
 
   escalate(apt: Apartment): void {
     const p = this.queue.find((x) => x.apartment === apt);
     if (!p) return;
     GameManager.instance.applyDeltas(0, -5, 2);
+    sfx.error();
+    haptic([40, 40]);
+    UI.instance.floatText('-5 ⭐', 'neg');
+    apt.residentObj?.setMood('angry');
     UI.instance.toast('Trop tard... le voisin est mécontent. (-5 réputation)');
     this.finish(p);
   }
@@ -79,5 +107,6 @@ export class QuestSystem {
     if (p.cardEl) UI.instance.removeCard(p.cardEl);
     GameManager.instance.save();
     GameManager.instance.setPaused(false);
+    this.onQueueChanged?.();
   }
 }

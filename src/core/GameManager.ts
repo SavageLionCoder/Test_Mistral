@@ -48,6 +48,7 @@ export class GameManager {
   checkGameOver(): void {
     if (!this.gameOver && GameRules.isGameOver(this.money, this.reputation)) {
       this.gameOver = true;
+      SaveSystem.submitScore(this.day);
       this.emit('gameover');
     }
   }

@@ -12,6 +12,7 @@ export class Apartment {
   criticality = 0;
   index: number;
   resident: ResidentData | null;
+  private pop = 0;
 
   constructor(index: number, resident: ResidentData | null, pos: THREE.Vector3) {
     this.index = index;
@@ -75,19 +76,26 @@ export class Apartment {
       const tex = await ArtLoader.texture('marker_' + q.id);
       const mat = this.marker.material as THREE.SpriteMaterial;
       mat.map = tex;
+      mat.color.setRGB(1, 1, 1);
       mat.needsUpdate = true;
       this.marker.visible = true;
       this.marker.scale.set(0.5, 0.5, 1);
+      this.pop = 1;
     } else {
       this.marker.visible = false;
     }
   }
 
   tickCriticality(dt: number): void {
+    this.pop = Math.max(0, this.pop - dt * 2.5);
     if (!this.activeQuest) return;
     this.criticality = Math.min(1, this.criticality + dt / 25);
-    const s = 0.5 + this.criticality * 0.3;
+    const base = 0.5 + this.criticality * 0.3;
+    const s = base * (1 + this.pop * 0.6);
     this.marker.scale.set(s, s, 1);
+    const mat = this.marker.material as THREE.SpriteMaterial;
+    if (this.criticality > 0.7) mat.color.setRGB(1, 0.25, 0.2);
+    else mat.color.setRGB(1, 1, 1);
   }
 
   animate(t: number): void {
