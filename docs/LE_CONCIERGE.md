@@ -209,7 +209,7 @@ L'historique git conserve les commits précédents si besoin de revenir en arri�
 - **PR #6 — suppression de la jauge de suspicion** : l'indicateur HUD `g-susp` 👁 et toute la mécanique
   associée sont retirés (types, `GameConfig.startSuspicion`, `GameManager`, `GameRules.applyDeltas`,
   `QuestSystem`, `InvestigationController`, données JSON, tests, docs). Il ne reste que les deux jauges
-  **argent** et **réputation** ; une mauvaise accusation coûte désormais uniquement −5 réputation.
+  **argent** et **réputation** ; une mauvaise accusation coûte désormais −5 argent et −5 réputation.
   La mécanique « désigner un suspect » est conservée telle quelle.
 - **PR #7 — barre de progression de la journée** : fine barre (3 px) sous le HUD, sur toute la largeur,
   mise à jour à chaque frame, couleur selon la phase (aube violet/pêche, jour ambre/or, crépuscule

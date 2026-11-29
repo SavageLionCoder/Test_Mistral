@@ -28,7 +28,7 @@ Stack : **Three.js (WebGL) + Vite + TypeScript** ; APK Android via **Capacitor**
   « Enquêter » (ou la loupe 🔍, badgée du nombre de mystères en attente) ouvre le **mode enquête guidé**
   — briefing de l'affaire, la caméra zoome sur la pièce, vous cliquez sur **3 indices** (compteur affiché),
   puis vous désignez **1 coupable parmi 3 suspects**. Bonne accusation = récompense (ex. +10 argent,
-  +8 réputation) ; mauvaise = −5 réputation.
+  +8 réputation) ; mauvaise = −5 argent et −5 réputation.
 - **Game over** si l'argent ou la réputation tombe à 0 : écran de score (jours tenus, quêtes résolues),
   **médaille** selon la durée (🥉 ≥ 3 j, 🥈 ≥ 5 j, 🥇 ≥ 10 j) et **record** 🏆 persisté, bouton pour
   recommencer.
