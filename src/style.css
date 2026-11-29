@@ -195,6 +195,28 @@ button { position: relative; overflow: hidden; font-family: inherit; }
   border-color: rgba(255, 232, 160, 0.6);
 }
 
+/* Fine barre d'avancement de la journée : plein écran, collée sous le HUD */
+#day-progress {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  height: 3px;
+  background: rgba(6, 10, 26, 0.55);
+  pointer-events: none;
+}
+#day-progress-fill {
+  height: 100%;
+  width: 0%;
+  border-radius: 0 2px 2px 0;
+  background: linear-gradient(90deg, var(--amber), var(--gold));
+  box-shadow: 0 0 6px rgba(255, 209, 102, 0.65);
+}
+#day-progress-fill.phase-dawn { background: linear-gradient(90deg, #7f6ae8, #ffb36e); box-shadow: 0 0 6px rgba(255, 179, 110, 0.6); }
+#day-progress-fill.phase-day { background: linear-gradient(90deg, var(--amber-deep), var(--gold)); box-shadow: 0 0 6px rgba(255, 209, 102, 0.8); }
+#day-progress-fill.phase-dusk { background: linear-gradient(90deg, #ff6a3d, #b06ae8); box-shadow: 0 0 6px rgba(255, 122, 89, 0.65); }
+#day-progress-fill.phase-night { background: linear-gradient(90deg, #3d5bd6, #8fb0ff); box-shadow: 0 0 6px rgba(143, 176, 255, 0.65); }
+
 /* Bulles flottantes blanches (exactement comme la maquette !) */
 #bubbles-layer {
   position: fixed;

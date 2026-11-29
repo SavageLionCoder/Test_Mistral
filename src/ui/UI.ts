@@ -68,6 +68,7 @@ export class UI {
             <button class="hbtn" id="btn-speed" aria-label="Vitesse" title="Vitesse">×1</button>
           </div>
         </div>
+        <div id="day-progress" aria-hidden="true"><div id="day-progress-fill"></div></div>
       </div>
       <div id="lobby">
         <div id="queue-wrap">
@@ -144,7 +145,7 @@ export class UI {
     );
 
     for (const id of [
-      'bubbles-layer', 'float-layer', 'flash', 'hud', 'g-money', 'g-rep', 'g-susp', 'day', 'tier-badge',
+      'bubbles-layer', 'float-layer', 'flash', 'hud', 'g-money', 'g-rep', 'g-susp', 'day', 'tier-badge', 'day-progress-fill',
       'btn-pause', 'btn-speed', 'btn-magnifier', 'cta-badge', 'lobby', 'empty-state', 'queue',
       'sheet-backdrop', 'sheet', 'btn-sheet-close', 'sh-portrait', 'sh-portrait-img', 'sh-name', 'sh-trust',
       'sh-title', 'sh-desc', 'sh-choices', 'btn-investigate',
@@ -238,6 +239,12 @@ export class UI {
   setDay(d: number, phase: 'dawn' | 'day' | 'dusk' | 'night' = 'night'): void {
     const icon = phase === 'day' ? '☀️ ' : phase === 'dawn' ? '🌅 ' : phase === 'dusk' ? '🌇 ' : '🌙 ';
     this.el['day'].textContent = icon + 'J' + d;
+  }
+
+  setDayProgress(p: number, phase: 'dawn' | 'day' | 'dusk' | 'night'): void {
+    const fill = this.el['day-progress-fill'];
+    fill.style.width = Math.max(0, Math.min(100, p * 100)) + '%';
+    fill.className = 'phase-' + phase;
   }
 
   setTier(tier: BuildingTier): void {
