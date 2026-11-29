@@ -3,12 +3,14 @@ import { readFileSync } from 'node:fs';
 
 /**
  * Contrats de design & responsive : l'app est mobile-first (APK Android + web mobile).
- * Ces tests épinglent les règles structurelles de index.html et src/style.css
- * (viewport, safe-area, tailles de texte, réduction de mouvement, media queries,
+ * Ces tests épinglent les règles structurelles de index.html et des feuilles CSS de src/
+ * (style.css + panels/screens/lodge/concierge.css, dans l'ordre des <link>) :
+ * viewport, safe-area, tailles de texte, réduction de mouvement, media queries,
  * couches z-index, sélecteurs des composants UI) pour éviter toute régression visuelle.
  */
 
-const css = readFileSync(new URL('../src/style.css', import.meta.url), 'utf8');
+const CSS_FILES = ['style.css', 'panels.css', 'screens.css', 'lodge.css', 'concierge.css'];
+const css = CSS_FILES.map((f) => readFileSync(new URL('../src/' + f, import.meta.url), 'utf8')).join('\n');
 const html = readFileSync(new URL('../index.html', import.meta.url), 'utf8');
 
 function escapeRe(s: string): string {

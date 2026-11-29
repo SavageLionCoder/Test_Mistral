@@ -1,0 +1,244 @@
+/* Loge du concierge — agenda & téléphone : même bottom sheet parchemin que #sheet */
+#lodge-backdrop {
+  position: fixed;
+  inset: 0;
+  background: rgba(8, 14, 34, 0.52);
+  backdrop-filter: blur(3px);
+  z-index: 19;
+}
+.lodge-sheet {
+  position: fixed;
+  left: 50%;
+  bottom: 0;
+  transform: translateX(-50%);
+  width: min(96vw, 30rem);
+  max-height: 74vh;
+  background: linear-gradient(180deg, #fffaf0, #f8ecd4);
+  color: var(--ink);
+  border-radius: 1.4rem 1.4rem 0 0;
+  border-top: 2px solid rgba(255, 214, 120, 0.85);
+  z-index: 20;
+  padding: 0.75rem 1.15rem max(1.15rem, env(safe-area-inset-bottom));
+  overflow-y: auto;
+  box-shadow: 0 -10px 36px rgba(6, 10, 28, 0.55);
+  animation: sheetIn 0.26s cubic-bezier(0.22, 1, 0.36, 1);
+}
+.lodge-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.6rem;
+  margin-bottom: 0.6rem;
+  padding-right: 2.2rem;
+}
+.lodge-head h2 { font-size: 1.18rem; font-weight: 900; color: #151e34; }
+.lodge-pill {
+  font-size: 0.74rem;
+  font-weight: 800;
+  padding: 0.22rem 0.6rem;
+  border-radius: 999px;
+  background: rgba(27, 36, 56, 0.09);
+  color: #475569;
+  white-space: nowrap;
+}
+.ag-progress {
+  height: 0.5rem;
+  border-radius: 99px;
+  background: rgba(24, 34, 58, 0.12);
+  overflow: hidden;
+  margin-bottom: 0.4rem;
+}
+.ag-progress-fill {
+  height: 100%;
+  width: 0;
+  border-radius: 99px;
+  background: linear-gradient(90deg, #f59e0b, #ffd166);
+  transition: width 0.3s linear;
+}
+.lodge-section {
+  font-size: 0.7rem;
+  font-weight: 900;
+  letter-spacing: 0.09em;
+  text-transform: uppercase;
+  color: #a4762a;
+  margin: 0.6rem 0 0.2rem;
+}
+.ag-routine {
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+  padding: 0.42rem 0.65rem;
+  border-radius: 0.7rem;
+  border: 1.5px solid transparent;
+  color: var(--ink-muted);
+}
+.ag-routine.current {
+  background: linear-gradient(180deg, #fff1cf, #ffe3a1);
+  border-color: rgba(230, 160, 40, 0.55);
+  color: var(--ink);
+  box-shadow: 0 2px 8px rgba(160, 110, 20, 0.15);
+}
+.ag-routine-icon { font-size: 1.05rem; }
+.ag-routine-name { font-size: 0.86rem; font-weight: 800; }
+.ag-routine-duty { font-size: 0.72rem; font-weight: 600; opacity: 0.8; }
+.ag-row, .ph-row {
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+  width: 100%;
+  margin-top: 0.5rem;
+  padding: 0.6rem 0.7rem;
+  border: 1.5px solid rgba(196, 149, 76, 0.42);
+  border-radius: 0.9rem;
+  background: linear-gradient(180deg, #fff5df, #f3dca8);
+  color: var(--ink);
+  cursor: pointer;
+  text-align: left;
+  box-shadow: 0 2px 6px rgba(102, 70, 22, 0.12);
+  transition: transform 0.12s;
+  animation: cardIn 0.25s ease-out;
+}
+.ag-row:active, .ph-row:active { transform: scale(0.98); }
+.ag-row.mystery, .ph-row.mystery {
+  background: linear-gradient(135deg, #fff8e6, #ffe7b8);
+  border-color: #ffba49;
+}
+.ag-row.urgent, .ph-row.urgent { border-color: #ff6b6b; box-shadow: 0 2px 10px rgba(235, 64, 52, 0.3); }
+.ag-apt {
+  flex-shrink: 0;
+  min-width: 2.1rem;
+  height: 2.1rem;
+  padding: 0 0.3rem;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 0.6rem;
+  background: rgba(27, 36, 56, 0.1);
+  color: #7a4d12;
+  font-size: 0.8rem;
+  font-weight: 900;
+}
+.ag-info, .ph-info { min-width: 0; flex: 1; }
+.ag-title, .ph-name {
+  font-size: 0.88rem;
+  font-weight: 800;
+  color: var(--ink);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.ag-sub, .ph-sub {
+  font-size: 0.72rem;
+  font-weight: 700;
+  color: #b45d12;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  margin-top: 0.05rem;
+}
+.ag-row.urgent .qb-bar-fill { background: #ef4444; }
+.ph-avatar {
+  flex-shrink: 0;
+  width: 2.5rem;
+  height: 2.5rem;
+  border-radius: 50%;
+  overflow: hidden;
+  border: 2px solid #fff;
+  background: linear-gradient(145deg, #ffe9b8, #f8c668);
+  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.16);
+}
+.ph-avatar img { width: 100%; height: 100%; object-fit: cover; }
+.ph-row.mystery .ph-avatar { background: linear-gradient(145deg, #ffd9a0, #ff9f43); }
+.ph-answer {
+  flex-shrink: 0;
+  padding: 0.4rem 0.7rem;
+  border-radius: 999px;
+  background: linear-gradient(180deg, #43c685, #25945e);
+  color: #fff;
+  font-size: 0.76rem;
+  font-weight: 900;
+  box-shadow: 0 3px 10px rgba(37, 148, 94, 0.4);
+}
+.ph-row.urgent .ph-answer { animation: pulse 0.8s ease-in-out infinite; }
+.lodge-empty {
+  padding: 0.9rem 0.4rem 0.4rem;
+  text-align: center;
+  font-size: 0.84rem;
+  font-weight: 700;
+  color: var(--ink-muted);
+}
+#btn-concierge { overflow: visible; }
+#concierge-badge { top: -0.4rem; right: -0.35rem; }
+
+/* Conseil syndical — 3e vue de la loge */
+.cs-next {
+  font-size: 0.78rem;
+  font-weight: 700;
+  line-height: 1.35;
+  color: var(--ink-muted);
+  padding: 0 0.2rem 0.2rem;
+}
+.cs-row {
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+  width: 100%;
+  margin-top: 0.5rem;
+  padding: 0.6rem 0.7rem;
+  border: 1.5px solid rgba(196, 149, 76, 0.42);
+  border-radius: 0.9rem;
+  background: linear-gradient(180deg, #fff5df, #f3dca8);
+  color: var(--ink);
+  cursor: pointer;
+  text-align: left;
+  box-shadow: 0 2px 6px rgba(102, 70, 22, 0.12);
+  transition: transform 0.12s;
+  animation: cardIn 0.25s ease-out;
+}
+.cs-row:active { transform: scale(0.98); }
+.cs-row:disabled { opacity: 0.55; cursor: not-allowed; }
+.cs-row.improvement {
+  border-color: rgba(37, 148, 94, 0.5);
+  background: linear-gradient(180deg, #effbf2, #d9f2e0);
+}
+.cs-row.rule {
+  border-color: rgba(80, 110, 220, 0.5);
+  background: linear-gradient(180deg, #eef1ff, #dde4ff);
+}
+.cs-kind {
+  flex-shrink: 0;
+  width: 2.1rem;
+  height: 2.1rem;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 0.6rem;
+  background: rgba(27, 36, 56, 0.1);
+  font-size: 1.05rem;
+}
+.cs-info { min-width: 0; flex: 1; }
+.cs-title { font-size: 0.88rem; font-weight: 800; color: var(--ink); }
+.cs-desc { font-size: 0.72rem; font-weight: 600; color: var(--ink-muted); margin-top: 0.05rem; }
+.cs-effects { display: flex; flex-wrap: wrap; gap: 0.3rem; margin-top: 0.25rem; }
+.cs-go {
+  flex-shrink: 0;
+  padding: 0.4rem 0.7rem;
+  border-radius: 999px;
+  background: linear-gradient(180deg, #f0a83c, #d97e1c);
+  color: #fff;
+  font-size: 0.76rem;
+  font-weight: 900;
+  box-shadow: 0 3px 10px rgba(217, 126, 28, 0.4);
+}
+.cs-chips { display: flex; flex-wrap: wrap; gap: 0.35rem; padding-top: 0.15rem; }
+.cs-chip {
+  padding: 0.3rem 0.6rem;
+  border-radius: 999px;
+  font-size: 0.74rem;
+  font-weight: 800;
+  background: rgba(27, 36, 56, 0.08);
+  color: var(--ink);
+}
+.cs-chip.improvement { background: rgba(37, 148, 94, 0.16); color: #1d6b41; }
+.cs-chip.rule { background: rgba(80, 110, 220, 0.14); color: #3a4fae; }
+
