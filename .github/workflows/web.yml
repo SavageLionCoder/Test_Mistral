@@ -16,6 +16,8 @@ jobs:
   build:
     name: Test + build web + APK debug
     runs-on: ubuntu-latest
+    env:
+      BUILD_NUM: ${{ github.run_number }}
     steps:
       - name: Checkout
         uses: actions/checkout@v4
@@ -62,11 +64,23 @@ jobs:
           npx cap sync android
           echo "sdk.dir=$ANDROID_HOME" > android/local.properties
 
-      - name: Build APK debug (Gradle)
+      - name: Versionner l'APK avec le numéro de build
+        run: |
+          cat >> android/app/build.gradle <<'GRADLE_EOF'
+          android {
+              defaultConfig {
+                  if (System.getenv('APK_VERSION_CODE')) versionCode System.getenv('APK_VERSION_CODE').toInteger()
+                  if (System.getenv('APK_VERSION_NAME')) versionName System.getenv('APK_VERSION_NAME')
+              }
+          }
+          GRADLE_EOF
+          grep -n "versionCode\|versionName" android/app/build.gradle
+
+      - name: Build APK debug (Gradle, version = n° de build)
         run: |
           cd android
           chmod +x gradlew
-          ./gradlew assembleDebug
+          APK_VERSION_CODE="$BUILD_NUM" APK_VERSION_NAME="$BUILD_NUM" ./gradlew assembleDebug
 
       - name: Artifact APK
         uses: actions/upload-artifact@v4
@@ -75,22 +89,29 @@ jobs:
           path: android/app/build/outputs/apk/debug/app-debug.apk
           retention-days: 30
 
-      - name: Préparer les livrables (APK + bundle live-update + version.json)
+      - name: Préparer les livrables (APK versionné + bundle live-update + version.json)
         run: |
-          mkdir -p releases
-          cp android/app/build/outputs/apk/debug/app-debug.apk releases/concierge-latest.apk
+          mkdir -p releases/apk
+          cp android/app/build/outputs/apk/debug/app-debug.apk "releases/apk/concierge-${BUILD_NUM}.apk"
+          git rm -q -f releases/concierge-latest.apk 2>/dev/null || rm -f releases/concierge-latest.apk 2>/dev/null || true
+          cd releases/apk
+          { ls -1 concierge-*.apk 2>/dev/null || true; } | sed -E 's/^concierge-([0-9]+)\.apk$/\1/' | sort -n | head -n -5 | while read -r old; do
+            git rm -q -f "concierge-${old}.apk" 2>/dev/null || rm -f "concierge-${old}.apk"
+          done
+          cd ../..
           (cd dist && zip -qr ../releases/bundle.zip .)
           SHORT=$(git rev-parse --short HEAD)
           cat > releases/version.json <<EOF
           {
             "version": "$SHORT",
+            "build": $BUILD_NUM,
             "sha": "${{ github.sha }}",
             "builtAt": "$(date -u +%Y-%m-%dT%H:%M:%SZ)",
             "bundleUrl": "https://raw.githubusercontent.com/SavageLionCoder/Test_Mistral/main/releases/bundle.zip",
-            "apkUrl": "https://raw.githubusercontent.com/SavageLionCoder/Test_Mistral/main/releases/concierge-latest.apk"
+            "apkUrl": "https://raw.githubusercontent.com/SavageLionCoder/Test_Mistral/main/releases/apk/concierge-${BUILD_NUM}.apk"
           }
           EOF
-          ls -la releases/
+          ls -la releases/ releases/apk/
 
       # Non bloquant : si deux runs parallèles veulent commiter le même APK binaire,
       # le rebase échoue -> on garde le build vert, l'APK reste dispo en artifact.
@@ -100,8 +121,8 @@ jobs:
           git config user.name "github-actions[bot]"
           git config user.email "github-actions[bot]@users.noreply.github.com"
           BRANCH="${{ github.head_ref || github.ref_name }}"
-          git add releases/
-          git commit -m "chore: livrables auto (APK + live-update) ${{ github.sha }} [skip ci]" || echo "Rien à commiter (identique)"
+          git add -A releases/
+          git commit -m "chore: livrables auto (APK build ${BUILD_NUM} + live-update) ${{ github.sha }} [skip ci]" || echo "Rien à commiter (identique)"
           git fetch origin "$BRANCH"
           git rebase "origin/$BRANCH" || git rebase --abort
           git push origin "HEAD:$BRANCH"

@@ -6,14 +6,18 @@ télécharger un **nouveau bundle web** depuis GitHub à chaque lancement, sans 
 ## Mécanisme en place
 
 1. **CI** (`.github/workflows/web.yml`) : à chaque build, publie dans `releases/` (commité auto) :
-   - `concierge-latest.apk` (APK debug, installable manuellement)
+   - `apk/concierge-<build>.apk` (APK debug, **version = n° de build CI** ; seuls les **5 derniers** sont conservés)
    - `bundle.zip` (le `dist/` zippé = contenu web de l’app)
-   - `version.json` (manifeste : version = sha court, urls du bundle et de l’APK)
-2. **App** (`src/updater.ts`, plugin `@capawesome/capacitor-live-update`, mode self-hosted) :
-   au démarrage, `LiveUpdate.ready()` (rollback auto si crash), puis fetch du manifeste
-   `version.json`, comparaison avec `getCurrentBundle()`, et si plus récent :
-   `downloadBundle({ url: bundleUrl, bundleId: version })` + `setNextBundle(...)` →
-   le bundle est appliqué **au prochain lancement**.
+   - `version.json` (manifeste : `build` = n° de build, `version` = sha court, `apkUrl` = APK du build, `bundleUrl`)
+2. **App** (`src/updater.ts`, appelé depuis `main.ts` via `initLiveUpdate()`, plugin
+   `@capawesome/capacitor-live-update`, mode self-hosted) : au démarrage, fetch du manifeste
+   `version.json` ; le bundle est versionné par le **n° de build** (`bundleId = build-<n>`, repli sur
+   `version` = sha court), comparé à `getCurrentBundle()`, et si plus récent :
+   `downloadBundle({ url: bundleUrl, bundleId })` + `setNextBundle(...)` →
+   le bundle est appliqué **au prochain lancement** (rollback auto si crash via `LiveUpdate.ready()`).
+   Si le manifeste annonce un APK plus récent (`build` > dernier build vu, champ `apkUrl` →
+   `releases/apk/concierge-<build>.apk`), l’app le signale : toast au démarrage + ligne
+   « Télécharger l’APK » dans les réglages.
 
 ## Le point clé : rendre le manifeste lisible par l’app (repo privé)
 
@@ -32,10 +36,19 @@ qui renvoie le contenu de `releases/version.json` (avec les URLs de bundle réé
 ## Procédure de déploiement d’une mise à jour
 
 1. `git push` sur `main` (ou merge d’une PR) → la CI build et commit automatiquement
-   `releases/{concierge-latest.apk, bundle.zip, version.json}`.
+   `releases/{apk/concierge-<build>.apk, bundle.zip, version.json}` (rétention APK : 5 derniers builds).
 2. Les joueurs existants : au prochain lancement de l’app, le nouveau bundle est téléchargé
    et appliqué au lancement suivant. Aucun passage store.
 3. Mise à jour « lourde » (nouveau plugin natif, nouvelle permission) → repasser par l’APK/store.
+
+## Mise à jour de l’APK (nouveau build)
+
+Le live update ne couvre que le contenu web (`bundle.zip`) : un changement natif (plugin,
+permission) nécessite un nouvel APK. Les APK étant versionnés par n° de build et seuls les 5
+derniers étant gardés dans `releases/apk/`, l’app compare `build` du manifeste au dernier build
+vu (localStorage `leconcierge.apkBuildSeen`) : si un build plus récent existe, elle affiche un
+toast au démarrage et une ligne « Mise à jour : build N — Télécharger l’APK » dans les réglages
+(lien `apkUrl` du manifeste).
 
 ## Règles store (à vérifier au moment de la soumission)
 

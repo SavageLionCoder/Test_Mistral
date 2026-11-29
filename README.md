@@ -57,18 +57,23 @@ npm run cap:sync        # copie dist/ dans android/
 # ouvrir android/ dans Android Studio -> Build APK (debug key auto)
 ```
 
-**APK prêt à l'emploi** : la CI build automatiquement un APK debug à chaque push sur `main` et le
-commit dans le repo : [`releases/concierge-latest.apk`](releases/concierge-latest.apk) (aussi disponible
-en artifact du run CI, nom `concierge-apk`). Le keystore de release reste local et n'est jamais commité
-(voir `.gitignore`).
+**APK prêt à l'emploi** : la CI build automatiquement un APK debug à **chaque build** et le commit dans
+le repo : `releases/apk/concierge-<build>.apk`, **versionné par le numéro de build CI**
+(`versionCode`/`versionName` = `github.run_number`). Seuls les **5 derniers** APK sont conservés dans
+`releases/apk/` ; le build courant est référencé dans [`releases/version.json`](releases/version.json)
+(champ `apkUrl`). L'APK du run est aussi disponible en artifact CI (nom `concierge-apk`). Le keystore de
+release reste local et n'est jamais committé (voir `.gitignore`).
 
-En CI, les livrables auto-commités dans **`releases/`** sont : `concierge-latest.apk` + `bundle.zip`
-(dist/ zippé) + `version.json` (manifeste de mise à jour). Aucun secret requis.
+En CI, les livrables auto-commités dans **`releases/`** sont : `apk/concierge-<build>.apk` (rétention :
+5 derniers builds) + `bundle.zip` (dist/ zippé) + `version.json` (manifeste : `build`, `apkUrl`,
+`bundleUrl`). Aucun secret requis.
 
 ## Mise à jour auto de l'app (live update)
 
-L'app vérifie `releases/version.json` au démarrage et applique le nouveau `bundle.zip`
-au prochain lancement (plugin `@capawesome/capacitor-live-update`, rollback auto).
+L'app vérifie `releases/version.json` au démarrage : le bundle live-update est versionné par le
+**numéro de build** (`build`) et appliqué au prochain lancement (plugin
+`@capawesome/capacitor-live-update`, rollback auto) ; si un nouvel APK est publié (`apkUrl` →
+`releases/apk/concierge-<build>.apk`), une ligne « Télécharger l'APK » apparaît dans les réglages.
 Déploiement = un push sur `main`. Détails & hébergement (repo privé) : [docs/LIVE_UPDATE.md](docs/LIVE_UPDATE.md).
 
 ## La CI
@@ -80,9 +85,10 @@ Workflow : [`.github/workflows/web.yml`](.github/workflows/web.yml) — détail 
   changements purement doc (`docs/**`, `*.md`, `tools/**`, `public/sprites/**`).
 - **Étapes** : Node 20 → Java 17 → SDK Android → `npm install` → `npm test` (Vitest) →
   `npm run build` → artifact `dist-web` → `npx cap add/sync android` → `./gradlew assembleDebug` →
-  artifact `concierge-apk` → copie de l'APK dans `releases/concierge-latest.apk` et **commit + push
-  automatique sur la branche** (avec `fetch` + `rebase` pour éviter les rejets, message
-  `chore: APK auto build <sha> [skip ci]`).
+  artifact `concierge-apk` → APK versionné `releases/apk/concierge-<build>.apk` (rétention : 5 derniers
+  builds, version = n° de build) et **commit + push automatique sur la branche** (avec `fetch` +
+  `rebase` pour éviter les rejets, message
+  `chore: livrables auto (APK build <n> + live-update) <sha> [skip ci]`).
 - **Aucun secret requis** (plus de licence Unity depuis le passage à Three.js) ; le workflow a
   `permissions: contents: write` uniquement pour pouvoir commiter l'APK.
 
@@ -104,7 +110,7 @@ tests/                  tests Vitest
 tools/gen_sprites.py    régénère les sprites pixel art (Python stdlib)
 docs/                   LE_CONCIERGE.md (vision/décisions), CI_SETUP.md, SPRITES.md
 .github/workflows/      web.yml (CI web + APK auto)
-releases/               concierge-latest.apk (buildé par la CI)
+releases/               apk/concierge-<build>.apk (5 derniers, buildés par la CI), bundle.zip, version.json
 ```
 
 ## Docs

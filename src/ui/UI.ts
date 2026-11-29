@@ -3,6 +3,7 @@ import type { GameManager } from '../core/GameManager';
 import type { Settings } from '../core/GameConfig';
 import { loadSettings } from '../core/GameConfig';
 import { SaveSystem } from '../core/SaveSystem';
+import { getApkUpdate } from '../updater';
 import type { CaseData, QuestChoice, QuestData } from '../core/types';
 import type { PendingQuest } from '../systems/QuestSystem';
 
@@ -97,6 +98,7 @@ export class UI {
           <select id="set-textsize"><option value="S">S</option><option value="M">M</option><option value="L">L</option></select>
         </label>
         <label class="set-row"><input type="checkbox" id="set-motion" /> Réduire les animations</label>
+        <div id="set-update" class="set-row hidden"></div>
         <button id="btn-settings-close">Fermer</button>
       </div>
       <div id="toast" class="hidden"></div>`
@@ -108,7 +110,7 @@ export class UI {
       'investigation', 'inv-briefing', 'inv-count', 'inv-clues', 'inv-info', 'inv-note', 'inv-suspects',
       'gameover', 'over-logo', 'over-medal', 'over-text', 'over-best', 'btn-restart', 'btn-title',
       'pausemenu', 'btn-resume', 'btn-settings-pause', 'btn-quit',
-      'settings', 'set-sfx', 'set-haptics', 'set-textsize', 'set-motion', 'btn-settings-close',
+      'settings', 'set-sfx', 'set-haptics', 'set-textsize', 'set-motion', 'set-update', 'btn-settings-close',
       'toast'
     ]) {
       this.el[id] = root.querySelector('#' + id) as HTMLElement;
@@ -372,7 +374,27 @@ export class UI {
   showSettings(fromPause: boolean): void {
     this.settingsFromPause = fromPause;
     if (fromPause) this.hidePauseMenu();
+    this.refreshUpdateRow();
     this.el['settings'].classList.remove('hidden');
+  }
+
+  private refreshUpdateRow(): void {
+    const row = this.el['set-update'];
+    const info = getApkUpdate();
+    if (!info) {
+      row.classList.add('hidden');
+      return;
+    }
+    row.classList.remove('hidden');
+    row.textContent = '';
+    const label = document.createElement('span');
+    label.textContent = 'Mise à jour : build ' + info.build + ' — ';
+    const a = document.createElement('a');
+    a.href = info.apkUrl;
+    a.textContent = "Télécharger l'APK";
+    a.target = '_blank';
+    a.rel = 'noopener';
+    row.append(label, a);
   }
 
   hideSettings(): void {

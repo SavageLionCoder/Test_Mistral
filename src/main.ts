@@ -12,6 +12,7 @@ import { InvestigationController } from './systems/InvestigationController';
 import { UI } from './ui/UI';
 import { TitleScreen } from './ui/TitleScreen';
 import { Tutorial } from './ui/Tutorial';
+import { initLiveUpdate } from './updater';
 import { applySettings, loadSettings, saveSettings } from './core/GameConfig';
 import type { Settings } from './core/GameConfig';
 import { setSfxEnabled, sfx, haptic } from './audio';
@@ -124,6 +125,10 @@ async function init(): Promise<void> {
     }
   });
   ui.onSheetOpened = () => tutorial.onSheetOpened();
+
+  void initLiveUpdate().then((apk) => {
+    if (apk) ui.toast('Nouvelle version disponible : build ' + apk.build + ' (Réglages → Télécharger l’APK)');
+  });
 
   questSystem.onQueueChanged = () => {
     ui.setEmpty(questSystem.queue.length === 0);
