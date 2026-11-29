@@ -6,6 +6,7 @@ import { InvestigationController } from './InvestigationController';
 import { Building } from '../world/Building';
 import { specialQuest } from '../core/specialQuests';
 import { sfx, haptic } from '../audio';
+import type { DayPhase } from '../core/TimeSystem';
 import type { Apartment } from '../world/Apartment';
 import type { QuestChoice, QuestData } from '../core/types';
 
@@ -32,17 +33,31 @@ export class QuestSystem {
   private firstSpawned = false;
   private followups: QuestData[] = [];
   private followupsNextDay: ScheduledFollowup[] = [];
+  private phase: DayPhase = 'day';
+  private phaseQueue: { q: QuestData; apt?: Apartment; residentId?: string }[] = [];
 
   constructor(private building: Building) {}
 
-  update(dt: number): void {
+  update(dt: number, phase: DayPhase = 'day'): void {
     const gm = GameManager.instance;
     if (gm.paused || gm.gameOver) return;
+    this.phase = phase;
     if (this.followups.length && this.queue.length < CONFIG.maxQueue) {
       this.spawn(this.followups.shift()!);
     }
+    for (let i = this.phaseQueue.length - 1; i >= 0; i--) {
+      const f = this.phaseQueue[i];
+      if (this.queue.length >= CONFIG.maxQueue) break;
+      if (!GameRules.questAllowedInPhase(f.q, phase)) continue;
+      this.phaseQueue.splice(i, 1);
+      if (f.apt) {
+        if (!f.apt.activeQuest) this.spawnAt(f.q, f.apt);
+      } else {
+        this.spawn(f.q);
+      }
+    }
     this.timer += dt;
-    if (this.timer >= CONFIG.questInterval) {
+    if (this.timer >= GameRules.questIntervalForPhase(phase)) {
       this.timer = 0;
       this.trySpawn();
     }
@@ -79,7 +94,9 @@ export class QuestSystem {
     const gm = GameManager.instance;
     const pool = gm.poolQuests.length ? gm.poolQuests : gm.quests;
     if (!pool.length) return;
-    const candidates = pool.filter((q) => this.residentAvailable(q.residentId, q.urgence ?? 1));
+    const candidates = pool.filter(
+      (q) => GameRules.questAllowedInPhase(q, this.phase) && this.residentAvailable(q.residentId, q.urgence ?? 1)
+    );
     if (!candidates.length) return;
     this.spawn(candidates[Math.floor(Math.random() * candidates.length)]);
   }
@@ -114,10 +131,14 @@ export class QuestSystem {
     this.onQueueChanged?.();
   }
 
-  /** Spawn d'une quête spéciale générée côté code. */
+  /** Spawn d'une quête spéciale générée côté code ; différée à sa phase si `when` ne correspond pas. */
   spawnSpecial(id: string, apt?: Apartment, residentId?: string): void {
     const q = specialQuest(id, residentId);
     if (!q) return;
+    if (q.when && !GameRules.questAllowedInPhase(q, this.phase)) {
+      this.phaseQueue.push({ q, apt, residentId });
+      return;
+    }
     if (apt) this.spawnAt(q, apt);
     else this.spawn(q);
   }

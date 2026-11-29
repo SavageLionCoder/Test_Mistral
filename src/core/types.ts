@@ -25,6 +25,7 @@ export interface QuestChoice {
 
 export type Urgency = 1 | 2 | 3;
 export type XpTrack = 'bricolage' | 'mediation' | 'enquete';
+export type QuestWhen = 'day' | 'night';
 
 export interface QuestData {
   id: string;
@@ -41,6 +42,7 @@ export interface QuestData {
   next?: string;
   urgence?: Urgency;
   ap?: number;
+  when?: QuestWhen;
   cascade?: string;
   xpTrack?: XpTrack;
   choices: QuestChoice[];

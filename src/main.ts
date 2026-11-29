@@ -509,7 +509,7 @@ async function init(): Promise<void> {
     if (!gm.paused && !gm.gameOver) {
       const sdt = dt * gm.speed;
       time.update(sdt);
-      questSystem.update(sdt);
+      questSystem.update(sdt, time.cycleWeights.phase);
       incidentSystem.update(sdt);
       occupancy.updatePhase(time.cycleWeights.phase);
     }

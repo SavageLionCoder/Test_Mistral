@@ -13,8 +13,11 @@ Stack : **Three.js (WebGL) + Vite + TypeScript** ; APK Android via **Capacitor**
 - Le temps passe en continu : un **jour dure 180 s** avec un **cycle jour/nuit complet** — aube → jour
   ensoleillé → crépuscule → nuit étoilée — les 3 panoramas (`background_day/dusk/night`) sont fondus en
   continu et les lumières 3D suivent ; au changement de jour, **30 % de chance de pluie**. Une
-  **nouvelle quête arrive toutes les 8 s** (5 maximum en file d'attente), signalée par un marqueur
-  au-dessus de l'appartement et une carte en bas de l'écran.
+  **nouvelle quête arrive toutes les ~18 s** (5 maximum en file d'attente, et **moins souvent la nuit** :
+  intervalle doublé), signalée par un marqueur
+  au-dessus de l'appartement et une carte en bas de l'écran. Certaines quêtes ne sortent **que le jour ou que la nuit**
+  (champ `when` dans `quests.json`), un voisin au travail ne génère que des urgences, et un voisin **en vacances**
+  ne génère que des quêtes de vacances (plantes, courrier, cambriolage).
 - Cliquez sur un **appartement** (ou sur sa carte) pour ouvrir la quête : portrait et **confiance** du
   voisin (étoiles), texte de la doléance et **3 choix dont l'impact est affiché avant de cliquer**
   (ex. « Payer un plombier » = −10 argent, +5 réputation).
