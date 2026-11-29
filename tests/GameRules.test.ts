@@ -1,6 +1,7 @@
 import { describe, it, expect } from 'vitest';
 import { GameRules } from '../src/core/GameRules';
 import { TimeSystem } from '../src/core/TimeSystem';
+import type { QuestData } from '../src/core/types';
 
 describe('GameRules', () => {
   it('clamp limite à [0, 100]', () => {
@@ -37,6 +38,22 @@ describe('GameRules', () => {
     expect(GameRules.buildingTier(50, 3, 2)).toBe(2);
     expect(GameRules.buildingTier(82, 2, 3)).toBe(3);
     expect(GameRules.buildingTier(70, 5, 6)).toBe(3);
+  });
+
+  it('questById retrouve une quete par son id', () => {
+    const quests = [{ id: 'a' }, { id: 'b' }] as QuestData[];
+    expect(GameRules.questById(quests, 'b')?.id).toBe('b');
+    expect(GameRules.questById(quests, 'zzz')).toBeUndefined();
+  });
+
+  it('poolQuests ne garde que les quetes libres et les tetes de chaine (partie 1)', () => {
+    const quests = [
+      { id: 'libre' },
+      { id: 'c_p1', chain: 'c', part: 1, parts: 5, next: 'c_p2' },
+      { id: 'c_p2', chain: 'c', part: 2, parts: 5, next: 'c_p3' },
+      { id: 'c_p5', chain: 'c', part: 5, parts: 5 }
+    ] as QuestData[];
+    expect(GameRules.poolQuests(quests).map((q) => q.id)).toEqual(['libre', 'c_p1']);
   });
 });
 

@@ -515,6 +515,10 @@ button { position: relative; overflow: hidden; font-family: inherit; }
 .trust-pill.neu { background: rgba(27, 36, 56, 0.1); color: #475569; }
 .trust-pill.pos { background: rgba(28, 165, 108, 0.16); color: #127147; }
 .trust-pill.neg { background: rgba(220, 50, 50, 0.16); color: #a81d1d; }
+.lore { font-size: 0.74rem; line-height: 1.35; color: #5a6578; font-style: italic; }
+.lore.tone-normal { color: #475569; }
+.lore.tone-comique { color: #9a6a12; }
+.lore.tone-absurde { color: #7a4fc0; }
 #sheet h2 { font-size: 1.25rem; font-weight: 900; color: #151e34; margin-bottom: 0.35rem; }
 #sheet p.desc { font-size: 0.94rem; color: #3c465c; line-height: 1.42; margin-bottom: 0.9rem; }
 .choice {

@@ -2,7 +2,7 @@
 
 **Le Concierge** est un jeu de gestion/simulation 3D jouable dans le navigateur (et en APK Android) :
 vous êtes le concierge de l'immeuble « Les Lilas », un petit bâtiment résidentiel affiché en maquette 3D
-en coupe (cutaway). Vous gérez les doléances des 6 voisins en temps réel, entre deux jauges qui décident
+en coupe (cutaway). Vous gérez les doléances des 8 résidents en temps réel, entre deux jauges qui décident
 de votre survie : **argent** et **réputation** (plus une troisième, **suspicion**).
 
 Stack : **Three.js (WebGL) + Vite + TypeScript** ; APK Android via **Capacitor**. Zéro licence, zéro secret CI.
@@ -24,9 +24,11 @@ Stack : **Three.js (WebGL) + Vite + TypeScript** ; APK Android via **Capacitor**
   reprend la partie (argent, réputation, suspicion, jour, quêtes résolues).
 - Boutons HUD : **pause**, **vitesse ×2**, **loupe** (ouvre le premier mystère en attente), **recommencer**.
 
-Données du jeu (modifiables sans toucher au code) : `public/data/` — `residents.json` (6 voisins),
-`quests.json` (5 quêtes + leurs 3 choix), `cases.json` (cas d'enquête : indices, suspects, coupable),
-`building.json` (immeuble 2×3, 6 appartements).
+Données du jeu (modifiables sans toucher au code) : `public/data/` — `residents.json` (8 résidents avec leur
+**lore** et leur **ton** normal/comique/absurde, affiché dans la fiche), `quests.json` (167 quêtes : mini-quêtes
+liées au voisin de palier/du dessus via `involves`, et arcs suivis en 5 parties via `chain`/`part`/`next`),
+`cases.json` (cas d'enquête : indices, suspects, coupable),
+`building.json` (immeuble 2×4, 8 appartements).
 
 ## Lancer le jeu en local
 

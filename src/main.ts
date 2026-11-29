@@ -1,5 +1,6 @@
 import * as THREE from 'three';
 import { GameManager } from './core/GameManager';
+import { GameRules } from './core/GameRules';
 import { TimeSystem } from './core/TimeSystem';
 import { SaveSystem } from './core/SaveSystem';
 import { ArtLoader } from './utils/ArtLoader';
@@ -154,6 +155,7 @@ async function init(): Promise<void> {
   ]);
   gm.residents = residents;
   gm.quests = questList;
+  gm.poolQuests = GameRules.poolQuests(questList);
   gm.cases = caseList;
   gm.building = buildingData;
 

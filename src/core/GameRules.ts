@@ -1,4 +1,4 @@
-import type { BuildingTier } from './types';
+import type { BuildingTier, QuestData } from './types';
 
 export class GameRules {
   static clamp(v: number): number {
@@ -46,6 +46,14 @@ export class GameRules {
       reputation: GameRules.clamp(reputation + dr),
       suspicion: GameRules.clamp(suspicion + ds)
     };
+  }
+
+  static questById(quests: QuestData[], id: string): QuestData | undefined {
+    return quests.find((q) => q.id === id);
+  }
+
+  static poolQuests(quests: QuestData[]): QuestData[] {
+    return quests.filter((q) => !q.chain || q.part === 1);
   }
 }
 

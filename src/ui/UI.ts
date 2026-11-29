@@ -91,6 +91,7 @@ export class UI {
           <div class="who-info">
             <div class="name" id="sh-name"></div>
             <div class="trust-pill" id="sh-trust"></div>
+            <div class="lore" id="sh-lore"></div>
           </div>
         </div>
         <h2 id="sh-title"></h2>
@@ -147,7 +148,7 @@ export class UI {
       'bubbles-layer', 'float-layer', 'flash', 'hud', 'g-money', 'g-rep', 'g-susp', 'day', 'tier-badge',
       'btn-pause', 'btn-speed', 'btn-magnifier', 'cta-badge', 'lobby', 'empty-state', 'queue',
       'sheet-backdrop', 'sheet', 'btn-sheet-close', 'sh-portrait', 'sh-portrait-img', 'sh-name', 'sh-trust',
-      'sh-title', 'sh-desc', 'sh-choices', 'btn-investigate',
+      'sh-lore', 'sh-title', 'sh-desc', 'sh-choices', 'btn-investigate',
       'investigation', 'inv-briefing', 'inv-count', 'inv-clues', 'inv-info', 'inv-note', 'inv-suspects',
       'gameover', 'over-logo', 'over-medal', 'over-text', 'over-best', 'btn-restart', 'btn-title',
       'pausemenu', 'btn-resume', 'btn-settings-pause', 'btn-quit',
@@ -273,18 +274,22 @@ export class UI {
     this.el['empty-state'].classList.toggle('hidden', !empty);
   }
 
+  private questLabel(q: QuestData): string {
+    return q.part && q.parts ? `Partie ${q.part}/${q.parts} · ${q.title}` : q.title;
+  }
+
   spawnCard(q: QuestData, who: string, onClick: () => void): HTMLElement {
     const card = document.createElement('button');
     card.type = 'button';
     card.className = 'card' + (q.mystery ? ' is-mystery' : '');
     const img = document.createElement('img');
-    img.src = ArtLoader.base() + 'sprites/marker_' + q.id + '.png';
+    img.src = ArtLoader.base() + 'sprites/marker_' + (q.marker ?? q.id) + '.png';
     img.alt = '';
     const info = document.createElement('div');
     info.className = 'card-info';
     const t = document.createElement('div');
     t.className = 't';
-    t.textContent = q.title;
+    t.textContent = this.questLabel(q);
     const w = document.createElement('div');
     w.className = 'w';
     w.textContent = who + (q.mystery ? ' · 🔍' : '');
@@ -313,7 +318,7 @@ export class UI {
     img.src =
       ArtLoader.base() +
       'sprites/' +
-      (q.mystery ? 'marker_' + q.id : 'portrait_' + residentId) +
+      (q.mystery ? 'marker_' + (q.marker ?? q.id) : 'portrait_' + residentId) +
       '.png';
     img.alt = '';
     avatar.appendChild(img);
@@ -322,7 +327,7 @@ export class UI {
     text.className = 'qb-text';
     const title = document.createElement('div');
     title.className = 'qb-title';
-    title.textContent = q.title;
+    title.textContent = this.questLabel(q);
     const sub = document.createElement('div');
     sub.className = 'qb-sub';
     sub.textContent = who;
@@ -424,8 +429,11 @@ export class UI {
     trustEl.textContent = stars + GameRules.trustLabel(trustVal);
     trustEl.className = 'trust-pill ' + (trustVal > 0 ? 'pos' : trustVal < 0 ? 'neg' : 'neu');
 
-    this.el['sh-title'].textContent = q.title;
+    this.el['sh-title'].textContent = this.questLabel(q);
     this.el['sh-desc'].textContent = q.description;
+    const loreEl = this.el['sh-lore'];
+    loreEl.textContent = res?.lore ?? '';
+    loreEl.className = 'lore' + (res?.tone ? ' tone-' + res.tone : '') + (res?.lore ? '' : ' hidden');
     const choicesEl = this.el['sh-choices'];
     choicesEl.innerHTML = '';
     q.choices.forEach((c) => {

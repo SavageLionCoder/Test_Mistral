@@ -21,6 +21,7 @@ export class GameManager {
   building!: BuildingData;
   residents: ResidentData[] = [];
   quests: QuestData[] = [];
+  poolQuests: QuestData[] = [];
   cases: CaseData[] = [];
 
   private handlers: Record<string, Handler[]> = {};
@@ -50,6 +51,10 @@ export class GameManager {
 
   getBuildingTier(): BuildingTier {
     return GameRules.buildingTier(this.reputation, this.day, this.questsResolved);
+  }
+
+  questById(id: string): QuestData | undefined {
+    return GameRules.questById(this.quests, id);
   }
 
   applyDeltas(dm: number, dr: number, ds: number): void {
