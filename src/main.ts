@@ -11,6 +11,7 @@ import { QuestSystem } from './systems/QuestSystem';
 import { IncidentSystem } from './systems/IncidentSystem';
 import { InvestigationController } from './systems/InvestigationController';
 import { UI } from './ui/UI';
+import type { LodgeItem } from './ui/UI';
 import { TitleScreen } from './ui/TitleScreen';
 import { Tutorial } from './ui/Tutorial';
 import { initLiveUpdate } from './updater';
@@ -221,9 +222,43 @@ async function init(): Promise<void> {
       applySettings(s);
       setSfxEnabled(s.sfx);
       setWorldReducedMotion(s.reducedMotion);
+    },
+    onAgenda: () => openLodge('agenda'),
+    onPhone: () => openLodge('phone'),
+    onLodgeClose: () => {
+      ui.hideLodge();
+      gm.setPaused(false);
+      ui.refreshPause(gm);
+    },
+    onLodgeOpen: (p) => {
+      ui.hideLodge();
+      questSystem.open(p);
     }
   });
-  ui.onSheetOpened = () => tutorial.onSheetOpened();
+  ui.onSheetOpened = () => {
+    tutorial.onSheetOpened();
+    ui.hideLodge();
+  };
+
+  const lodgeItems = (): LodgeItem[] =>
+    questSystem.queue.map((p) => ({
+      quest: p,
+      who: p.apartment?.resident?.name ?? '?',
+      aptLabel: p.apartment ? building.labelOf(p.apartment) : '—',
+      mystery: p.data.mystery,
+      urgent: (p.apartment?.criticality ?? 0) > 0.65
+    }));
+
+  function openLodge(mode: 'agenda' | 'phone'): void {
+    gm.setPaused(true);
+    ui.refreshPause(gm);
+    sfx.tap();
+    if (mode === 'agenda') {
+      ui.showAgenda({ day: gm.day, phase: time.cycleWeights.phase, progress: time.progress }, lodgeItems());
+    } else {
+      ui.showPhone(lodgeItems());
+    }
+  }
 
   void initLiveUpdate().then((apk) => {
     if (apk) ui.toast('Nouvelle version disponible : build ' + apk.build + ' (Réglages → Télécharger l’APK)');
@@ -233,6 +268,8 @@ async function init(): Promise<void> {
     ui.setEmpty(questSystem.queue.length === 0);
     const mysteries = questSystem.queue.filter((p) => p.data.mystery).length;
     ui.refreshMysteries(mysteries);
+    ui.refreshPhoneBadge(questSystem.queue.length);
+    ui.refreshLodgeItems(lodgeItems());
     if (mysteries > 0) tutorial.onMysteryQueued();
   };
   questSystem.onFirstQuest = () => tutorial.onFirstQuest();
@@ -294,6 +331,8 @@ async function init(): Promise<void> {
     ui.refreshPause(gm);
     ui.refreshSpeed(gm);
     ui.refreshMysteries(0);
+    ui.refreshPhoneBadge(0);
+    ui.hideLodge();
     ui.setEmpty(true);
     if (!Tutorial.isDone()) tutorial.start();
   }
@@ -368,6 +407,7 @@ async function init(): Promise<void> {
     }
 
     ui.updateBubbles(questSystem.queue, cam.camera, renderer.domElement);
+    ui.refreshAgendaProgress(time.progress, time.cycleWeights.phase, gm.day);
     renderer.render(scene, cam.camera);
   }
   animate();

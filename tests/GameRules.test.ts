@@ -30,6 +30,13 @@ describe('GameRules', () => {
     expect(GameRules.trustLabel(-2)).toBe('Hostile');
   });
 
+  it('apartmentLabel nomme les appartements (2A, 2B…)', () => {
+    expect(GameRules.apartmentLabel(2, 0)).toBe('2A');
+    expect(GameRules.apartmentLabel(2, 1)).toBe('2B');
+    expect(GameRules.apartmentLabel(0, 0)).toBe('0A');
+    expect(GameRules.apartmentLabel(3, 1)).toBe('3B');
+  });
+
   it('buildingTier calcule le niveau visuel de l’immeuble', () => {
     expect(GameRules.buildingTier(20, 5, 10)).toBe(0);
     expect(GameRules.buildingTier(50, 1, 0)).toBe(1);
