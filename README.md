@@ -37,8 +37,8 @@ Stack : **Three.js (WebGL) + Vite + TypeScript** ; APK Android via **Capacitor**
 - Une fine **barre de progression de la journée** sous le HUD indique l'avancement dans la journée,
   colorée selon la phase (aube, jour, crépuscule, nuit).
 - **Panneau 🧹 Concierge** (bouton unique en bas de l'écran, qui remplace les anciens boutons HUD) : un seul panneau à onglets — **Agenda** (contrat de la semaine + rondes de la loge + rendez-vous), **Standard** (appels en attente, appeler un spécialiste payant avec arrivée dans 1-4 jours, crédit bancaire), **Conseil**, **Immeuble** (état de chaque appartement, parties communes + rondes, compétences) et **Indices** (mystère du hall).
-- 🏛️ **Conseil syndical** (3ᵉ vue de la loge, avec 📅 agenda et 📞 téléphone ; bouton HUD badgé « ! » quand
-  une réunion est en attente) : le conseil se réunit **tous les 7 jours** (J7, J14, J21…) et la loge s'ouvre
+- 🏛️ **Conseil syndical** (onglet **Conseil** du panneau 🧹 Concierge, badge « ! » quand une réunion est en
+  attente) : le conseil se réunit **tous les 7 jours** (J7, J14, J21…) et la loge s'ouvre
   automatiquement en réunion. Proposez une **amélioration de l'immeuble** (🔧) ou une **règle de copro** (📜)
   parmi 3 propositions tirées au sort (`council.json`) : le conseil vote selon votre réputation et la
   confiance des voisins. Adoptée = coût, réputation, confiance et effets durables (revenu/jour, règles
@@ -61,7 +61,7 @@ Stack : **Three.js (WebGL) + Vite + TypeScript** ; APK Android via **Capacitor**
   jours tenus et quêtes résolues.
 - **Écrans** : chargement → **titre** (Continuer / Nouvelle partie / Réglages, record affiché ; le jeu
   tourne en pause derrière, immeuble illuminé) → **tutoriel** en 3 étapes à la première partie → jeu.
-  HUD : **pause**, **vitesse ×2**, **loupe**, 📅 **agenda**, 📞 **téléphone**, 🏛️ **conseil syndical**.
+  HUD : **pause**, **vitesse ×2**, **loupe**, pilule ⚡ **PA**, et bouton 🧹 **panneau Concierge** en bas de l'écran.
   Menu pause : Reprendre / Réglages / Quitter vers le titre. **Réglages** : effets sonores, vibrations,
   taille de texte (S/M/L), réduction des mouvements (respecte `prefers-reduced-motion`), et ligne
   « Télécharger l'APK » si un build plus récent est publié.
@@ -73,7 +73,8 @@ Données du jeu (modifiables sans toucher au code) : `public/data/` — `residen
 mini-quêtes liées au voisin de palier/du dessus via `involves`, et arcs suivis en 5 parties via
 `chain`/`part`/`next`), `cases.json` (**2 cas d'enquête** : briefing, 3 indices, 3 suspects, coupable,
 récompenses), `council.json` (**8 propositions du conseil syndical** : 4 améliorations 🔧 + 4 règles de
-copro 📜), `building.json` (immeuble **2×4 = 8 appartements**, RDC + 3 étages dont 2 atypiques :
+copro 📜), `contracts.json` (**contrats du syndic** : 3 objectifs proposés tous les 7 jours),
+`skills.json` (compétences 3×3), `residents_pool.json` (nouveaux voisins possibles), `building.json` (immeuble **2×4 = 8 appartements**, RDC + 3 étages dont 2 atypiques :
 observatoire de Prof. Céleste et atelier de Léon l'inventeur).
 
 ## Lancer le jeu en local

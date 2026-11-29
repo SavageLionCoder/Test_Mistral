@@ -67,7 +67,8 @@ Boucle complète : **chargement** → **écran titre** → **tutoriel** (1re par
   choix à impact affiché → mystère/enquête), marqué vu dans `localStorage` (`leconcierge_tuto`).
 - **HUD** (`src/ui/UI.ts`) : 2 jauges (💰 argent / ⭐ réputation) avec flèche de tendance ▲/▼, fine barre
   de progression de la journée sous le HUD (couleur selon la phase), compteur de jour avec icône de phase,
-  badge de palier de l'immeuble, boutons 📅 agenda et 📞 téléphone (badge d'appels), file de quêtes en bas
+  badge de palier de l'immeuble, pilule ⚡ **PA**, bouton 🧹 **panneau Concierge** (onglets
+  Agenda / Standard / Conseil / Immeuble / Indices), file de quêtes en bas
   (badges `!` / `?`), loupe 🔍 badgée du nombre de mystères en attente, pause ⏸, vitesse ×2.
 - **Fiche de quête** : portrait du voisin, **confiance** (étoiles + libellé, plage −2…+3), description,
   **3 choix avec impact pré-affiché** (💰 / ⭑), bouton « 🔍 Lancer l'enquête » pour les mystères.
@@ -95,7 +96,7 @@ src/updater.ts                (live update self-hosted v6)
 src/core/    GameConfig (+Settings), GameRules (pur, testé), GameManager, SaveSystem (+record), TimeSystem
 src/systems/ QuestSystem, IncidentSystem, InvestigationController, CouncilSystem (conseil syndical J7+)
 src/world/   Building (paliers), Apartment, Resident (humeurs)
-src/ui/      TitleScreen, Tutorial, UI (HUD, file, fiche, loge agenda/téléphone/conseil, enquête, pause, réglages, game over)
+src/ui/      TitleScreen, Tutorial, UI (HUD, file, fiche, panneau Concierge à onglets, enquête, pause, réglages, game over)
 src/utils/   CameraController (ortho), ArtLoader (TextureLoader), RaycastInput
 tests/       Vitest sur la logique pure (GameRules)
 tools/gen_sprites.py          (sprites pixel art d'origine, sous-ensemble ; Python stdlib)
@@ -165,6 +166,8 @@ images IA : même nom de fichier. Voir [SPRITES.md](SPRITES.md).
 5. ◐ Audio (sfx ✅), tutoriel (✅), localisation FR/EN (⬜).
 6. ✅ Barre de progression de la journée sous le HUD (PR #7) et loge du concierge — vues Agenda &
    Téléphone (PR #8) ; jauge de suspicion supprimée (PR #6).
+7. ✅ Mécaniques de profondeur V1/V2/V3 — PA, économie, alliances, occupancy, contrats, panneau 🧹 Concierge,
+   mystère global, skills, parties communes (PR #12) ; règles de codage `docs/CODING_RULES.md` (PR #13).
 
 Sprints UI/UX livrés : **P0** lisibilité/décisions (impacts pré-affichés, flèches de tendance),
 **P1** feedback (sfx / haptique / animations / humeurs PNJ / enquête guidée), **P2** écrans (titre,
@@ -240,7 +243,7 @@ L'historique git conserve les commits précédents si besoin de revenir en arri�
   Hors réunion, la vue loge liste les règles et améliorations adoptées + la prochaine réunion
   (`GameRules.nextCouncilDay`). Logique pure testée : `tests/CouncilRules.test.ts`.
 
-- **Mécaniques de profondeur (branche vibe/mecaniques-progression-453df9)** : panneau unique 🧹 **Concierge** en bas (onglets Agenda /
+- **PR #12 — mécaniques de profondeur V1/V2/V3** (branche `vibe/mecaniques-progression-453df9`) : panneau unique 🧹 **Concierge** en bas (onglets Agenda /
   Standard / Conseil / Immeuble / Indices) remplaçant les 3 boutons HUD loge. V1 : points d'action (`CONFIG.actionPointsPerDay`,
   coût `ap`/`urgence` par quête, pilule ⚡ dans le HUD), reporter conditionné à la confiance (`GameRules.canPostpone`), cascades
   (`cascade` + quêtes spéciales dans `src/core/specialQuests.ts`), occupancy (`OccupancySystem` : horaires fixes `schedule`,
@@ -249,4 +252,7 @@ L'historique git conserve les commits précédents si besoin de revenir en arri�
   crédit), alliances dynamiques (`AllianceSystem` + `GameRules.biggestBloc` → bonus de vote au conseil), spécialistes par
   téléphone (`SpecialistSystem`, arrivée 1-4 j). V3 : mystère global (`clues` persistants, `accusationSuccessChance`, faux
   témoignages si réputation < 30), compétences 3×3 passives (`skills.json`, XP par `xpTrack`), parties communes
-  (`CommonAreaSystem` + rondes). Sauvegarde `v: 2` avec migration. Tests : `tests/ProgressionRules.test.ts`.
+  (`CommonAreaSystem` + rondes). Sauvegarde `v: 2` avec migration. Tests : `tests/ProgressionRules.test.ts` (43 tests au total).
+- **PR #13 — règles de codage** : nouveau `docs/CODING_RULES.md` (max 700 lignes/fichier, architecture
+  modulaire en couches `core/` ← `systems/`/`ui/` ← `world/`/`utils/`, TS strict, tests Vitest, conventions
+  Git/CI), référencé dans le README.
