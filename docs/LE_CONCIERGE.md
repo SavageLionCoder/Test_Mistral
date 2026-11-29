@@ -239,3 +239,14 @@ L'historique git conserve les commits précédents si besoin de revenir en arri�
   doléances (`GameRules.escalationFactor`, appliqué dans `IncidentSystem` via `gm.escalationFactor`).
   Hors réunion, la vue loge liste les règles et améliorations adoptées + la prochaine réunion
   (`GameRules.nextCouncilDay`). Logique pure testée : `tests/CouncilRules.test.ts`.
+
+- **Mécaniques de profondeur (branche vibe/mecaniques-progression-453df9)** : panneau unique 🧹 **Concierge** en bas (onglets Agenda /
+  Standard / Conseil / Immeuble / Indices) remplaçant les 3 boutons HUD loge. V1 : points d'action (`CONFIG.actionPointsPerDay`,
+  coût `ap`/`urgence` par quête, pilule ⚡ dans le HUD), reporter conditionné à la confiance (`GameRules.canPostpone`), cascades
+  (`cascade` + quêtes spéciales dans `src/core/specialQuests.ts`), occupancy (`OccupancySystem` : horaires fixes `schedule`,
+  vacances 3-5 j, vacance 3-10 j puis nouveau voisin depuis `residents_pool.json`), contrats du syndic (`ContractSystem`,
+  `contracts.json` : 3 proposés / 1 choisi tous les 7 jours). V2 : économie (`EconomySystem` : charges, loyers selon confiance,
+  crédit), alliances dynamiques (`AllianceSystem` + `GameRules.biggestBloc` → bonus de vote au conseil), spécialistes par
+  téléphone (`SpecialistSystem`, arrivée 1-4 j). V3 : mystère global (`clues` persistants, `accusationSuccessChance`, faux
+  témoignages si réputation < 30), compétences 3×3 passives (`skills.json`, XP par `xpTrack`), parties communes
+  (`CommonAreaSystem` + rondes). Sauvegarde `v: 2` avec migration. Tests : `tests/ProgressionRules.test.ts`.

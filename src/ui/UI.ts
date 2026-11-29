@@ -7,13 +7,17 @@ import { loadSettings } from '../core/GameConfig';
 import { SaveSystem } from '../core/SaveSystem';
 import { getApkUpdate } from '../updater';
 import type {
+  ApartmentStatus,
   BuildingTier,
   CaseData,
+  ContractData,
   CouncilProposalData,
   CouncilProposalKind,
   CouncilView,
   QuestChoice,
-  QuestData
+  QuestData,
+  SpecialistKind,
+  XpTrack
 } from '../core/types';
 import type { PendingQuest } from '../systems/QuestSystem';
 import type { DayPhase } from '../core/TimeSystem';
@@ -31,9 +35,13 @@ export interface UICallbacks {
   onResume: () => void;
   onPauseMenuOpen: () => void;
   onSettingsChanged: (s: Settings) => void;
-  onAgenda: () => void;
-  onPhone: () => void;
-  onCouncil: () => void;
+  onConcierge: (tab: LodgeTab) => void;
+  onPostpone: (p: PendingQuest) => void;
+  onContractChoose: (id: string) => void;
+  onRound: (areaId: string) => void;
+  onCallSpecialist: (kind: SpecialistKind) => void;
+  onTakeLoan: () => void;
+  onRevealClue: () => void;
   onCouncilPropose: (id: string) => void;
   onLodgeClose: () => void;
   onLodgeOpen: (p: PendingQuest) => void;
@@ -53,6 +61,43 @@ export interface LodgeItem {
   aptLabel: string;
   mystery: boolean;
   urgent: boolean;
+}
+
+export type LodgeTab = 'agenda' | 'phone' | 'council' | 'immeuble' | 'clues';
+
+export interface ContractView {
+  offered: ContractData[];
+  active: { def: ContractData; progress: number } | null;
+}
+
+export interface AptView {
+  label: string;
+  name: string;
+  status: ApartmentStatus;
+  trust: number;
+  hasQuest: boolean;
+}
+
+export interface AreaView {
+  id: string;
+  name: string;
+  condition: number;
+}
+
+export interface SkillView {
+  id: XpTrack;
+  name: string;
+  icon: string;
+  level: number;
+  xp: number;
+  nextXp: number | null;
+  nextLabel: string | null;
+}
+
+export interface ImmeubleView {
+  apartments: AptView[];
+  areas: AreaView[];
+  skills: SkillView[];
 }
 
 export interface AgendaView {
@@ -84,7 +129,15 @@ export class UI {
   private cluesRead = 0;
   private cluesTotal = 3;
   private settingsFromPause = false;
-  private lodgeMode: 'agenda' | 'phone' | 'council' | null = null;
+  private lodgeTab: LodgeTab | null = null;
+  private currentPending: PendingQuest | null = null;
+  private lastAgenda: { vm: AgendaView; items: LodgeItem[] } | null = null;
+  private lastItems: LodgeItem[] | null = null;
+  private lastCouncil: CouncilView | null = null;
+  private lastImmeuble: ImmeubleView | null = null;
+  private lastContract: ContractView | null = null;
+  private lastClues: string[] | null = null;
+  private canReveal = false;
   private projVec = new THREE.Vector3();
   public onSheetOpened: (() => void) | null = null;
 
@@ -105,10 +158,8 @@ export class UI {
         </div>
         <div class="hud-meta">
           <div id="day-pill"><span id="day">🌙 J1</span><span id="tier-badge">Niv. 1</span></div>
+          <div id="ap-pill" title="Points d’action restants aujourd’hui">⚡ <span id="ap-val">12</span></div>
           <div class="hud-actions">
-            <button class="hbtn" id="btn-agenda" aria-label="Agenda" title="Agenda">📅</button>
-            <button class="hbtn" id="btn-phone" aria-label="Téléphone" title="Téléphone">📞<span id="phone-badge" class="cta-badge hidden">0</span></button>
-            <button class="hbtn" id="btn-council" aria-label="Conseil syndical" title="Conseil syndical">🏛<span id="council-badge" class="cta-badge hidden">!</span></button>
             <button class="hbtn" id="btn-pause" aria-label="Pause" title="Pause">⏸</button>
             <button class="hbtn" id="btn-speed" aria-label="Vitesse" title="Vitesse">×1</button>
           </div>
@@ -121,6 +172,11 @@ export class UI {
           <div id="queue"></div>
         </div>
         <div id="cta-bar">
+          <button id="btn-concierge" class="investigate-cta concierge-cta" aria-label="Concierge" title="Concierge : agenda, téléphone, conseil, immeuble, indices">
+            <span class="cta-icon">🧹</span>
+            <span class="cta-text">CONCIERGE</span>
+            <span id="concierge-badge" class="cta-badge hidden">!</span>
+          </button>
           <button id="btn-magnifier" class="investigate-cta" aria-label="Enquêter">
             <span class="cta-icon">🔍</span>
             <span class="cta-text">ENQUÊTER</span>
@@ -141,12 +197,24 @@ export class UI {
           </div>
         </div>
         <h2 id="sh-title"></h2>
+        <div id="sh-meta" class="sh-meta"></div>
         <p class="desc" id="sh-desc"></p>
         <div id="sh-choices"></div>
+        <button id="btn-postpone" class="postpone-btn hidden">📅 Reporter à demain</button>
         <button id="btn-investigate" class="hidden">🔍 Lancer l'enquête</button>
       </div>
       <div id="lodge-backdrop" class="hidden"></div>
-      <div id="agenda" class="lodge-sheet hidden">
+      <div id="lodge" class="lodge-sheet hidden">
+        <div class="sheet-handle"></div>
+        <button id="btn-lodge-close" class="sheet-close" aria-label="Fermer">✕</button>
+        <div id="lodge-tabs">
+          <button class="ltab" data-tab="agenda">📅 Agenda</button>
+          <button class="ltab" data-tab="phone">📞 Standard</button>
+          <button class="ltab" data-tab="council">🏛 Conseil</button>
+          <button class="ltab" data-tab="immeuble">🏠 Immeuble</button>
+          <button class="ltab" data-tab="clues">🔍 Indices</button>
+        </div>
+      <div id="agenda" class="lodge-pane hidden">
         <div class="sheet-handle"></div>
         <button id="btn-agenda-close" class="sheet-close" aria-label="Fermer">✕</button>
         <div class="lodge-head">
@@ -154,13 +222,15 @@ export class UI {
           <span class="lodge-pill" id="ag-day">🌙 J1</span>
         </div>
         <div class="ag-progress"><div class="ag-progress-fill" id="ag-progress-fill"></div></div>
+        <div class="lodge-section">Contrat de la semaine (syndic)</div>
+        <div id="ag-contract"></div>
         <div class="lodge-section">Rondes de la loge</div>
         <div id="ag-routines"></div>
         <div class="lodge-section" id="ag-items-title">Rendez-vous (0)</div>
         <div id="ag-items"></div>
         <div id="ag-empty" class="lodge-empty hidden">✨ Aucun rendez-vous en attente.</div>
       </div>
-      <div id="phone" class="lodge-sheet hidden">
+      <div id="phone" class="lodge-pane hidden">
         <div class="sheet-handle"></div>
         <button id="btn-phone-close" class="sheet-close" aria-label="Fermer">✕</button>
         <div class="lodge-head">
@@ -170,8 +240,17 @@ export class UI {
         <div class="lodge-section">Appels en attente</div>
         <div id="ph-items"></div>
         <div id="ph-empty" class="lodge-empty hidden">🔇 Aucun appel pour l'instant.</div>
+        <div class="lodge-section">Appeler un spécialiste (-12 💰, arrivée dans 1-4 jours)</div>
+        <div id="ph-spec">
+          <button class="ph-spec-btn" data-kind="plombier">🔧 Plombier</button>
+          <button class="ph-spec-btn" data-kind="serrurier">🗝 Serrurier</button>
+          <button class="ph-spec-btn" data-kind="detective">🔍 Détective privé</button>
+        </div>
+        <div id="ph-spec-pending"></div>
+        <div class="lodge-section">Crédit bancaire</div>
+        <div id="ph-loan"><button id="btn-loan" class="ph-spec-btn">💳 Emprunter 30 💰 (remboursé 3/jour)</button></div>
       </div>
-      <div id="council" class="lodge-sheet hidden">
+      <div id="council" class="lodge-pane hidden">
         <div class="sheet-handle"></div>
         <button id="btn-council-close" class="sheet-close" aria-label="Fermer">✕</button>
         <div class="lodge-head">
@@ -187,6 +266,23 @@ export class UI {
         <div id="cs-rules" class="cs-chips"></div>
         <div class="lodge-section" id="cs-improvements-title">Améliorations réalisées (0)</div>
         <div id="cs-improvements" class="cs-chips"></div>
+      </div>
+      <div id="pane-immeuble" class="lodge-pane hidden">
+        <div class="lodge-head"><h2>🏠 Immeuble</h2><span class="lodge-pill" id="im-day"></span></div>
+        <div class="lodge-section">Appartements</div>
+        <div id="im-apts"></div>
+        <div class="lodge-section">Parties communes (ronde : -2 PA, -3 💰, +40)</div>
+        <div id="im-areas"></div>
+        <div class="lodge-section">Compétences du concierge</div>
+        <div id="im-skills"></div>
+      </div>
+      <div id="pane-clues" class="lodge-pane hidden">
+        <div class="lodge-head"><h2>🔍 Indices</h2><span class="lodge-pill" id="cl-count">0</span></div>
+        <div class="lodge-section">Mystère du hall — chaque enquête résolue rapporte un indice</div>
+        <div id="cl-list"></div>
+        <div id="cl-empty" class="lodge-empty hidden">Aucun indice pour l’instant. Résolvez des mystères (🔍).</div>
+        <button id="btn-reveal-clue" class="ph-spec-btn hidden">🔍 Révéler un indice (Enquêteur niv. 3, 1/jour)</button>
+      </div>
       </div>
       <div id="investigation" class="hidden">
         <div class="inv-card">
@@ -242,11 +338,13 @@ export class UI {
       'gameover', 'over-logo', 'over-medal', 'over-text', 'over-best', 'btn-restart', 'btn-title',
       'pausemenu', 'btn-resume', 'btn-settings-pause', 'btn-quit',
       'settings', 'set-sfx', 'set-haptics', 'set-textsize', 'set-motion', 'set-update', 'btn-settings-close',
-      'btn-agenda', 'btn-phone', 'btn-council', 'phone-badge', 'council-badge', 'lodge-backdrop', 'agenda', 'btn-agenda-close',
-      'ag-day', 'ag-progress-fill', 'ag-routines', 'ag-items', 'ag-items-title', 'ag-empty',
-      'phone', 'btn-phone-close', 'ph-count', 'ph-items', 'ph-empty',
+      'ap-pill', 'ap-val', 'btn-concierge', 'concierge-badge', 'lodge-backdrop', 'lodge', 'btn-lodge-close', 'lodge-tabs',
+      'agenda', 'btn-agenda-close', 'ag-day', 'ag-progress-fill', 'ag-routines', 'ag-items', 'ag-items-title', 'ag-empty', 'ag-contract',
+      'phone', 'btn-phone-close', 'ph-count', 'ph-items', 'ph-empty', 'ph-spec-pending', 'btn-loan',
       'council', 'btn-council-close', 'cs-pill', 'cs-next', 'cs-hint', 'cs-proposals-title', 'cs-proposals',
       'cs-proposals-empty', 'cs-rules-title', 'cs-rules', 'cs-improvements-title', 'cs-improvements',
+      'pane-immeuble', 'pane-clues', 'im-apts', 'im-areas', 'im-skills', 'im-day', 'cl-list', 'cl-empty', 'cl-count', 'btn-reveal-clue',
+      'sh-meta', 'btn-postpone',
       'toast'
     ]) {
       this.el[id] = root.querySelector('#' + id) as HTMLElement;
@@ -278,13 +376,23 @@ export class UI {
       this.showPauseMenu();
     };
     (this.el['btn-speed'] as HTMLButtonElement).onclick = () => cb.onSpeed();
-    (this.el['btn-agenda'] as HTMLButtonElement).onclick = () => cb.onAgenda();
-    (this.el['btn-phone'] as HTMLButtonElement).onclick = () => cb.onPhone();
-    (this.el['btn-council'] as HTMLButtonElement).onclick = () => cb.onCouncil();
+    (this.el['btn-concierge'] as HTMLButtonElement).onclick = () => cb.onConcierge(this.lodgeTab ?? 'agenda');
     (this.el['btn-agenda-close'] as HTMLButtonElement).onclick = () => cb.onLodgeClose();
     (this.el['btn-phone-close'] as HTMLButtonElement).onclick = () => cb.onLodgeClose();
     (this.el['btn-council-close'] as HTMLButtonElement).onclick = () => cb.onLodgeClose();
+    (this.el['btn-lodge-close'] as HTMLButtonElement).onclick = () => cb.onLodgeClose();
     this.el['lodge-backdrop'].onclick = () => cb.onLodgeClose();
+    for (const b of Array.from(this.el['lodge-tabs'].querySelectorAll('.ltab'))) {
+      (b as HTMLButtonElement).onclick = () => this.switchTab((b as HTMLElement).dataset.tab as LodgeTab);
+    }
+    (this.el['btn-postpone'] as HTMLButtonElement).onclick = () => {
+      if (this.currentPending) this.cb.onPostpone(this.currentPending);
+    };
+    (this.el['btn-loan'] as HTMLButtonElement).onclick = () => cb.onTakeLoan();
+    (this.el['btn-reveal-clue'] as HTMLButtonElement).onclick = () => cb.onRevealClue();
+    for (const b of Array.from(this.el['lodge'].querySelectorAll('.ph-spec-btn[data-kind]'))) {
+      (b as HTMLButtonElement).onclick = () => cb.onCallSpecialist((b as HTMLElement).dataset.kind as SpecialistKind);
+    }
     (this.el['btn-magnifier'] as HTMLButtonElement).onclick = () => cb.onMagnifier();
     (this.el['btn-sheet-close'] as HTMLButtonElement).onclick = () => cb.onDismissSheet();
     this.el['sheet-backdrop'].onclick = () => cb.onDismissSheet();
@@ -535,6 +643,23 @@ export class UI {
     trustEl.textContent = stars + GameRules.trustLabel(trustVal);
     trustEl.className = 'trust-pill ' + (trustVal > 0 ? 'pos' : trustVal < 0 ? 'neg' : 'neu');
 
+    this.currentPending = p;
+    const urg = q.urgence ?? 1;
+    const cost = GameRules.questApCost(q);
+    const status = p.apartment ? gm.getApartmentStatus(p.apartment.index) : 'present';
+    const statusLabel: Record<string, string> = { present: 'présent', work: 'au travail', vacation: 'en vacances', vacant: 'à louer' };
+    this.el['sh-meta'].textContent =
+      '🔥'.repeat(urg) + ' urgence ' + urg + ' · ⚡ ' + cost + ' PA · voisin ' + (statusLabel[status] ?? status);
+    const postponeBtn = this.el['btn-postpone'] as HTMLButtonElement;
+    postponeBtn.classList.remove('hidden');
+    const canPostpone = GameRules.canPostpone(trustVal) || gm.skillLevel('mediation') >= 3;
+    postponeBtn.disabled = !canPostpone || !!p.postponed;
+    postponeBtn.title = p.postponed
+      ? 'Déjà reportée'
+      : canPostpone
+        ? 'Reporter la quête au lendemain (la confiance du voisin le permet)'
+        : 'Impossible sans la confiance du voisin (≥ 1 ★) — ou Médiateur niv. 3';
+
     this.el['sh-title'].textContent = this.questLabel(q);
     this.el['sh-desc'].textContent = q.description;
     const loreEl = this.el['sh-lore'];
@@ -570,39 +695,94 @@ export class UI {
     this.el['sheet-backdrop'].classList.add('hidden');
   }
 
-  showAgenda(vm: AgendaView, items: LodgeItem[]): void {
-    this.lodgeMode = 'agenda';
-    this.renderAgenda(vm, items);
+  showLodge(tab: LodgeTab): void {
     this.el['lodge-backdrop'].classList.remove('hidden');
-    this.el['agenda'].classList.remove('hidden');
+    this.el['lodge'].classList.remove('hidden');
+    this.switchTab(tab);
+  }
+
+  switchTab(tab: LodgeTab): void {
+    this.lodgeTab = tab;
+    for (const pane of ['agenda', 'phone', 'council', 'pane-immeuble', 'pane-clues']) {
+      this.el[pane].classList.add('hidden');
+    }
+    for (const b of Array.from(this.el['lodge-tabs'].querySelectorAll('.ltab'))) {
+      b.classList.toggle('active', (b as HTMLElement).dataset.tab === tab);
+    }
+    if (tab === 'agenda') {
+      this.el['agenda'].classList.remove('hidden');
+      if (this.lastAgenda) this.renderAgenda(this.lastAgenda.vm, this.lastAgenda.items);
+      if (this.lastContract) this.renderContract(this.lastContract);
+    } else if (tab === 'phone') {
+      this.el['phone'].classList.remove('hidden');
+      if (this.lastItems) this.renderPhoneItems(this.lastItems);
+      this.renderSpecialistsPending();
+    } else if (tab === 'council') {
+      this.el['council'].classList.remove('hidden');
+      if (this.lastCouncil) this.renderCouncil(this.lastCouncil);
+    } else if (tab === 'immeuble') {
+      this.el['pane-immeuble'].classList.remove('hidden');
+      if (this.lastImmeuble) this.renderImmeuble(this.lastImmeuble);
+    } else if (tab === 'clues') {
+      this.el['pane-clues'].classList.remove('hidden');
+      this.renderClues();
+    }
+  }
+
+  showAgenda(vm: AgendaView, items: LodgeItem[]): void {
+    this.lastAgenda = { vm, items };
+    this.lastItems = items;
+    this.showLodge('agenda');
   }
 
   showPhone(items: LodgeItem[]): void {
-    this.lodgeMode = 'phone';
-    this.renderPhoneItems(items);
-    this.el['lodge-backdrop'].classList.remove('hidden');
-    this.el['phone'].classList.remove('hidden');
+    this.lastItems = items;
+    this.showLodge('phone');
+  }
+
+  showCouncil(vm: CouncilView): void {
+    this.lastCouncil = vm;
+    this.showLodge('council');
+  }
+
+  showImmeuble(vm: ImmeubleView): void {
+    this.lastImmeuble = vm;
+    this.showLodge('immeuble');
+  }
+
+  setContract(vm: ContractView): void {
+    this.lastContract = vm;
+    if (this.lodgeTab === 'agenda') this.renderContract(vm);
+  }
+
+  setClues(clues: string[], canReveal: boolean): void {
+    this.lastClues = clues;
+    this.canReveal = canReveal;
+    if (this.lodgeTab === 'clues') this.renderClues();
   }
 
   hideLodge(): void {
-    this.lodgeMode = null;
-    this.el['agenda'].classList.add('hidden');
-    this.el['phone'].classList.add('hidden');
-    this.el['council'].classList.add('hidden');
+    this.lodgeTab = null;
+    this.el['lodge'].classList.add('hidden');
     this.el['lodge-backdrop'].classList.add('hidden');
   }
 
   isLodgeOpen(): boolean {
-    return this.lodgeMode !== null;
+    return this.lodgeTab !== null;
+  }
+
+  get openTab(): LodgeTab | null {
+    return this.lodgeTab;
   }
 
   refreshLodgeItems(items: LodgeItem[]): void {
-    if (this.lodgeMode === 'agenda') this.renderAgendaItems(items);
-    else if (this.lodgeMode === 'phone') this.renderPhoneItems(items);
+    this.lastItems = items;
+    if (this.lodgeTab === 'agenda') this.renderAgendaItems(items);
+    else if (this.lodgeTab === 'phone') this.renderPhoneItems(items);
   }
 
   refreshAgendaProgress(progress: number, phase: DayPhase, day: number): void {
-    if (this.lodgeMode !== 'agenda') return;
+    if (this.lodgeTab !== 'agenda') return;
     const meta = PHASE_META[phase];
     this.el['ag-day'].textContent = meta.icon + ' J' + day + ' · ' + meta.label;
     (this.el['ag-progress-fill'] as HTMLElement).style.width = Math.round(progress * 100) + '%';
@@ -611,26 +791,19 @@ export class UI {
     }
   }
 
-  refreshPhoneBadge(n: number): void {
-    const badge = this.el['phone-badge'];
-    badge.classList.toggle('hidden', n <= 0);
-    badge.textContent = String(n);
+  refreshConciergeBadge(attn: boolean): void {
+    this.el['concierge-badge'].classList.toggle('hidden', !attn);
   }
 
-  showCouncil(vm: CouncilView): void {
-    this.lodgeMode = 'council';
-    this.renderCouncil(vm);
-    this.el['lodge-backdrop'].classList.remove('hidden');
-    this.el['council'].classList.remove('hidden');
+  refreshAp(gm: GameManager): void {
+    this.el['ap-val'].textContent = String(gm.actionPoints);
+    this.el['ap-pill'].classList.toggle('critical', gm.actionPoints <= 3);
   }
 
   refreshCouncil(vm: CouncilView): void {
-    if (this.lodgeMode !== 'council') return;
+    this.lastCouncil = vm;
+    if (this.lodgeTab !== 'council') return;
     this.renderCouncil(vm);
-  }
-
-  refreshCouncilBadge(due: boolean): void {
-    this.el['council-badge'].classList.toggle('hidden', !due);
   }
 
   private renderCouncil(vm: CouncilView): void {
@@ -691,6 +864,147 @@ export class UI {
     if (row.disabled) row.title = 'Fonds insuffisants (' + p.cost + ' 💰 requis)';
     row.onclick = () => this.cb.onCouncilPropose(p.id);
     return row;
+  }
+
+  private renderContract(vm: ContractView): void {
+    const box = this.el['ag-contract'];
+    box.innerHTML = '';
+    if (vm.active) {
+      const c = vm.active;
+      const card = document.createElement('div');
+      card.className = 'contract-card active';
+      const t = document.createElement('div');
+      t.className = 'contract-title';
+      t.textContent = c.def.title;
+      const d = document.createElement('div');
+      d.className = 'contract-desc';
+      d.textContent = c.def.description;
+      const bar = document.createElement('div');
+      bar.className = 'qb-bar';
+      const fill = document.createElement('div');
+      fill.className = 'qb-bar-fill';
+      fill.style.width = Math.min(100, Math.round((c.progress / c.def.target.value) * 100)) + '%';
+      bar.appendChild(fill);
+      const prog = document.createElement('div');
+      prog.className = 'contract-progress';
+      prog.textContent = 'Progression : ' + c.progress + ' / ' + c.def.target.value;
+      card.append(t, d, bar, prog);
+      box.appendChild(card);
+    } else if (vm.offered.length) {
+      for (const c of vm.offered) {
+        const b = document.createElement('button');
+        b.type = 'button';
+        b.className = 'contract-card offer';
+        const t = document.createElement('div');
+        t.className = 'contract-title';
+        t.textContent = c.title;
+        const d = document.createElement('div');
+        d.className = 'contract-desc';
+        d.textContent = c.description + ' — +' + c.rewardMoney + ' 💰, +' + c.rewardReputation + ' ⭐ si réussi';
+        b.append(t, d);
+        b.onclick = () => this.cb.onContractChoose(c.id);
+        box.appendChild(b);
+      }
+    } else {
+      const e = document.createElement('div');
+      e.className = 'lodge-empty';
+      e.textContent = 'Aucun contrat proposé cette semaine.';
+      box.appendChild(e);
+    }
+  }
+
+  private renderImmeuble(vm: ImmeubleView): void {
+    this.el['im-day'].textContent = 'J' + GameManager.instance.day;
+    const statusIcon: Record<ApartmentStatus, string> = { present: '🏠', work: '💼', vacation: '🏖️', vacant: '🚪' };
+    const apts = this.el['im-apts'];
+    apts.innerHTML = '';
+    for (const a of vm.apartments) {
+      const row = document.createElement('div');
+      row.className = 'im-apt ' + a.status;
+      const ic = document.createElement('span');
+      ic.textContent = statusIcon[a.status] ?? '🏠';
+      const info = document.createElement('div');
+      info.className = 'im-apt-info';
+      const name = document.createElement('div');
+      name.className = 'im-apt-name';
+      name.textContent = a.label + ' · ' + a.name + (a.hasQuest ? ' · !' : '');
+      const sub = document.createElement('div');
+      sub.className = 'im-apt-sub';
+      sub.textContent = a.status + ' · ' + GameRules.trustLabel(a.trust);
+      info.append(name, sub);
+      row.append(ic, info);
+      apts.appendChild(row);
+    }
+    const areas = this.el['im-areas'];
+    areas.innerHTML = '';
+    for (const ar of vm.areas) {
+      const row = document.createElement('div');
+      row.className = 'area-row';
+      const name = document.createElement('div');
+      name.className = 'area-name';
+      name.textContent = ar.name + ' (' + Math.round(ar.condition) + ')';
+      const bar = document.createElement('div');
+      bar.className = 'qb-bar';
+      const fill = document.createElement('div');
+      fill.className = 'qb-bar-fill' + (ar.condition < 30 ? ' low' : '');
+      fill.style.width = Math.max(4, ar.condition) + '%';
+      bar.appendChild(fill);
+      const btn = document.createElement('button');
+      btn.type = 'button';
+      btn.className = 'round-btn';
+      btn.textContent = 'Ronde';
+      btn.title = 'Ronde de maintenance : -2 PA, -3 💰, +40 condition';
+      btn.onclick = () => this.cb.onRound(ar.id);
+      row.append(name, bar, btn);
+      areas.appendChild(row);
+    }
+    const skills = this.el['im-skills'];
+    skills.innerHTML = '';
+    for (const sk of vm.skills) {
+      const row = document.createElement('div');
+      row.className = 'skill-row';
+      const head = document.createElement('div');
+      head.className = 'skill-head';
+      head.textContent = sk.icon + ' ' + sk.name + ' — niv. ' + sk.level + (sk.nextXp ? ' (' + sk.xp + '/' + sk.nextXp + ' XP)' : ' (max)');
+      const lbl = document.createElement('div');
+      lbl.className = 'skill-label';
+      lbl.textContent = sk.nextLabel ?? 'Niveau max atteint';
+      row.append(head, lbl);
+      skills.appendChild(row);
+    }
+  }
+
+  private renderClues(): void {
+    const gm = GameManager.instance;
+    const clues = this.lastClues ?? gm.clues;
+    this.el['cl-count'].textContent = String(clues.length);
+    const list = this.el['cl-list'];
+    list.innerHTML = '';
+    this.el['cl-empty'].classList.toggle('hidden', clues.length > 0);
+    for (const c of clues) {
+      const item = document.createElement('div');
+      item.className = 'cl-item';
+      item.textContent = '🔎 ' + c;
+      list.appendChild(item);
+    }
+    (this.el['btn-reveal-clue'] as HTMLButtonElement).classList.toggle('hidden', !this.canReveal);
+  }
+
+  private renderSpecialistsPending(): void {
+    const gm = GameManager.instance;
+    const box = this.el['ph-spec-pending'];
+    box.innerHTML = '';
+    for (const s of gm.specialists) {
+      const d = document.createElement('div');
+      d.className = 'ph-spec-pending';
+      d.textContent = '🗓️ Intervention prévue au jour ' + s.arrivalDay + ' (' + s.kind + ')';
+      box.appendChild(d);
+    }
+    const loanBtn = this.el['btn-loan'] as HTMLButtonElement;
+    loanBtn.disabled = !!gm.loan;
+    loanBtn.textContent = gm.loan
+      ? '💳 Crédit en cours : encore ' + gm.loan.remaining + ' 💰 à rembourser (3/jour)'
+      : '💳 Emprunter 30 💰 (remboursé 3/jour pendant 10 jours)';
   }
 
   private renderCouncilChips(
@@ -812,7 +1126,7 @@ export class UI {
     return row;
   }
 
-  showInvestigation(_p: PendingQuest, c: CaseData | null): void {
+  showInvestigation(_p: PendingQuest, c: CaseData | null, suspectLabels?: string[]): void {
     this.el['inv-briefing'].textContent = c?.briefing ?? 'Affaire classée sans preuves.';
     this.cluesRead = 0;
     this.cluesTotal = c?.clues.length ?? 3;
@@ -833,7 +1147,7 @@ export class UI {
       b.onclick = () => this.cb.onClue(i, 'Indice ' + (i + 1) + ' : ' + clue);
       cluesEl.appendChild(b);
     });
-    (c?.suspects ?? []).forEach((s, i) => {
+    (suspectLabels ?? c?.suspects ?? []).forEach((s, i) => {
       const b = document.createElement('button');
       b.className = 'inv-btn inv-suspect';
       b.textContent = 'Accuser : ' + s;

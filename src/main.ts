@@ -12,15 +12,29 @@ import { QuestSystem } from './systems/QuestSystem';
 import { IncidentSystem } from './systems/IncidentSystem';
 import { CouncilSystem } from './systems/CouncilSystem';
 import { InvestigationController } from './systems/InvestigationController';
+import { OccupancySystem } from './systems/OccupancySystem';
+import { ContractSystem } from './systems/ContractSystem';
+import { EconomySystem } from './systems/EconomySystem';
+import { AllianceSystem } from './systems/AllianceSystem';
+import { SpecialistSystem } from './systems/SpecialistSystem';
+import { CommonAreaSystem } from './systems/CommonAreaSystem';
 import { UI } from './ui/UI';
-import type { LodgeItem } from './ui/UI';
+import type { AptView, AreaView, ContractView, ImmeubleView, LodgeItem, LodgeTab, SkillView } from './ui/UI';
 import { TitleScreen } from './ui/TitleScreen';
 import { Tutorial } from './ui/Tutorial';
 import { initLiveUpdate } from './updater';
 import { applySettings, loadSettings, saveSettings } from './core/GameConfig';
 import type { Settings } from './core/GameConfig';
 import { setSfxEnabled, sfx, haptic } from './audio';
-import type { BuildingData, CaseData, CouncilProposalData, QuestData, ResidentData } from './core/types';
+import type {
+  BuildingData,
+  CaseData,
+  ContractData,
+  CouncilProposalData,
+  QuestData,
+  ResidentData,
+  SkillTrackData
+} from './core/types';
 
 function makeStarTexture(): THREE.CanvasTexture {
   const c = document.createElement('canvas');
@@ -149,19 +163,24 @@ async function init(): Promise<void> {
   scene.add(starGroup);
 
   const gm = new GameManager();
-  const [residents, questList, caseList, buildingData, councilList] = await Promise.all([
-    ArtLoader.data<ResidentData[]>('residents.json'),
-    ArtLoader.data<QuestData[]>('quests.json'),
-    ArtLoader.data<CaseData[]>('cases.json'),
-    ArtLoader.data<BuildingData>('building.json'),
-    ArtLoader.data<CouncilProposalData[]>('council.json')
-  ]);
+  const [residents, questList, caseList, buildingData, councilList, contractList, skillList, poolList] =
+    await Promise.all([
+      ArtLoader.data<ResidentData[]>('residents.json'),
+      ArtLoader.data<QuestData[]>('quests.json'),
+      ArtLoader.data<CaseData[]>('cases.json'),
+      ArtLoader.data<BuildingData>('building.json'),
+      ArtLoader.data<CouncilProposalData[]>('council.json'),
+      ArtLoader.data<ContractData[]>('contracts.json'),
+      ArtLoader.data<SkillTrackData[]>('skills.json'),
+      ArtLoader.data<ResidentData[]>('residents_pool.json')
+    ]);
   gm.residents = residents;
   gm.quests = questList;
   gm.poolQuests = GameRules.poolQuests(questList);
   gm.cases = caseList;
   gm.building = buildingData;
   gm.councilProposals = councilList;
+  const skillTracks = skillList;
 
   const building = new Building();
   await building.build(buildingData, residents);
@@ -175,9 +194,25 @@ async function init(): Promise<void> {
   const incidentSystem = new IncidentSystem(building, questSystem);
   const investigation = new InvestigationController(cam, questSystem);
   const councilSystem = new CouncilSystem();
+  const occupancy = new OccupancySystem(building, questSystem);
+  occupancy.setPool(poolList);
+  const contracts = new ContractSystem();
+  contracts.setData(contractList);
+  const economy = new EconomySystem(building, questSystem);
+  const alliances = new AllianceSystem();
+  const specialists = new SpecialistSystem(questSystem);
+  const commonAreas = new CommonAreaSystem(questSystem);
+  councilSystem.blocBonus = () => alliances.blocBonus();
   const time = new TimeSystem(() => {
     gm.nextDay();
+    questSystem.onNewDay();
+    occupancy.onNewDay();
+    economy.onNewDay();
+    specialists.onNewDay();
+    commonAreas.onNewDay();
+    contracts.onNewDay();
     councilSystem.onNewDay();
+    refreshConciergeBadge();
   });
   councilSystem.onMeetingDue = () => openLodge('council');
 
@@ -233,9 +268,32 @@ async function init(): Promise<void> {
       setSfxEnabled(s.sfx);
       setWorldReducedMotion(s.reducedMotion);
     },
-    onAgenda: () => openLodge('agenda'),
-    onPhone: () => openLodge('phone'),
-    onCouncil: () => openLodge('council'),
+    onConcierge: (tab) => openLodge(tab),
+    onPostpone: (p) => questSystem.postpone(p),
+    onContractChoose: (id) => {
+      contracts.choose(id);
+      openLodge('agenda');
+    },
+    onRound: (areaId) => {
+      if (commonAreas.doRound(areaId)) ui.showImmeuble(immeubleView());
+    },
+    onCallSpecialist: (kind) => {
+      if (specialists.call(kind)) ui.showPhone(lodgeItems());
+    },
+    onTakeLoan: () => {
+      if (economy.takeLoan()) ui.showPhone(lodgeItems());
+    },
+    onRevealClue: () => {
+      if (gm.skillLevel('enquete') >= 3 && gm.useFreeSkillToday()) {
+        const missing = gm.cases.find((c) => c.clue && !gm.clues.some((x) => x.startsWith(c.clue!)));
+        gm.addClue(missing?.clue ?? 'Un nouveau témoignage émerge dans le hall.');
+        ui.toast('🔍 Indice révélé ! (' + gm.clues.length + ' au total)');
+        ui.setClues(gm.clues, true);
+        if (ui.openTab === 'clues') ui.showLodge('clues');
+      } else {
+        ui.toast('Nécessite Enquêteur niv. 3 (1 utilisation/jour).');
+      }
+    },
     onCouncilPropose: (id) => councilSystem.propose(id),
     onLodgeClose: () => {
       councilSystem.endMeeting();
@@ -262,17 +320,73 @@ async function init(): Promise<void> {
       urgent: (p.apartment?.criticality ?? 0) > 0.65
     }));
 
-  function openLodge(mode: 'agenda' | 'phone' | 'council'): void {
+  function openLodge(tab: LodgeTab): void {
     gm.setPaused(true);
     ui.refreshPause(gm);
     sfx.tap();
-    if (mode === 'agenda') {
+    ui.setContract(contractView());
+    ui.setClues(gm.clues, gm.skillLevel('enquete') >= 3);
+    if (tab === 'agenda') {
       ui.showAgenda({ day: gm.day, phase: time.cycleWeights.phase, progress: time.progress }, lodgeItems());
-    } else if (mode === 'phone') {
+    } else if (tab === 'phone') {
       ui.showPhone(lodgeItems());
-    } else {
+    } else if (tab === 'council') {
       ui.showCouncil(councilSystem.view());
+    } else if (tab === 'immeuble') {
+      ui.showImmeuble(immeubleView());
+    } else {
+      ui.showLodge('clues');
     }
+  }
+
+  function contractView(): ContractView {
+    const offered = gm.contract.offered
+      .map((id) => contractList.find((c) => c.id === id))
+      .filter((c): c is ContractData => !!c);
+    const active = gm.contract.active;
+    const activeDef = active ? contractList.find((c) => c.id === active.id) : undefined;
+    return {
+      offered,
+      active: active && activeDef ? { def: activeDef, progress: contracts.currentProgress() } : null
+    };
+  }
+
+  function immeubleView(): ImmeubleView {
+    const apartments: AptView[] = building.apartments.map((apt) => ({
+      label: building.labelOf(apt),
+      name: apt.resident?.name ?? '—',
+      status: gm.getApartmentStatus(apt.index),
+      trust: apt.resident ? gm.getTrust(apt.resident.id) : 0,
+      hasQuest: !!apt.activeQuest
+    }));
+    const areas: AreaView[] = (gm.building.commonAreas ?? []).map((a) => ({
+      id: a.id,
+      name: a.name,
+      condition: gm.commonAreas[a.id] ?? a.condition
+    }));
+    const skills: SkillView[] = skillTracks.map((t) => {
+      const xp = GameRules.skillXp(gm.skills, t.id);
+      const level = GameRules.skillLevel(xp);
+      const next = t.levels[level] ?? null;
+      return {
+        id: t.id,
+        name: t.name,
+        icon: t.icon,
+        level,
+        xp,
+        nextXp: next ? next.xp : null,
+        nextLabel: next ? next.label : null
+      };
+    });
+    return { apartments, areas, skills };
+  }
+
+  function refreshConciergeBadge(): void {
+    ui.refreshConciergeBadge(councilSystem.isMeetingDue() || gm.contract.offered.length > 0 || gm.specialists.length > 0);
+  }
+
+  function refreshImmeubleIfOpen(): void {
+    if (ui.openTab === 'immeuble') ui.showImmeuble(immeubleView());
   }
 
   void initLiveUpdate().then((apk) => {
@@ -283,11 +397,25 @@ async function init(): Promise<void> {
     ui.setEmpty(questSystem.queue.length === 0);
     const mysteries = questSystem.queue.filter((p) => p.data.mystery).length;
     ui.refreshMysteries(mysteries);
-    ui.refreshPhoneBadge(questSystem.queue.length);
     ui.refreshLodgeItems(lodgeItems());
+    refreshConciergeBadge();
     if (mysteries > 0) tutorial.onMysteryQueued();
   };
   questSystem.onFirstQuest = () => tutorial.onFirstQuest();
+  questSystem.onQuestResolved = (p, c) => {
+    alliances.onQuestResolved(p, c);
+    contracts.onQuestResolved();
+    if (p.data.id === 'cambriolage' && c) {
+      gm.addClue('Cambriolage pendant des vacances : serrure forcée, rien de volé.');
+    }
+    ui.setContract(contractView());
+    refreshConciergeBadge();
+    gm.save();
+  };
+  contracts.onChanged = () => {
+    ui.setContract(contractView());
+    refreshConciergeBadge();
+  };
 
   const syncEvolution = () => {
     const tier = gm.getBuildingTier();
@@ -300,9 +428,14 @@ async function init(): Promise<void> {
   gm.on('evolution', syncEvolution);
   gm.on('council', () => {
     councilSystem.syncEscalation();
-    ui.refreshCouncilBadge(councilSystem.isMeetingDue());
     ui.refreshCouncil(councilSystem.view());
+    refreshConciergeBadge();
   });
+  gm.on('ap', () => ui.refreshAp(gm));
+  gm.on('clues', () => ui.setClues(gm.clues, gm.skillLevel('enquete') >= 3));
+  gm.on('skills', refreshImmeubleIfOpen);
+  gm.on('occupancy', refreshImmeubleIfOpen);
+  gm.on('common', refreshImmeubleIfOpen);
   gm.on('gameover', () => {
     sfx.gameover();
     haptic([80, 60, 80, 60, 120]);
@@ -351,9 +484,13 @@ async function init(): Promise<void> {
     ui.refreshPause(gm);
     ui.refreshSpeed(gm);
     ui.refreshMysteries(0);
-    ui.refreshPhoneBadge(0);
     councilSystem.syncEscalation();
-    ui.refreshCouncilBadge(councilSystem.isMeetingDue());
+    occupancy.init();
+    commonAreas.init();
+    ui.refreshAp(gm);
+    ui.setContract(contractView());
+    ui.setClues(gm.clues, gm.skillLevel('enquete') >= 3);
+    refreshConciergeBadge();
     ui.hideLodge();
     ui.setEmpty(true);
     if (!Tutorial.isDone()) tutorial.start();
@@ -374,6 +511,7 @@ async function init(): Promise<void> {
       time.update(sdt);
       questSystem.update(sdt);
       incidentSystem.update(sdt);
+      occupancy.updatePhase(time.cycleWeights.phase);
     }
     cam.update(dt);
     building.animate(elapsed, dt);

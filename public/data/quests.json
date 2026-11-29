@@ -25,7 +25,11 @@
         "reputation": -8,
         "result": "L'eau continue de couler... (-8 réputation)"
       }
-    ]
+    ],
+    "urgence": 3,
+    "ap": 3,
+    "xpTrack": "bricolage",
+    "cascade": "fuite_propagee"
   },
   {
     "id": "colis",
@@ -53,7 +57,10 @@
         "reputation": 0,
         "result": "Lancer l'enquête."
       }
-    ]
+    ],
+    "urgence": 3,
+    "ap": 3,
+    "xpTrack": "enquete"
   },
   {
     "id": "dispute",
@@ -81,7 +88,10 @@
         "reputation": -4,
         "result": "La dispute continue. (-4 réputation)"
       }
-    ]
+    ],
+    "urgence": 2,
+    "ap": 2,
+    "xpTrack": "mediation"
   },
   {
     "id": "chat",
@@ -109,7 +119,10 @@
         "reputation": -3,
         "result": "Mamie est déçue. (-3 réputation)"
       }
-    ]
+    ],
+    "urgence": 3,
+    "ap": 3,
+    "xpTrack": "mediation"
   },
   {
     "id": "facture",
@@ -137,7 +150,10 @@
         "reputation": 6,
         "result": "Karim vous recommande à tout le monde. (-3 argent, +6 réputation)"
       }
-    ]
+    ],
+    "urgence": 2,
+    "ap": 2,
+    "xpTrack": "mediation"
   },
   {
     "id": "automate",
@@ -165,7 +181,10 @@
         "reputation": -5,
         "result": "L'automate a arrosé le courrier de café brûlant ! (-5 réputation)"
       }
-    ]
+    ],
+    "urgence": 3,
+    "ap": 3,
+    "xpTrack": "bricolage"
   },
   {
     "id": "telescope",
@@ -181,7 +200,10 @@
         "reputation": 0,
         "result": "Lancer l'enquête."
       }
-    ]
+    ],
+    "urgence": 3,
+    "ap": 3,
+    "xpTrack": "enquete"
   },
   {
     "id": "mme_dubois_v1",
@@ -211,7 +233,10 @@
         "reputation": -4,
         "result": "Le hall est encombré, tout le monde peste. (-4 réputation)"
       }
-    ]
+    ],
+    "urgence": 1,
+    "ap": 1,
+    "xpTrack": "bricolage"
   },
   {
     "id": "mme_dubois_v2",
@@ -241,7 +266,10 @@
         "reputation": -6,
         "result": "Le seau déborde. Le plafond souffre. (-6 réputation)"
       }
-    ]
+    ],
+    "urgence": 3,
+    "ap": 3,
+    "xpTrack": "bricolage"
   },
   {
     "id": "mme_dubois_v3",
@@ -271,7 +299,10 @@
         "reputation": -3,
         "result": "L'odeur persiste toute la journée. (-3 réputation)"
       }
-    ]
+    ],
+    "urgence": 2,
+    "ap": 2,
+    "xpTrack": "mediation"
   },
   {
     "id": "mme_dubois_v4",
@@ -301,7 +332,10 @@
         "reputation": -4,
         "result": "Les Martin se sentent surveillés. (-4 réputation)"
       }
-    ]
+    ],
+    "urgence": 1,
+    "ap": 1,
+    "xpTrack": "bricolage"
   },
   {
     "id": "mme_dubois_v5",
@@ -331,7 +365,10 @@
         "reputation": -3,
         "result": "L'affiche reste trois semaines. (-3 réputation)"
       }
-    ]
+    ],
+    "urgence": 1,
+    "ap": 1,
+    "xpTrack": "mediation"
   },
   {
     "id": "mme_dubois_v6",
@@ -361,7 +398,10 @@
         "reputation": -2,
         "result": "Les Martin sont vexés. (-2 réputation)"
       }
-    ]
+    ],
+    "urgence": 1,
+    "ap": 1,
+    "xpTrack": "bricolage"
   },
   {
     "id": "mme_dubois_v7",
@@ -391,7 +431,10 @@
         "reputation": -5,
         "result": "Nuit blanche pour Mme Dubois. (-5 réputation)"
       }
-    ]
+    ],
+    "urgence": 2,
+    "ap": 2,
+    "xpTrack": "mediation"
   },
   {
     "id": "mme_dubois_v8",
@@ -421,7 +464,10 @@
         "reputation": -3,
         "result": "Quelqu'un trébuche. (-3 réputation)"
       }
-    ]
+    ],
+    "urgence": 1,
+    "ap": 1,
+    "xpTrack": "bricolage"
   },
   {
     "id": "mme_dubois_v9",
@@ -451,7 +497,10 @@
         "reputation": -3,
         "result": "Lucas paie en râlant. (+5 argent, -3 réputation)"
       }
-    ]
+    ],
+    "urgence": 1,
+    "ap": 1,
+    "xpTrack": "bricolage"
   },
   {
     "id": "mme_dubois_v10",
@@ -481,7 +530,10 @@
         "reputation": 1,
         "result": "Mme Dubois garde son constat au cas où. (+1 réputation)"
       }
-    ]
+    ],
+    "urgence": 2,
+    "ap": 2,
+    "xpTrack": "mediation"
   },
   {
     "id": "mme_dubois_arc1_p1",
@@ -514,7 +566,10 @@
         "result": "Deux autres affiches apparaissent. (-3 réputation)"
       }
     ],
-    "next": "mme_dubois_arc1_p2"
+    "next": "mme_dubois_arc1_p2",
+    "urgence": 1,
+    "ap": 1,
+    "xpTrack": "mediation"
   },
   {
     "id": "mme_dubois_arc1_p2",
@@ -547,7 +602,10 @@
         "result": "Le hall ressemble à un mur d'annonces. (-3 réputation)"
       }
     ],
-    "next": "mme_dubois_arc1_p3"
+    "next": "mme_dubois_arc1_p3",
+    "urgence": 1,
+    "ap": 1,
+    "xpTrack": "bricolage"
   },
   {
     "id": "mme_dubois_arc1_p3",
@@ -580,7 +638,10 @@
         "result": "Le mur du hall est couvert de papier. (-4 réputation)"
       }
     ],
-    "next": "mme_dubois_arc1_p4"
+    "next": "mme_dubois_arc1_p4",
+    "urgence": 1,
+    "ap": 1,
+    "xpTrack": "mediation"
   },
   {
     "id": "mme_dubois_arc1_p4",
@@ -613,7 +674,10 @@
         "result": "Le tag s'étend à tout le mur. (-4 réputation)"
       }
     ],
-    "next": "mme_dubois_arc1_p5"
+    "next": "mme_dubois_arc1_p5",
+    "urgence": 1,
+    "ap": 1,
+    "xpTrack": "bricolage"
   },
   {
     "id": "mme_dubois_arc1_p5",
@@ -645,7 +709,10 @@
         "reputation": -2,
         "result": "Le conflit couve toujours. (-2 réputation)"
       }
-    ]
+    ],
+    "urgence": 1,
+    "ap": 1,
+    "xpTrack": "bricolage"
   },
   {
     "id": "mme_dubois_arc2_p1",
@@ -678,7 +745,10 @@
         "result": "La goutte grossit. (-3 réputation)"
       }
     ],
-    "next": "mme_dubois_arc2_p2"
+    "next": "mme_dubois_arc2_p2",
+    "urgence": 1,
+    "ap": 1,
+    "xpTrack": "bricolage"
   },
   {
     "id": "mme_dubois_arc2_p2",
@@ -711,7 +781,10 @@
         "result": "Le parquet gondole. (-4 réputation)"
       }
     ],
-    "next": "mme_dubois_arc2_p3"
+    "next": "mme_dubois_arc2_p3",
+    "urgence": 3,
+    "ap": 3,
+    "xpTrack": "bricolage"
   },
   {
     "id": "mme_dubois_arc2_p3",
@@ -744,7 +817,10 @@
         "result": "À son retour, la salle de bain est inondée. (-5 réputation)"
       }
     ],
-    "next": "mme_dubois_arc2_p4"
+    "next": "mme_dubois_arc2_p4",
+    "urgence": 3,
+    "ap": 3,
+    "xpTrack": "bricolage"
   },
   {
     "id": "mme_dubois_arc2_p4",
@@ -777,7 +853,10 @@
         "result": "Le plafond menace de s'effondrer. (-6 réputation)"
       }
     ],
-    "next": "mme_dubois_arc2_p5"
+    "next": "mme_dubois_arc2_p5",
+    "urgence": 1,
+    "ap": 1,
+    "xpTrack": "bricolage"
   },
   {
     "id": "mme_dubois_arc2_p5",
@@ -809,7 +888,10 @@
         "reputation": 4,
         "result": "Tout l'immeuble vote la nouvelle règle. (+4 réputation)"
       }
-    ]
+    ],
+    "urgence": 3,
+    "ap": 3,
+    "xpTrack": "bricolage"
   },
   {
     "id": "lucas_v1",
@@ -839,7 +921,10 @@
         "reputation": -2,
         "result": "Mme Dubois prend ça comme une attaque. (-2 réputation)"
       }
-    ]
+    ],
+    "urgence": 2,
+    "ap": 2,
+    "xpTrack": "mediation"
   },
   {
     "id": "lucas_v2",
@@ -869,7 +954,10 @@
         "reputation": -4,
         "result": "Duel sonore jusqu'à 4h. (-4 réputation)"
       }
-    ]
+    ],
+    "urgence": 1,
+    "ap": 1,
+    "xpTrack": "bricolage"
   },
   {
     "id": "lucas_v3",
@@ -899,7 +987,10 @@
         "reputation": -3,
         "result": "Les mots s'accumulent sur la porte. (-3 réputation)"
       }
-    ]
+    ],
+    "urgence": 1,
+    "ap": 1,
+    "xpTrack": "bricolage"
   },
   {
     "id": "lucas_v4",
@@ -929,7 +1020,10 @@
         "reputation": -3,
         "result": "Karim se sent surveillé. (-3 réputation)"
       }
-    ]
+    ],
+    "urgence": 1,
+    "ap": 1,
+    "xpTrack": "bricolage"
   },
   {
     "id": "lucas_v5",
@@ -959,7 +1053,10 @@
         "reputation": -3,
         "result": "Mme Dubois frappe à la porte. (-3 réputation)"
       }
-    ]
+    ],
+    "urgence": 1,
+    "ap": 1,
+    "xpTrack": "bricolage"
   },
   {
     "id": "lucas_v6",
@@ -989,7 +1086,10 @@
         "reputation": -3,
         "result": "Quelqu'un se fait mal. (-3 réputation)"
       }
-    ]
+    ],
+    "urgence": 1,
+    "ap": 1,
+    "xpTrack": "bricolage"
   },
   {
     "id": "lucas_v7",
@@ -1019,7 +1119,10 @@
         "reputation": -3,
         "result": "Nouvel avertissement collé sur le bac. (-3 réputation)"
       }
-    ]
+    ],
+    "urgence": 2,
+    "ap": 2,
+    "xpTrack": "mediation"
   },
   {
     "id": "lucas_v8",
@@ -1049,7 +1152,10 @@
         "reputation": -4,
         "result": "Le colis attend trois jours. (-4 réputation)"
       }
-    ]
+    ],
+    "urgence": 1,
+    "ap": 1,
+    "xpTrack": "mediation"
   },
   {
     "id": "lucas_v9",
@@ -1079,7 +1185,10 @@
         "reputation": 1,
         "result": "Soirée réussie, hors de l'immeuble. (-5 argent, +1 réputation)"
       }
-    ]
+    ],
+    "urgence": 1,
+    "ap": 1,
+    "xpTrack": "bricolage"
   },
   {
     "id": "lucas_v10",
@@ -1109,7 +1218,10 @@
         "reputation": -3,
         "result": "Le mur devient une caisse de résonance. (-3 réputation)"
       }
-    ]
+    ],
+    "urgence": 1,
+    "ap": 1,
+    "xpTrack": "bricolage"
   },
   {
     "id": "lucas_arc1_p1",
@@ -1142,7 +1254,10 @@
         "result": "Il rit, ignore le conseil. (+2 réputation)"
       }
     ],
-    "next": "lucas_arc1_p2"
+    "next": "lucas_arc1_p2",
+    "urgence": 1,
+    "ap": 1,
+    "xpTrack": "bricolage"
   },
   {
     "id": "lucas_arc1_p2",
@@ -1175,7 +1290,10 @@
         "result": "Il rate le partiel. (-3 réputation)"
       }
     ],
-    "next": "lucas_arc1_p3"
+    "next": "lucas_arc1_p3",
+    "urgence": 1,
+    "ap": 1,
+    "xpTrack": "bricolage"
   },
   {
     "id": "lucas_arc1_p3",
@@ -1208,7 +1326,10 @@
         "result": "Il vous en voudra toute la semaine. (-3 réputation)"
       }
     ],
-    "next": "lucas_arc1_p4"
+    "next": "lucas_arc1_p4",
+    "urgence": 2,
+    "ap": 2,
+    "xpTrack": "mediation"
   },
   {
     "id": "lucas_arc1_p4",
@@ -1241,7 +1362,10 @@
         "result": "Faux témoignage. L'amphi entier vous juge. (+2 argent, -5 réputation)"
       }
     ],
-    "next": "lucas_arc1_p5"
+    "next": "lucas_arc1_p5",
+    "urgence": 1,
+    "ap": 1,
+    "xpTrack": "bricolage"
   },
   {
     "id": "lucas_arc1_p5",
@@ -1273,7 +1397,10 @@
         "reputation": -2,
         "result": "Vous évitez Lucas un moment. (-2 réputation)"
       }
-    ]
+    ],
+    "urgence": 1,
+    "ap": 1,
+    "xpTrack": "bricolage"
   },
   {
     "id": "lucas_arc2_p1",
@@ -1306,7 +1433,10 @@
         "result": "Lucas attend encore. (-3 réputation)"
       }
     ],
-    "next": "lucas_arc2_p2"
+    "next": "lucas_arc2_p2",
+    "urgence": 1,
+    "ap": 1,
+    "xpTrack": "mediation"
   },
   {
     "id": "lucas_arc2_p2",
@@ -1339,7 +1469,10 @@
         "result": "Le livreur nie en bloc. (-3 réputation)"
       }
     ],
-    "next": "lucas_arc2_p3"
+    "next": "lucas_arc2_p3",
+    "urgence": 1,
+    "ap": 1,
+    "xpTrack": "bricolage"
   },
   {
     "id": "lucas_arc2_p3",
@@ -1372,7 +1505,10 @@
         "result": "Fausse piste, le colis était ailleurs. (-4 réputation)"
       }
     ],
-    "next": "lucas_arc2_p4"
+    "next": "lucas_arc2_p4",
+    "urgence": 2,
+    "ap": 2,
+    "xpTrack": "mediation"
   },
   {
     "id": "lucas_arc2_p4",
@@ -1405,7 +1541,10 @@
         "result": "Vol caractérisé. Lucas vous déteste. (-6 réputation)"
       }
     ],
-    "next": "lucas_arc2_p5"
+    "next": "lucas_arc2_p5",
+    "urgence": 1,
+    "ap": 1,
+    "xpTrack": "mediation"
   },
   {
     "id": "lucas_arc2_p5",
@@ -1437,7 +1576,10 @@
         "reputation": 1,
         "result": "Petit moment sympa quand même. (+1 réputation)"
       }
-    ]
+    ],
+    "urgence": 1,
+    "ap": 1,
+    "xpTrack": "bricolage"
   },
   {
     "id": "martin_v1",
@@ -1467,7 +1609,10 @@
         "reputation": -4,
         "result": "Trois nuits blanches pour les Martin. (-4 réputation)"
       }
-    ]
+    ],
+    "urgence": 2,
+    "ap": 2,
+    "xpTrack": "mediation"
   },
   {
     "id": "martin_v2",
@@ -1497,7 +1642,10 @@
         "reputation": 4,
         "result": "Mamie adore Rose. Soirée paisible. (-1 argent, +4 réputation)"
       }
-    ]
+    ],
+    "urgence": 1,
+    "ap": 1,
+    "xpTrack": "bricolage"
   },
   {
     "id": "martin_v3",
@@ -1527,7 +1675,10 @@
         "reputation": -3,
         "result": "Karim perce quand même, « pour 5 minutes ». (-3 réputation)"
       }
-    ]
+    ],
+    "urgence": 1,
+    "ap": 1,
+    "xpTrack": "bricolage"
   },
   {
     "id": "martin_v4",
@@ -1557,7 +1708,10 @@
         "reputation": -2,
         "result": "Minou revient, plus vicieux. (-2 réputation)"
       }
-    ]
+    ],
+    "urgence": 1,
+    "ap": 1,
+    "xpTrack": "mediation"
   },
   {
     "id": "martin_v5",
@@ -1587,7 +1741,10 @@
         "reputation": -3,
         "result": "Le livreur laisse le colis sur le trottoir. (-3 réputation)"
       }
-    ]
+    ],
+    "urgence": 1,
+    "ap": 1,
+    "xpTrack": "mediation"
   },
   {
     "id": "martin_v6",
@@ -1617,7 +1774,10 @@
         "reputation": -3,
         "result": "Le linge des Martin est trempé. (-3 réputation)"
       }
-    ]
+    ],
+    "urgence": 1,
+    "ap": 1,
+    "xpTrack": "bricolage"
   },
   {
     "id": "martin_v7",
@@ -1647,7 +1807,10 @@
         "reputation": -3,
         "result": "Guerre des décibels. (-3 réputation)"
       }
-    ]
+    ],
+    "urgence": 1,
+    "ap": 1,
+    "xpTrack": "bricolage"
   },
   {
     "id": "martin_v8",
@@ -1677,7 +1840,10 @@
         "reputation": -2,
         "result": "Mamie est vexée, le bruit continue. (-2 réputation)"
       }
-    ]
+    ],
+    "urgence": 1,
+    "ap": 1,
+    "xpTrack": "bricolage"
   },
   {
     "id": "martin_v9",
@@ -1707,7 +1873,10 @@
         "reputation": -3,
         "result": "Le concierge facturera le tri. (-3 réputation)"
       }
-    ]
+    ],
+    "urgence": 1,
+    "ap": 1,
+    "xpTrack": "bricolage"
   },
   {
     "id": "martin_v10",
@@ -1737,7 +1906,10 @@
         "reputation": -3,
         "result": "Mamie est vexée. (-3 réputation)"
       }
-    ]
+    ],
+    "urgence": 1,
+    "ap": 1,
+    "xpTrack": "bricolage"
   },
   {
     "id": "martin_arc1_p1",
@@ -1770,7 +1942,10 @@
         "result": "Les Martin sont déçus. (-3 réputation)"
       }
     ],
-    "next": "martin_arc1_p2"
+    "next": "martin_arc1_p2",
+    "urgence": 1,
+    "ap": 1,
+    "xpTrack": "bricolage"
   },
   {
     "id": "martin_arc1_p2",
@@ -1803,7 +1978,10 @@
         "result": "Créneau fixe, tout le monde dort mieux. (+4 réputation)"
       }
     ],
-    "next": "martin_arc1_p3"
+    "next": "martin_arc1_p3",
+    "urgence": 1,
+    "ap": 1,
+    "xpTrack": "bricolage"
   },
   {
     "id": "martin_arc1_p3",
@@ -1836,7 +2014,10 @@
         "result": "Elle entend Rose sans se lever. (-5 argent, +4 réputation)"
       }
     ],
-    "next": "martin_arc1_p4"
+    "next": "martin_arc1_p4",
+    "urgence": 1,
+    "ap": 1,
+    "xpTrack": "bricolage"
   },
   {
     "id": "martin_arc1_p4",
@@ -1869,7 +2050,10 @@
         "result": "Les Martin se sentent abandonnés. (-3 réputation)"
       }
     ],
-    "next": "martin_arc1_p5"
+    "next": "martin_arc1_p5",
+    "urgence": 2,
+    "ap": 2,
+    "xpTrack": "mediation"
   },
   {
     "id": "martin_arc1_p5",
@@ -1901,7 +2085,10 @@
         "reputation": 2,
         "result": "Les Martin soufflent enfin. (+2 réputation)"
       }
-    ]
+    ],
+    "urgence": 1,
+    "ap": 1,
+    "xpTrack": "bricolage"
   },
   {
     "id": "martin_arc2_p1",
@@ -1934,7 +2121,10 @@
         "result": "La tentation gagne. (-2 réputation)"
       }
     ],
-    "next": "martin_arc2_p2"
+    "next": "martin_arc2_p2",
+    "urgence": 1,
+    "ap": 1,
+    "xpTrack": "bricolage"
   },
   {
     "id": "martin_arc2_p2",
@@ -1967,7 +2157,10 @@
         "result": "La boîte est vide le lendemain. (-2 réputation)"
       }
     ],
-    "next": "martin_arc2_p3"
+    "next": "martin_arc2_p3",
+    "urgence": 1,
+    "ap": 1,
+    "xpTrack": "bricolage"
   },
   {
     "id": "martin_arc2_p3",
@@ -2000,7 +2193,10 @@
         "result": "Camille découvre le bazar. (-3 réputation)"
       }
     ],
-    "next": "martin_arc2_p4"
+    "next": "martin_arc2_p4",
+    "urgence": 1,
+    "ap": 1,
+    "xpTrack": "bricolage"
   },
   {
     "id": "martin_arc2_p4",
@@ -2033,7 +2229,10 @@
         "result": "La dispute continue. (-3 réputation)"
       }
     ],
-    "next": "martin_arc2_p5"
+    "next": "martin_arc2_p5",
+    "urgence": 2,
+    "ap": 2,
+    "xpTrack": "mediation"
   },
   {
     "id": "martin_arc2_p5",
@@ -2065,7 +2264,10 @@
         "reputation": 3,
         "result": "Camille a perdu 2 kg. (+3 réputation)"
       }
-    ]
+    ],
+    "urgence": 1,
+    "ap": 1,
+    "xpTrack": "bricolage"
   },
   {
     "id": "karim_v1",
@@ -2095,7 +2297,10 @@
         "reputation": -5,
         "result": "Les Martin appellent le syndic. (-5 réputation)"
       }
-    ]
+    ],
+    "urgence": 2,
+    "ap": 2,
+    "xpTrack": "mediation"
   },
   {
     "id": "karim_v2",
@@ -2125,7 +2330,10 @@
         "reputation": -4,
         "result": "Guerre des perceuses. (-4 réputation)"
       }
-    ]
+    ],
+    "urgence": 1,
+    "ap": 1,
+    "xpTrack": "bricolage"
   },
   {
     "id": "karim_v3",
@@ -2155,7 +2363,10 @@
         "reputation": -3,
         "result": "Les Martin paient mais râlent. (+8 argent, -3 réputation)"
       }
-    ]
+    ],
+    "urgence": 1,
+    "ap": 1,
+    "xpTrack": "bricolage"
   },
   {
     "id": "karim_v4",
@@ -2185,7 +2396,10 @@
         "reputation": -3,
         "result": "Jonas paie et boude. (+5 argent, -3 réputation)"
       }
-    ]
+    ],
+    "urgence": 1,
+    "ap": 1,
+    "xpTrack": "bricolage"
   },
   {
     "id": "karim_v5",
@@ -2215,7 +2429,10 @@
         "reputation": -2,
         "result": "Ils paient, le débit baisse pour vous. (+6 argent, -2 réputation)"
       }
-    ]
+    ],
+    "urgence": 3,
+    "ap": 3,
+    "xpTrack": "bricolage"
   },
   {
     "id": "karim_v6",
@@ -2245,7 +2462,10 @@
         "reputation": -2,
         "result": "Vos vêtements sentent le savon du 2B. (-2 réputation)"
       }
-    ]
+    ],
+    "urgence": 1,
+    "ap": 1,
+    "xpTrack": "bricolage"
   },
   {
     "id": "karim_v7",
@@ -2275,7 +2495,10 @@
         "reputation": -2,
         "result": "Le colis attend une semaine. (-2 réputation)"
       }
-    ]
+    ],
+    "urgence": 1,
+    "ap": 1,
+    "xpTrack": "mediation"
   },
   {
     "id": "karim_v8",
@@ -2305,7 +2528,10 @@
         "reputation": -2,
         "result": "Deux soirées, ambiance bizarre. (-5 argent, -2 réputation)"
       }
-    ]
+    ],
+    "urgence": 1,
+    "ap": 1,
+    "xpTrack": "bricolage"
   },
   {
     "id": "karim_v9",
@@ -2335,7 +2561,10 @@
         "reputation": -2,
         "result": "Payé, mais les Martin trouvent ça cher. (+10 argent, -2 réputation)"
       }
-    ]
+    ],
+    "urgence": 1,
+    "ap": 1,
+    "xpTrack": "bricolage"
   },
   {
     "id": "karim_v10",
@@ -2365,7 +2594,10 @@
         "reputation": -4,
         "result": "Tache au plafond de Karim. (-4 réputation)"
       }
-    ]
+    ],
+    "urgence": 3,
+    "ap": 3,
+    "xpTrack": "bricolage"
   },
   {
     "id": "karim_arc1_p1",
@@ -2398,7 +2630,10 @@
         "result": "Karim baisse tout, vexé. (-3 réputation)"
       }
     ],
-    "next": "karim_arc1_p2"
+    "next": "karim_arc1_p2",
+    "urgence": 3,
+    "ap": 3,
+    "xpTrack": "bricolage"
   },
   {
     "id": "karim_arc1_p2",
@@ -2431,7 +2666,10 @@
         "result": "Les Martin menacent d'appeler le syndic. (-5 réputation)"
       }
     ],
-    "next": "karim_arc1_p3"
+    "next": "karim_arc1_p3",
+    "urgence": 1,
+    "ap": 1,
+    "xpTrack": "bricolage"
   },
   {
     "id": "karim_arc1_p3",
@@ -2464,7 +2702,10 @@
         "result": "Karim est déçu mais comprend. (-2 réputation)"
       }
     ],
-    "next": "karim_arc1_p4"
+    "next": "karim_arc1_p4",
+    "urgence": 1,
+    "ap": 1,
+    "xpTrack": "bricolage"
   },
   {
     "id": "karim_arc1_p4",
@@ -2497,7 +2738,10 @@
         "result": "Dossier qui traîne, ambiance froide. (-4 réputation)"
       }
     ],
-    "next": "karim_arc1_p5"
+    "next": "karim_arc1_p5",
+    "urgence": 2,
+    "ap": 2,
+    "xpTrack": "mediation"
   },
   {
     "id": "karim_arc1_p5",
@@ -2529,7 +2773,10 @@
         "reputation": 3,
         "result": "Nuits paisibles pour tous. (+3 réputation)"
       }
-    ]
+    ],
+    "urgence": 1,
+    "ap": 1,
+    "xpTrack": "bricolage"
   },
   {
     "id": "karim_arc2_p1",
@@ -2562,7 +2809,10 @@
         "result": "Quelqu'un trébuche dessus. (-3 réputation)"
       }
     ],
-    "next": "karim_arc2_p2"
+    "next": "karim_arc2_p2",
+    "urgence": 1,
+    "ap": 1,
+    "xpTrack": "bricolage"
   },
   {
     "id": "karim_arc2_p2",
@@ -2595,7 +2845,10 @@
         "result": "Risque réel en cas d'incendie. (-5 réputation)"
       }
     ],
-    "next": "karim_arc2_p3"
+    "next": "karim_arc2_p3",
+    "urgence": 1,
+    "ap": 1,
+    "xpTrack": "bricolage"
   },
   {
     "id": "karim_arc2_p3",
@@ -2628,7 +2881,10 @@
         "result": "L'escalier redevient un parking. (-4 réputation)"
       }
     ],
-    "next": "karim_arc2_p4"
+    "next": "karim_arc2_p4",
+    "urgence": 1,
+    "ap": 1,
+    "xpTrack": "bricolage"
   },
   {
     "id": "karim_arc2_p4",
@@ -2661,7 +2917,10 @@
         "result": "Vélo partagé, règle écrite. (+3 réputation)"
       }
     ],
-    "next": "karim_arc2_p5"
+    "next": "karim_arc2_p5",
+    "urgence": 3,
+    "ap": 3,
+    "xpTrack": "bricolage"
   },
   {
     "id": "karim_arc2_p5",
@@ -2693,7 +2952,10 @@
         "reputation": 3,
         "result": "Tout le monde a bien ri. (+3 réputation)"
       }
-    ]
+    ],
+    "urgence": 1,
+    "ap": 1,
+    "xpTrack": "bricolage"
   },
   {
     "id": "mamie_v1",
@@ -2723,7 +2985,10 @@
         "reputation": 2,
         "result": "Nuit calme à la cave. (+2 réputation)"
       }
-    ]
+    ],
+    "urgence": 1,
+    "ap": 1,
+    "xpTrack": "bricolage"
   },
   {
     "id": "mamie_v2",
@@ -2753,7 +3018,10 @@
         "reputation": -3,
         "result": "Céleste ne comprend pas le problème. (-3 réputation)"
       }
-    ]
+    ],
+    "urgence": 1,
+    "ap": 1,
+    "xpTrack": "bricolage"
   },
   {
     "id": "mamie_v3",
@@ -2783,7 +3051,10 @@
         "reputation": -2,
         "result": "C'est long et ça râle. (-2 réputation)"
       }
-    ]
+    ],
+    "urgence": 1,
+    "ap": 1,
+    "xpTrack": "bricolage"
   },
   {
     "id": "mamie_v4",
@@ -2813,7 +3084,10 @@
         "reputation": -2,
         "result": "Les policiers découvrent un télescope. (-5 argent, -2 réputation)"
       }
-    ]
+    ],
+    "urgence": 2,
+    "ap": 2,
+    "xpTrack": "mediation"
   },
   {
     "id": "mamie_v5",
@@ -2843,7 +3117,10 @@
         "reputation": -2,
         "result": "Sarah est gênée. (-2 réputation)"
       }
-    ]
+    ],
+    "urgence": 1,
+    "ap": 1,
+    "xpTrack": "bricolage"
   },
   {
     "id": "mamie_v6",
@@ -2873,7 +3150,10 @@
         "reputation": -3,
         "result": "Céleste capte vraiment des « signaux ». (-3 réputation)"
       }
-    ]
+    ],
+    "urgence": 1,
+    "ap": 1,
+    "xpTrack": "bricolage"
   },
   {
     "id": "mamie_v7",
@@ -2903,7 +3183,10 @@
         "reputation": -3,
         "result": "Mamie tousse. (-3 réputation)"
       }
-    ]
+    ],
+    "urgence": 1,
+    "ap": 1,
+    "xpTrack": "bricolage"
   },
   {
     "id": "mamie_v8",
@@ -2933,7 +3216,10 @@
         "reputation": 1,
         "result": "Efficace. (-2 argent, +1 réputation)"
       }
-    ]
+    ],
+    "urgence": 1,
+    "ap": 1,
+    "xpTrack": "bricolage"
   },
   {
     "id": "mamie_v9",
@@ -2963,7 +3249,10 @@
         "reputation": 1,
         "result": "Soirée calme. (+1 réputation)"
       }
-    ]
+    ],
+    "urgence": 1,
+    "ap": 1,
+    "xpTrack": "bricolage"
   },
   {
     "id": "mamie_v10",
@@ -2993,7 +3282,10 @@
         "reputation": -3,
         "result": "Le prochain voisin trébuche. (-3 réputation)"
       }
-    ]
+    ],
+    "urgence": 1,
+    "ap": 1,
+    "xpTrack": "bricolage"
   },
   {
     "id": "mamie_arc1_p1",
@@ -3026,7 +3318,10 @@
         "result": "Mamie passe la nuit à l'attendre. (-3 réputation)"
       }
     ],
-    "next": "mamie_arc1_p2"
+    "next": "mamie_arc1_p2",
+    "urgence": 3,
+    "ap": 3,
+    "xpTrack": "bricolage"
   },
   {
     "id": "mamie_arc1_p2",
@@ -3059,7 +3354,10 @@
         "result": "L'ascenseur est couvert d'affiches. (+1 argent, +2 réputation)"
       }
     ],
-    "next": "mamie_arc1_p3"
+    "next": "mamie_arc1_p3",
+    "urgence": 1,
+    "ap": 1,
+    "xpTrack": "mediation"
   },
   {
     "id": "mamie_arc1_p3",
@@ -3092,7 +3390,10 @@
         "result": "Minou n'est pas un chat errant. (-6 argent, -2 réputation)"
       }
     ],
-    "next": "mamie_arc1_p4"
+    "next": "mamie_arc1_p4",
+    "urgence": 1,
+    "ap": 1,
+    "xpTrack": "bricolage"
   },
   {
     "id": "mamie_arc1_p4",
@@ -3125,7 +3426,10 @@
         "result": "Fausse accusation, Céleste est furieuse. (-5 réputation)"
       }
     ],
-    "next": "mamie_arc1_p5"
+    "next": "mamie_arc1_p5",
+    "urgence": 1,
+    "ap": 1,
+    "xpTrack": "bricolage"
   },
   {
     "id": "mamie_arc1_p5",
@@ -3157,7 +3461,10 @@
         "reputation": -2,
         "result": "Minou miaule toute la nuit. (-2 réputation)"
       }
-    ]
+    ],
+    "urgence": 1,
+    "ap": 1,
+    "xpTrack": "bricolage"
   },
   {
     "id": "mamie_arc2_p1",
@@ -3190,7 +3497,10 @@
         "result": "Mamie est vexée. (-2 réputation)"
       }
     ],
-    "next": "mamie_arc2_p2"
+    "next": "mamie_arc2_p2",
+    "urgence": 1,
+    "ap": 1,
+    "xpTrack": "bricolage"
   },
   {
     "id": "mamie_arc2_p2",
@@ -3223,7 +3533,10 @@
         "result": "Le couple du 2B ferme la porte. (-3 réputation)"
       }
     ],
-    "next": "mamie_arc2_p3"
+    "next": "mamie_arc2_p3",
+    "urgence": 1,
+    "ap": 1,
+    "xpTrack": "bricolage"
   },
   {
     "id": "mamie_arc2_p3",
@@ -3256,7 +3569,10 @@
         "result": "L'escalier colle encore le lendemain. (-4 réputation)"
       }
     ],
-    "next": "mamie_arc2_p4"
+    "next": "mamie_arc2_p4",
+    "urgence": 1,
+    "ap": 1,
+    "xpTrack": "bricolage"
   },
   {
     "id": "mamie_arc2_p4",
@@ -3289,7 +3605,10 @@
         "result": "Mamie insiste quand même. (+2 réputation)"
       }
     ],
-    "next": "mamie_arc2_p5"
+    "next": "mamie_arc2_p5",
+    "urgence": 2,
+    "ap": 2,
+    "xpTrack": "mediation"
   },
   {
     "id": "mamie_arc2_p5",
@@ -3321,7 +3640,10 @@
         "reputation": 3,
         "result": "Mamie est contente quand même. (+3 réputation)"
       }
-    ]
+    ],
+    "urgence": 1,
+    "ap": 1,
+    "xpTrack": "bricolage"
   },
   {
     "id": "couple1a_v1",
@@ -3351,7 +3673,10 @@
         "reputation": -4,
         "result": "Mamie frappe plus fort. (-4 réputation)"
       }
-    ]
+    ],
+    "urgence": 2,
+    "ap": 2,
+    "xpTrack": "mediation"
   },
   {
     "id": "couple1a_v2",
@@ -3381,7 +3706,10 @@
         "reputation": -3,
         "result": "Duel de perceuses. (-3 réputation)"
       }
-    ]
+    ],
+    "urgence": 1,
+    "ap": 1,
+    "xpTrack": "bricolage"
   },
   {
     "id": "couple1a_v3",
@@ -3411,7 +3739,10 @@
         "reputation": -3,
         "result": "Mamie cherche Minou toute la soirée. (-3 réputation)"
       }
-    ]
+    ],
+    "urgence": 1,
+    "ap": 1,
+    "xpTrack": "mediation"
   },
   {
     "id": "couple1a_v4",
@@ -3441,7 +3772,10 @@
         "reputation": -3,
         "result": "Le palier sent le repassage. (-3 réputation)"
       }
-    ]
+    ],
+    "urgence": 1,
+    "ap": 1,
+    "xpTrack": "bricolage"
   },
   {
     "id": "couple1a_v5",
@@ -3471,7 +3805,10 @@
         "reputation": -1,
         "result": "Rien ne vaut celle de Mamie. (-1 réputation)"
       }
-    ]
+    ],
+    "urgence": 1,
+    "ap": 1,
+    "xpTrack": "bricolage"
   },
   {
     "id": "couple1a_v6",
@@ -3501,7 +3838,10 @@
         "reputation": -3,
         "result": "Vous êtes trempé, Léo s'excuse. (-3 réputation)"
       }
-    ]
+    ],
+    "urgence": 1,
+    "ap": 1,
+    "xpTrack": "bricolage"
   },
   {
     "id": "couple1a_v7",
@@ -3531,7 +3871,10 @@
         "reputation": -2,
         "result": "Mamie le sait. (-2 réputation)"
       }
-    ]
+    ],
+    "urgence": 1,
+    "ap": 1,
+    "xpTrack": "bricolage"
   },
   {
     "id": "couple1a_v8",
@@ -3561,7 +3904,10 @@
         "reputation": -3,
         "result": "Le mur entier vibre. (-3 réputation)"
       }
-    ]
+    ],
+    "urgence": 1,
+    "ap": 1,
+    "xpTrack": "bricolage"
   },
   {
     "id": "couple1a_v9",
@@ -3591,7 +3937,10 @@
         "reputation": -2,
         "result": "Mamie paie en râlant. (+5 argent, -2 réputation)"
       }
-    ]
+    ],
+    "urgence": 1,
+    "ap": 1,
+    "xpTrack": "bricolage"
   },
   {
     "id": "couple1a_v10",
@@ -3621,7 +3970,10 @@
         "reputation": -3,
         "result": "Léo frappe plus fort le lendemain. (-3 réputation)"
       }
-    ]
+    ],
+    "urgence": 2,
+    "ap": 2,
+    "xpTrack": "mediation"
   },
   {
     "id": "couple1a_arc1_p1",
@@ -3654,7 +4006,10 @@
         "result": "Dossier ouvert, ambiance tendue. (-3 réputation)"
       }
     ],
-    "next": "couple1a_arc1_p2"
+    "next": "couple1a_arc1_p2",
+    "urgence": 1,
+    "ap": 1,
+    "xpTrack": "bricolage"
   },
   {
     "id": "couple1a_arc1_p2",
@@ -3687,7 +4042,10 @@
         "result": "Café + horaires validés. (-2 argent, +5 réputation)"
       }
     ],
-    "next": "couple1a_arc1_p3"
+    "next": "couple1a_arc1_p3",
+    "urgence": 1,
+    "ap": 1,
+    "xpTrack": "bricolage"
   },
   {
     "id": "couple1a_arc1_p3",
@@ -3720,7 +4078,10 @@
         "result": "Travaux en semaine uniquement. (+3 réputation)"
       }
     ],
-    "next": "couple1a_arc1_p4"
+    "next": "couple1a_arc1_p4",
+    "urgence": 1,
+    "ap": 1,
+    "xpTrack": "bricolage"
   },
   {
     "id": "couple1a_arc1_p4",
@@ -3753,7 +4114,10 @@
         "result": "Apéro travaux chaque vendredi, nouvelle tradition. (-3 argent, +5 réputation)"
       }
     ],
-    "next": "couple1a_arc1_p5"
+    "next": "couple1a_arc1_p5",
+    "urgence": 1,
+    "ap": 1,
+    "xpTrack": "mediation"
   },
   {
     "id": "couple1a_arc1_p5",
@@ -3785,7 +4149,10 @@
         "reputation": -2,
         "result": "Le couple est un peu déçu. (-2 réputation)"
       }
-    ]
+    ],
+    "urgence": 1,
+    "ap": 1,
+    "xpTrack": "bricolage"
   },
   {
     "id": "couple1a_arc2_p1",
@@ -3818,7 +4185,10 @@
         "result": "Sarah est vexée. (-3 réputation)"
       }
     ],
-    "next": "couple1a_arc2_p2"
+    "next": "couple1a_arc2_p2",
+    "urgence": 1,
+    "ap": 1,
+    "xpTrack": "bricolage"
   },
   {
     "id": "couple1a_arc2_p2",
@@ -3851,7 +4221,10 @@
         "result": "Le tableau penche encore plus. (-3 réputation)"
       }
     ],
-    "next": "couple1a_arc2_p3"
+    "next": "couple1a_arc2_p3",
+    "urgence": 1,
+    "ap": 1,
+    "xpTrack": "bricolage"
   },
   {
     "id": "couple1a_arc2_p3",
@@ -3884,7 +4257,10 @@
         "result": "Le salon est en désordre. (-3 réputation)"
       }
     ],
-    "next": "couple1a_arc2_p4"
+    "next": "couple1a_arc2_p4",
+    "urgence": 1,
+    "ap": 1,
+    "xpTrack": "bricolage"
   },
   {
     "id": "couple1a_arc2_p4",
@@ -3917,7 +4293,10 @@
         "result": "Le thé attend. (-1 réputation)"
       }
     ],
-    "next": "couple1a_arc2_p5"
+    "next": "couple1a_arc2_p5",
+    "urgence": 1,
+    "ap": 1,
+    "xpTrack": "bricolage"
   },
   {
     "id": "couple1a_arc2_p5",
@@ -3949,7 +4328,10 @@
         "reputation": 2,
         "result": "Le 2B dort enfin tranquille. (+2 réputation)"
       }
-    ]
+    ],
+    "urgence": 1,
+    "ap": 1,
+    "xpTrack": "bricolage"
   },
   {
     "id": "celeste_v1",
@@ -3979,7 +4361,10 @@
         "reputation": -4,
         "result": "Guerre des perceuses cosmiques. (-4 réputation)"
       }
-    ]
+    ],
+    "urgence": 2,
+    "ap": 2,
+    "xpTrack": "mediation"
   },
   {
     "id": "celeste_v2",
@@ -4009,7 +4394,10 @@
         "reputation": -3,
         "result": "Ses cartes du ciel sont gondolées. (-3 réputation)"
       }
-    ]
+    ],
+    "urgence": 2,
+    "ap": 2,
+    "xpTrack": "mediation"
   },
   {
     "id": "celeste_v3",
@@ -4039,7 +4427,10 @@
         "reputation": -3,
         "result": "Léo perd 3h de calculs. (-3 réputation)"
       }
-    ]
+    ],
+    "urgence": 1,
+    "ap": 1,
+    "xpTrack": "bricolage"
   },
   {
     "id": "celeste_v4",
@@ -4069,7 +4460,10 @@
         "reputation": -2,
         "result": "Fausse alerte nocturne. (-5 argent, -2 réputation)"
       }
-    ]
+    ],
+    "urgence": 2,
+    "ap": 2,
+    "xpTrack": "mediation"
   },
   {
     "id": "celeste_v5",
@@ -4099,7 +4493,10 @@
         "reputation": -3,
         "result": "Un engrenage a roulé sous son pied. (-3 réputation)"
       }
-    ]
+    ],
+    "urgence": 1,
+    "ap": 1,
+    "xpTrack": "bricolage"
   },
   {
     "id": "celeste_v6",
@@ -4129,7 +4526,10 @@
         "reputation": -3,
         "result": "L'escalier colle. (-3 réputation)"
       }
-    ]
+    ],
+    "urgence": 2,
+    "ap": 2,
+    "xpTrack": "mediation"
   },
   {
     "id": "celeste_v7",
@@ -4159,7 +4559,10 @@
         "reputation": -3,
         "result": "Ses photos de nébuleuse sont ratées. (-3 réputation)"
       }
-    ]
+    ],
+    "urgence": 1,
+    "ap": 1,
+    "xpTrack": "bricolage"
   },
   {
     "id": "celeste_v8",
@@ -4189,7 +4592,10 @@
         "reputation": 5,
         "result": "Léo tombe amoureux du ciel. (-2 argent, +5 réputation)"
       }
-    ]
+    ],
+    "urgence": 1,
+    "ap": 1,
+    "xpTrack": "bricolage"
   },
   {
     "id": "celeste_v9",
@@ -4219,7 +4625,10 @@
         "reputation": -3,
         "result": "Vous êtes par terre, Léo s'excuse en panique. (-3 réputation)"
       }
-    ]
+    ],
+    "urgence": 3,
+    "ap": 3,
+    "xpTrack": "mediation"
   },
   {
     "id": "celeste_v10",
@@ -4249,7 +4658,10 @@
         "reputation": -4,
         "result": "Léo est humilié. (-4 réputation)"
       }
-    ]
+    ],
+    "urgence": 1,
+    "ap": 1,
+    "xpTrack": "bricolage"
   },
   {
     "id": "celeste_arc1_p1",
@@ -4282,7 +4694,10 @@
         "result": "Le bruit revient le lendemain. (-2 réputation)"
       }
     ],
-    "next": "celeste_arc1_p2"
+    "next": "celeste_arc1_p2",
+    "urgence": 2,
+    "ap": 2,
+    "xpTrack": "mediation"
   },
   {
     "id": "celeste_arc1_p2",
@@ -4315,7 +4730,10 @@
         "result": "Tout l'immeuble pense qu'elle délire. (-4 réputation)"
       }
     ],
-    "next": "celeste_arc1_p3"
+    "next": "celeste_arc1_p3",
+    "urgence": 2,
+    "ap": 2,
+    "xpTrack": "mediation"
   },
   {
     "id": "celeste_arc1_p3",
@@ -4348,7 +4766,10 @@
         "result": "Léo est vexé pour de vrai. (-4 réputation)"
       }
     ],
-    "next": "celeste_arc1_p4"
+    "next": "celeste_arc1_p4",
+    "urgence": 1,
+    "ap": 1,
+    "xpTrack": "bricolage"
   },
   {
     "id": "celeste_arc1_p4",
@@ -4381,7 +4802,10 @@
         "result": "L'antenne marche, un peu. (+2 réputation)"
       }
     ],
-    "next": "celeste_arc1_p5"
+    "next": "celeste_arc1_p5",
+    "urgence": 1,
+    "ap": 1,
+    "xpTrack": "bricolage"
   },
   {
     "id": "celeste_arc1_p5",
@@ -4413,7 +4837,10 @@
         "reputation": 3,
         "result": "Le palier retrouve la paix. (+3 réputation)"
       }
-    ]
+    ],
+    "urgence": 1,
+    "ap": 1,
+    "xpTrack": "bricolage"
   },
   {
     "id": "celeste_arc2_p1",
@@ -4446,7 +4873,10 @@
         "result": "Elle espère quand même. (-2 réputation)"
       }
     ],
-    "next": "celeste_arc2_p2"
+    "next": "celeste_arc2_p2",
+    "urgence": 1,
+    "ap": 1,
+    "xpTrack": "bricolage"
   },
   {
     "id": "celeste_arc2_p2",
@@ -4479,7 +4909,10 @@
         "result": "Céleste vous fusille du regard. (-3 réputation)"
       }
     ],
-    "next": "celeste_arc2_p3"
+    "next": "celeste_arc2_p3",
+    "urgence": 1,
+    "ap": 1,
+    "xpTrack": "bricolage"
   },
   {
     "id": "celeste_arc2_p3",
@@ -4512,7 +4945,10 @@
         "result": "Il s'en fiche, il a fini sa boîte. (-2 réputation)"
       }
     ],
-    "next": "celeste_arc2_p4"
+    "next": "celeste_arc2_p4",
+    "urgence": 2,
+    "ap": 2,
+    "xpTrack": "mediation"
   },
   {
     "id": "celeste_arc2_p4",
@@ -4545,7 +4981,10 @@
         "result": "Céleste vous en veut. (-3 réputation)"
       }
     ],
-    "next": "celeste_arc2_p5"
+    "next": "celeste_arc2_p5",
+    "urgence": 1,
+    "ap": 1,
+    "xpTrack": "bricolage"
   },
   {
     "id": "celeste_arc2_p5",
@@ -4577,7 +5016,10 @@
         "reputation": 4,
         "result": "Elle signe des autographes sur des serviettes. (+4 réputation)"
       }
-    ]
+    ],
+    "urgence": 1,
+    "ap": 1,
+    "xpTrack": "bricolage"
   },
   {
     "id": "leon_v1",
@@ -4607,7 +5049,10 @@
         "reputation": -4,
         "result": "Céleste débranche votre rallonge. (-4 réputation)"
       }
-    ]
+    ],
+    "urgence": 2,
+    "ap": 2,
+    "xpTrack": "mediation"
   },
   {
     "id": "leon_v2",
@@ -4637,7 +5082,10 @@
         "reputation": -2,
         "result": "Elle observe encore plus. (-2 réputation)"
       }
-    ]
+    ],
+    "urgence": 1,
+    "ap": 1,
+    "xpTrack": "bricolage"
   },
   {
     "id": "leon_v3",
@@ -4667,7 +5115,10 @@
         "reputation": -3,
         "result": "Céleste a besoin de son échelle. (-3 réputation)"
       }
-    ]
+    ],
+    "urgence": 1,
+    "ap": 1,
+    "xpTrack": "bricolage"
   },
   {
     "id": "leon_v4",
@@ -4697,7 +5148,10 @@
         "reputation": -3,
         "result": "Céleste filme votre fenêtre comme un « OVNI ». (-3 réputation)"
       }
-    ]
+    ],
+    "urgence": 1,
+    "ap": 1,
+    "xpTrack": "bricolage"
   },
   {
     "id": "leon_v5",
@@ -4727,7 +5181,10 @@
         "reputation": -2,
         "result": "Céleste est vexée. (-2 réputation)"
       }
-    ]
+    ],
+    "urgence": 1,
+    "ap": 1,
+    "xpTrack": "bricolage"
   },
   {
     "id": "leon_v6",
@@ -4757,7 +5214,10 @@
         "reputation": -4,
         "result": "Céleste frappe au mur mitoyen. (-4 réputation)"
       }
-    ]
+    ],
+    "urgence": 1,
+    "ap": 1,
+    "xpTrack": "bricolage"
   },
   {
     "id": "leon_v7",
@@ -4787,7 +5247,10 @@
         "reputation": -3,
         "result": "La communauté scientifique ricane. (-3 réputation)"
       }
-    ]
+    ],
+    "urgence": 1,
+    "ap": 1,
+    "xpTrack": "bricolage"
   },
   {
     "id": "leon_v8",
@@ -4817,7 +5280,10 @@
         "reputation": -4,
         "result": "L'alerte sonne toutes les nuits. (-4 réputation)"
       }
-    ]
+    ],
+    "urgence": 2,
+    "ap": 2,
+    "xpTrack": "mediation"
   },
   {
     "id": "leon_v9",
@@ -4847,7 +5313,10 @@
         "reputation": 3,
         "result": "Elle filme le « vaisseau » avec son télescope. (+3 réputation)"
       }
-    ]
+    ],
+    "urgence": 1,
+    "ap": 1,
+    "xpTrack": "bricolage"
   },
   {
     "id": "leon_v10",
@@ -4877,7 +5346,10 @@
         "reputation": 3,
         "result": "Journées de labo prolongées. (+3 réputation)"
       }
-    ]
+    ],
+    "urgence": 1,
+    "ap": 1,
+    "xpTrack": "bricolage"
   },
   {
     "id": "leon_arc1_p1",
@@ -4910,7 +5382,10 @@
         "result": "Il renverse une poubelle. (-4 réputation)"
       }
     ],
-    "next": "leon_arc1_p2"
+    "next": "leon_arc1_p2",
+    "urgence": 1,
+    "ap": 1,
+    "xpTrack": "bricolage"
   },
   {
     "id": "leon_arc1_p2",
@@ -4943,7 +5418,10 @@
         "result": "Le courrier est illisible. (-4 réputation)"
       }
     ],
-    "next": "leon_arc1_p3"
+    "next": "leon_arc1_p3",
+    "urgence": 1,
+    "ap": 1,
+    "xpTrack": "bricolage"
   },
   {
     "id": "leon_arc1_p3",
@@ -4976,7 +5454,10 @@
         "result": "Céleste sait que c'est lui. (-5 réputation)"
       }
     ],
-    "next": "leon_arc1_p4"
+    "next": "leon_arc1_p4",
+    "urgence": 2,
+    "ap": 2,
+    "xpTrack": "mediation"
   },
   {
     "id": "leon_arc1_p4",
@@ -5009,7 +5490,10 @@
         "result": "Le robot résiste, petite bagarre mécanique. (-2 réputation)"
       }
     ],
-    "next": "leon_arc1_p5"
+    "next": "leon_arc1_p5",
+    "urgence": 1,
+    "ap": 1,
+    "xpTrack": "bricolage"
   },
   {
     "id": "leon_arc1_p5",
@@ -5041,7 +5525,10 @@
         "reputation": 3,
         "result": "Le palier sent bon le café. (+3 réputation)"
       }
-    ]
+    ],
+    "urgence": 1,
+    "ap": 1,
+    "xpTrack": "bricolage"
   },
   {
     "id": "leon_arc2_p1",
@@ -5074,7 +5561,10 @@
         "result": "Trop tard. (-1 réputation)"
       }
     ],
-    "next": "leon_arc2_p2"
+    "next": "leon_arc2_p2",
+    "urgence": 1,
+    "ap": 1,
+    "xpTrack": "bricolage"
   },
   {
     "id": "leon_arc2_p2",
@@ -5107,7 +5597,10 @@
         "result": "Le sol colle pendant des jours. (-4 réputation)"
       }
     ],
-    "next": "leon_arc2_p3"
+    "next": "leon_arc2_p3",
+    "urgence": 1,
+    "ap": 1,
+    "xpTrack": "bricolage"
   },
   {
     "id": "leon_arc2_p3",
@@ -5140,7 +5633,10 @@
         "result": "Mamie est furieuse. (-5 réputation)"
       }
     ],
-    "next": "leon_arc2_p4"
+    "next": "leon_arc2_p4",
+    "urgence": 1,
+    "ap": 1,
+    "xpTrack": "bricolage"
   },
   {
     "id": "leon_arc2_p4",
@@ -5173,7 +5669,10 @@
         "result": "Sol séché en 10 minutes. (-4 argent, +4 réputation)"
       }
     ],
-    "next": "leon_arc2_p5"
+    "next": "leon_arc2_p5",
+    "urgence": 2,
+    "ap": 2,
+    "xpTrack": "mediation"
   },
   {
     "id": "leon_arc2_p5",
@@ -5205,6 +5704,9 @@
         "reputation": 3,
         "result": "Le hall redevient propre. (+3 réputation)"
       }
-    ]
+    ],
+    "urgence": 1,
+    "ap": 1,
+    "xpTrack": "bricolage"
   }
 ]

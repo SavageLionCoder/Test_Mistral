@@ -2,13 +2,18 @@ import { CONFIG } from './GameConfig';
 import { GameRules } from './GameRules';
 import { SaveSystem } from './SaveSystem';
 import type {
+  ApartmentSave,
+  ApartmentStatus,
   BuildingData,
   BuildingTier,
   CaseData,
+  ContractSave,
   CouncilProposalData,
   CouncilSave,
   QuestData,
-  ResidentData
+  ResidentData,
+  SpecialistSave,
+  XpTrack
 } from './types';
 
 type Handler = () => void;
@@ -20,12 +25,24 @@ export class GameManager {
   reputation = CONFIG.startReputation;
   day = 1;
   questsResolved = 0;
+  investigationsResolved = 0;
   paused = false;
   speed = 1;
   gameOver = false;
   trust: Record<string, number> = {};
   council: CouncilSave = { lastMeetingDay: 0, owned: [], meetingsHeld: 0 };
   escalationFactor = 1;
+
+  actionPoints = CONFIG.actionPointsPerDay;
+  clues: string[] = [];
+  skills: Record<XpTrack, number> = { bricolage: 0, mediation: 0, enquete: 0 };
+  loan: { remaining: number; perDay: number } | null = null;
+  apartments: Record<string, ApartmentSave> = {};
+  contract: ContractSave = { offered: [], active: null };
+  commonAreas: Record<string, number> = {};
+  alliances: Record<string, number> = {};
+  specialists: SpecialistSave[] = [];
+  freeSkillUsedDay = 0;
 
   building!: BuildingData;
   residents: ResidentData[] = [];
@@ -84,6 +101,58 @@ export class GameManager {
     }
   }
 
+  // ----- Points d'action -----
+
+  spendAp(n: number): boolean {
+    if (this.actionPoints < n) return false;
+    this.actionPoints -= n;
+    this.emit('ap');
+    return true;
+  }
+
+  // ----- Occupancy -----
+
+  getApartmentStatus(index: number): ApartmentStatus {
+    return this.apartments[String(index)]?.status ?? 'present';
+  }
+
+  setApartmentStatus(index: number, status: ApartmentStatus, daysLeft?: number): void {
+    this.apartments[String(index)] = { status, daysLeft };
+    this.emit('occupancy');
+  }
+
+  // ----- Mystère / skills -----
+
+  addClue(clue: string): void {
+    if (!this.clues.includes(clue)) {
+      this.clues.push(clue);
+      this.emit('clues');
+    }
+  }
+
+  addXp(track: XpTrack, n = 1): void {
+    this.skills[track] = (this.skills[track] ?? 0) + n;
+    this.emit('skills');
+  }
+
+  skillLevel(track: XpTrack): number {
+    return GameRules.skillLevel(GameRules.skillXp(this.skills, track));
+  }
+
+  useFreeSkillToday(): boolean {
+    if (this.freeSkillUsedDay === this.day) return false;
+    this.freeSkillUsedDay = this.day;
+    return true;
+  }
+
+  // ----- Alliances -----
+
+  adjustAlliance(a: string, b: string, delta: number): void {
+    const k = GameRules.pairKey(a, b);
+    this.alliances[k] = Math.max(-3, Math.min(3, (this.alliances[k] ?? 0) + delta));
+    this.emit('alliances');
+  }
+
   setPaused(p: boolean): void {
     this.paused = p;
   }
@@ -94,19 +163,35 @@ export class GameManager {
 
   nextDay(): void {
     this.day++;
+    this.actionPoints = CONFIG.actionPointsPerDay;
     this.emit('day');
+    this.emit('ap');
     this.emit('evolution');
     this.save();
   }
 
   save(): void {
     SaveSystem.save({
+      v: 2,
       money: this.money,
       reputation: this.reputation,
       day: this.day,
       questsResolved: this.questsResolved,
       trust: this.trust,
-      council: { ...this.council, owned: [...this.council.owned] }
+      council: { ...this.council, owned: [...this.council.owned] },
+      actionPoints: this.actionPoints,
+      clues: [...this.clues],
+      skills: { ...this.skills },
+      loan: this.loan ? { ...this.loan } : null,
+      apartments: { ...this.apartments },
+      contract: {
+        offered: [...this.contract.offered],
+        active: this.contract.active ? { ...this.contract.active } : null
+      },
+      commonAreas: { ...this.commonAreas },
+      alliances: { ...this.alliances },
+      specialists: this.specialists.map((s) => ({ ...s })),
+      freeSkillUsedDay: this.freeSkillUsedDay
     });
   }
 
@@ -125,10 +210,27 @@ export class GameManager {
           meetingsHeld: d.council.meetingsHeld ?? 0
         }
       : { lastMeetingDay: 0, owned: [], meetingsHeld: 0 };
+    this.actionPoints = d.actionPoints ?? CONFIG.actionPointsPerDay;
+    this.clues = d.clues ? [...d.clues] : [];
+    this.skills = d.skills
+      ? { bricolage: d.skills.bricolage ?? 0, mediation: d.skills.mediation ?? 0, enquete: d.skills.enquete ?? 0 }
+      : { bricolage: 0, mediation: 0, enquete: 0 };
+    this.loan = d.loan ?? null;
+    this.apartments = d.apartments ? { ...d.apartments } : {};
+    this.contract = d.contract
+      ? { offered: [...(d.contract.offered ?? [])], active: d.contract.active ? { ...d.contract.active } : null }
+      : { offered: [], active: null };
+    this.commonAreas = d.commonAreas ? { ...d.commonAreas } : {};
+    this.alliances = d.alliances ? { ...d.alliances } : {};
+    this.specialists = d.specialists ? d.specialists.map((s) => ({ ...s })) : [];
+    this.freeSkillUsedDay = d.freeSkillUsedDay ?? 0;
     this.emit('gauges');
     this.emit('day');
+    this.emit('ap');
     this.emit('evolution');
     this.emit('council');
+    this.emit('clues');
+    this.emit('skills');
+    this.emit('occupancy');
   }
 }
-

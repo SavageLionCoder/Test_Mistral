@@ -5,7 +5,15 @@
     "color": "#E58BB0",
     "apartment": 0,
     "tone": "normal",
-    "lore": "Ancienne institutrice de 68 ans, présidente du conseil syndical depuis 12 ans. Elle connaît le règlement par cœur et ne laisse rien passer."
+    "lore": "Ancienne institutrice de 68 ans, présidente du conseil syndical depuis 12 ans. Elle connaît le règlement par cœur et ne laisse rien passer.",
+    "schedule": "home",
+    "age": 68,
+    "wealth": "mid",
+    "affinities": {
+      "mamie": 2,
+      "couple1a": 1,
+      "celeste": -1
+    }
   },
   {
     "id": "lucas",
@@ -13,7 +21,15 @@
     "color": "#4A7FD4",
     "apartment": 1,
     "tone": "comique",
-    "lore": "Étudiant en médecine en 3e année : il rate ses partiels mais réussit ses soirées. Vit de pâtes, de café et de playlists ratées."
+    "lore": "Étudiant en médecine en 3e année : il rate ses partiels mais réussit ses soirées. Vit de pâtes, de café et de playlists ratées.",
+    "schedule": "day",
+    "age": 22,
+    "wealth": "poor",
+    "affinities": {
+      "karim": 2,
+      "martin": 1,
+      "mamie": -1
+    }
   },
   {
     "id": "martin",
@@ -21,7 +37,15 @@
     "color": "#5FA05A",
     "apartment": 2,
     "tone": "normal",
-    "lore": "Les Martin : Camille et Théo, 32 ans, et leur bébé Rose. Un appartement rangé, des nuits courtes."
+    "lore": "Les Martin : Camille et Théo, 32 ans, et leur bébé Rose. Un appartement rangé, des nuits courtes.",
+    "schedule": "day",
+    "age": 32,
+    "wealth": "mid",
+    "affinities": {
+      "karim": 1,
+      "lucas": 1,
+      "leon": -1
+    }
   },
   {
     "id": "karim",
@@ -29,7 +53,14 @@
     "color": "#E8B93C",
     "apartment": 3,
     "tone": "comique",
-    "lore": "Karim, 29 ans, livre les repas à vélo et mixe le week-end sous le nom de DJ K-Rim. Toujours en retard pour les charges, toujours de bonne humeur."
+    "lore": "Karim, 29 ans, livre les repas à vélo et mixe le week-end sous le nom de DJ K-Rim. Toujours en retard pour les charges, toujours de bonne humeur.",
+    "schedule": "night",
+    "age": 29,
+    "wealth": "poor",
+    "affinities": {
+      "lucas": 2,
+      "martin": 1
+    }
   },
   {
     "id": "mamie",
@@ -37,7 +68,15 @@
     "color": "#B39DDB",
     "apartment": 4,
     "tone": "comique",
-    "lore": "82 ans, veuve, propriétaire du 2A depuis 1974. Tricote pour tout l'immeuble et nourrit Minou, son chat... et tout le monde."
+    "lore": "82 ans, veuve, propriétaire du 2A depuis 1974. Tricote pour tout l'immeuble et nourrit Minou, son chat... et tout le monde.",
+    "schedule": "home",
+    "age": 82,
+    "wealth": "mid",
+    "affinities": {
+      "mme_dubois": 2,
+      "celeste": 1,
+      "lucas": -1
+    }
   },
   {
     "id": "couple1a",
@@ -45,7 +84,14 @@
     "color": "#E88C3C",
     "apartment": 5,
     "tone": "normal",
-    "lore": "Le couple du 2B : Sarah et Jonas, jeunes mariés qui rénovent leur appartement le week-end, perceuse comprise."
+    "lore": "Le couple du 2B : Sarah et Jonas, jeunes mariés qui rénovent leur appartement le week-end, perceuse comprise.",
+    "schedule": "day",
+    "age": 30,
+    "wealth": "rich",
+    "affinities": {
+      "mme_dubois": 1,
+      "leon": -1
+    }
   },
   {
     "id": "celeste",
@@ -53,7 +99,15 @@
     "color": "#5C7CFA",
     "apartment": 6,
     "tone": "absurde",
-    "lore": "Professeure d'astrophysique de 45 ans. Passe ses nuits derrière son télescope : elle observe les étoiles... et jure que les voisins lui envoient des signaux extraterrestres."
+    "lore": "Professeure d'astrophysique de 45 ans. Passe ses nuits derrière son télescope : elle observe les étoiles... et jure que les voisins lui envoient des signaux extraterrestres.",
+    "schedule": "night",
+    "age": 45,
+    "wealth": "rich",
+    "affinities": {
+      "mamie": 1,
+      "leon": 2,
+      "mme_dubois": -1
+    }
   },
   {
     "id": "leon",
@@ -61,6 +115,14 @@
     "color": "#E67E22",
     "apartment": 7,
     "tone": "absurde",
-    "lore": "Léo, 40 ans, « inventeur » autoproclamé. Son appartement est un laboratoire : robots, machines à café expérimentales et prototypes qui s'échappent parfois dans l'escalier."
+    "lore": "Léo, 40 ans, « inventeur » autoproclamé. Son appartement est un laboratoire : robots, machines à café expérimentales et prototypes qui s'échappent parfois dans l'escalier.",
+    "schedule": "home",
+    "age": 40,
+    "wealth": "mid",
+    "affinities": {
+      "celeste": 2,
+      "martin": -1,
+      "couple1a": -1
+    }
   }
 ]

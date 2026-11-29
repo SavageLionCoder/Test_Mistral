@@ -1,5 +1,8 @@
 export type ResidentTone = 'normal' | 'comique' | 'absurde';
 
+export type Schedule = 'day' | 'night' | 'home';
+export type Wealth = 'poor' | 'mid' | 'rich';
+
 export interface ResidentData {
   id: string;
   name: string;
@@ -7,6 +10,10 @@ export interface ResidentData {
   apartment: number;
   tone?: ResidentTone;
   lore?: string;
+  schedule?: Schedule;
+  age?: number;
+  wealth?: Wealth;
+  affinities?: Record<string, number>;
 }
 
 export interface QuestChoice {
@@ -15,6 +22,9 @@ export interface QuestChoice {
   reputation: number;
   result: string;
 }
+
+export type Urgency = 1 | 2 | 3;
+export type XpTrack = 'bricolage' | 'mediation' | 'enquete';
 
 export interface QuestData {
   id: string;
@@ -29,6 +39,10 @@ export interface QuestData {
   part?: number;
   parts?: number;
   next?: string;
+  urgence?: Urgency;
+  ap?: number;
+  cascade?: string;
+  xpTrack?: XpTrack;
   choices: QuestChoice[];
 }
 
@@ -43,6 +57,15 @@ export interface CaseData {
   fail: string;
   money: number;
   reputation: number;
+  clue?: string;
+  cluePointsTo?: string[];
+  clueExonerates?: string;
+}
+
+export interface CommonAreaData {
+  id: string;
+  name: string;
+  condition: number;
 }
 
 export interface BuildingData {
@@ -53,6 +76,7 @@ export interface BuildingData {
   residents: string[];
   quests: string[];
   cases: string[];
+  commonAreas?: CommonAreaData[];
 }
 
 export type BuildingTier = 0 | 1 | 2 | 3;
@@ -89,12 +113,65 @@ export interface CouncilView {
   improvements: CouncilProposalData[];
 }
 
+export type ApartmentStatus = 'present' | 'work' | 'vacation' | 'vacant';
+
+export interface ApartmentSave {
+  status: ApartmentStatus;
+  daysLeft?: number;
+}
+
+export type ContractTargetType = 'quests' | 'reputation' | 'money' | 'investigations' | 'commonCondition';
+
+export interface ContractData {
+  id: string;
+  title: string;
+  description: string;
+  target: { type: ContractTargetType; value: number };
+  rewardMoney: number;
+  rewardReputation: number;
+  failReputation: number;
+}
+
+export interface ContractSave {
+  offered: string[];
+  active: { id: string; weekStart: number; progress: number } | null;
+}
+
+export type SpecialistKind = 'plombier' | 'serrurier' | 'detective';
+
+export interface SpecialistSave {
+  kind: SpecialistKind;
+  arrivalDay: number;
+}
+
+export interface SkillLevelData {
+  xp: number;
+  label: string;
+}
+
+export interface SkillTrackData {
+  id: XpTrack;
+  name: string;
+  icon: string;
+  levels: SkillLevelData[];
+}
+
 export interface SaveData {
+  v?: number;
   money: number;
   reputation: number;
   day: number;
   questsResolved: number;
   trust?: Record<string, number>;
   council?: CouncilSave;
+  actionPoints?: number;
+  clues?: string[];
+  skills?: Record<XpTrack, number>;
+  loan?: { remaining: number; perDay: number } | null;
+  apartments?: Record<string, ApartmentSave>;
+  contract?: ContractSave;
+  commonAreas?: Record<string, number>;
+  alliances?: Record<string, number>;
+  specialists?: SpecialistSave[];
+  freeSkillUsedDay?: number;
 }
-

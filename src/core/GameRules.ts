@@ -1,5 +1,13 @@
 import { CONFIG } from './GameConfig';
-import type { BuildingTier, CouncilProposalData, QuestData } from './types';
+import type {
+  ApartmentStatus,
+  BuildingTier,
+  CouncilProposalData,
+  QuestData,
+  ResidentData,
+  Schedule,
+  XpTrack
+} from './types';
 
 export class GameRules {
   static clamp(v: number): number {
@@ -72,6 +80,12 @@ export class GameRules {
     return Math.max(0.05, Math.min(0.95, p));
   }
 
+  /** Vote du conseil avec bonus de bloc : plus le plus grand bloc uni est gros, plus il pèse. */
+  static councilVoteChance(reputation: number, avgTrust: number, blocBonus: number): number {
+    const p = 0.3 + reputation / 250 + avgTrust * 0.12 + blocBonus * 0.06;
+    return Math.max(0.05, Math.min(0.95, p));
+  }
+
   static councilDailyIncome(proposals: CouncilProposalData[], owned: string[]): number {
     return proposals.reduce((sum, p) => (owned.includes(p.id) ? sum + p.moneyPerDay : sum), 0);
   }
@@ -79,5 +93,171 @@ export class GameRules {
   static escalationFactor(calmRules: number): number {
     return Math.max(0.4, 1 - 0.2 * calmRules);
   }
-}
 
+  // ----- V1 : points d'action, urgence, reporter, cascades -----
+
+  /** Coût en points d'action d'une quête : champ ap, sinon urgence, sinon 1. */
+  static questApCost(q: QuestData): number {
+    return q.ap ?? q.urgence ?? 1;
+  }
+
+  /** Peut-on reporter une quête au lendemain ? Il faut que le voisin nous fasse confiance. */
+  static canPostpone(trust: number): boolean {
+    return trust >= CONFIG.postponeTrustMin;
+  }
+
+  /** Un voisin de confiance (>= pardonTrustMin) pardonne une escalade : pas de perte de confiance. */
+  static pardonneEscalade(trust: number): boolean {
+    return trust >= CONFIG.pardonTrustMin;
+  }
+
+  static cascadeTarget(quests: QuestData[], q: QuestData): QuestData | undefined {
+    return q.cascade ? GameRules.questById(quests, q.cascade) : undefined;
+  }
+
+  // ----- V1 : occupancy -----
+
+  static statusForSchedule(schedule: Schedule | undefined, phase: 'dawn' | 'day' | 'dusk' | 'night'): ApartmentStatus {
+    if (schedule === 'home' || !schedule) return 'present';
+    if (schedule === 'day') return phase === 'day' ? 'work' : 'present';
+    return phase === 'night' || phase === 'dusk' ? 'work' : 'present';
+  }
+
+  static randDays(min: number, max: number): number {
+    return min + Math.floor(Math.random() * (max - min + 1));
+  }
+
+  // ----- V1 : contrats -----
+
+  static contractProgress(target: { type: string; value: number }, gm: {
+    questsResolved: number;
+    day: number;
+    reputation: number;
+    money: number;
+    weekStartQuests: number;
+    investigations: number;
+    commonMin: number;
+  }): number {
+    switch (target.type) {
+      case 'quests':
+        return gm.questsResolved - gm.weekStartQuests;
+      case 'investigations':
+        return gm.investigations;
+      case 'reputation':
+        return gm.reputation;
+      case 'money':
+        return gm.money;
+      case 'commonCondition':
+        return gm.commonMin;
+      default:
+        return 0;
+    }
+  }
+
+  static contractDone(target: { type: string; value: number }, progress: number): boolean {
+    return progress >= target.value;
+  }
+
+  // ----- V2 : économie -----
+
+  /** Loyer encaissé pour un résident : 0 si vacant ou s'il retient son paiement (confiance <= -1). */
+  static rentFor(status: ApartmentStatus, trust: number): number {
+    if (status === 'vacant') return 0;
+    if (trust <= -1) return 0;
+    return CONFIG.rentPerApartment;
+  }
+
+  static rentWithheld(status: ApartmentStatus, trust: number): boolean {
+    return status !== 'vacant' && trust <= -1;
+  }
+
+  static loanRepayToday(loan: { remaining: number; perDay: number } | null | undefined): number {
+    if (!loan || loan.remaining <= 0) return 0;
+    return Math.min(loan.perDay, loan.remaining);
+  }
+
+  // ----- V2 : alliances dynamiques -----
+
+  static pairKey(a: string, b: string): string {
+    return a < b ? a + '|' + b : b + '|' + a;
+  }
+
+  /** Affinité de base entre deux résidents : profils (âge, richesse, palier) + affinités déclarées. */
+  static baseAffinity(a: ResidentData, b: ResidentData, columns: number): number {
+    let v = a.affinities?.[b.id] ?? b.affinities?.[a.id] ?? 0;
+    if (a.age !== undefined && b.age !== undefined && Math.abs(a.age - b.age) <= 10) v += 1;
+    if (a.wealth && a.wealth === b.wealth) v += 1;
+    if (Math.floor(a.apartment / columns) === Math.floor(b.apartment / columns)) v += 1;
+    return Math.max(-3, Math.min(3, v));
+  }
+
+  /** Taille du plus grand bloc uni (composante connexe d'affinité >= seuil). */
+  static biggestBloc(residents: ResidentData[], alliances: Record<string, number>, columns: number, minAffinity = 2): number {
+    const ids = residents.map((r) => r.id);
+    const adj = new Map<string, string[]>();
+    for (const a of ids) adj.set(a, []);
+    for (let i = 0; i < ids.length; i++) {
+      for (let j = i + 1; j < ids.length; j++) {
+        const aff = GameRules.baseAffinity(residents[i], residents[j], columns) + (alliances[GameRules.pairKey(ids[i], ids[j])] ?? 0);
+        if (aff >= minAffinity) {
+          adj.get(ids[i])!.push(ids[j]);
+          adj.get(ids[j])!.push(ids[i]);
+        }
+      }
+    }
+    let best = ids.length ? 1 : 0;
+    const seen = new Set<string>();
+    for (const start of ids) {
+      if (seen.has(start)) continue;
+      let size = 0;
+      const stack = [start];
+      seen.add(start);
+      while (stack.length) {
+        const cur = stack.pop()!;
+        size++;
+        for (const nxt of adj.get(cur) ?? []) {
+          if (!seen.has(nxt)) {
+            seen.add(nxt);
+            stack.push(nxt);
+          }
+        }
+      }
+      best = Math.max(best, size);
+    }
+    return best;
+  }
+
+  // ----- V3 : mystère global -----
+
+  /** Chance qu'une accusation convainque le conseil, selon le nombre d'indices récoltés. */
+  static accusationSuccessChance(clueCount: number): number {
+    return Math.max(0.05, Math.min(0.95, 0.3 + 0.22 * clueCount));
+  }
+
+  /** Réputation sous laquelle les voisins mentent (faux témoignage : un leurre s'ajoute aux suspects). */
+  static liesWhen(reputation: number): boolean {
+    return reputation < CONFIG.liesReputationBelow;
+  }
+
+  // ----- V3 : compétences -----
+
+  static skillLevel(xp: number, thresholds: number[] = CONFIG.skillXpThresholds): number {
+    let lvl = 0;
+    for (const t of thresholds) if (xp >= t) lvl++;
+    return lvl;
+  }
+
+  static skillXp(skills: Partial<Record<XpTrack, number>> | undefined, track: XpTrack): number {
+    return skills?.[track] ?? 0;
+  }
+
+  // ----- V3 : parties communes -----
+
+  static decayCommon(condition: number): number {
+    return Math.max(0, condition - CONFIG.commonDecayPerDay);
+  }
+
+  static commonNeedsInspection(condition: number): boolean {
+    return condition < CONFIG.commonWarnThreshold;
+  }
+}
