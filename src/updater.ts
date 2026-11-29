@@ -77,7 +77,6 @@ export async function initLiveUpdate(): Promise<ApkUpdateInfo | null> {
     if (current.bundleId === version) return apkUpdate;
     await lu.downloadBundle({ url: manifest.bundleUrl, bundleId: version });
     await lu.setNextBundle({ bundleId: version });
-    console.log('[live-update] bundle', version, 'téléchargé, appliqué au prochain lancement');
   } catch (e) {
     console.warn('[live-update] indisponible (web / offline) :', e);
   }

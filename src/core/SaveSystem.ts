@@ -3,10 +3,14 @@ import type { SaveData } from './types';
 const KEY = 'leconcierge_save';
 const BEST_KEY = 'leconcierge_best';
 
+function storage(): Storage | null {
+  return typeof localStorage === 'undefined' ? null : localStorage;
+}
+
 export class SaveSystem {
   static save(d: SaveData): void {
     try {
-      localStorage.setItem(KEY, JSON.stringify(d));
+      storage()?.setItem(KEY, JSON.stringify(d));
     } catch {
       /* stockage indisponible */
     }
@@ -14,7 +18,7 @@ export class SaveSystem {
 
   static load(): SaveData | null {
     try {
-      const s = localStorage.getItem(KEY);
+      const s = storage()?.getItem(KEY);
       return s ? (JSON.parse(s) as SaveData) : null;
     } catch {
       return null;
@@ -23,7 +27,7 @@ export class SaveSystem {
 
   static clear(): void {
     try {
-      localStorage.removeItem(KEY);
+      storage()?.removeItem(KEY);
     } catch {
       /* ignore */
     }
@@ -31,7 +35,7 @@ export class SaveSystem {
 
   static getBest(): number {
     try {
-      return Number(localStorage.getItem(BEST_KEY)) || 0;
+      return Number(storage()?.getItem(BEST_KEY)) || 0;
     } catch {
       return 0;
     }
@@ -41,7 +45,7 @@ export class SaveSystem {
   static submitScore(days: number): boolean {
     if (days > SaveSystem.getBest()) {
       try {
-        localStorage.setItem(BEST_KEY, String(days));
+        storage()?.setItem(BEST_KEY, String(days));
       } catch {
         /* ignore */
       }

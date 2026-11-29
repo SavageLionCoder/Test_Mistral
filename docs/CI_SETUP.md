@@ -33,10 +33,10 @@ permissions:
 | # | Étape | Détail |
 |---|---|---|
 | 1 | Checkout | `actions/checkout@v4` |
-| 2 | Node 20 | `actions/setup-node@v4` (`node-version: 20`, **pas de cache npm** car aucun `package-lock.json` n'est commité pour l'instant) |
+| 2 | Node 20 | `actions/setup-node@v4` (`node-version: 20`, **pas de cache npm** : `package-lock.json` est volontairement ignoré, voir `.gitignore`) |
 | 3 | Java 17 | `actions/setup-java@v4` (Temurin) — requis par Gradle pour l'APK |
 | 4 | Android SDK | SDK **déjà préinstallé** sur `ubuntu-latest` (`$ANDROID_HOME`) : acceptation des licences + `sdkmanager "platforms;android-34" "build-tools;34.0.0" "platform-tools"` |
-| 5 | `npm install` | `npm install --no-audit --no-fund` (pas `npm ci` : pas de lockfile commité ; TODO : commiter `package-lock.json` puis repasser à `npm ci`) |
+| 5 | `npm install` | `npm install --no-audit --no-fund` (pas `npm ci` : le lockfile est volontairement non commité, ignoré dans `.gitignore` ; pour le commiter un jour, faire un `npm install` local puis repasser à `npm ci`) |
 | 6 | Tests | `npm test` → `vitest run` (logique pure, ex. `GameRules`) — **échec = build stoppé** |
 | 7 | Build web | `npm run build` → `tsc --noEmit && vite build` → `dist/` statique (~quelques centaines de Ko, three tree-shaken) |
 | 8 | Artifact `dist-web` | `actions/upload-artifact@v4` sur `dist/` |

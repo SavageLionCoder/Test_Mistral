@@ -1,5 +1,4 @@
 export const CONFIG = {
-  isFullVersion: false,
   dayDuration: 180,
   questInterval: 18,
   nightQuestIntervalMultiplier: 2,
@@ -55,6 +54,7 @@ export function loadSettings(): Settings {
       window.matchMedia('(prefers-reduced-motion: reduce)').matches
   };
   try {
+    if (typeof localStorage === 'undefined') return base;
     const s = localStorage.getItem(SETTINGS_KEY);
     if (s) Object.assign(base, JSON.parse(s));
   } catch {
@@ -65,6 +65,7 @@ export function loadSettings(): Settings {
 
 export function saveSettings(s: Settings): void {
   try {
+    if (typeof localStorage === 'undefined') return;
     localStorage.setItem(SETTINGS_KEY, JSON.stringify(s));
   } catch {
     /* ignore */
@@ -72,6 +73,7 @@ export function saveSettings(s: Settings): void {
 }
 
 export function applySettings(s: Settings): void {
+  if (typeof document === 'undefined') return;
   const el = document.documentElement;
   el.dataset.textsize = s.textSize;
   el.dataset.reducedmotion = s.reducedMotion ? '1' : '0';

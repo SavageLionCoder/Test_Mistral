@@ -37,6 +37,10 @@ tests/       *.test.ts (Vitest) — logique pure uniquement
 Règles de dépendances :
 
 - `core/` ne dépend **ni de Three.js, ni du DOM** : logique pure, exécutable et testable en Node (Vitest).
+  - Exception unique et assumée : les **helpers de persistance** (`SaveSystem`, `loadSettings`/`saveSettings`/`applySettings`
+    dans `GameConfig.ts`) accèdent au `localStorage`/`document` **uniquement derrière des gardes explicites**
+    (`typeof localStorage === 'undefined'`, `typeof document === 'undefined'`), pour que le module reste importable
+    et testable en Node. Aucune règle métier ne touche au DOM.
 - `systems/` et `ui/` dépendent de `core/` — **jamais l'inverse**.
 - `world/` et `utils/` sont les seuls modules autorisés à toucher Three.js.
 - `ui/` ne contient **aucune règle métier** : elle lit l'état via `GameManager`, appelle les systèmes,
