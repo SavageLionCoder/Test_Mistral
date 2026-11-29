@@ -28,7 +28,7 @@ Stack : **Three.js (WebGL) + Vite + TypeScript** ; APK Android via **Capacitor**
   « Enquêter » (ou la loupe 🔍, badgée du nombre de mystères en attente) ouvre le **mode enquête guidé**
   — briefing de l'affaire, la caméra zoome sur la pièce, vous cliquez sur **3 indices** (compteur affiché),
   puis vous désignez **1 coupable parmi 3 suspects**. Bonne accusation = récompense (ex. +10 argent,
-  +8 réputation) ; mauvaise = −5 réputation.
+  +8 réputation) ; mauvaise = −5 argent et −5 réputation.
 - **Game over** si l'argent ou la réputation tombe à 0 : écran de score (jours tenus, quêtes résolues),
   **médaille** selon la durée (🥉 ≥ 3 j, 🥈 ≥ 5 j, 🥇 ≥ 10 j) et **record** 🏆 persisté, bouton pour
   recommencer.
@@ -89,7 +89,7 @@ npm run dev        # serveur Vite avec hot reload -> http://localhost:5173
 Autres commandes utiles :
 
 ```bash
-npm test           # tests Vitest (logique pure GameRules)
+npm test           # tests Vitest (règles, systèmes, sauvegarde, données JSON, sprites)
 npm run typecheck  # tsc --noEmit
 npm run build      # typecheck + build Vite -> dist/ (site statique)
 npm run preview    # sert le dist/ localement
@@ -161,7 +161,7 @@ src/ui/                 TitleScreen, Tutorial, UI (HUD + barre de journée, file
                         loge agenda/téléphone/conseil, enquête, pause, réglages, game over + médaille/record) en DOM/CSS
 src/updater.ts          live update self-hosted v6 (fetch version.json, downloadBundle, setNextBundle)
 src/utils/              CameraController (ortho + zoom), ArtLoader, InputRaycaster (clic 3D)
-tests/                  tests Vitest (GameRules)
+tests/                  tests Vitest (règles, systèmes, sauvegarde, live-update, données JSON, sprites)
 tools/gen_sprites.py    sprites pixel art d'origine, sous-ensemble (Python stdlib)
 docs/                   LE_CONCIERGE.md (vision/décisions), CODING_RULES.md (règles de codage + TDD), REGRESSIONS.md (journal),
                         architecture modulaire), CI_SETUP.md, LIVE_UPDATE.md, SPRITES.md

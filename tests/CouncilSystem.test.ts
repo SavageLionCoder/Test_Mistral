@@ -1,0 +1,153 @@
+import { describe, it, expect, beforeEach, afterEach, vi } from 'vitest';
+import { GameManager } from '../src/core/GameManager';
+import { CouncilSystem } from '../src/systems/CouncilSystem';
+import { GameRules } from '../src/core/GameRules';
+import type { CouncilProposalData, ResidentData } from '../src/core/types';
+
+const uiMock = vi.hoisted(() => ({
+  instance: { toast: vi.fn(), floatText: vi.fn() }
+}));
+vi.mock('../src/ui/UI', () => ({ UI: uiMock }));
+vi.mock('../src/audio', () => ({
+  sfx: { tap: vi.fn(), newQuest: vi.fn(), clue: vi.fn(), success: vi.fn(), win: vi.fn(), error: vi.fn(), gameover: vi.fn() },
+  haptic: vi.fn(),
+  setSfxEnabled: vi.fn()
+}));
+
+const proposals: CouncilProposalData[] = [
+  { id: 'a', kind: 'improvement', title: 'A', description: '', cost: 10, reputation: 5, moneyPerDay: 2, calm: false, trustAll: 1, accepted: 'ok a', rejected: 'ko a' },
+  { id: 'b', kind: 'rule', title: 'B', description: '', cost: 0, reputation: 2, moneyPerDay: 1, calm: true, trustAll: 1, accepted: 'ok b', rejected: 'ko b' },
+  { id: 'c', kind: 'rule', title: 'C', description: '', cost: 0, reputation: 0, moneyPerDay: 0, calm: true, trustAll: 0, accepted: 'ok c', rejected: 'ko c' },
+  { id: 'd', kind: 'improvement', title: 'D', description: '', cost: 40, reputation: 6, moneyPerDay: 0, calm: false, trustAll: 0, accepted: 'ok d', rejected: 'ko d' }
+];
+
+let gm: GameManager;
+let cs: CouncilSystem;
+
+beforeEach(() => {
+  const store = new Map<string, string>();
+  vi.stubGlobal('localStorage', {
+    getItem: (k: string) => (store.has(k) ? store.get(k)! : null),
+    setItem: (k: string, v: string) => void store.set(k, String(v)),
+    removeItem: (k: string) => void store.delete(k),
+    clear: () => store.clear()
+  });
+  gm = new GameManager();
+  gm.residents = [
+    { id: 'r1', name: 'R1', color: '#fff', apartment: 0 },
+    { id: 'r2', name: 'R2', color: '#fff', apartment: 1 }
+  ] as ResidentData[];
+  gm.councilProposals = proposals;
+  gm.money = 100;
+  gm.reputation = 50;
+  cs = new CouncilSystem();
+});
+afterEach(() => {
+  vi.unstubAllGlobals();
+  vi.restoreAllMocks();
+});
+
+describe('CouncilSystem (conseil syndical)', () => {
+  it('réunion due tous les 7 jours (J7, J14…) et pas si déjà tenue ce jour', () => {
+    gm.day = 6;
+    expect(cs.isMeetingDue()).toBe(false);
+    gm.day = 7;
+    expect(cs.isMeetingDue()).toBe(true);
+    gm.council.lastMeetingDay = 7;
+    expect(cs.isMeetingDue()).toBe(false);
+    gm.day = 14;
+    expect(cs.isMeetingDue()).toBe(true);
+  });
+
+  it('view : réunion active -> 3 propositions tirées au sort + prochaine réunion', () => {
+    gm.day = 7;
+    const v = cs.view();
+    expect(v.meetingActive).toBe(true);
+    expect(v.proposals.length).toBe(3);
+    expect(v.nextMeetingDay).toBe(14);
+    gm.day = 8;
+    gm.council.lastMeetingDay = 7;
+    const v2 = cs.view();
+    expect(v2.meetingActive).toBe(false);
+    expect(v2.proposals).toEqual([]);
+    expect(v2.nextMeetingDay).toBe(14);
+  });
+
+  it('view liste les règles et améliorations adoptées (persistées)', () => {
+    gm.council.owned = ['b', 'a'];
+    gm.day = 3;
+    const v = cs.view();
+    expect(v.rules.map((p) => p.id)).toEqual(['b']);
+    expect(v.improvements.map((p) => p.id)).toEqual(['a']);
+  });
+
+  it('onNewDay applique le revenu/jour des propositions adoptées', () => {
+    gm.day = 3;
+    gm.money = 90;
+    gm.council.owned = ['a', 'b'];
+    cs.onNewDay();
+    expect(gm.money).toBe(93);
+  });
+
+  it('onNewDay déclenche la réunion le jour J7 (callback + agenda de 3)', () => {
+    const due = vi.fn();
+    cs.onMeetingDue = due;
+    gm.day = 7;
+    cs.onNewDay();
+    expect(due).toHaveBeenCalledTimes(1);
+    expect(cs.view().proposals.length).toBe(3);
+  });
+
+  it('propose acceptée (vote favorable) : coût, réputation, confiance de tous, owned, réunion close', () => {
+    vi.spyOn(Math, 'random').mockReturnValue(0);
+    gm.day = 7;
+    cs.propose('a');
+    expect(gm.council.owned).toContain('a');
+    expect(gm.money).toBe(90);
+    expect(gm.reputation).toBe(55);
+    expect(gm.getTrust('r1')).toBe(1);
+    expect(gm.getTrust('r2')).toBe(1);
+    expect(gm.council.lastMeetingDay).toBe(7);
+    expect(gm.council.meetingsHeld).toBe(1);
+    expect(uiMock.instance.toast).toHaveBeenCalledWith('ok a');
+  });
+
+  it('propose rejetée (vote défavorable) : -2 réputation, pas de coût, pas adopted', () => {
+    vi.spyOn(Math, 'random').mockReturnValue(0.999);
+    gm.day = 7;
+    cs.propose('a');
+    expect(gm.council.owned).not.toContain('a');
+    expect(gm.money).toBe(100);
+    expect(gm.reputation).toBe(48);
+    expect(gm.council.lastMeetingDay).toBe(7);
+    expect(uiMock.instance.toast).toHaveBeenCalledWith('ko a');
+  });
+
+  it('propose sans fonds suffisants : rien ne change + toast', () => {
+    gm.money = 5;
+    gm.day = 7;
+    cs.propose('a');
+    expect(gm.money).toBe(5);
+    expect(gm.reputation).toBe(50);
+    expect(gm.council.owned).toEqual([]);
+    expect(uiMock.instance.toast).toHaveBeenCalledWith('Fonds insuffisants pour cette proposition.');
+  });
+
+  it('propose une proposition déjà adoptée : ignoré', () => {
+    gm.council.owned = ['a'];
+    gm.day = 7;
+    cs.propose('a');
+    expect(gm.money).toBe(100);
+    expect(gm.council.meetingsHeld).toBe(0);
+  });
+
+  it('endMeeting enregistre la réunion tenue et resynchronise le facteur d’escalade', () => {
+    gm.day = 7;
+    gm.council.owned = ['b', 'c'];
+    cs.endMeeting();
+    expect(gm.council.lastMeetingDay).toBe(7);
+    expect(gm.council.meetingsHeld).toBe(1);
+    expect(gm.escalationFactor).toBeCloseTo(GameRules.escalationFactor(2), 5);
+    expect(cs.isMeetingDue()).toBe(false);
+  });
+});

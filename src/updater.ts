@@ -34,7 +34,7 @@ interface LiveUpdateSelfHosted {
   setNextBundle: (o: { bundleId: string }) => Promise<void>;
 }
 
-function trackApkUpdate(manifest: UpdateManifest): ApkUpdateInfo | null {
+export function trackApkUpdate(manifest: UpdateManifest): ApkUpdateInfo | null {
   if (manifest.build == null || !manifest.apkUrl) return null;
   const seen = Number(localStorage.getItem(APK_SEEN_KEY) ?? '0');
   let info: ApkUpdateInfo | null = null;

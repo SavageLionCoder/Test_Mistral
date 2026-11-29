@@ -1,0 +1,119 @@
+import { describe, it, expect } from 'vitest';
+import { existsSync } from 'node:fs';
+import { resolve, dirname } from 'node:path';
+import { fileURLToPath } from 'node:url';
+import residentsJson from '../public/data/residents.json';
+import questsJson from '../public/data/quests.json';
+import casesJson from '../public/data/cases.json';
+import councilJson from '../public/data/council.json';
+import buildingJson from '../public/data/building.json';
+import type { BuildingData, CaseData, CouncilProposalData, QuestData, ResidentData } from '../src/core/types';
+
+const root = resolve(dirname(fileURLToPath(import.meta.url)), '..');
+const sprite = (name: string): boolean => existsSync(resolve(root, 'public/sprites', name + '.png'));
+
+const residents = residentsJson as unknown as ResidentData[];
+const quests = questsJson as unknown as QuestData[];
+const cases = casesJson as unknown as CaseData[];
+const council = councilJson as unknown as CouncilProposalData[];
+const building = buildingJson as unknown as BuildingData;
+
+describe('building.json (immeuble 2 colonnes x 4 niveaux)', () => {
+  it('8 appartements, et résidents/cas référencés cohérents', () => {
+    expect(building.columns).toBe(2);
+    expect(building.floors).toBe(4);
+    expect(building.columns * building.floors).toBe(8);
+    expect(new Set(building.residents)).toEqual(new Set(residents.map((r) => r.id)));
+    expect(new Set(building.cases)).toEqual(new Set(cases.map((c) => c.id)));
+  });
+});
+
+describe('residents.json (8 voisins)', () => {
+  it('appartements uniques dans la grille, couleur hex, sprites resident/portrait présents', () => {
+    expect(residents.length).toBe(8);
+    const apts = residents.map((r) => r.apartment);
+    expect(new Set(apts).size).toBe(8);
+    for (const r of residents) {
+      expect(r.apartment).toBeGreaterThanOrEqual(0);
+      expect(r.apartment).toBeLessThan(building.columns * building.floors);
+      expect(r.color).toMatch(/^#[0-9a-fA-F]{6}$/);
+      expect(r.name.length).toBeGreaterThan(0);
+      expect(sprite('resident_' + r.id), 'resident_' + r.id).toBe(true);
+      expect(sprite('portrait_' + r.id), 'portrait_' + r.id).toBe(true);
+    }
+  });
+});
+
+describe('cases.json (2 mystères d’enquête)', () => {
+  it('2 cas : 3 indices, 3 suspects, coupable valide, quête mystère liée, récompenses numériques', () => {
+    expect(cases.length).toBe(2);
+    for (const c of cases) {
+      expect(c.clues.length).toBe(3);
+      expect(c.suspects.length).toBe(3);
+      expect(Number.isInteger(c.correct)).toBe(true);
+      expect(c.correct).toBeGreaterThanOrEqual(0);
+      expect(c.correct).toBeLessThan(c.suspects.length);
+      expect(c.briefing.length).toBeGreaterThan(0);
+      expect(c.success.length).toBeGreaterThan(0);
+      expect(c.fail.length).toBeGreaterThan(0);
+      expect(Number.isFinite(c.money)).toBe(true);
+      expect(Number.isFinite(c.reputation)).toBe(true);
+      const q = quests.find((x) => x.id === c.questId);
+      expect(q, c.questId).toBeDefined();
+      expect(q!.mystery).toBe(true);
+      expect(q!.caseId).toBe(c.id);
+    }
+  });
+});
+
+describe('council.json (8 propositions du conseil syndical)', () => {
+  it('4 améliorations + 4 règles, ids uniques, champs valides, règle apaisante et revenu présents', () => {
+    expect(council.length).toBe(8);
+    expect(council.filter((p) => p.kind === 'improvement').length).toBe(4);
+    expect(council.filter((p) => p.kind === 'rule').length).toBe(4);
+    const ids = council.map((p) => p.id);
+    expect(new Set(ids).size).toBe(ids.length);
+    for (const p of council) {
+      expect(p.title.length).toBeGreaterThan(0);
+      expect(p.description.length).toBeGreaterThan(0);
+      expect(p.cost).toBeGreaterThanOrEqual(0);
+      expect(Number.isFinite(p.reputation)).toBe(true);
+      expect(Number.isFinite(p.moneyPerDay)).toBe(true);
+      expect(p.accepted.length).toBeGreaterThan(0);
+      expect(p.rejected.length).toBeGreaterThan(0);
+    }
+    expect(council.some((p) => p.calm)).toBe(true);
+    expect(council.some((p) => p.moneyPerDay > 0)).toBe(true);
+  });
+});
+
+describe('quests.json (167 quêtes) et sprites', () => {
+  it('167 quêtes dont 2 mystères avec un choix « Enquêter »', () => {
+    expect(quests.length).toBe(167);
+    const mysteries = quests.filter((q) => q.mystery);
+    expect(mysteries.length).toBe(2);
+    for (const q of mysteries) {
+      expect(q.choices.some((c) => c.label.toLowerCase().includes('enquêter'))).toBe(true);
+    }
+  });
+
+  it('chaque quête a un sprite de marqueur existant', () => {
+    for (const q of quests) {
+      expect(sprite('marker_' + (q.marker ?? q.id)), 'marker_' + (q.marker ?? q.id)).toBe(true);
+    }
+  });
+
+  it('sprites du décor présents : 3 panoramas, façade, logo, hall, 8 salles', () => {
+    const names = [
+      'background_day',
+      'background_dusk',
+      'background',
+      'facade',
+      'logo',
+      'lobby_ground',
+      'lobby_stair',
+      ...Array.from({ length: 8 }, (_, i) => 'room_' + i)
+    ];
+    for (const n of names) expect(sprite(n), n).toBe(true);
+  });
+});

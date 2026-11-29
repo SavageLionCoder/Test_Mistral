@@ -94,6 +94,13 @@ export class GameRules {
     return Math.max(0.4, 1 - 0.2 * calmRules);
   }
 
+  static medal(days: number): string {
+    if (days >= 10) return '🥇';
+    if (days >= 5) return '🥈';
+    if (days >= 3) return '🥉';
+    return '🎟️';
+  }
+
   // ----- V1 : points d'action, urgence, reporter, cascades -----
 
   /** Coût en points d'action d'une quête : champ ap, sinon urgence, sinon 1. */
