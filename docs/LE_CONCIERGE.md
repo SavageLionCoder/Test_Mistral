@@ -170,6 +170,7 @@ images IA : même nom de fichier. Voir [SPRITES.md](SPRITES.md).
    mystère global, skills, parties communes (PR #12) ; règles de codage `docs/CODING_RULES.md` (PR #13).
 8. ✅ Couverture de tests complète (79 tests, PR #14) + inventaire UI/UX et tests UX/responsive (170 tests au total, PR #15) ;
    régression « enchaînement des arcs » de la PR #12 détectée par les tests et corrigée (voir `docs/REGRESSIONS.md`).
+9. ✅ Rythme des quêtes à 18 s + tags jour/nuit (PR #16).
 
 Sprints UI/UX livrés : **P0** lisibilité/décisions (impacts pré-affichés, flèches de tendance),
 **P1** feedback (sfx / haptique / animations / humeurs PNJ / enquête guidée), **P2** écrans (titre,
@@ -268,3 +269,9 @@ L'historique git conserve les commits précédents si besoin de revenir en arri�
   `deltaInfo`, jauges, `computeBubblePos`, `medalFor`/`gameOverText`, `titleHtml`…) ; +67 tests
   (`UX.test.ts`, `Settings.test.ts`, `DesignResponsive.test.ts` — contrats responsive/z-index/viewport sur
   `index.html` + `style.css`). **Total : 16 fichiers / 170 tests.**
+- **PR #16 — rythme des quêtes jour/nuit** : `questInterval` 8 s → **18 s** (≈8 quêtes/jour, dans le budget
+  de 12 PA/jour), **moins la nuit** (`nightQuestIntervalMultiplier: 2` → 36 s la nuit, via
+  `GameRules.questIntervalForPhase`), champ `when: "day" | "night"` sur les quêtes (28 de nuit, 25 de jour
+  taguées dans `quests.json`, filtrées par phase via `GameRules.questAllowedInPhase`), quêtes spéciales de
+  vacances différées à la bonne phase (`phaseQueue`). Simulation : ~0,1 échelonnement/jour au lieu de ~10.
+  +4 tests (`tests/QuestPhases.test.ts`) — **17 fichiers / 174 tests** au total.
