@@ -78,7 +78,7 @@ npm run dev        # serveur Vite avec hot reload -> http://localhost:5173
 Autres commandes utiles :
 
 ```bash
-npm test           # tests Vitest (logique pure GameRules)
+npm test           # tests Vitest (règles, systèmes, sauvegarde, données JSON, sprites)
 npm run typecheck  # tsc --noEmit
 npm run build      # typecheck + build Vite -> dist/ (site statique)
 npm run preview    # sert le dist/ localement
@@ -150,7 +150,7 @@ src/ui/                 TitleScreen, Tutorial, UI (HUD + barre de journée, file
                         loge agenda/téléphone/conseil, enquête, pause, réglages, game over + médaille/record) en DOM/CSS
 src/updater.ts          live update self-hosted v6 (fetch version.json, downloadBundle, setNextBundle)
 src/utils/              CameraController (ortho + zoom), ArtLoader, InputRaycaster (clic 3D)
-tests/                  tests Vitest (GameRules)
+tests/                  tests Vitest (règles, systèmes, sauvegarde, live-update, données JSON, sprites)
 tools/gen_sprites.py    sprites pixel art d'origine, sous-ensemble (Python stdlib)
 docs/                   LE_CONCIERGE.md (vision/décisions), CI_SETUP.md, LIVE_UPDATE.md, SPRITES.md
 .github/workflows/      web.yml (CI web + APK auto versionné par n° de build)

@@ -79,5 +79,12 @@ export class GameRules {
   static escalationFactor(calmRules: number): number {
     return Math.max(0.4, 1 - 0.2 * calmRules);
   }
+
+  static medal(days: number): string {
+    if (days >= 10) return '🥇';
+    if (days >= 5) return '🥈';
+    if (days >= 3) return '🥉';
+    return '🎟️';
+  }
 }
 

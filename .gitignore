@@ -22,3 +22,6 @@ ios/
 .env.*
 local.properties
 keystore.properties
+
+# lockfile non committé volontairement (voir docs/CI_SETUP.md)
+package-lock.json

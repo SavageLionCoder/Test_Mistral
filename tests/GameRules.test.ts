@@ -81,3 +81,16 @@ describe('TimeSystem cycle jour/nuit', () => {
   });
 });
 
+describe('Médaille de fin de partie', () => {
+  it('🥉 à partir de 3 jours, 🥈 à 5, 🥇 à 10, sinon 🎟️', () => {
+    expect(GameRules.medal(1)).toBe('🎟️');
+    expect(GameRules.medal(2)).toBe('🎟️');
+    expect(GameRules.medal(3)).toBe('🥉');
+    expect(GameRules.medal(4)).toBe('🥉');
+    expect(GameRules.medal(5)).toBe('🥈');
+    expect(GameRules.medal(9)).toBe('🥈');
+    expect(GameRules.medal(10)).toBe('🥇');
+    expect(GameRules.medal(30)).toBe('🥇');
+  });
+});
+

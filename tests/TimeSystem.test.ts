@@ -1,0 +1,84 @@
+import { describe, it, expect, vi, afterEach } from 'vitest';
+import { TimeSystem } from '../src/core/TimeSystem';
+import { CONFIG } from '../src/core/GameConfig';
+
+afterEach(() => vi.restoreAllMocks());
+
+describe('TimeSystem.computeCycleWeights (cycle jour/nuit complet)', () => {
+  it('poids dans [0,1] et somme ≈ 1 sur toute la journée', () => {
+    for (let i = 0; i < 200; i++) {
+      const w = TimeSystem.computeCycleWeights(i / 200);
+      for (const v of [w.day, w.dusk, w.night]) {
+        expect(v).toBeGreaterThanOrEqual(0);
+        expect(v).toBeLessThanOrEqual(1);
+      }
+      expect(w.day + w.dusk + w.night).toBeCloseTo(1, 6);
+    }
+  });
+
+  it('phases : aube → jour → crépuscule → nuit → pré-aube', () => {
+    expect(TimeSystem.computeCycleWeights(0.02).phase).toBe('dawn');
+    expect(TimeSystem.computeCycleWeights(0.12).phase).toBe('day');
+    expect(TimeSystem.computeCycleWeights(0.32).phase).toBe('day');
+    expect(TimeSystem.computeCycleWeights(0.55).phase).toBe('dusk');
+    expect(TimeSystem.computeCycleWeights(0.62).phase).toBe('dusk');
+    expect(TimeSystem.computeCycleWeights(0.66).phase).toBe('night');
+    expect(TimeSystem.computeCycleWeights(0.8).phase).toBe('night');
+    expect(TimeSystem.computeCycleWeights(0.97).phase).toBe('night');
+  });
+
+  it('jour plein à midi, nuit pleine le soir, fondu continu aux frontières', () => {
+    const day = TimeSystem.computeCycleWeights(0.32);
+    expect(day.day).toBe(1);
+    expect(day.dusk).toBe(0);
+    const night = TimeSystem.computeCycleWeights(0.8);
+    expect(night.night).toBe(1);
+    expect(night.day).toBe(0);
+    const dusk = TimeSystem.computeCycleWeights(0.545);
+    expect(dusk.day).toBeGreaterThan(0);
+    expect(dusk.dusk).toBeGreaterThan(0);
+  });
+
+  it('p = 0 tombe en aube/nuit et les valeurs négatives sont enveloppées', () => {
+    const w0 = TimeSystem.computeCycleWeights(0);
+    expect(w0.phase).toBe('dawn');
+    expect(w0.night).toBe(1);
+    const wn = TimeSystem.computeCycleWeights(-0.2);
+    expect(wn.phase).toBe('night');
+    expect(wn.night).toBe(1);
+  });
+});
+
+describe('TimeSystem.update (boucle de temps, jour de 180 s)', () => {
+  it('démarre en soirée étoilée (72 % de la journée)', () => {
+    expect(CONFIG.dayDuration).toBe(180);
+    const ts = new TimeSystem(() => {});
+    expect(ts.progress).toBeCloseTo(0.72, 5);
+    expect(ts.isNight).toBe(true);
+    ts.update(10);
+    expect(ts.progress).toBeCloseTo(0.72 + 10 / CONFIG.dayDuration, 5);
+    expect(ts.isNight).toBe(true);
+  });
+
+  it('change de jour à dayDuration et déclenche le callback une seule fois', () => {
+    const onDay = vi.fn();
+    const ts = new TimeSystem(onDay);
+    ts.update(CONFIG.dayDuration - CONFIG.dayDuration * 0.72 - 0.5);
+    expect(onDay).not.toHaveBeenCalled();
+    ts.update(1);
+    expect(onDay).toHaveBeenCalledTimes(1);
+    expect(ts.progress).toBeCloseTo(0.5 / CONFIG.dayDuration, 5);
+  });
+
+  it('pluie au changement de jour : 30 % de chance', () => {
+    vi.spyOn(Math, 'random').mockReturnValue(0.29);
+    const ts1 = new TimeSystem(() => {});
+    ts1.update(CONFIG.dayDuration);
+    expect(ts1.raining).toBe(true);
+
+    vi.spyOn(Math, 'random').mockReturnValue(0.3);
+    const ts2 = new TimeSystem(() => {});
+    ts2.update(CONFIG.dayDuration);
+    expect(ts2.raining).toBe(false);
+  });
+});

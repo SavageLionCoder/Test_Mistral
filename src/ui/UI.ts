@@ -907,7 +907,7 @@ export class UI {
   showGameOver(gm: GameManager): void {
     const isRecord = SaveSystem.submitScore(gm.day);
     const best = SaveSystem.getBest();
-    const medal = gm.day >= 10 ? '🥇' : gm.day >= 5 ? '🥈' : gm.day >= 3 ? '🥉' : '🎫';
+    const medal = GameRules.medal(gm.day);
     this.el['over-medal'].textContent = medal;
     const reason = gm.reputation <= 0 ? 'Réputation à 0 : vous êtes viré.' : 'Faillite du syndic.';
     this.el['over-text'].textContent =
