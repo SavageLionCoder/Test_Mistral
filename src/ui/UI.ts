@@ -24,7 +24,7 @@ export interface UICallbacks {
   onSettingsChanged: (s: Settings) => void;
 }
 
-const GAUGE_ICONS: Record<string, string> = { 'g-money': '💰', 'g-rep': '⭐', 'g-susp': '👁' };
+const GAUGE_ICONS: Record<string, string> = { 'g-money': '💰', 'g-rep': '⭐' };
 const TIER_NAMES: Record<BuildingTier, string> = {
   0: 'Crise',
   1: 'Niv. 1',
@@ -38,7 +38,7 @@ export class UI {
   private cb!: UICallbacks;
   private el = {} as Record<string, HTMLElement>;
   private toastTimer: number | undefined;
-  private prev = { money: 50, reputation: 50, suspicion: 0 };
+  private prev = { money: 50, reputation: 50 };
   private cluesRead = 0;
   private cluesTotal = 3;
   private settingsFromPause = false;
@@ -59,7 +59,6 @@ export class UI {
         <div class="hud-gauges">
           <div class="gauge" id="g-money" aria-label="Argent"><div class="fill"></div><div class="label"></div><div class="trend"></div></div>
           <div class="gauge" id="g-rep" aria-label="Réputation"><div class="fill"></div><div class="label"></div><div class="trend"></div></div>
-          <div class="gauge" id="g-susp" aria-label="Suspicion"><div class="fill"></div><div class="label"></div><div class="trend"></div></div>
         </div>
         <div class="hud-meta">
           <div id="day-pill"><span id="day">🌙 J1</span><span id="tier-badge">Niv. 1</span></div>
@@ -144,7 +143,7 @@ export class UI {
     );
 
     for (const id of [
-      'bubbles-layer', 'float-layer', 'flash', 'hud', 'g-money', 'g-rep', 'g-susp', 'day', 'tier-badge',
+      'bubbles-layer', 'float-layer', 'flash', 'hud', 'g-money', 'g-rep', 'day', 'tier-badge',
       'btn-pause', 'btn-speed', 'btn-magnifier', 'cta-badge', 'lobby', 'empty-state', 'queue',
       'sheet-backdrop', 'sheet', 'btn-sheet-close', 'sh-portrait', 'sh-portrait-img', 'sh-name', 'sh-trust',
       'sh-title', 'sh-desc', 'sh-choices', 'btn-investigate',
@@ -216,23 +215,21 @@ export class UI {
   }
 
   refreshGauges(gm: GameManager): void {
-    this.setGauge('g-money', gm.money, this.prev.money, false);
-    this.setGauge('g-rep', gm.reputation, this.prev.reputation, false);
-    this.setGauge('g-susp', gm.suspicion, this.prev.suspicion, true);
-    this.prev = { money: gm.money, reputation: gm.reputation, suspicion: gm.suspicion };
+    this.setGauge('g-money', gm.money, this.prev.money);
+    this.setGauge('g-rep', gm.reputation, this.prev.reputation);
+    this.prev = { money: gm.money, reputation: gm.reputation };
     this.setTier(gm.getBuildingTier());
   }
 
-  private setGauge(id: string, v: number, prevV: number, highIsBad: boolean): void {
+  private setGauge(id: string, v: number, prevV: number): void {
     const g = this.el[id];
     (g.querySelector('.fill') as HTMLElement).style.width = (v <= 0 ? 0 : Math.max(v, 6)) + '%';
     const trend = g.querySelector('.trend') as HTMLElement;
     trend.textContent = v > prevV ? '▲' : v < prevV ? '▼' : '';
-    const isGood = highIsBad ? v < prevV : v > prevV;
+    const isGood = v > prevV;
     trend.className = 'trend ' + (v === prevV ? '' : isGood ? 'up' : 'down');
     (g.querySelector('.label') as HTMLElement).textContent = GAUGE_ICONS[id] + ' ' + v;
-    const isCritical = highIsBad ? v >= 75 : v < 20;
-    g.classList.toggle('critical', isCritical);
+    g.classList.toggle('critical', v < 20);
   }
 
   setDay(d: number, phase: 'dawn' | 'day' | 'dusk' | 'night' = 'night'): void {
@@ -439,7 +436,6 @@ export class UI {
       deltas.className = 'delta-line';
       deltas.appendChild(deltaSpan(c.money, '💰', false));
       deltas.appendChild(deltaSpan(c.reputation, '⭐', false));
-      deltas.appendChild(deltaSpan(c.suspicion, '👁', true));
       b.append(label, deltas);
       b.onclick = () => this.cb.onChoice(p, c);
       choicesEl.appendChild(b);

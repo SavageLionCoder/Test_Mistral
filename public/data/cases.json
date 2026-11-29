@@ -11,10 +11,9 @@
     "suspects": ["Le voisin du 2A", "Le livreur habituel", "Le concierge lui-même"],
     "correct": 1,
     "success": "Le livreur avoue et rembourse le colis. (+10 argent, +8 réputation)",
-    "fail": "Mauvaise accusation : tout l'immeuble en parle. (-5 réputation, +5 suspicion)",
+    "fail": "Mauvaise accusation : tout l'immeuble en parle. (-5 réputation)",
     "money": 10,
-    "reputation": 8,
-    "suspicion": 0
+    "reputation": 8
   },
   {
     "id": "telescope_sabote",
@@ -28,9 +27,8 @@
     "suspects": ["Léon l'Inventeur", "Le voisin d'en face agacé", "Minou le chat de Mamie"],
     "correct": 1,
     "success": "Le voisin d'en face rend la lentille en s'excusant : Prof. Céleste observait Jupiter ! (+12 argent, +8 réputation)",
-    "fail": "Fausse piste ! Prof. Céleste jure que Mercure est rétrograde. (-5 réputation, +5 suspicion)",
+    "fail": "Fausse piste ! Prof. Céleste jure que Mercure est rétrograde. (-5 réputation)",
     "money": 12,
-    "reputation": 8,
-    "suspicion": 0
+    "reputation": 8
   }
 ]

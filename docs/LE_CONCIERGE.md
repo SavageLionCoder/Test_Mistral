@@ -19,7 +19,7 @@ Les 14 sprites PNG générés sont conservés et réutilisés comme textures (`p
 ## 1. Vision (inchangée)
 
 Tu es le **concierge d'un immeuble résidentiel**, vu comme une maquette 3D en coupe.
-Doléances des voisins en temps réel, 3 jauges (argent, réputation, suspicion), quêtes mystères
+Doléances des voisins en temps réel, 2 jauges (argent, réputation), quêtes mystères
 résolues en mode **enquête**. Un seul immeuble actif à la fois ; d'autres débloquables plus tard
 (réputation/argent). Ton comédie légère, immeuble banal.
 
@@ -28,7 +28,7 @@ résolues en mode **enquête**. Un seul immeuble actif à la fois ; d'autres dé
 | # | Décision | Impact Three.js |
 |---|---|---|
 | 1 | Moteur | **Three.js (dernier r1xx) + Vite + TypeScript** ; APK via Capacitor si besoin |
-| 2 | Scope MVP | Inchangé : 6 appartements (2×3), 5 quêtes, 1 cas d'enquête, 3 jauges |
+| 2 | Scope MVP | Inchangé : 6 appartements (2×3), 5 quêtes, 1 cas d'enquête, 2 jauges |
 | 3 | Visuels | Sprites PNG existants (`public/sprites/`) chargés comme textures sur des planes/`THREE.Sprite` ; look 3D low-poly cartoon (boxes) en complément. Direction artistique de la capture conservée, transposée en 3D |
 | 4 | Rythme | Temps réel + pause auto à l'ouverture d'une carte (boucle `requestAnimationFrame`, `clock` stoppé = pause) |
 | 5 | Enquête MVP | 1 cas complet : zoom caméra (lerp `OrthographicCamera`), 3 indices cliquables via **Raycaster**, 3 suspects |

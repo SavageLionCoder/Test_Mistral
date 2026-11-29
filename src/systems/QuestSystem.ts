@@ -74,7 +74,7 @@ export class QuestSystem {
 
   resolveChoice(p: PendingQuest, c: QuestChoice): void {
     const gm = GameManager.instance;
-    gm.applyDeltas(c.money, c.reputation, c.suspicion);
+    gm.applyDeltas(c.money, c.reputation);
     gm.questsResolved++;
 
     const resId = p.apartment?.resident?.id;
@@ -83,7 +83,7 @@ export class QuestSystem {
       else if (c.reputation < 0) gm.adjustTrust(resId, -1);
     }
 
-    const allNegative = c.money < 0 && c.reputation < 0 && c.suspicion >= 0;
+    const allNegative = c.money < 0 && c.reputation < 0;
     if (allNegative) sfx.error();
     else sfx.success();
     haptic(15);
@@ -98,14 +98,13 @@ export class QuestSystem {
     const ui = UI.instance;
     if (c.money !== 0) ui.floatText((c.money > 0 ? '+' : '') + c.money + ' 💰', c.money > 0 ? 'pos' : 'neg');
     if (c.reputation !== 0) ui.floatText((c.reputation > 0 ? '+' : '') + c.reputation + ' ⭐', c.reputation > 0 ? 'pos' : 'neg');
-    if (c.suspicion !== 0) ui.floatText((c.suspicion > 0 ? '+' : '') + c.suspicion + ' 👁', c.suspicion > 0 ? 'neg' : 'pos');
   }
 
   escalate(apt: Apartment): void {
     const p = this.queue.find((x) => x.apartment === apt);
     if (!p) return;
     const gm = GameManager.instance;
-    gm.applyDeltas(0, -5, 2);
+    gm.applyDeltas(0, -5);
     if (apt.resident?.id) gm.adjustTrust(apt.resident.id, -1);
     sfx.error();
     haptic([40, 40]);

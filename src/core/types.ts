@@ -9,7 +9,6 @@ export interface QuestChoice {
   label: string;
   money: number;
   reputation: number;
-  suspicion: number;
   result: string;
 }
 
@@ -34,7 +33,6 @@ export interface CaseData {
   fail: string;
   money: number;
   reputation: number;
-  suspicion: number;
 }
 
 export interface BuildingData {
@@ -52,7 +50,6 @@ export type BuildingTier = 0 | 1 | 2 | 3;
 export interface SaveData {
   money: number;
   reputation: number;
-  suspicion: number;
   day: number;
   questsResolved: number;
   trust?: Record<string, number>;
