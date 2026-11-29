@@ -1,0 +1,74 @@
+[
+  {
+    "id": "semaine_5_quetes",
+    "title": "5 doléances cette semaine",
+    "description": "Le syndic compte sur vous : résolvez 5 quêtes avant la prochaine réunion.",
+    "target": { "type": "quests", "value": 5 },
+    "rewardMoney": 8,
+    "rewardReputation": 3,
+    "failReputation": -2
+  },
+  {
+    "id": "semaine_10_quetes",
+    "title": "10 doléances cette semaine",
+    "description": "Une grosse semaine en vue : résolvez 10 quêtes avant la prochaine réunion.",
+    "target": { "type": "quests", "value": 10 },
+    "rewardMoney": 15,
+    "rewardReputation": 5,
+    "failReputation": -4
+  },
+  {
+    "id": "semaine_20_quetes",
+    "title": "Marathon : 20 doléances",
+    "description": "Le syndic teste vos nerfs : 20 quêtes en une semaine, récompense à la clé.",
+    "target": { "type": "quests", "value": 20 },
+    "rewardMoney": 30,
+    "rewardReputation": 8,
+    "failReputation": -5
+  },
+  {
+    "id": "semaine_enquete_1",
+    "title": "Une enquête bouclée",
+    "description": "Résolvez 1 mystère (colis volé, télescope saboté...) cette semaine.",
+    "target": { "type": "investigations", "value": 1 },
+    "rewardMoney": 15,
+    "rewardReputation": 6,
+    "failReputation": -4
+  },
+  {
+    "id": "semaine_enquete_3",
+    "title": "Sherlock des Lilas",
+    "description": "3 enquêtes résolues cette semaine. Le hall n'aura plus de secrets pour vous.",
+    "target": { "type": "investigations", "value": 3 },
+    "rewardMoney": 35,
+    "rewardReputation": 10,
+    "failReputation": -6
+  },
+  {
+    "id": "semaine_rep_65",
+    "title": "Réputation \u2265 65 à la fin de la semaine",
+    "description": "Le syndic veut un immeuble heureux : terminez la semaine avec au moins 65 de réputation.",
+    "target": { "type": "reputation", "value": 65 },
+    "rewardMoney": 20,
+    "rewardReputation": 0,
+    "failReputation": -6
+  },
+  {
+    "id": "semaine_rentable_70",
+    "title": "Finir la semaine avec \u2265 70 \ud83d\udcb0",
+    "description": "Gérez bien la caisse : terminez la semaine avec au moins 70 d'argent.",
+    "target": { "type": "money", "value": 70 },
+    "rewardMoney": 10,
+    "rewardReputation": 5,
+    "failReputation": -4
+  },
+  {
+    "id": "semaine_communs_60",
+    "title": "Parties communes impeccables",
+    "description": "Faites des rondes : toutes les parties communes doivent être à 60+ de condition.",
+    "target": { "type": "commonCondition", "value": 60 },
+    "rewardMoney": 20,
+    "rewardReputation": 6,
+    "failReputation": -5
+  }
+]

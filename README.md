@@ -36,9 +36,7 @@ Stack : **Three.js (WebGL) + Vite + TypeScript** ; APK Android via **Capacitor**
   partie (jauges, jour, quêtes résolues) ; le record, les réglages et le tutoriel vu sont aussi persistés.
 - Une fine **barre de progression de la journée** sous le HUD indique l'avancement dans la journée,
   colorée selon la phase (aube, jour, crépuscule, nuit).
-- **Loge du concierge** : boutons HUD 📅 **Agenda** (rondes de la loge avec la phase courante, progression
-  de la journée, rendez-vous = file de quêtes en cours) et 📞 **Téléphone** (badge du nombre d'appels en
-  attente, journal des appels, pastille « Décrocher » qui ouvre directement la fiche quête).
+- **Panneau 🧹 Concierge** (bouton unique en bas de l'écran, qui remplace les anciens boutons HUD) : un seul panneau à onglets — **Agenda** (contrat de la semaine + rondes de la loge + rendez-vous), **Standard** (appels en attente, appeler un spécialiste payant avec arrivée dans 1-4 jours, crédit bancaire), **Conseil**, **Immeuble** (état de chaque appartement, parties communes + rondes, compétences) et **Indices** (mystère du hall).
 - 🏛️ **Conseil syndical** (3ᵉ vue de la loge, avec 📅 agenda et 📞 téléphone ; bouton HUD badgé « ! » quand
   une réunion est en attente) : le conseil se réunit **tous les 7 jours** (J7, J14, J21…) et la loge s'ouvre
   automatiquement en réunion. Proposez une **amélioration de l'immeuble** (🔧) ou une **règle de copro** (📜)
@@ -46,6 +44,18 @@ Stack : **Three.js (WebGL) + Vite + TypeScript** ; APK Android via **Capacitor**
   confiance des voisins. Adoptée = coût, réputation, confiance et effets durables (revenu/jour, règles
   « apaisantes » qui ralentissent l'escalade des doléances) ; rejetée = −2 réputation. Règles et
   améliorations votées listées dans la loge et persistées dans la sauvegarde.
+- **Mécaniques de profondeur** : **points d'action** (⚡ 12/jour dans le HUD ; chaque quête coût 1-3 PA selon son **urgence** 🔥 ;
+  à 0 PA, « Reporter à demain » n'est possible que si le voisin a confiance ≥ 1 ★, sinon la quête échoue avec malus et peut **se propager en
+  cascade** le lendemain, ex. fuite vers l'appartement du dessous) ; **économie** (charges 4/jour, loyer 3/jour/appartement
+  loué — retenu si confiance ≤ −1 → quête « loyer impayé » ; crédit de 30 remboursé 3/jour) ; **alliances dynamiques** entre voisins
+  (profils âge/richesse/palier + historique des disputes) qui forment des **blocs** et pèsent sur les votes du conseil ;
+  **occupancy** des appartements (présent / au travail selon l'horaire fixe du voisin / en vacances 3-5 j avec leurs quêtes /
+  à louer 3-10 j puis arrivée d'un nouveau voisin depuis `residents_pool.json`) ; **contrats du syndic** (3 objectifs proposés
+  tous les 7 jours, 1 choisi, récompense ou malus à la réunion suivante) ; **mystère global du hall** (chaque enquête résolue rapporte
+  un **indice persistant** dans l'onglet 🔍 ; accusation possible à tout moment mais risquée sans assez d'indices ; faux
+  témoignages si réputation < 30) ; **compétences** du concierge (3 pistes × 3 niveaux, XP par type de quête, `skills.json`, passifs
+  uniquement) ; **parties communes** (hall, paliers, cave, toit) dont la condition décroît chaque jour et qu'on remonte par des
+  **rondes** (−2 PA, −3 💰, +40) avant l'incident.
 - **Évolution** : chaque voisin a une confiance (−2 … +3) qui pilote son humeur 3D (heureux / mécontent) ;
   l'immeuble évolue visuellement par **paliers** — Crise → Niv. 1 → Rénové → Prestige — selon réputation,
   jours tenus et quêtes résolues.

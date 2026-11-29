@@ -185,5 +185,27 @@
   "cases": [
     "colis_vole",
     "telescope_sabote"
+  ],
+  "commonAreas": [
+    {
+      "id": "hall",
+      "name": "Hall d’entrée",
+      "condition": 80
+    },
+    {
+      "id": "paliers",
+      "name": "Paliers",
+      "condition": 75
+    },
+    {
+      "id": "cave",
+      "name": "Cave",
+      "condition": 70
+    },
+    {
+      "id": "toit",
+      "name": "Toit / terrasse",
+      "condition": 60
+    }
   ]
 }

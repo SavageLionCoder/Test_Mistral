@@ -1,0 +1,50 @@
+[
+  {
+    "id": "nina",
+    "name": "Nina",
+    "color": "#7FD4C1",
+    "apartment": -1,
+    "tone": "comique",
+    "lore": "Nina, 26 ans, community manager : elle poste la vie de l'immeuble sur les r\u00e9seaux. Tout le monde la conna\u00eet.",
+    "schedule": "day",
+    "age": 26,
+    "wealth": "poor",
+    "affinities": { "lucas": 2, "karim": 1, "mamie": -1 }
+  },
+  {
+    "id": "roger",
+    "name": "Roger",
+    "color": "#C4A484",
+    "apartment": -1,
+    "tone": "normal",
+    "lore": "Roger, 61 ans, conducteur de bus \u00e0 la retraite. Il conna\u00eet tout le quartier et surveille le hall d'un \u0153il.",
+    "schedule": "home",
+    "age": 61,
+    "wealth": "mid",
+    "affinities": { "mamie": 2, "mme_dubois": 1, "leon": -1 }
+  },
+  {
+    "id": "sarah_jeune",
+    "name": "Sarah jeune",
+    "color": "#D4779F",
+    "apartment": -1,
+    "tone": "absurde",
+    "lore": "Sarah, 33 ans, coach en d\u00e9veloppement personnel. Elle organise des cercles de parole dans le hall.",
+    "schedule": "night",
+    "age": 33,
+    "wealth": "rich",
+    "affinities": { "couple1a": 1, "celeste": 1, "mme_dubois": -1 }
+  },
+  {
+    "id": "enzo",
+    "name": "Enzo",
+    "color": "#6FA8DC",
+    "apartment": -1,
+    "tone": "comique",
+    "lore": "Enzo, 19 ans, \u00e9tudiant en cuisine. Il fait des g\u00e2teaux pour tout l'immeuble... quand il ne les rate pas.",
+    "schedule": "day",
+    "age": 19,
+    "wealth": "poor",
+    "affinities": { "lucas": 2, "karim": 2, "mamie": 1 }
+  }
+]

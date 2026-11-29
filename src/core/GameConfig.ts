@@ -5,7 +5,32 @@ export const CONFIG = {
   councilInterval: 7,
   maxQueue: 5,
   startMoney: 50,
-  startReputation: 50
+  startReputation: 50,
+  actionPointsPerDay: 12,
+  dailyUpkeep: 4,
+  rentPerApartment: 3,
+  loanAmount: 30,
+  loanDailyRepay: 3,
+  loanDays: 10,
+  postponeTrustMin: 1,
+  pardonTrustMin: 2,
+  vacationChance: 0.12,
+  vacationMinDays: 3,
+  vacationMaxDays: 5,
+  vacantMinDays: 3,
+  vacantMaxDays: 10,
+  hostileMoveOutTrust: -2,
+  specialistCost: 12,
+  specialistMinDelay: 1,
+  specialistMaxDelay: 4,
+  commonDecayPerDay: 2,
+  commonWarnThreshold: 30,
+  roundCostAp: 2,
+  roundCostMoney: 3,
+  roundRestore: 40,
+  inspectionChance: 0.25,
+  liesReputationBelow: 30,
+  skillXpThresholds: [5, 12, 20]
 };
 
 export type TextSize = 'S' | 'M' | 'L';

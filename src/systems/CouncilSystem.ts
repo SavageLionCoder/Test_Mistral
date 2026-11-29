@@ -7,6 +7,7 @@ import type { CouncilProposalData, CouncilView } from '../core/types';
 export class CouncilSystem {
   onMeetingDue: (() => void) | null = null;
   private agenda: string[] = [];
+  blocBonus: () => number = () => 0;
 
   onNewDay(): void {
     const gm = GameManager.instance;
@@ -60,7 +61,7 @@ export class CouncilSystem {
       sfx.error();
       return;
     }
-    const accepted = Math.random() < GameRules.councilAcceptChance(gm.reputation, this.avgTrust());
+    const accepted = Math.random() < GameRules.councilVoteChance(gm.reputation, this.avgTrust(), this.blocBonus());
     if (accepted) {
       gm.applyDeltas(-p.cost, p.reputation);
       if (p.trustAll !== 0) {
