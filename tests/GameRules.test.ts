@@ -20,4 +20,21 @@ describe('GameRules', () => {
     expect(r.reputation).toBe(0);
     expect(r.suspicion).toBe(0);
   });
+
+  it('clampTrust limite l’affinité des voisins à [-2, 3]', () => {
+    expect(GameRules.clampTrust(-10)).toBe(-2);
+    expect(GameRules.clampTrust(10)).toBe(3);
+    expect(GameRules.clampTrust(2)).toBe(2);
+    expect(GameRules.trustLabel(3)).toBe('Allié fidèle');
+    expect(GameRules.trustLabel(-2)).toBe('Hostile');
+  });
+
+  it('buildingTier calcule le niveau visuel de l’immeuble', () => {
+    expect(GameRules.buildingTier(20, 5, 10)).toBe(0);
+    expect(GameRules.buildingTier(50, 1, 0)).toBe(1);
+    expect(GameRules.buildingTier(65, 1, 0)).toBe(2);
+    expect(GameRules.buildingTier(50, 3, 2)).toBe(2);
+    expect(GameRules.buildingTier(82, 2, 3)).toBe(3);
+    expect(GameRules.buildingTier(70, 5, 6)).toBe(3);
+  });
 });

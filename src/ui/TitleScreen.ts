@@ -1,5 +1,4 @@
 import { ArtLoader } from '../utils/ArtLoader';
-import { SaveSystem } from '../core/SaveSystem';
 
 export interface TitleInfo {
   hasSave: boolean;
@@ -20,20 +19,21 @@ export class TitleScreen {
     const div = document.createElement('div');
     div.id = 'title';
     div.innerHTML = `
-      <img class="title-logo" src="${ArtLoader.base()}sprites/logo.png" alt="Le Concierge" />
-      <h1>LE CONCIERGE</h1>
-      <p class="tagline">Gérez l'immeuble « ${info.buildingName} »… sans vous faire virer.</p>
-      <div class="title-best">🏆 Record : ${info.best} jour(s)</div>
-      <div class="title-building">
-        <span class="b-name">🏢 ${info.buildingName}</span>
-        <span class="b-state">Débloqué</span>
-      </div>
-      <div class="title-buttons">
-        ${info.hasSave ? '<button id="btn-continue" class="tbtn primary">Continuer</button>' : ''}
-        <button id="btn-newgame" class="tbtn primary">Nouvelle partie</button>
-        <button id="btn-tsettings" class="tbtn">⚙ Réglages</button>
-      </div>
-      <p class="hint">Sauvegarde automatique · mise à jour auto via GitHub</p>`;
+      <div class="title-card">
+        <img class="title-logo" src="${ArtLoader.base()}sprites/logo.png" alt="Le Concierge" />
+        <h1>LE CONCIERGE</h1>
+        <p class="tagline">Veillez sur « ${info.buildingName} »… et résolvez ses mystères.</p>
+        <div class="title-stats">
+          <span class="title-best">🏆 Record : ${info.best} j</span>
+          <span class="title-building"><span class="b-name">🏢 ${info.buildingName}</span><span class="b-state">Actif</span></span>
+        </div>
+        <div class="title-buttons">
+          ${info.hasSave ? '<button id="btn-continue" class="tbtn primary">▶ Continuer</button>' : ''}
+          <button id="btn-newgame" class="tbtn ${info.hasSave ? 'secondary' : 'primary'}">Nouvelle partie</button>
+          <button id="btn-tsettings" class="tbtn ghost">⚙ Réglages</button>
+        </div>
+        <p class="hint">Sauvegarde automatique · Évolution des voisins et de l'immeuble</p>
+      </div>`;
     root.appendChild(div);
     this.el = div;
   }

@@ -47,10 +47,14 @@ export interface BuildingData {
   cases: string[];
 }
 
+export type BuildingTier = 0 | 1 | 2 | 3;
+
 export interface SaveData {
   money: number;
   reputation: number;
   suspicion: number;
   day: number;
   questsResolved: number;
+  trust?: Record<string, number>;
 }
+

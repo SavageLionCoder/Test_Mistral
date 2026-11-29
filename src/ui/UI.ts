@@ -1,15 +1,18 @@
+import * as THREE from 'three';
 import { ArtLoader } from '../utils/ArtLoader';
-import type { GameManager } from '../core/GameManager';
+import { GameManager } from '../core/GameManager';
+import { GameRules } from '../core/GameRules';
 import type { Settings } from '../core/GameConfig';
 import { loadSettings } from '../core/GameConfig';
 import { SaveSystem } from '../core/SaveSystem';
 import { getApkUpdate } from '../updater';
-import type { CaseData, QuestChoice, QuestData } from '../core/types';
+import type { BuildingTier, CaseData, QuestChoice, QuestData } from '../core/types';
 import type { PendingQuest } from '../systems/QuestSystem';
 
 export interface UICallbacks {
   onChoice: (p: PendingQuest, c: QuestChoice) => void;
   onInvestigate: (p: PendingQuest) => void;
+  onDismissSheet: () => void;
   onSuspect: (idx: number) => void;
   onClue: (idx: number, text: string) => void;
   onSpeed: () => void;
@@ -22,6 +25,12 @@ export interface UICallbacks {
 }
 
 const GAUGE_ICONS: Record<string, string> = { 'g-money': '💰', 'g-rep': '⭐', 'g-susp': '👁' };
+const TIER_NAMES: Record<BuildingTier, string> = {
+  0: 'Crise',
+  1: 'Niv. 1',
+  2: 'Rénové',
+  3: 'Prestige'
+};
 
 export class UI {
   static instance: UI;
@@ -33,6 +42,7 @@ export class UI {
   private cluesRead = 0;
   private cluesTotal = 3;
   private settingsFromPause = false;
+  private projVec = new THREE.Vector3();
   public onSheetOpened: (() => void) | null = null;
 
   constructor() {
@@ -42,52 +52,81 @@ export class UI {
   build(root: HTMLElement): void {
     root.insertAdjacentHTML(
       'beforeend',
-      `<div id="float-layer"></div>
+      `<div id="bubbles-layer"></div>
+      <div id="float-layer"></div>
       <div id="flash"></div>
       <div id="hud">
-        <div class="gauge" id="g-money"><div class="fill"></div><div class="label"></div><div class="trend"></div></div>
-        <div class="gauge" id="g-rep"><div class="fill"></div><div class="label"></div><div class="trend"></div></div>
-        <div class="gauge" id="g-susp"><div class="fill"></div><div class="label"></div><div class="trend"></div></div>
-        <div id="day">Jour 1</div>
-        <button class="hbtn" id="btn-pause">Pause</button>
-        <button class="hbtn" id="btn-speed">x1</button>
-        <button class="hbtn" id="btn-magnifier">Enq.</button>
+        <div class="hud-gauges">
+          <div class="gauge" id="g-money" aria-label="Argent"><div class="fill"></div><div class="label"></div><div class="trend"></div></div>
+          <div class="gauge" id="g-rep" aria-label="Réputation"><div class="fill"></div><div class="label"></div><div class="trend"></div></div>
+          <div class="gauge" id="g-susp" aria-label="Suspicion"><div class="fill"></div><div class="label"></div><div class="trend"></div></div>
+        </div>
+        <div class="hud-meta">
+          <div id="day-pill"><span id="day">🌙 J1</span><span id="tier-badge">Niv. 1</span></div>
+          <div class="hud-actions">
+            <button class="hbtn" id="btn-pause" aria-label="Pause" title="Pause">⏸</button>
+            <button class="hbtn" id="btn-speed" aria-label="Vitesse" title="Vitesse">×1</button>
+          </div>
+        </div>
       </div>
       <div id="lobby">
-        <div id="lobby-title">Loge du concierge</div>
-        <div id="empty-state" class="hidden">Tout est calme… pour l'instant.</div>
-        <div id="queue"></div>
+        <div id="queue-wrap">
+          <div id="empty-state" class="hidden">✨ Tout est calme aux Lilas…</div>
+          <div id="queue"></div>
+        </div>
+        <div id="cta-bar">
+          <button id="btn-magnifier" class="investigate-cta" aria-label="Enquêter">
+            <span class="cta-icon">🔍</span>
+            <span class="cta-text">ENQUÊTER</span>
+            <span id="cta-badge" class="cta-badge hidden">0</span>
+          </button>
+        </div>
       </div>
+      <div id="sheet-backdrop" class="hidden"></div>
       <div id="sheet" class="hidden">
-        <div class="who"><div class="portrait" id="sh-portrait"></div><div class="name" id="sh-name"></div></div>
+        <div class="sheet-handle"></div>
+        <button id="btn-sheet-close" class="sheet-close" aria-label="Fermer">✕</button>
+        <div class="who">
+          <div class="portrait" id="sh-portrait"><img id="sh-portrait-img" alt="" /></div>
+          <div class="who-info">
+            <div class="name" id="sh-name"></div>
+            <div class="trust-pill" id="sh-trust"></div>
+          </div>
+        </div>
         <h2 id="sh-title"></h2>
         <p class="desc" id="sh-desc"></p>
         <div id="sh-choices"></div>
         <button id="btn-investigate" class="hidden">🔍 Lancer l'enquête</button>
       </div>
       <div id="investigation" class="hidden">
-        <h1>ENQUÊTE</h1>
-        <p id="inv-briefing"></p>
-        <div id="inv-count">Indices inspectés : 0/3</div>
-        <div id="inv-clues"></div>
-        <div id="inv-info">Inspectez les indices puis choisissez un suspect.</div>
-        <div id="inv-note">🔎 Inspectez d'abord les indices pour débloquer les suspects.</div>
-        <div id="inv-suspects"></div>
+        <div class="inv-card">
+          <div class="inv-head">
+            <h1>🔍 ENQUÊTE</h1>
+            <div id="inv-count">Indices : 0/3</div>
+          </div>
+          <p id="inv-briefing"></p>
+          <div id="inv-clues"></div>
+          <div id="inv-info">Inspectez les indices puis désignez un suspect.</div>
+          <div id="inv-note">🔎 Inspectez au moins un indice pour débloquer les suspects.</div>
+          <div id="inv-suspects"></div>
+        </div>
       </div>
       <div id="gameover" class="hidden">
-        <img id="over-logo" alt="Le Concierge" />
-        <div id="over-medal"></div>
-        <div id="over-text"></div>
-        <div id="over-best"></div>
-        <div class="row">
-          <button id="btn-restart">Rejouer</button>
-          <button id="btn-title">Titre</button>
+        <div class="over-card">
+          <img id="over-logo" alt="Le Concierge" />
+          <div id="over-medal"></div>
+          <div id="over-text"></div>
+          <div id="over-best"></div>
+          <div class="row">
+            <button id="btn-restart">Rejouer</button>
+            <button id="btn-title">Titre</button>
+          </div>
         </div>
       </div>
       <div id="pausemenu" class="hidden">
         <h2>Pause</h2>
-        <button id="btn-resume">Reprendre</button>
-        <button id="btn-settings-pause">Réglages</button>
+        <button id="btn-resume">▶ Reprendre</button>
+        <button id="btn-settings-pause">⚙ Réglages</button>
         <button id="btn-quit">Quitter vers le titre</button>
       </div>
       <div id="settings" class="hidden">
@@ -103,10 +142,12 @@ export class UI {
       </div>
       <div id="toast" class="hidden"></div>`
     );
+
     for (const id of [
-      'float-layer', 'flash', 'hud', 'g-money', 'g-rep', 'g-susp', 'day',
-      'btn-pause', 'btn-speed', 'btn-magnifier', 'lobby', 'empty-state', 'queue',
-      'sheet', 'sh-portrait', 'sh-name', 'sh-title', 'sh-desc', 'sh-choices', 'btn-investigate',
+      'bubbles-layer', 'float-layer', 'flash', 'hud', 'g-money', 'g-rep', 'g-susp', 'day', 'tier-badge',
+      'btn-pause', 'btn-speed', 'btn-magnifier', 'cta-badge', 'lobby', 'empty-state', 'queue',
+      'sheet-backdrop', 'sheet', 'btn-sheet-close', 'sh-portrait', 'sh-portrait-img', 'sh-name', 'sh-trust',
+      'sh-title', 'sh-desc', 'sh-choices', 'btn-investigate',
       'investigation', 'inv-briefing', 'inv-count', 'inv-clues', 'inv-info', 'inv-note', 'inv-suspects',
       'gameover', 'over-logo', 'over-medal', 'over-text', 'over-best', 'btn-restart', 'btn-title',
       'pausemenu', 'btn-resume', 'btn-settings-pause', 'btn-quit',
@@ -143,6 +184,8 @@ export class UI {
     };
     (this.el['btn-speed'] as HTMLButtonElement).onclick = () => cb.onSpeed();
     (this.el['btn-magnifier'] as HTMLButtonElement).onclick = () => cb.onMagnifier();
+    (this.el['btn-sheet-close'] as HTMLButtonElement).onclick = () => cb.onDismissSheet();
+    this.el['sheet-backdrop'].onclick = () => cb.onDismissSheet();
     (this.el['btn-restart'] as HTMLButtonElement).onclick = () => cb.onRestart();
     (this.el['btn-title'] as HTMLButtonElement).onclick = () => cb.onQuitToTitle();
     (this.el['btn-resume'] as HTMLButtonElement).onclick = () => cb.onResume();
@@ -173,32 +216,56 @@ export class UI {
   }
 
   refreshGauges(gm: GameManager): void {
-    this.setGauge('g-money', gm.money, this.prev.money);
-    this.setGauge('g-rep', gm.reputation, this.prev.reputation);
-    this.setGauge('g-susp', gm.suspicion, this.prev.suspicion);
+    this.setGauge('g-money', gm.money, this.prev.money, false);
+    this.setGauge('g-rep', gm.reputation, this.prev.reputation, false);
+    this.setGauge('g-susp', gm.suspicion, this.prev.suspicion, true);
     this.prev = { money: gm.money, reputation: gm.reputation, suspicion: gm.suspicion };
+    this.setTier(gm.getBuildingTier());
   }
 
-  private setGauge(id: string, v: number, prevV: number): void {
+  private setGauge(id: string, v: number, prevV: number, highIsBad: boolean): void {
     const g = this.el[id];
-    (g.querySelector('.fill') as HTMLElement).style.width = v + '%';
+    (g.querySelector('.fill') as HTMLElement).style.width = (v <= 0 ? 0 : Math.max(v, 6)) + '%';
     const trend = g.querySelector('.trend') as HTMLElement;
     trend.textContent = v > prevV ? '▲' : v < prevV ? '▼' : '';
-    trend.className = 'trend ' + (v > prevV ? 'up' : v < prevV ? 'down' : '');
+    const isGood = highIsBad ? v < prevV : v > prevV;
+    trend.className = 'trend ' + (v === prevV ? '' : isGood ? 'up' : 'down');
     (g.querySelector('.label') as HTMLElement).textContent = GAUGE_ICONS[id] + ' ' + v;
-    g.classList.toggle('critical', v < 20);
+    const isCritical = highIsBad ? v >= 75 : v < 20;
+    g.classList.toggle('critical', isCritical);
   }
 
-  setDay(d: number): void {
-    this.el['day'].textContent = 'Jour ' + d;
+  setDay(d: number, isNight = true): void {
+    this.el['day'].textContent = (isNight ? '🌙 ' : '☀️ ') + 'J' + d;
+  }
+
+  setTier(tier: BuildingTier): void {
+    const b = this.el['tier-badge'];
+    b.textContent = TIER_NAMES[tier];
+    b.className = 'tier-' + tier;
   }
 
   refreshPause(gm: GameManager): void {
-    this.el['btn-pause'].textContent = gm.paused ? 'Reprendre' : 'Pause';
+    this.el['btn-pause'].textContent = gm.paused ? '▶' : '⏸';
+    this.el['btn-pause'].setAttribute('aria-label', gm.paused ? 'Reprendre' : 'Pause');
   }
 
   refreshSpeed(gm: GameManager): void {
-    this.el['btn-speed'].textContent = 'x' + gm.speed;
+    this.el['btn-speed'].textContent = '×' + gm.speed;
+    this.el['btn-speed'].classList.toggle('active', gm.speed >= 2);
+  }
+
+  refreshMysteries(mysteryCount: number): void {
+    const btn = this.el['btn-magnifier'];
+    const badge = this.el['cta-badge'];
+    btn.classList.toggle('has-mystery', mysteryCount > 0);
+    badge.classList.toggle('hidden', mysteryCount <= 0);
+    badge.textContent = String(mysteryCount);
+  }
+
+  setHudVisible(visible: boolean): void {
+    this.el['hud'].classList.toggle('hidden', !visible);
+    this.el['lobby'].classList.toggle('hidden', !visible);
   }
 
   setEmpty(empty: boolean): void {
@@ -206,18 +273,22 @@ export class UI {
   }
 
   spawnCard(q: QuestData, who: string, onClick: () => void): HTMLElement {
-    const card = document.createElement('div');
-    card.className = 'card';
+    const card = document.createElement('button');
+    card.type = 'button';
+    card.className = 'card' + (q.mystery ? ' is-mystery' : '');
     const img = document.createElement('img');
     img.src = ArtLoader.base() + 'sprites/marker_' + q.id + '.png';
     img.alt = '';
+    const info = document.createElement('div');
+    info.className = 'card-info';
     const t = document.createElement('div');
     t.className = 't';
     t.textContent = q.title;
     const w = document.createElement('div');
     w.className = 'w';
-    w.textContent = who + (q.mystery ? '  [MYSTERE]' : '');
-    card.append(img, t, w);
+    w.textContent = who + (q.mystery ? ' · 🔍' : '');
+    info.append(t, w);
+    card.append(img, info);
     card.onclick = onClick;
     this.el['queue'].appendChild(card);
     return card;
@@ -225,14 +296,133 @@ export class UI {
 
   removeCard(el: HTMLElement): void {
     el.classList.add('out');
-    window.setTimeout(() => el.remove(), 250);
+    window.setTimeout(() => el.remove(), 220);
+  }
+
+  /** Floating white pill callout bubble matching the mockup! */
+  spawnBubble(q: QuestData, who: string, residentId: string, onClick: () => void): HTMLElement {
+    const b = document.createElement('button');
+    b.type = 'button';
+    b.className = 'quest-bubble' + (q.mystery ? ' mystery' : '');
+
+    const avatar = document.createElement('div');
+    avatar.className = 'qb-avatar';
+    const img = document.createElement('img');
+    // Alternate/show glossy quest icon or resident portrait cleanly
+    img.src =
+      ArtLoader.base() +
+      'sprites/' +
+      (q.mystery ? 'marker_' + q.id : 'portrait_' + residentId) +
+      '.png';
+    img.alt = '';
+    avatar.appendChild(img);
+
+    const text = document.createElement('div');
+    text.className = 'qb-text';
+    const title = document.createElement('div');
+    title.className = 'qb-title';
+    title.textContent = q.title;
+    const sub = document.createElement('div');
+    sub.className = 'qb-sub';
+    sub.textContent = who;
+    const bar = document.createElement('div');
+    bar.className = 'qb-bar';
+    const fill = document.createElement('div');
+    fill.className = 'qb-bar-fill';
+    bar.appendChild(fill);
+    text.append(title, sub, bar);
+
+    const badge = document.createElement('span');
+    badge.className = 'qb-badge';
+    badge.textContent = q.mystery ? '?' : '!';
+
+    b.append(avatar, text, badge);
+    b.onclick = onClick;
+    this.el['bubbles-layer'].appendChild(b);
+    return b;
+  }
+
+  removeBubble(el: HTMLElement): void {
+    el.classList.add('out');
+    window.setTimeout(() => el.remove(), 200);
+  }
+
+  updateBubbles(queue: PendingQuest[], camera: THREE.Camera, dom: HTMLElement): void {
+    const w = dom.clientWidth || window.innerWidth;
+    const h = dom.clientHeight || window.innerHeight;
+    const isPortrait = w < 680;
+    const usedYLeft: number[] = [];
+    const usedYRight: number[] = [];
+    const minGap = isPortrait ? 58 : 66;
+
+    for (const p of queue) {
+      const el = p.bubbleEl;
+      const apt = p.apartment;
+      if (!el || !apt) continue;
+
+      const world = apt.getBubbleAnchorWorld();
+      this.projVec.copy(world).project(camera);
+
+      const sx = (this.projVec.x * 0.5 + 0.5) * w;
+      const sy = (-this.projVec.y * 0.5 + 0.5) * h;
+
+      const isLeft = apt.column === 0;
+      const bw = el.offsetWidth || (isPortrait ? 148 : 178);
+      const bh = el.offsetHeight || 52;
+
+      let tx: number;
+      if (isPortrait) {
+        tx = isLeft ? 8 : Math.max(8, w - bw - 8);
+      } else {
+        tx = isLeft ? sx - bw - 14 : sx + 14;
+        tx = Math.max(12, Math.min(w - bw - 12, tx));
+      }
+
+      let ty = sy - bh * 0.5;
+      const minY = 74;
+      const maxY = h - (isPortrait ? 146 : 126) - bh;
+      ty = Math.max(minY, Math.min(maxY, ty));
+
+      // Simple vertical anti-overlap per side
+      const list = isLeft ? usedYLeft : usedYRight;
+      for (const prevY of list) {
+        if (Math.abs(ty - prevY) < minGap) {
+          ty = Math.min(maxY, prevY + minGap);
+        }
+      }
+      list.push(ty);
+
+      el.style.transform = `translate3d(${Math.round(tx)}px, ${Math.round(ty)}px, 0)`;
+
+      const crit = apt.criticality;
+      el.classList.toggle('urgent', crit > 0.65);
+      const fill = el.querySelector('.qb-bar-fill') as HTMLElement | null;
+      if (fill) fill.style.width = Math.max(4, Math.round((1 - crit) * 100)) + '%';
+      const badge = el.querySelector('.qb-badge') as HTMLElement | null;
+      if (badge && !p.data.mystery) {
+        const secs = Math.max(1, Math.ceil((1 - crit) * 25));
+        badge.textContent = crit > 0.6 ? String(secs) : '!';
+      }
+    }
   }
 
   showSheet(p: PendingQuest, who: string): void {
     const q = p.data;
+    const gm = GameManager.instance;
     this.el['sh-name'].textContent = who;
     const res = p.apartment?.resident;
-    (this.el['sh-portrait'] as HTMLElement).style.background = res?.color ?? '#999';
+    const portraitBox = this.el['sh-portrait'] as HTMLElement;
+    portraitBox.style.borderColor = res?.color ?? '#f4c563';
+    portraitBox.style.background = `radial-gradient(circle at 35% 30%, #fff7e0, ${res?.color ?? '#d9c9a8'}55)`;
+    const pImg = this.el['sh-portrait-img'] as HTMLImageElement;
+    pImg.src = ArtLoader.base() + 'sprites/portrait_' + (res?.id ?? q.residentId) + '.png';
+
+    const trustVal = res ? gm.getTrust(res.id) : 0;
+    const trustEl = this.el['sh-trust'];
+    const stars = trustVal > 0 ? '★'.repeat(trustVal) + ' ' : trustVal < 0 ? '⛈ ' : '';
+    trustEl.textContent = stars + GameRules.trustLabel(trustVal);
+    trustEl.className = 'trust-pill ' + (trustVal > 0 ? 'pos' : trustVal < 0 ? 'neg' : 'neu');
+
     this.el['sh-title'].textContent = q.title;
     this.el['sh-desc'].textContent = q.description;
     const choicesEl = this.el['sh-choices'];
@@ -246,9 +436,9 @@ export class UI {
       label.textContent = c.label;
       const deltas = document.createElement('div');
       deltas.className = 'delta-line';
-      deltas.appendChild(deltaSpan(c.money, '💰'));
-      deltas.appendChild(deltaSpan(c.reputation, '⭐'));
-      deltas.appendChild(deltaSpan(c.suspicion, '👁'));
+      deltas.appendChild(deltaSpan(c.money, '💰', false));
+      deltas.appendChild(deltaSpan(c.reputation, '⭐', false));
+      deltas.appendChild(deltaSpan(c.suspicion, '👁', true));
       b.append(label, deltas);
       b.onclick = () => this.cb.onChoice(p, c);
       choicesEl.appendChild(b);
@@ -256,15 +446,17 @@ export class UI {
     const invBtn = this.el['btn-investigate'] as HTMLButtonElement;
     invBtn.classList.toggle('hidden', !q.mystery);
     invBtn.onclick = () => this.cb.onInvestigate(p);
+    this.el['sheet-backdrop'].classList.remove('hidden');
     this.el['sheet'].classList.remove('hidden');
     this.onSheetOpened?.();
   }
 
   hideSheet(): void {
     this.el['sheet'].classList.add('hidden');
+    this.el['sheet-backdrop'].classList.add('hidden');
   }
 
-  showInvestigation(p: PendingQuest, c: CaseData | null): void {
+  showInvestigation(_p: PendingQuest, c: CaseData | null): void {
     this.el['inv-briefing'].textContent = c?.briefing ?? 'Affaire classée sans preuves.';
     this.cluesRead = 0;
     this.cluesTotal = c?.clues.length ?? 3;
@@ -298,14 +490,19 @@ export class UI {
   }
 
   private updateClueCount(): void {
-    this.el['inv-count'].textContent = 'Indices inspectés : ' + this.cluesRead + '/' + this.cluesTotal;
+    this.el['inv-count'].textContent = 'Indices : ' + this.cluesRead + '/' + this.cluesTotal;
   }
 
   markClueRead(i: number): void {
     const btn = this.el['inv-clues'].children[i] as HTMLElement | undefined;
-    if (btn) btn.querySelector('.clue-check')?.classList.remove('hidden');
-    this.cluesRead++;
-    this.updateClueCount();
+    if (btn) {
+      const chk = btn.querySelector('.clue-check');
+      if (chk && chk.classList.contains('hidden')) {
+        chk.classList.remove('hidden');
+        this.cluesRead++;
+        this.updateClueCount();
+      }
+    }
     if (this.cluesRead > 0) this.setSuspectsEnabled(true);
   }
 
@@ -403,10 +600,11 @@ export class UI {
   }
 }
 
-function deltaSpan(v: number, icon: string): HTMLElement {
+function deltaSpan(v: number, icon: string, invertColor: boolean): HTMLElement {
   const s = document.createElement('span');
   if (v === 0) return s;
-  s.className = 'delta ' + (v > 0 ? 'pos' : 'neg');
+  const good = invertColor ? v < 0 : v > 0;
+  s.className = 'delta ' + (good ? 'pos' : 'neg');
   s.textContent = (v > 0 ? '+' : '') + v + ' ' + icon;
   return s;
 }

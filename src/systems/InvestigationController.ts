@@ -33,6 +33,8 @@ export class InvestigationController {
     const ds = ok && c ? c.suspicion : 5;
     gm.applyDeltas(dm, dr, ds);
     gm.questsResolved++;
+    const resId = this.current.apartment?.resident?.id;
+    if (resId) gm.adjustTrust(resId, ok ? 2 : -1);
     const ui = UI.instance;
     if (ok && c) {
       sfx.win();

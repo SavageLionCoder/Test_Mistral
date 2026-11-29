@@ -11,13 +11,14 @@ export interface PendingQuest {
   data: QuestData;
   apartment: Apartment | null;
   cardEl: HTMLElement | null;
+  bubbleEl: HTMLElement | null;
 }
 
 export class QuestSystem {
   queue: PendingQuest[] = [];
   onQueueChanged: (() => void) | null = null;
   onFirstQuest: (() => void) | null = null;
-  private timer = 0;
+  private timer = Math.max(0, CONFIG.questInterval - 2);
   private firstSpawned = false;
 
   constructor(private building: Building) {}
@@ -41,8 +42,11 @@ export class QuestSystem {
     if (!apt || apt.activeQuest) apt = this.building.firstFree();
     if (!apt) return;
     void apt.setQuest(q);
-    const pending: PendingQuest = { data: q, apartment: apt, cardEl: null };
-    pending.cardEl = UI.instance.spawnCard(q, apt.resident?.name ?? '?', () => this.open(pending));
+    const pending: PendingQuest = { data: q, apartment: apt, cardEl: null, bubbleEl: null };
+    const who = apt.resident?.name ?? '?';
+    const resId = apt.resident?.id ?? q.residentId;
+    pending.cardEl = UI.instance.spawnCard(q, who, () => this.open(pending));
+    pending.bubbleEl = UI.instance.spawnBubble(q, who, resId, () => this.open(pending));
     this.queue.push(pending);
     sfx.newQuest();
     if (!this.firstSpawned) {
@@ -59,6 +63,11 @@ export class QuestSystem {
     UI.instance.showSheet(p, p.apartment?.resident?.name ?? '?');
   }
 
+  dismissSheet(): void {
+    UI.instance.hideSheet();
+    GameManager.instance.setPaused(false);
+  }
+
   openFromApartment(apt: Apartment): void {
     this.open(this.queue.find((p) => p.apartment === apt) ?? null);
   }
@@ -67,13 +76,21 @@ export class QuestSystem {
     const gm = GameManager.instance;
     gm.applyDeltas(c.money, c.reputation, c.suspicion);
     gm.questsResolved++;
+
+    const resId = p.apartment?.resident?.id;
+    if (resId) {
+      if (c.reputation > 0) gm.adjustTrust(resId, 1);
+      else if (c.reputation < 0) gm.adjustTrust(resId, -1);
+    }
+
     const allNegative = c.money < 0 && c.reputation < 0 && c.suspicion >= 0;
     if (allNegative) sfx.error();
     else sfx.success();
     haptic(15);
     this.showDeltas(c);
-    p.apartment?.residentObj?.setMood('happy');
+    p.apartment?.residentObj?.setMood(c.reputation < 0 ? 'angry' : 'happy');
     UI.instance.toast(c.result);
+    UI.instance.hideSheet();
     this.finish(p);
   }
 
@@ -87,7 +104,9 @@ export class QuestSystem {
   escalate(apt: Apartment): void {
     const p = this.queue.find((x) => x.apartment === apt);
     if (!p) return;
-    GameManager.instance.applyDeltas(0, -5, 2);
+    const gm = GameManager.instance;
+    gm.applyDeltas(0, -5, 2);
+    if (apt.resident?.id) gm.adjustTrust(apt.resident.id, -1);
     sfx.error();
     haptic([40, 40]);
     UI.instance.floatText('-5 ⭐', 'neg');
@@ -105,6 +124,7 @@ export class QuestSystem {
     this.queue = this.queue.filter((x) => x !== p);
     void p.apartment?.setQuest(null);
     if (p.cardEl) UI.instance.removeCard(p.cardEl);
+    if (p.bubbleEl) UI.instance.removeBubble(p.bubbleEl);
     GameManager.instance.save();
     GameManager.instance.setPaused(false);
     this.onQueueChanged?.();

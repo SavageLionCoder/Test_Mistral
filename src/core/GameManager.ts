@@ -1,7 +1,7 @@
 import { CONFIG } from './GameConfig';
 import { GameRules } from './GameRules';
 import { SaveSystem } from './SaveSystem';
-import type { BuildingData, CaseData, QuestData, ResidentData } from './types';
+import type { BuildingData, BuildingTier, CaseData, QuestData, ResidentData } from './types';
 
 type Handler = () => void;
 
@@ -16,6 +16,7 @@ export class GameManager {
   paused = false;
   speed = 1;
   gameOver = false;
+  trust: Record<string, number> = {};
 
   building!: BuildingData;
   residents: ResidentData[] = [];
@@ -36,12 +37,28 @@ export class GameManager {
     (this.handlers[evt] ?? []).forEach((h) => h());
   }
 
+  getTrust(residentId: string): number {
+    return this.trust[residentId] ?? 0;
+  }
+
+  adjustTrust(residentId: string, delta: number): number {
+    const next = GameRules.clampTrust(this.getTrust(residentId) + delta);
+    this.trust[residentId] = next;
+    this.emit('evolution');
+    return next;
+  }
+
+  getBuildingTier(): BuildingTier {
+    return GameRules.buildingTier(this.reputation, this.day, this.questsResolved);
+  }
+
   applyDeltas(dm: number, dr: number, ds: number): void {
     const r = GameRules.applyDeltas(this.money, this.reputation, this.suspicion, dm, dr, ds);
     this.money = r.money;
     this.reputation = r.reputation;
     this.suspicion = r.suspicion;
     this.emit('gauges');
+    this.emit('evolution');
     this.checkGameOver();
   }
 
@@ -64,6 +81,7 @@ export class GameManager {
   nextDay(): void {
     this.day++;
     this.emit('day');
+    this.emit('evolution');
     this.save();
   }
 
@@ -73,7 +91,8 @@ export class GameManager {
       reputation: this.reputation,
       suspicion: this.suspicion,
       day: this.day,
-      questsResolved: this.questsResolved
+      questsResolved: this.questsResolved,
+      trust: this.trust
     });
   }
 
@@ -85,7 +104,10 @@ export class GameManager {
     this.suspicion = d.suspicion;
     this.day = d.day;
     this.questsResolved = d.questsResolved;
+    this.trust = d.trust ? { ...d.trust } : {};
     this.emit('gauges');
     this.emit('day');
+    this.emit('evolution');
   }
 }
+
