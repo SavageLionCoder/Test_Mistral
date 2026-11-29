@@ -7,9 +7,24 @@
     "mystery": false,
     "caseId": "",
     "choices": [
-      { "label": "Payer un plombier", "money": -10, "reputation": 5, "result": "Plombier réparé, Mme Dubois est ravie. (-10 argent, +5 réputation)" },
-      { "label": "Colmater vous-même", "money": -2, "reputation": 3, "result": "Colmatage amateur... ça tient pour l'instant. (-2 argent, +3 réputation)" },
-      { "label": "Ignorer pour l'instant", "money": 0, "reputation": -8, "result": "L'eau continue de couler... (-8 réputation)" }
+      {
+        "label": "Payer un plombier",
+        "money": -10,
+        "reputation": 5,
+        "result": "Plombier réparé, Mme Dubois est ravie. (-10 argent, +5 réputation)"
+      },
+      {
+        "label": "Colmater vous-même",
+        "money": -2,
+        "reputation": 3,
+        "result": "Colmatage amateur... ça tient pour l'instant. (-2 argent, +3 réputation)"
+      },
+      {
+        "label": "Ignorer pour l'instant",
+        "money": 0,
+        "reputation": -8,
+        "result": "L'eau continue de couler... (-8 réputation)"
+      }
     ]
   },
   {
@@ -20,9 +35,24 @@
     "mystery": true,
     "caseId": "colis_vole",
     "choices": [
-      { "label": "Le signaler au syndic", "money": 0, "reputation": 0, "result": "Le syndic a pris note." },
-      { "label": "Ne rien faire", "money": 0, "reputation": -2, "result": "Lucas n'est pas content. (-2 réputation)" },
-      { "label": "Enquêter", "money": 0, "reputation": 0, "result": "Lancer l'enquête." }
+      {
+        "label": "Le signaler au syndic",
+        "money": 0,
+        "reputation": 0,
+        "result": "Le syndic a pris note."
+      },
+      {
+        "label": "Ne rien faire",
+        "money": 0,
+        "reputation": -2,
+        "result": "Lucas n'est pas content. (-2 réputation)"
+      },
+      {
+        "label": "Enquêter",
+        "money": 0,
+        "reputation": 0,
+        "result": "Lancer l'enquête."
+      }
     ]
   },
   {
@@ -33,9 +63,24 @@
     "mystery": false,
     "caseId": "",
     "choices": [
-      { "label": "Médier calmement", "money": 0, "reputation": 4, "result": "Les deux voisins se sont serré la main. (+4 réputation)" },
-      { "label": "Prendre parti pour les Martin", "money": 3, "reputation": -2, "result": "Le voisin du dessus n'a pas apprécié. (+3 argent, -2 réputation)" },
-      { "label": "Laisser se débrouiller", "money": 0, "reputation": -4, "result": "La dispute continue. (-4 réputation)" }
+      {
+        "label": "Médier calmement",
+        "money": 0,
+        "reputation": 4,
+        "result": "Les deux voisins se sont serré la main. (+4 réputation)"
+      },
+      {
+        "label": "Prendre parti pour les Martin",
+        "money": 3,
+        "reputation": -2,
+        "result": "Le voisin du dessus n'a pas apprécié. (+3 argent, -2 réputation)"
+      },
+      {
+        "label": "Laisser se débrouiller",
+        "money": 0,
+        "reputation": -4,
+        "result": "La dispute continue. (-4 réputation)"
+      }
     ]
   },
   {
@@ -46,9 +91,24 @@
     "mystery": false,
     "caseId": "",
     "choices": [
-      { "label": "Chercher le chat", "money": -1, "reputation": 5, "result": "Minou retrouvé dans la cave ! Mamie est aux anges. (-1 argent, +5 réputation)" },
-      { "label": "Mettre une affiche", "money": 2, "reputation": 2, "result": "Des dizaines d'appels. (+2 argent, +2 réputation)" },
-      { "label": "Ce n'est pas mon problème", "money": 0, "reputation": -3, "result": "Mamie est déçue. (-3 réputation)" }
+      {
+        "label": "Chercher le chat",
+        "money": -1,
+        "reputation": 5,
+        "result": "Minou retrouvé dans la cave ! Mamie est aux anges. (-1 argent, +5 réputation)"
+      },
+      {
+        "label": "Mettre une affiche",
+        "money": 2,
+        "reputation": 2,
+        "result": "Des dizaines d'appels. (+2 argent, +2 réputation)"
+      },
+      {
+        "label": "Ce n'est pas mon problème",
+        "money": 0,
+        "reputation": -3,
+        "result": "Mamie est déçue. (-3 réputation)"
+      }
     ]
   },
   {
@@ -59,9 +119,24 @@
     "mystery": false,
     "caseId": "",
     "choices": [
-      { "label": "Échelonner le paiement", "money": -2, "reputation": 4, "result": "Un accord est trouvé. (-2 argent, +4 réputation)" },
-      { "label": "Exiger le paiement immédiat", "money": 5, "reputation": -4, "result": "Karim rouspète. (+5 argent, -4 réputation)" },
-      { "label": "Offrir un geste commercial", "money": -3, "reputation": 6, "result": "Karim vous recommande à tout le monde. (-3 argent, +6 réputation)" }
+      {
+        "label": "Échelonner le paiement",
+        "money": -2,
+        "reputation": 4,
+        "result": "Un accord est trouvé. (-2 argent, +4 réputation)"
+      },
+      {
+        "label": "Exiger le paiement immédiat",
+        "money": 5,
+        "reputation": -4,
+        "result": "Karim rouspète. (+5 argent, -4 réputation)"
+      },
+      {
+        "label": "Offrir un geste commercial",
+        "money": -3,
+        "reputation": 6,
+        "result": "Karim vous recommande à tout le monde. (-3 argent, +6 réputation)"
+      }
     ]
   },
   {
@@ -72,9 +147,24 @@
     "mystery": false,
     "caseId": "",
     "choices": [
-      { "label": "L'attraper avec un filet", "money": -2, "reputation": 6, "result": "Automate capturé ! Léon vous offre un café parfait. (-2 argent, +6 réputation)" },
-      { "label": "Facturer les dégâts de vapeur", "money": 6, "reputation": -3, "result": "Léon paye en râlant dans sa moustache. (+6 argent, -3 réputation)" },
-      { "label": "Le laisser tourner dans le hall", "money": 0, "reputation": -5, "result": "L'automate a arrosé le courrier de café brûlant ! (-5 réputation)" }
+      {
+        "label": "L'attraper avec un filet",
+        "money": -2,
+        "reputation": 6,
+        "result": "Automate capturé ! Léon vous offre un café parfait. (-2 argent, +6 réputation)"
+      },
+      {
+        "label": "Facturer les dégâts de vapeur",
+        "money": 6,
+        "reputation": -3,
+        "result": "Léon paye en râlant dans sa moustache. (+6 argent, -3 réputation)"
+      },
+      {
+        "label": "Le laisser tourner dans le hall",
+        "money": 0,
+        "reputation": -5,
+        "result": "L'automate a arrosé le courrier de café brûlant ! (-5 réputation)"
+      }
     ]
   },
   {
@@ -85,7 +175,5036 @@
     "mystery": true,
     "caseId": "telescope_sabote",
     "choices": [
-      { "label": "Enquêter", "money": 0, "reputation": 0, "result": "Lancer l'enquête." }
+      {
+        "label": "Enquêter",
+        "money": 0,
+        "reputation": 0,
+        "result": "Lancer l'enquête."
+      }
+    ]
+  },
+  {
+    "id": "mme_dubois_v1",
+    "title": "Vélo dans le hall",
+    "description": "Mme Dubois : « Lucas a laissé son vélo dans le hall, c'est contraire au règlement, article 12 ! »",
+    "residentId": "mme_dubois",
+    "mystery": false,
+    "caseId": "",
+    "marker": "dispute",
+    "involves": "lucas",
+    "choices": [
+      {
+        "label": "Lui demander de le rentrer",
+        "money": -1,
+        "reputation": 4,
+        "result": "Vélo rangé à la cave. Lucas jure que c'était temporaire. (-1 argent, +4 réputation)"
+      },
+      {
+        "label": "Rappel au règlement collé sur le vélo",
+        "money": 2,
+        "reputation": -2,
+        "result": "Lucas râle mais obéit. (+2 argent, -2 réputation)"
+      },
+      {
+        "label": "Laisser le vélo là",
+        "money": 0,
+        "reputation": -4,
+        "result": "Le hall est encombré, tout le monde peste. (-4 réputation)"
+      }
+    ]
+  },
+  {
+    "id": "mme_dubois_v2",
+    "title": "Fuite de la machine des Martin",
+    "description": "Mme Dubois : « La machine à laver des Martin, au-dessus, fuit sur mon plafond depuis ce matin ! »",
+    "residentId": "mme_dubois",
+    "mystery": false,
+    "caseId": "",
+    "marker": "fuite",
+    "involves": "martin",
+    "choices": [
+      {
+        "label": "Appeler un plombier pour les deux appartements",
+        "money": -8,
+        "reputation": 5,
+        "result": "Fuite réparée, Mme Dubois et les Martin sont soulagés. (-8 argent, +5 réputation)"
+      },
+      {
+        "label": "Monter voir les Martin d'abord",
+        "money": -2,
+        "reputation": 3,
+        "result": "Ils ont fermé le robinet en urgence. (-2 argent, +3 réputation)"
+      },
+      {
+        "label": "Laisser couler dans un seau",
+        "money": 0,
+        "reputation": -6,
+        "result": "Le seau déborde. Le plafond souffre. (-6 réputation)"
+      }
+    ]
+  },
+  {
+    "id": "mme_dubois_v3",
+    "title": "Odeur de brûlé du palier",
+    "description": "Mme Dubois : « Depuis chez Lucas, mon voisin de palier, ça sent le brûlé depuis ce matin. »",
+    "residentId": "mme_dubois",
+    "mystery": false,
+    "caseId": "",
+    "marker": "dispute",
+    "involves": "lucas",
+    "choices": [
+      {
+        "label": "Toquer chez Lucas pour prévenir",
+        "money": -1,
+        "reputation": 4,
+        "result": "C'était ses pâtes. Lucas est gêné et offre un café. (-1 argent, +4 réputation)"
+      },
+      {
+        "label": "Appeler les pompiers par précaution",
+        "money": -5,
+        "reputation": -1,
+        "result": "Fausse alerte : les pompiers repartent agacés. (-5 argent, -1 réputation)"
+      },
+      {
+        "label": "Ouvrir la fenêtre et attendre",
+        "money": 0,
+        "reputation": -3,
+        "result": "L'odeur persiste toute la journée. (-3 réputation)"
+      }
+    ]
+  },
+  {
+    "id": "mme_dubois_v4",
+    "title": "Rose fait des bonds sur le parquet",
+    "description": "Mme Dubois : « Rose, la petite des Martin du dessus, a appris à courir. À 22h. Sur le parquet. »",
+    "residentId": "mme_dubois",
+    "mystery": false,
+    "caseId": "",
+    "marker": "dispute",
+    "involves": "martin",
+    "choices": [
+      {
+        "label": "Monter leur parler calmement",
+        "money": -1,
+        "reputation": 4,
+        "result": "Les Martin ont acheté un tapis. Le calme revient. (-1 argent, +4 réputation)"
+      },
+      {
+        "label": "Offrir un tapis épais aux Martin",
+        "money": -4,
+        "reputation": 5,
+        "result": "Rose court dessus en chaussettes. Tout le monde dort. (-4 argent, +5 réputation)"
+      },
+      {
+        "label": "Transmettre un constat au syndic",
+        "money": 0,
+        "reputation": -4,
+        "result": "Les Martin se sentent surveillés. (-4 réputation)"
+      }
+    ]
+  },
+  {
+    "id": "mme_dubois_v5",
+    "title": "Affiche de colocation sauvage",
+    "description": "Mme Dubois : « Lucas a collé une affiche de colocation sur la porte du hall sans autorisation du syndic. »",
+    "residentId": "mme_dubois",
+    "mystery": false,
+    "caseId": "",
+    "marker": "dispute",
+    "involves": "lucas",
+    "choices": [
+      {
+        "label": "Lui demander de l'enlever",
+        "money": 0,
+        "reputation": 3,
+        "result": "Affiche retirée dans l'heure. (+3 réputation)"
+      },
+      {
+        "label": "L'autoriser avec un tampon officiel",
+        "money": -1,
+        "reputation": 4,
+        "result": "Affiche tamponnée « autorisé ». Lucas est ravi. (-1 argent, +4 réputation)"
+      },
+      {
+        "label": "Ignorer",
+        "money": 0,
+        "reputation": -3,
+        "result": "L'affiche reste trois semaines. (-3 réputation)"
+      }
+    ]
+  },
+  {
+    "id": "mme_dubois_v6",
+    "title": "Emprunts quotidiens des Martin",
+    "description": "Mme Dubois : « Les Martin du dessus frappent chez moi tous les jours : du sucre, du lait, des œufs... »",
+    "residentId": "mme_dubois",
+    "mystery": false,
+    "caseId": "",
+    "marker": "dispute",
+    "involves": "martin",
+    "choices": [
+      {
+        "label": "Leur prêter volontiers",
+        "money": -1,
+        "reputation": 3,
+        "result": "Un petit carnet de dettes est ouvert. (-1 argent, +3 réputation)"
+      },
+      {
+        "label": "Installer une boîte à provisions partagée",
+        "money": -3,
+        "reputation": 5,
+        "result": "Plus besoin de frapper : la boîte du palier fait le lien. (-3 argent, +5 réputation)"
+      },
+      {
+        "label": "Refuser poliment",
+        "money": 0,
+        "reputation": -2,
+        "result": "Les Martin sont vexés. (-2 réputation)"
+      }
+    ]
+  },
+  {
+    "id": "mme_dubois_v7",
+    "title": "Soirée étudiante à 23h",
+    "description": "Mme Dubois : « Lucas, mon voisin de palier, a reçu à 23h. Le bruit monte jusqu'ici. »",
+    "residentId": "mme_dubois",
+    "mystery": false,
+    "caseId": "",
+    "marker": "dispute",
+    "involves": "lucas",
+    "choices": [
+      {
+        "label": "Descendre frapper à sa porte",
+        "money": 0,
+        "reputation": 3,
+        "result": "La musique baisse. Lucas grogne. (+3 réputation)"
+      },
+      {
+        "label": "Rédiger un avertissement écrit",
+        "money": 0,
+        "reputation": 4,
+        "result": "L'avertissement est signé et affiché. (+4 réputation)"
+      },
+      {
+        "label": "Laisser faire",
+        "money": 0,
+        "reputation": -5,
+        "result": "Nuit blanche pour Mme Dubois. (-5 réputation)"
+      }
+    ]
+  },
+  {
+    "id": "mme_dubois_v8",
+    "title": "Jouets dans l'escalier",
+    "description": "Mme Dubois : « Théo Martin laisse les jouets de Rose dans l'escalier entre le RDC et le 1er. »",
+    "residentId": "mme_dubois",
+    "mystery": false,
+    "caseId": "",
+    "marker": "dispute",
+    "involves": "martin",
+    "choices": [
+      {
+        "label": "Les ranger vous-même",
+        "money": 0,
+        "reputation": 3,
+        "result": "Escalier dégagé, Rose retrouve ses voitures. (+3 réputation)"
+      },
+      {
+        "label": "Parler à Théo",
+        "money": -1,
+        "reputation": 4,
+        "result": "Un bac à jouets est installé en bas. (-1 argent, +4 réputation)"
+      },
+      {
+        "label": "Laisser traîner",
+        "money": 0,
+        "reputation": -3,
+        "result": "Quelqu'un trébuche. (-3 réputation)"
+      }
+    ]
+  },
+  {
+    "id": "mme_dubois_v9",
+    "title": "Récupérer son échelle",
+    "description": "Mme Dubois : « J'ai prêté mon échelle à Lucas il y a un mois. Je la veux de retour. »",
+    "residentId": "mme_dubois",
+    "mystery": false,
+    "caseId": "",
+    "marker": "dispute",
+    "involves": "lucas",
+    "choices": [
+      {
+        "label": "Aller la réclamer chez lui",
+        "money": 0,
+        "reputation": 3,
+        "result": "Échelle rendue, un peu rouillée. (+3 réputation)"
+      },
+      {
+        "label": "Lui envoyer un mot",
+        "money": 0,
+        "reputation": 2,
+        "result": "Lucas répond qu'il la rend « bientôt ». (+2 réputation)"
+      },
+      {
+        "label": "Acheter une échelle neuve et la facturer",
+        "money": 5,
+        "reputation": -3,
+        "result": "Lucas paie en râlant. (+5 argent, -3 réputation)"
+      }
+    ]
+  },
+  {
+    "id": "mme_dubois_v10",
+    "title": "Constat contre les Martin",
+    "description": "Mme Dubois : « J'ai rédigé un constat pour les bruits de pas de Rose au-dessus. Il faut que ce soit noté. »",
+    "residentId": "mme_dubois",
+    "mystery": false,
+    "caseId": "",
+    "marker": "dispute",
+    "involves": "martin",
+    "choices": [
+      {
+        "label": "Le déchirer et en discuter",
+        "money": 0,
+        "reputation": 4,
+        "result": "Les Martin signent un accord de tranquillité. (+4 réputation)"
+      },
+      {
+        "label": "Le transmettre au syndic",
+        "money": 0,
+        "reputation": -3,
+        "result": "Dossier instruit, ambiance glaciale. (-3 réputation)"
+      },
+      {
+        "label": "Le garder en réserve",
+        "money": 0,
+        "reputation": 1,
+        "result": "Mme Dubois garde son constat au cas où. (+1 réputation)"
+      }
+    ]
+  },
+  {
+    "id": "mme_dubois_arc1_p1",
+    "title": "Affiche sauvage dans le hall",
+    "description": "Mme Dubois : « Une affiche de soirée est collée dans le hall sans autorisation. C'est l'anarchie. »",
+    "residentId": "mme_dubois",
+    "mystery": false,
+    "caseId": "",
+    "marker": "dispute",
+    "chain": "mme_dubois_arc1",
+    "part": 1,
+    "parts": 5,
+    "choices": [
+      {
+        "label": "L'enlever immédiatement",
+        "money": 0,
+        "reputation": 3,
+        "result": "Hall propre, règlement respecté. (+3 réputation)"
+      },
+      {
+        "label": "L'autoriser avec tampon",
+        "money": -1,
+        "reputation": 4,
+        "result": "Affiche tamponnée. Lucas exulte. (-1 argent, +4 réputation)"
+      },
+      {
+        "label": "La laisser",
+        "money": 0,
+        "reputation": -3,
+        "result": "Deux autres affiches apparaissent. (-3 réputation)"
+      }
+    ],
+    "next": "mme_dubois_arc1_p2"
+  },
+  {
+    "id": "mme_dubois_arc1_p2",
+    "title": "Rappel au règlement géant",
+    "description": "Mme Dubois colle un rappel du règlement de 2 mètres sur le mur du hall. La nuit, quelqu'un l'a décollé.",
+    "residentId": "mme_dubois",
+    "mystery": false,
+    "caseId": "",
+    "marker": "dispute",
+    "chain": "mme_dubois_arc1",
+    "part": 2,
+    "parts": 5,
+    "choices": [
+      {
+        "label": "Le recoller",
+        "money": -1,
+        "reputation": 2,
+        "result": "Recollé, mais tagué de « RÈGLEMENT » à côté. (-1 argent, +2 réputation)"
+      },
+      {
+        "label": "Poser une caméra factice",
+        "money": -6,
+        "reputation": 3,
+        "result": "Plus d'affiche sauvage. (-6 argent, +3 réputation)"
+      },
+      {
+        "label": "Abandonner",
+        "money": 0,
+        "reputation": -3,
+        "result": "Le hall ressemble à un mur d'annonces. (-3 réputation)"
+      }
+    ],
+    "next": "mme_dubois_arc1_p3"
+  },
+  {
+    "id": "mme_dubois_arc1_p3",
+    "title": "Contre-affiche « LIBERTÉ »",
+    "description": "Lucas recolle son affiche avec « LIBERTÉ » écrit en gros par-dessus le rappel au règlement.",
+    "residentId": "mme_dubois",
+    "mystery": false,
+    "caseId": "",
+    "marker": "dispute",
+    "chain": "mme_dubois_arc1",
+    "part": 3,
+    "parts": 5,
+    "choices": [
+      {
+        "label": "Organiser une médiation",
+        "money": -2,
+        "reputation": 5,
+        "result": "Les deux affiches sont retirées, place à un vrai débat. (-2 argent, +5 réputation)"
+      },
+      {
+        "label": "Sanctionner Lucas",
+        "money": 3,
+        "reputation": -3,
+        "result": "Amende symbolique. Lucas boude. (+3 argent, -3 réputation)"
+      },
+      {
+        "label": "Laisser la guerre des affiches",
+        "money": 0,
+        "reputation": -4,
+        "result": "Le mur du hall est couvert de papier. (-4 réputation)"
+      }
+    ],
+    "next": "mme_dubois_arc1_p4"
+  },
+  {
+    "id": "mme_dubois_arc1_p4",
+    "title": "Tag sur le tableau d'affichage",
+    "description": "Quelqu'un a tagué le tableau d'affichage du hall. Mme Dubois mène l'enquête.",
+    "residentId": "mme_dubois",
+    "mystery": false,
+    "caseId": "",
+    "marker": "dispute",
+    "chain": "mme_dubois_arc1",
+    "part": 4,
+    "parts": 5,
+    "choices": [
+      {
+        "label": "Nettoyer et repeindre",
+        "money": -5,
+        "reputation": 3,
+        "result": "Tableau neuf, mais le tagueur rode. (-5 argent, +3 réputation)"
+      },
+      {
+        "label": "Installer un vrai tableau verrouillé",
+        "money": -8,
+        "reputation": 5,
+        "result": "Fini les tags. (-8 argent, +5 réputation)"
+      },
+      {
+        "label": "Ignorer le tag",
+        "money": 0,
+        "reputation": -4,
+        "result": "Le tag s'étend à tout le mur. (-4 réputation)"
+      }
+    ],
+    "next": "mme_dubois_arc1_p5"
+  },
+  {
+    "id": "mme_dubois_arc1_p5",
+    "title": "Réunion de crise au hall",
+    "description": "Mme Dubois convoque tout l'immeuble : il faut un règlement affiché, mais accepté de tous.",
+    "residentId": "mme_dubois",
+    "mystery": false,
+    "caseId": "",
+    "marker": "dispute",
+    "chain": "mme_dubois_arc1",
+    "part": 5,
+    "parts": 5,
+    "choices": [
+      {
+        "label": "Rédiger le règlement à plusieurs",
+        "money": -3,
+        "reputation": 6,
+        "result": "Règlement co-écrit et voté à l'unanimité. (-3 argent, +6 réputation)"
+      },
+      {
+        "label": "Imposer le sien",
+        "money": 0,
+        "reputation": -3,
+        "result": "Règlement imposé, trois voisins mécontents. (-3 réputation)"
+      },
+      {
+        "label": "Annuler la réunion",
+        "money": 0,
+        "reputation": -2,
+        "result": "Le conflit couve toujours. (-2 réputation)"
+      }
+    ]
+  },
+  {
+    "id": "mme_dubois_arc2_p1",
+    "title": "Une goutte au plafond",
+    "description": "Mme Dubois : « Une goutte est apparue au plafond de ma salle de bain. Au-dessus, ce sont les Martin. »",
+    "residentId": "mme_dubois",
+    "mystery": false,
+    "caseId": "",
+    "marker": "fuite",
+    "chain": "mme_dubois_arc2",
+    "part": 1,
+    "parts": 5,
+    "choices": [
+      {
+        "label": "Prévenir les Martin",
+        "money": -1,
+        "reputation": 3,
+        "result": "Ils vérifient leur machine à laver. (-1 argent, +3 réputation)"
+      },
+      {
+        "label": "Mettre un seau",
+        "money": 0,
+        "reputation": 1,
+        "result": "Le seau fait le job pour l'instant. (+1 réputation)"
+      },
+      {
+        "label": "Ignorer",
+        "money": 0,
+        "reputation": -3,
+        "result": "La goutte grossit. (-3 réputation)"
+      }
+    ],
+    "next": "mme_dubois_arc2_p2"
+  },
+  {
+    "id": "mme_dubois_arc2_p2",
+    "title": "Une flaque au sol",
+    "description": "La fuite s'aggrave : une flaque d'eau s'étend dans la salle de bain de Mme Dubois.",
+    "residentId": "mme_dubois",
+    "mystery": false,
+    "caseId": "",
+    "marker": "fuite",
+    "chain": "mme_dubois_arc2",
+    "part": 2,
+    "parts": 5,
+    "choices": [
+      {
+        "label": "Appeler le plombier",
+        "money": -8,
+        "reputation": 4,
+        "result": "Fuite colmatée provisoirement. (-8 argent, +4 réputation)"
+      },
+      {
+        "label": "Monter frapper chez les Martin",
+        "money": -1,
+        "reputation": 3,
+        "result": "Ils ferment le robinet général. (-1 argent, +3 réputation)"
+      },
+      {
+        "label": "Éponger et attendre",
+        "money": 0,
+        "reputation": -4,
+        "result": "Le parquet gondole. (-4 réputation)"
+      }
+    ],
+    "next": "mme_dubois_arc2_p3"
+  },
+  {
+    "id": "mme_dubois_arc2_p3",
+    "title": "Tache au plafond",
+    "description": "Le plâtre du plafond de Mme Dubois gonfle et jaunit. La fuite des Martin continue.",
+    "residentId": "mme_dubois",
+    "mystery": false,
+    "caseId": "",
+    "marker": "fuite",
+    "chain": "mme_dubois_arc2",
+    "part": 3,
+    "parts": 5,
+    "choices": [
+      {
+        "label": "Exiger une réparation immédiate",
+        "money": -3,
+        "reputation": 4,
+        "result": "Les Martin appellent un professionnel. (-3 argent, +4 réputation)"
+      },
+      {
+        "label": "Peindre par-dessus",
+        "money": -4,
+        "reputation": -2,
+        "result": "La tache ressort en deux jours. (-4 argent, -2 réputation)"
+      },
+      {
+        "label": "Partir en week-end et laisser couler",
+        "money": 0,
+        "reputation": -5,
+        "result": "À son retour, la salle de bain est inondée. (-5 réputation)"
+      }
+    ],
+    "next": "mme_dubois_arc2_p4"
+  },
+  {
+    "id": "mme_dubois_arc2_p4",
+    "title": "Le plombier n'est pas venu",
+    "description": "Trois jours que le plombier devait passer chez les Martin. Toujours rien. L'eau continue.",
+    "residentId": "mme_dubois",
+    "mystery": false,
+    "caseId": "",
+    "marker": "fuite",
+    "chain": "mme_dubois_arc2",
+    "part": 4,
+    "parts": 5,
+    "choices": [
+      {
+        "label": "Relancer et monter sur place",
+        "money": -2,
+        "reputation": 4,
+        "result": "Le plombier arrive enfin, en retard. (-2 argent, +4 réputation)"
+      },
+      {
+        "label": "Payer un plombier en urgence",
+        "money": -12,
+        "reputation": 5,
+        "result": "Réparation express, facture salée. (-12 argent, +5 réputation)"
+      },
+      {
+        "label": "Attendre encore",
+        "money": 0,
+        "reputation": -6,
+        "result": "Le plafond menace de s'effondrer. (-6 réputation)"
+      }
+    ],
+    "next": "mme_dubois_arc2_p5"
+  },
+  {
+    "id": "mme_dubois_arc2_p5",
+    "title": "Réparé et dédommagé",
+    "description": "Fuite réparée, plafond refait. Mme Dubois rédige un nouvel article sur les appareils ménagers.",
+    "residentId": "mme_dubois",
+    "mystery": false,
+    "caseId": "",
+    "marker": "fuite",
+    "chain": "mme_dubois_arc2",
+    "part": 5,
+    "parts": 5,
+    "choices": [
+      {
+        "label": "Faire payer la moitié aux Martin",
+        "money": 6,
+        "reputation": -2,
+        "result": "Les Martin remboursent en râlant. (+6 argent, -2 réputation)"
+      },
+      {
+        "label": "Offrir la réparation",
+        "money": -6,
+        "reputation": 5,
+        "result": "Les Martin sont reconnaissants et signent le règlement. (-6 argent, +5 réputation)"
+      },
+      {
+        "label": "Rédiger l'article 12 bis",
+        "money": 0,
+        "reputation": 4,
+        "result": "Tout l'immeuble vote la nouvelle règle. (+4 réputation)"
+      }
+    ]
+  },
+  {
+    "id": "lucas_v1",
+    "title": "Mme Dubois rode à 6h",
+    "description": "Lucas : « Mme Dubois, ma voisine de palier, a commencé à ranger le hall à 6h du matin. Avec bruit. »",
+    "residentId": "lucas",
+    "mystery": false,
+    "caseId": "",
+    "marker": "dispute",
+    "involves": "mme_dubois",
+    "choices": [
+      {
+        "label": "Aller lui parler gentiment",
+        "money": 0,
+        "reputation": 3,
+        "result": "Elle décale ses horaires. (+3 réputation)"
+      },
+      {
+        "label": "Se rendormir avec des boules Quiès",
+        "money": -2,
+        "reputation": 1,
+        "result": "Efficace mais cher. (-2 argent, +1 réputation)"
+      },
+      {
+        "label": "Se plaindre au concierge",
+        "money": 0,
+        "reputation": -2,
+        "result": "Mme Dubois prend ça comme une attaque. (-2 réputation)"
+      }
+    ]
+  },
+  {
+    "id": "lucas_v2",
+    "title": "DJ K-Rim répète jusqu'à 2h",
+    "description": "Lucas : « Karim, au-dessus, répète son mix jusqu'à 2h du matin. Mes partiels, eux, sont à 8h. »",
+    "residentId": "lucas",
+    "mystery": false,
+    "caseId": "",
+    "marker": "dispute",
+    "involves": "karim",
+    "choices": [
+      {
+        "label": "Monter lui demander de baisser",
+        "money": 0,
+        "reputation": 4,
+        "result": "Karim baisse le volume, un peu vexé. (+4 réputation)"
+      },
+      {
+        "label": "Lui offrir des cours de mixage en échange",
+        "money": -3,
+        "reputation": 5,
+        "result": "Deal : il mixe le jour, vous dormez la nuit. (-3 argent, +5 réputation)"
+      },
+      {
+        "label": "Mettre sa propre musique plus fort",
+        "money": 0,
+        "reputation": -4,
+        "result": "Duel sonore jusqu'à 4h. (-4 réputation)"
+      }
+    ]
+  },
+  {
+    "id": "lucas_v3",
+    "title": "Mot « SILENCE » sur sa porte",
+    "description": "Lucas : « Mme Dubois a collé un mot « SILENCE ! » sur ma porte. En majuscules. Souligné trois fois. »",
+    "residentId": "lucas",
+    "mystery": false,
+    "caseId": "",
+    "marker": "dispute",
+    "involves": "mme_dubois",
+    "choices": [
+      {
+        "label": "Lui répondre par un mot gentil",
+        "money": 0,
+        "reputation": 4,
+        "result": "Elle répond « MERCI ». Le mot disparaît. (+4 réputation)"
+      },
+      {
+        "label": "L'enlever discrètement",
+        "money": 0,
+        "reputation": -2,
+        "result": "Elle le recolle le lendemain. (-2 réputation)"
+      },
+      {
+        "label": "Ignorer",
+        "money": 0,
+        "reputation": -3,
+        "result": "Les mots s'accumulent sur la porte. (-3 réputation)"
+      }
+    ]
+  },
+  {
+    "id": "lucas_v4",
+    "title": "Odeur de friture du 1er étage",
+    "description": "Lucas : « Depuis chez Karim, au-dessus, une odeur de friture envahit mon appartement. »",
+    "residentId": "lucas",
+    "mystery": false,
+    "caseId": "",
+    "marker": "dispute",
+    "involves": "karim",
+    "choices": [
+      {
+        "label": "Lui suggérer une hotte",
+        "money": -4,
+        "reputation": 4,
+        "result": "Karim installe une hotte aspirante. (-4 argent, +4 réputation)"
+      },
+      {
+        "label": "Aérer et faire semblant de rien",
+        "money": 0,
+        "reputation": 1,
+        "result": "L'odeur passe... revient le lendemain. (+1 réputation)"
+      },
+      {
+        "label": "Se plaindre officiellement",
+        "money": 0,
+        "reputation": -3,
+        "result": "Karim se sent surveillé. (-3 réputation)"
+      }
+    ]
+  },
+  {
+    "id": "lucas_v5",
+    "title": "La perceuse de Mme Dubois",
+    "description": "Lucas : « Mme Dubois du palier veut récupérer la perceuse qu'elle m'a prêtée. Je m'en sers tous les jours ! »",
+    "residentId": "lucas",
+    "mystery": false,
+    "caseId": "",
+    "marker": "dispute",
+    "involves": "mme_dubois",
+    "choices": [
+      {
+        "label": "La lui rendre",
+        "money": 0,
+        "reputation": 3,
+        "result": "Elle lui offre des gâteaux en échange. (+3 réputation)"
+      },
+      {
+        "label": "Lui acheter la même",
+        "money": -15,
+        "reputation": 5,
+        "result": "Elle est ravie. (-15 argent, +5 réputation)"
+      },
+      {
+        "label": "La garder « encore une semaine »",
+        "money": 0,
+        "reputation": -3,
+        "result": "Mme Dubois frappe à la porte. (-3 réputation)"
+      }
+    ]
+  },
+  {
+    "id": "lucas_v6",
+    "title": "Vélo de Karim dans l'escalier",
+    "description": "Lucas : « Le vélo de livraison de Karim, au-dessus, bloque la cage d'escalier. Je trébuche dessus. »",
+    "residentId": "lucas",
+    "mystery": false,
+    "caseId": "",
+    "marker": "dispute",
+    "involves": "karim",
+    "choices": [
+      {
+        "label": "Lui demander de le déplacer",
+        "money": 0,
+        "reputation": 3,
+        "result": "Vélo déplacé contre le mur. (+3 réputation)"
+      },
+      {
+        "label": "L'attacher ailleurs vous-même",
+        "money": -1,
+        "reputation": 2,
+        "result": "Solution temporaire. (-1 argent, +2 réputation)"
+      },
+      {
+        "label": "Laisser traîner",
+        "money": 0,
+        "reputation": -3,
+        "result": "Quelqu'un se fait mal. (-3 réputation)"
+      }
+    ]
+  },
+  {
+    "id": "lucas_v7",
+    "title": "Conflit de bacs à recyclage",
+    "description": "Lucas : « Mme Dubois du palier dit que je trie mal mes poubelles. Elle a vérifié mon bac. »",
+    "residentId": "lucas",
+    "mystery": false,
+    "caseId": "",
+    "marker": "dispute",
+    "involves": "mme_dubois",
+    "choices": [
+      {
+        "label": "Lui montrer le guide de tri",
+        "money": 0,
+        "reputation": 4,
+        "result": "Elle trie parfaitement désormais. (+4 réputation)"
+      },
+      {
+        "label": "Trier encore mieux que le guide",
+        "money": 0,
+        "reputation": 5,
+        "result": "Son bac est exemplaire. (+5 réputation)"
+      },
+      {
+        "label": "Continuer comme avant",
+        "money": 0,
+        "reputation": -3,
+        "result": "Nouvel avertissement collé sur le bac. (-3 réputation)"
+      }
+    ]
+  },
+  {
+    "id": "lucas_v8",
+    "title": "Colis livré chez Karim",
+    "description": "Lucas : « Mon colis a été livré chez Karim, au-dessus, « par erreur ». Encore. »",
+    "residentId": "lucas",
+    "mystery": false,
+    "caseId": "",
+    "marker": "colis",
+    "involves": "karim",
+    "choices": [
+      {
+        "label": "Aller le récupérer chez Karim",
+        "money": 0,
+        "reputation": 3,
+        "result": "Colis récupéré, Karim s'excuse. (+3 réputation)"
+      },
+      {
+        "label": "Se plaindre au livreur",
+        "money": 2,
+        "reputation": -2,
+        "result": "Le livreur jure que l'adresse était bonne. (+2 argent, -2 réputation)"
+      },
+      {
+        "label": "Laisser le colis chez Karim",
+        "money": 0,
+        "reputation": -4,
+        "result": "Le colis attend trois jours. (-4 réputation)"
+      }
+    ]
+  },
+  {
+    "id": "lucas_v9",
+    "title": "Invités après 22h",
+    "description": "Lucas : « Mme Dubois du palier affirme que le règlement interdit les invités après 22h. »",
+    "residentId": "lucas",
+    "mystery": false,
+    "caseId": "",
+    "marker": "dispute",
+    "involves": "mme_dubois",
+    "choices": [
+      {
+        "label": "Vérifier le règlement avec elle",
+        "money": 0,
+        "reputation": 3,
+        "result": "L'article n'existe pas. Ouf. (+3 réputation)"
+      },
+      {
+        "label": "Inviter quand même, discrètement",
+        "money": 0,
+        "reputation": -2,
+        "result": "Mme Dubois a tout entendu. (-2 réputation)"
+      },
+      {
+        "label": "Faire la fête ailleurs",
+        "money": -5,
+        "reputation": 1,
+        "result": "Soirée réussie, hors de l'immeuble. (-5 argent, +1 réputation)"
+      }
+    ]
+  },
+  {
+    "id": "lucas_v10",
+    "title": "Étagère dans le mur mitoyen",
+    "description": "Lucas : « Karim, au-dessus, a vissé une étagère dans le mur mitoyen. Tout vibre chez moi. »",
+    "residentId": "lucas",
+    "mystery": false,
+    "caseId": "",
+    "marker": "dispute",
+    "involves": "karim",
+    "choices": [
+      {
+        "label": "Lui demander de percer ailleurs",
+        "money": 0,
+        "reputation": 3,
+        "result": "Étagère déplacée, mur sauvé. (+3 réputation)"
+      },
+      {
+        "label": "Lui offrir des chevilles anti-vibration",
+        "money": -3,
+        "reputation": 4,
+        "result": "Plus aucune vibration. (-3 argent, +4 réputation)"
+      },
+      {
+        "label": "Visser aussi de votre côté",
+        "money": 0,
+        "reputation": -3,
+        "result": "Le mur devient une caisse de résonance. (-3 réputation)"
+      }
+    ]
+  },
+  {
+    "id": "lucas_arc1_p1",
+    "title": "Révisions de minuit",
+    "description": "Lucas : « Ce soir je révise toute la nuit pour mon partiel de demain. Café numéro 4. »",
+    "residentId": "lucas",
+    "mystery": false,
+    "caseId": "",
+    "marker": "dispute",
+    "chain": "lucas_arc1",
+    "part": 1,
+    "parts": 5,
+    "choices": [
+      {
+        "label": "L'encourager",
+        "money": 0,
+        "reputation": 3,
+        "result": "Il jure de se coucher tôt... à 2h. (+3 réputation)"
+      },
+      {
+        "label": "Lui prêter vos fiches",
+        "money": -1,
+        "reputation": 4,
+        "result": "Fiches annotées rendues avec gratitude. (-1 argent, +4 réputation)"
+      },
+      {
+        "label": "Lui rappeler que dormir aide",
+        "money": 0,
+        "reputation": 2,
+        "result": "Il rit, ignore le conseil. (+2 réputation)"
+      }
+    ],
+    "next": "lucas_arc1_p2"
+  },
+  {
+    "id": "lucas_arc1_p2",
+    "title": "Réveil oublié",
+    "description": "Lucas s'est endormi sur son lit de fiches, réveil oublié. Il se réveille en sursaut.",
+    "residentId": "lucas",
+    "mystery": false,
+    "caseId": "",
+    "marker": "dispute",
+    "chain": "lucas_arc1",
+    "part": 2,
+    "parts": 5,
+    "choices": [
+      {
+        "label": "L'appeler en urgence",
+        "money": 0,
+        "reputation": 4,
+        "result": "Il arrive à l'amphi avec 10 minutes de retard. (+4 réputation)"
+      },
+      {
+        "label": "Lui envoyer un message",
+        "money": 0,
+        "reputation": 2,
+        "result": "Trop tard, il dort toujours. (+2 réputation)"
+      },
+      {
+        "label": "Le laisser dormir",
+        "money": 0,
+        "reputation": -3,
+        "result": "Il rate le partiel. (-3 réputation)"
+      }
+    ],
+    "next": "lucas_arc1_p3"
+  },
+  {
+    "id": "lucas_arc1_p3",
+    "title": "Retard à l'amphi",
+    "description": "Lucas court dans le couloir de la fac, sac en bandoulière, café renversé sur sa chemise.",
+    "residentId": "lucas",
+    "mystery": false,
+    "caseId": "",
+    "marker": "dispute",
+    "chain": "lucas_arc1",
+    "part": 3,
+    "parts": 5,
+    "choices": [
+      {
+        "label": "Lui prêter une chemise",
+        "money": -2,
+        "reputation": 4,
+        "result": "Chemise propre, examen sauvé. (-2 argent, +4 réputation)"
+      },
+      {
+        "label": "Lui souhaiter bonne chance",
+        "money": 0,
+        "reputation": 2,
+        "result": "Il entre en classe essoufflé. (+2 réputation)"
+      },
+      {
+        "label": "Rire de sa tenue",
+        "money": 0,
+        "reputation": -3,
+        "result": "Il vous en voudra toute la semaine. (-3 réputation)"
+      }
+    ],
+    "next": "lucas_arc1_p4"
+  },
+  {
+    "id": "lucas_arc1_p4",
+    "title": "Suspicion de triche",
+    "description": "Le surveillant trouve le téléphone de Lucas sur sa table pendant l'examen.",
+    "residentId": "lucas",
+    "mystery": false,
+    "caseId": "",
+    "marker": "dispute",
+    "chain": "lucas_arc1",
+    "part": 4,
+    "parts": 5,
+    "choices": [
+      {
+        "label": "Témoigner qu'il l'a oublié",
+        "money": 0,
+        "reputation": 5,
+        "result": "Lucas est blanchi, vous êtes son héros. (+5 réputation)"
+      },
+      {
+        "label": "Rester silencieux",
+        "money": 0,
+        "reputation": -4,
+        "result": "Lucas est convoqué. Il vous regarde bizarrement. (-4 réputation)"
+      },
+      {
+        "label": "Dire qu'il triche souvent",
+        "money": 2,
+        "reputation": -5,
+        "result": "Faux témoignage. L'amphi entier vous juge. (+2 argent, -5 réputation)"
+      }
+    ],
+    "next": "lucas_arc1_p5"
+  },
+  {
+    "id": "lucas_arc1_p5",
+    "title": "Rattrapage réussi",
+    "description": "Lucas a réussi son rattrapage haut la main. Toute la promo en parle.",
+    "residentId": "lucas",
+    "mystery": false,
+    "caseId": "",
+    "marker": "dispute",
+    "chain": "lucas_arc1",
+    "part": 5,
+    "parts": 5,
+    "choices": [
+      {
+        "label": "Organiser une petite fête",
+        "money": -4,
+        "reputation": 6,
+        "result": "Lucas devient la légende de l'amphi. (-4 argent, +6 réputation)"
+      },
+      {
+        "label": "Le féliciter simplement",
+        "money": 0,
+        "reputation": 4,
+        "result": "Il offre une tournée de cafés. (+4 réputation)"
+      },
+      {
+        "label": "Être jaloux",
+        "money": 0,
+        "reputation": -2,
+        "result": "Vous évitez Lucas un moment. (-2 réputation)"
+      }
+    ]
+  },
+  {
+    "id": "lucas_arc2_p1",
+    "title": "Colis jamais arrivé",
+    "description": "Lucas : « Mon colis n'est jamais arrivé. Pourtant le suivi dit « en route ». »",
+    "residentId": "lucas",
+    "mystery": false,
+    "caseId": "",
+    "marker": "colis",
+    "chain": "lucas_arc2",
+    "part": 1,
+    "parts": 5,
+    "choices": [
+      {
+        "label": "Vérifier le suivi avec lui",
+        "money": 0,
+        "reputation": 2,
+        "result": "Colis bloqué à la plateforme depuis 2 jours. (+2 réputation)"
+      },
+      {
+        "label": "Contacter le vendeur",
+        "money": -1,
+        "reputation": 3,
+        "result": "Le vendeur renvoie un colis. (-1 argent, +3 réputation)"
+      },
+      {
+        "label": "Laisser tomber",
+        "money": 0,
+        "reputation": -3,
+        "result": "Lucas attend encore. (-3 réputation)"
+      }
+    ],
+    "next": "lucas_arc2_p2"
+  },
+  {
+    "id": "lucas_arc2_p2",
+    "title": "Livré... mais où ?",
+    "description": "Le suivi indique « livré ». Rien dans le hall, rien chez Lucas.",
+    "residentId": "lucas",
+    "mystery": false,
+    "caseId": "",
+    "marker": "colis",
+    "chain": "lucas_arc2",
+    "part": 2,
+    "parts": 5,
+    "choices": [
+      {
+        "label": "Demander au concierge du hall",
+        "money": 0,
+        "reputation": 3,
+        "result": "Rien vu. Le doute s'installe. (+3 réputation)"
+      },
+      {
+        "label": "Fouiller la cage à vélos",
+        "money": -1,
+        "reputation": 4,
+        "result": "Colis retrouvé derrière un vélo. (-1 argent, +4 réputation)"
+      },
+      {
+        "label": "Accuser le livreur",
+        "money": 0,
+        "reputation": -3,
+        "result": "Le livreur nie en bloc. (-3 réputation)"
+      }
+    ],
+    "next": "lucas_arc2_p3"
+  },
+  {
+    "id": "lucas_arc2_p3",
+    "title": "Livré chez le voisin du dessus",
+    "description": "Le livreur jure avoir déposé le colis chez le voisin du dessus, Karim.",
+    "residentId": "lucas",
+    "mystery": false,
+    "caseId": "",
+    "marker": "colis",
+    "chain": "lucas_arc2",
+    "part": 3,
+    "parts": 5,
+    "choices": [
+      {
+        "label": "Monter voir Karim",
+        "money": 0,
+        "reputation": 4,
+        "result": "Karim rend le colis, confus. (+4 réputation)"
+      },
+      {
+        "label": "Laisser le colis chez Karim",
+        "money": 0,
+        "reputation": -2,
+        "result": "Lucas récupère son colis 3 jours plus tard. (-2 réputation)"
+      },
+      {
+        "label": "Se disputer avec Karim",
+        "money": 0,
+        "reputation": -4,
+        "result": "Fausse piste, le colis était ailleurs. (-4 réputation)"
+      }
+    ],
+    "next": "lucas_arc2_p4"
+  },
+  {
+    "id": "lucas_arc2_p4",
+    "title": "Le vrai coupable du hall",
+    "description": "En fouillant bien, le colis était dans la boîte aux lettres, mal fermée.",
+    "residentId": "lucas",
+    "mystery": false,
+    "caseId": "",
+    "marker": "colis",
+    "chain": "lucas_arc2",
+    "part": 4,
+    "parts": 5,
+    "choices": [
+      {
+        "label": "Le rendre à Lucas avec le sourire",
+        "money": 0,
+        "reputation": 5,
+        "result": "Lucas est hilare et gêné. (+5 réputation)"
+      },
+      {
+        "label": "Dire que c'est le livreur",
+        "money": 0,
+        "reputation": -2,
+        "result": "Le livreur sera innocenté plus tard. (-2 réputation)"
+      },
+      {
+        "label": "Garder le colis « par erreur »",
+        "money": 0,
+        "reputation": -6,
+        "result": "Vol caractérisé. Lucas vous déteste. (-6 réputation)"
+      }
+    ],
+    "next": "lucas_arc2_p5"
+  },
+  {
+    "id": "lucas_arc2_p5",
+    "title": "Remboursé et réconcilié",
+    "description": "Le vendeur rembourse, et Lucas offre un café à Karim pour se réconcilier.",
+    "residentId": "lucas",
+    "mystery": false,
+    "caseId": "",
+    "marker": "colis",
+    "chain": "lucas_arc2",
+    "part": 5,
+    "parts": 5,
+    "choices": [
+      {
+        "label": "Offrir le café vous-même",
+        "money": -2,
+        "reputation": 5,
+        "result": "Table ronde au hall, tout le monde est invité. (-2 argent, +5 réputation)"
+      },
+      {
+        "label": "Féliciter Lucas",
+        "money": 0,
+        "reputation": 3,
+        "result": "Lucas rayonne. (+3 réputation)"
+      },
+      {
+        "label": "Rien faire",
+        "money": 0,
+        "reputation": 1,
+        "result": "Petit moment sympa quand même. (+1 réputation)"
+      }
+    ]
+  },
+  {
+    "id": "martin_v1",
+    "title": "Basses à travers le mur",
+    "description": "Les Martin : « Karim, notre voisin de palier, passe ses basses à fond. Rose se réveille en sursaut. »",
+    "residentId": "martin",
+    "mystery": false,
+    "caseId": "",
+    "marker": "dispute",
+    "involves": "karim",
+    "choices": [
+      {
+        "label": "Aller frapper chez Karim",
+        "money": 0,
+        "reputation": 3,
+        "result": "Le volume baisse. (+3 réputation)"
+      },
+      {
+        "label": "Offrir un casque à Karim",
+        "money": -8,
+        "reputation": 5,
+        "result": "Rose dort, Karim mixe au casque. (-8 argent, +5 réputation)"
+      },
+      {
+        "label": "Subir en silence",
+        "money": 0,
+        "reputation": -4,
+        "result": "Trois nuits blanches pour les Martin. (-4 réputation)"
+      }
+    ]
+  },
+  {
+    "id": "martin_v2",
+    "title": "La télé de Mamie à fond",
+    "description": "Les Martin : « Mamie du dessus met sa télé à fond le soir. On entend les feuilletons. »",
+    "residentId": "martin",
+    "mystery": false,
+    "caseId": "",
+    "marker": "dispute",
+    "involves": "mamie",
+    "choices": [
+      {
+        "label": "Lui offrir un casque TV sans fil",
+        "money": -6,
+        "reputation": 5,
+        "result": "Mamie adore, elle vous adore. (-6 argent, +5 réputation)"
+      },
+      {
+        "label": "Lui demander de baisser",
+        "money": 0,
+        "reputation": 3,
+        "result": "Volume réduit, feuilletons toujours audibles. (+3 réputation)"
+      },
+      {
+        "label": "Monter avec Rose pour la distraire",
+        "money": -1,
+        "reputation": 4,
+        "result": "Mamie adore Rose. Soirée paisible. (-1 argent, +4 réputation)"
+      }
+    ]
+  },
+  {
+    "id": "martin_v3",
+    "title": "Perceuse empruntée par Karim",
+    "description": "Les Martin : « Karim du palier emprunte notre perceuse tous les week-ends et ne la rend jamais à l'heure. »",
+    "residentId": "martin",
+    "mystery": false,
+    "caseId": "",
+    "marker": "dispute",
+    "involves": "karim",
+    "choices": [
+      {
+        "label": "Lui prêter la leur contre un gâteau",
+        "money": -1,
+        "reputation": 4,
+        "result": "Deal gagnant-gagnant. (-1 argent, +4 réputation)"
+      },
+      {
+        "label": "Lui acheter sa propre perceuse",
+        "money": -12,
+        "reputation": 5,
+        "result": "Karim est équipé, plus de conflits. (-12 argent, +5 réputation)"
+      },
+      {
+        "label": "Refuser désormais",
+        "money": 0,
+        "reputation": -3,
+        "result": "Karim perce quand même, « pour 5 minutes ». (-3 réputation)"
+      }
+    ]
+  },
+  {
+    "id": "martin_v4",
+    "title": "Minou sur le paillasson",
+    "description": "Les Martin : « Minou, le chat de Mamie du dessus, griffe notre paillasson et y fait ses griffes. »",
+    "residentId": "martin",
+    "mystery": false,
+    "caseId": "",
+    "marker": "chat",
+    "involves": "mamie",
+    "choices": [
+      {
+        "label": "Offrir un griffoir aux Martin",
+        "money": -5,
+        "reputation": 4,
+        "result": "Minou adopte le griffoir, paillasson sauvé. (-5 argent, +4 réputation)"
+      },
+      {
+        "label": "Parler à Mamie",
+        "money": 0,
+        "reputation": 3,
+        "result": "Elle met un deuxième paillasson dehors. (+3 réputation)"
+      },
+      {
+        "label": "Chasser Minou à chaque fois",
+        "money": 0,
+        "reputation": -2,
+        "result": "Minou revient, plus vicieux. (-2 réputation)"
+      }
+    ]
+  },
+  {
+    "id": "martin_v5",
+    "title": "Colis de Karim chez nous",
+    "description": "Les Martin : « Encore un colis de Karim livré chez nous, au palier. Le livreur se trompe souvent. »",
+    "residentId": "martin",
+    "mystery": false,
+    "caseId": "",
+    "marker": "colis",
+    "involves": "karim",
+    "choices": [
+      {
+        "label": "Rendre le colis à Karim",
+        "money": 0,
+        "reputation": 3,
+        "result": "Colis rendu, Karim s'excuse. (+3 réputation)"
+      },
+      {
+        "label": "Garder le colis en attendant",
+        "money": 0,
+        "reputation": -2,
+        "result": "Le colis moisit dans l'entrée. (-2 réputation)"
+      },
+      {
+        "label": "Refuser le prochain colis",
+        "money": 0,
+        "reputation": -3,
+        "result": "Le livreur laisse le colis sur le trottoir. (-3 réputation)"
+      }
+    ]
+  },
+  {
+    "id": "martin_v6",
+    "title": "Arrosage du dessus",
+    "description": "Les Martin : « Mamie arrose ses plantes du 2A et l'eau coule sur notre balcon, au 1er. »",
+    "residentId": "martin",
+    "mystery": false,
+    "caseId": "",
+    "marker": "fuite",
+    "involves": "mamie",
+    "choices": [
+      {
+        "label": "Lui offrir un bac de récupération",
+        "money": -3,
+        "reputation": 4,
+        "result": "Plus une goutte sur le balcon. (-3 argent, +4 réputation)"
+      },
+      {
+        "label": "Monter lui en parler",
+        "money": 0,
+        "reputation": 3,
+        "result": "Elle arrose le matin, moins d'eau. (+3 réputation)"
+      },
+      {
+        "label": "Laisser sécher",
+        "money": 0,
+        "reputation": -3,
+        "result": "Le linge des Martin est trempé. (-3 réputation)"
+      }
+    ]
+  },
+  {
+    "id": "martin_v7",
+    "title": "Soirée foot chez Karim",
+    "description": "Les Martin : « Karim du palier a invité tout le monde pour le match. On entend les buts à travers le mur. »",
+    "residentId": "martin",
+    "mystery": false,
+    "caseId": "",
+    "marker": "dispute",
+    "involves": "karim",
+    "choices": [
+      {
+        "label": "Les inviter à regarder avec eux",
+        "money": -3,
+        "reputation": 5,
+        "result": "Soirée foot réussie, Rose dort dans le salon. (-3 argent, +5 réputation)"
+      },
+      {
+        "label": "Leur demander de baisser",
+        "money": 0,
+        "reputation": 3,
+        "result": "Match audible mais supportable. (+3 réputation)"
+      },
+      {
+        "label": "Mettre la télé plus fort",
+        "money": 0,
+        "reputation": -3,
+        "result": "Guerre des décibels. (-3 réputation)"
+      }
+    ]
+  },
+  {
+    "id": "martin_v8",
+    "title": "Chute à 6h du matin",
+    "description": "Les Martin : « À 6h précises, quelque chose tombe chez Mamie, au-dessus. Tous les jours. »",
+    "residentId": "martin",
+    "mystery": false,
+    "caseId": "",
+    "marker": "dispute",
+    "involves": "mamie",
+    "choices": [
+      {
+        "label": "Monter voir ce que c'est",
+        "money": 0,
+        "reputation": 4,
+        "result": "C'est sa canne qu'elle pose trop fort. Mamie fait attention. (+4 réputation)"
+      },
+      {
+        "label": "S'y habituer",
+        "money": 0,
+        "reputation": 1,
+        "result": "Rose se réveille quand même. (+1 réputation)"
+      },
+      {
+        "label": "Se plaindre par écrit",
+        "money": 0,
+        "reputation": -2,
+        "result": "Mamie est vexée, le bruit continue. (-2 réputation)"
+      }
+    ]
+  },
+  {
+    "id": "martin_v9",
+    "title": "Débat des poubelles",
+    "description": "Les Martin : « Au palier, Karim jette ses bouteilles dans le bac des papiers. Le tri est faux. »",
+    "residentId": "martin",
+    "mystery": false,
+    "caseId": "",
+    "marker": "dispute",
+    "involves": "karim",
+    "choices": [
+      {
+        "label": "Organiser une mini-réunion de tri",
+        "money": -1,
+        "reputation": 4,
+        "result": "Chacun a son bac bien étiqueté. (-1 argent, +4 réputation)"
+      },
+      {
+        "label": "Trier le bac de Karim vous-même",
+        "money": 0,
+        "reputation": 3,
+        "result": "Bac corrigé, Karim gêné. (+3 réputation)"
+      },
+      {
+        "label": "Laisser le bac faux",
+        "money": 0,
+        "reputation": -3,
+        "result": "Le concierge facturera le tri. (-3 réputation)"
+      }
+    ]
+  },
+  {
+    "id": "martin_v10",
+    "title": "La soupe de Mamie",
+    "description": "Les Martin : « Mamie du dessus nous offre sa soupe tous les soirs. On ne sait pas comment refuser. »",
+    "residentId": "martin",
+    "mystery": false,
+    "caseId": "",
+    "marker": "dispute",
+    "involves": "mamie",
+    "choices": [
+      {
+        "label": "Accepter avec enthousiasme",
+        "money": -1,
+        "reputation": 5,
+        "result": "Mamie est aux anges, soupe délicieuse. (-1 argent, +5 réputation)"
+      },
+      {
+        "label": "Proposer d'en faire autant un soir sur deux",
+        "money": -2,
+        "reputation": 4,
+        "result": "Échange de soupes équitable. (-2 argent, +4 réputation)"
+      },
+      {
+        "label": "Refuser catégoriquement",
+        "money": 0,
+        "reputation": -3,
+        "result": "Mamie est vexée. (-3 réputation)"
+      }
+    ]
+  },
+  {
+    "id": "martin_arc1_p1",
+    "title": "Rose pleure la nuit",
+    "description": "Les Martin : « Rose pleure toutes les nuits depuis une semaine. Nous sommes épuisés. »",
+    "residentId": "martin",
+    "mystery": false,
+    "caseId": "",
+    "marker": "dispute",
+    "chain": "martin_arc1",
+    "part": 1,
+    "parts": 5,
+    "choices": [
+      {
+        "label": "Leur conseiller un bruit blanc",
+        "money": -2,
+        "reputation": 4,
+        "result": "Rose dort mieux avec le ventilateur. (-2 argent, +4 réputation)"
+      },
+      {
+        "label": "Proposer de garder Rose une nuit",
+        "money": -1,
+        "reputation": 5,
+        "result": "Vous bercez Rose, elle s'endort en 5 minutes. (-1 argent, +5 réputation)"
+      },
+      {
+        "label": "Dire que c'est normal à cet âge",
+        "money": 0,
+        "reputation": -3,
+        "result": "Les Martin sont déçus. (-3 réputation)"
+      }
+    ],
+    "next": "martin_arc1_p2"
+  },
+  {
+    "id": "martin_arc1_p2",
+    "title": "La berceuse de Mamie",
+    "description": "Mamie du dessus descend avec sa vieille berceuse : « À mon époque, ça marchait. »",
+    "residentId": "martin",
+    "mystery": false,
+    "caseId": "",
+    "marker": "dispute",
+    "chain": "martin_arc1",
+    "part": 2,
+    "parts": 5,
+    "choices": [
+      {
+        "label": "L'accepter et remercier Mamie",
+        "money": 0,
+        "reputation": 5,
+        "result": "Rose s'endort... mais Mamie ne dort plus. (+5 réputation)"
+      },
+      {
+        "label": "Refuser poliment",
+        "money": 0,
+        "reputation": -2,
+        "result": "Mamie insiste quand même. (-2 réputation)"
+      },
+      {
+        "label": "Proposer à Mamie de venir à 21h, pas plus tard",
+        "money": 0,
+        "reputation": 4,
+        "result": "Créneau fixe, tout le monde dort mieux. (+4 réputation)"
+      }
+    ],
+    "next": "martin_arc1_p3"
+  },
+  {
+    "id": "martin_arc1_p3",
+    "title": "Mamie ne dort plus",
+    "description": "La berceuse de Mamie fonctionne, mais elle passe ses nuits dans le fauteuil du salon des Martin.",
+    "residentId": "martin",
+    "mystery": false,
+    "caseId": "",
+    "marker": "dispute",
+    "chain": "martin_arc1",
+    "part": 3,
+    "parts": 5,
+    "choices": [
+      {
+        "label": "Lui offrir un vrai lit d'appoint",
+        "money": -10,
+        "reputation": 5,
+        "result": "Mamie dort enfin, Rose aussi. (-10 argent, +5 réputation)"
+      },
+      {
+        "label": "Lui dire de rentrer chez elle",
+        "money": 0,
+        "reputation": -3,
+        "result": "Mamie est blessée, Rose pleure encore. (-3 réputation)"
+      },
+      {
+        "label": "Installer un babyphone chez Mamie",
+        "money": -5,
+        "reputation": 4,
+        "result": "Elle entend Rose sans se lever. (-5 argent, +4 réputation)"
+      }
+    ],
+    "next": "martin_arc1_p4"
+  },
+  {
+    "id": "martin_arc1_p4",
+    "title": "Le compromis des bruits",
+    "description": "Les Martin installent un tapis de jeu insonorisant. Mamie du dessus râle que ça change rien.",
+    "residentId": "martin",
+    "mystery": false,
+    "caseId": "",
+    "marker": "dispute",
+    "chain": "martin_arc1",
+    "part": 4,
+    "parts": 5,
+    "choices": [
+      {
+        "label": "Médier entre les deux étages",
+        "money": -2,
+        "reputation": 5,
+        "result": "Accord signé : pas de course après 21h. (-2 argent, +5 réputation)"
+      },
+      {
+        "label": "Laisser la dispute s'éterniser",
+        "money": 0,
+        "reputation": -4,
+        "result": "Rose pleure, Mamie râle. (-4 réputation)"
+      },
+      {
+        "label": "Prendre parti pour Mamie",
+        "money": 0,
+        "reputation": -3,
+        "result": "Les Martin se sentent abandonnés. (-3 réputation)"
+      }
+    ],
+    "next": "martin_arc1_p5"
+  },
+  {
+    "id": "martin_arc1_p5",
+    "title": "Tout le monde dort",
+    "description": "Routine trouvée : berceuse à 21h, tapis insonorisant, silence après 22h. Rose fait ses nuits.",
+    "residentId": "martin",
+    "mystery": false,
+    "caseId": "",
+    "marker": "dispute",
+    "chain": "martin_arc1",
+    "part": 5,
+    "parts": 5,
+    "choices": [
+      {
+        "label": "Célébrer ça autour d'un goûter",
+        "money": -3,
+        "reputation": 6,
+        "result": "Goûter de victoire, tout le palier invité. (-3 argent, +6 réputation)"
+      },
+      {
+        "label": "Rédiger le « protocole Rose » affiché",
+        "money": 0,
+        "reputation": 4,
+        "result": "Le protocole est affiché dans le hall. (+4 réputation)"
+      },
+      {
+        "label": "Rien, c'est réglé",
+        "money": 0,
+        "reputation": 2,
+        "result": "Les Martin soufflent enfin. (+2 réputation)"
+      }
+    ]
+  },
+  {
+    "id": "martin_arc2_p1",
+    "title": "Camille au régime",
+    "description": "Les Martin : « Camille a décidé de maigrir. Le frigo est vide... sauf le tiroir du bas. »",
+    "residentId": "martin",
+    "mystery": false,
+    "caseId": "",
+    "marker": "facture",
+    "chain": "martin_arc2",
+    "part": 1,
+    "parts": 5,
+    "choices": [
+      {
+        "label": "L'encourager",
+        "money": 0,
+        "reputation": 3,
+        "result": "Camille est motivée. (+3 réputation)"
+      },
+      {
+        "label": "Cacher les gâteaux de Théo",
+        "money": -1,
+        "reputation": 4,
+        "result": "Théo les retrouve quand même. (-1 argent, +4 réputation)"
+      },
+      {
+        "label": "Manger une part avec elle",
+        "money": 0,
+        "reputation": -2,
+        "result": "La tentation gagne. (-2 réputation)"
+      }
+    ],
+    "next": "martin_arc2_p2"
+  },
+  {
+    "id": "martin_arc2_p2",
+    "title": "Les gâteaux de minuit",
+    "description": "À 3h du matin, Théo se lève pour manger des gâteaux cachés dans le tiroir.",
+    "residentId": "martin",
+    "mystery": false,
+    "caseId": "",
+    "marker": "facture",
+    "chain": "martin_arc2",
+    "part": 2,
+    "parts": 5,
+    "choices": [
+      {
+        "label": "Le surprendre en pyjama et discuter",
+        "money": 0,
+        "reputation": 4,
+        "result": "Théo avoue tout, gêné. (+4 réputation)"
+      },
+      {
+        "label": "Lui cacher les gâteaux ailleurs",
+        "money": -1,
+        "reputation": 3,
+        "result": "Il les trouve sous le lit. (-1 argent, +3 réputation)"
+      },
+      {
+        "label": "Faire semblant de dormir",
+        "money": 0,
+        "reputation": -2,
+        "result": "La boîte est vide le lendemain. (-2 réputation)"
+      }
+    ],
+    "next": "martin_arc2_p3"
+  },
+  {
+    "id": "martin_arc2_p3",
+    "title": "La farine partout",
+    "description": "Théo a tenté de faire un gâteau « healthy » à 3h. La farine est partout dans la cuisine.",
+    "residentId": "martin",
+    "mystery": false,
+    "caseId": "",
+    "marker": "facture",
+    "chain": "martin_arc2",
+    "part": 3,
+    "parts": 5,
+    "choices": [
+      {
+        "label": "L'aider à nettoyer",
+        "money": -1,
+        "reputation": 5,
+        "result": "Cuisine nickel, et un gâteau raté mais drôle. (-1 argent, +5 réputation)"
+      },
+      {
+        "label": "Nettoyer seul sans rien dire",
+        "money": 0,
+        "reputation": 3,
+        "result": "Cuisine propre le matin. (+3 réputation)"
+      },
+      {
+        "label": "Laisser la farine",
+        "money": 0,
+        "reputation": -3,
+        "result": "Camille découvre le bazar. (-3 réputation)"
+      }
+    ],
+    "next": "martin_arc2_p4"
+  },
+  {
+    "id": "martin_arc2_p4",
+    "title": "La discussion de couple",
+    "description": "Camille et Théo se disputent : régime ou pas ? Rose pleure dans son lit.",
+    "residentId": "martin",
+    "mystery": false,
+    "caseId": "",
+    "marker": "dispute",
+    "chain": "martin_arc2",
+    "part": 4,
+    "parts": 5,
+    "choices": [
+      {
+        "label": "Proposer un dîner équilibré pour tous",
+        "money": -4,
+        "reputation": 6,
+        "result": "Dîner sain et joyeux, crise oubliée. (-4 argent, +6 réputation)"
+      },
+      {
+        "label": "Prendre parti pour Camille",
+        "money": 0,
+        "reputation": -3,
+        "result": "Théo se sent jugé. (-3 réputation)"
+      },
+      {
+        "label": "Ne pas s'en mêler",
+        "money": 0,
+        "reputation": -3,
+        "result": "La dispute continue. (-3 réputation)"
+      }
+    ],
+    "next": "martin_arc2_p5"
+  },
+  {
+    "id": "martin_arc2_p5",
+    "title": "La nouvelle routine",
+    "description": "Un plan simple : légumes le soir, un carré de chocolat le dimanche. Tout le monde est d'accord.",
+    "residentId": "martin",
+    "mystery": false,
+    "caseId": "",
+    "marker": "facture",
+    "chain": "martin_arc2",
+    "part": 5,
+    "parts": 5,
+    "choices": [
+      {
+        "label": "Célébrer avec un brunch",
+        "money": -5,
+        "reputation": 6,
+        "result": "Brunch healthy, Rose a adoré. (-5 argent, +6 réputation)"
+      },
+      {
+        "label": "Rédiger le « pacte cuisine » affiché",
+        "money": 0,
+        "reputation": 4,
+        "result": "Pacte affiché dans la cuisine... et respecté. (+4 réputation)"
+      },
+      {
+        "label": "Rien, la paix est revenue",
+        "money": 0,
+        "reputation": 3,
+        "result": "Camille a perdu 2 kg. (+3 réputation)"
+      }
+    ]
+  },
+  {
+    "id": "karim_v1",
+    "title": "Les Martin se plaignent",
+    "description": "Karim : « Les Martin, mes voisins de palier, disent que ma musique est trop forte. C'est du reggaeton, pas du bruit ! »",
+    "residentId": "karim",
+    "mystery": false,
+    "caseId": "",
+    "marker": "dispute",
+    "involves": "martin",
+    "choices": [
+      {
+        "label": "Baisser le volume après 22h",
+        "money": 0,
+        "reputation": 4,
+        "result": "Accord trouvé avec les Martin. (+4 réputation)"
+      },
+      {
+        "label": "Les inviter à écouter un morceau",
+        "money": -2,
+        "reputation": 5,
+        "result": "Les Martin deviennent fans. (-2 argent, +5 réputation)"
+      },
+      {
+        "label": "Monter le volume",
+        "money": 0,
+        "reputation": -5,
+        "result": "Les Martin appellent le syndic. (-5 réputation)"
+      }
+    ]
+  },
+  {
+    "id": "karim_v2",
+    "title": "La perceuse du 2B",
+    "description": "Karim : « Le couple du 2B, au-dessus, perce le samedi à 8h. Je dors jusqu'à midi, moi ! »",
+    "residentId": "karim",
+    "mystery": false,
+    "caseId": "",
+    "marker": "dispute",
+    "involves": "couple1a",
+    "choices": [
+      {
+        "label": "Leur proposer des horaires de travaux",
+        "money": 0,
+        "reputation": 4,
+        "result": "Perceuse autorisée après 10h le samedi. (+4 réputation)"
+      },
+      {
+        "label": "Mettre mes boules Quiès",
+        "money": -2,
+        "reputation": 1,
+        "result": "Efficace. (-2 argent, +1 réputation)"
+      },
+      {
+        "label": "Percer aussi à 8h le dimanche",
+        "money": 0,
+        "reputation": -4,
+        "result": "Guerre des perceuses. (-4 réputation)"
+      }
+    ]
+  },
+  {
+    "id": "karim_v3",
+    "title": "Garder Rose un soir",
+    "description": "Karim : « Les Martin du palier me demandent de garder leur bébé Rose. J'ai le rythme, paraît-il. »",
+    "residentId": "karim",
+    "mystery": false,
+    "caseId": "",
+    "marker": "dispute",
+    "involves": "martin",
+    "choices": [
+      {
+        "label": "Accepter et passer une soirée tranquille",
+        "money": -2,
+        "reputation": 5,
+        "result": "Rose s'endort dans vos bras, les Martin sont reconnaissants. (-2 argent, +5 réputation)"
+      },
+      {
+        "label": "Refuser poliment",
+        "money": 0,
+        "reputation": -2,
+        "result": "Les Martin sont un peu déçus. (-2 réputation)"
+      },
+      {
+        "label": "Faire payer la garde",
+        "money": 8,
+        "reputation": -3,
+        "result": "Les Martin paient mais râlent. (+8 argent, -3 réputation)"
+      }
+    ]
+  },
+  {
+    "id": "karim_v4",
+    "title": "Outils empruntés sans demander",
+    "description": "Karim : « Jonas, du 2B au-dessus, emprunte mes outils dans mon atelier... qui donne sur leur balcon ? »",
+    "residentId": "karim",
+    "mystery": false,
+    "caseId": "",
+    "marker": "dispute",
+    "involves": "couple1a",
+    "choices": [
+      {
+        "label": "Lui prêter contre un dîner",
+        "money": -1,
+        "reputation": 4,
+        "result": "Dîner sympa, outils rendus. (-1 argent, +4 réputation)"
+      },
+      {
+        "label": "Mettre un cadenas sur la caisse à outils",
+        "money": -3,
+        "reputation": 2,
+        "result": "Jonas emprunte quand même. (-3 argent, +2 réputation)"
+      },
+      {
+        "label": "Lui facturer chaque outil",
+        "money": 5,
+        "reputation": -3,
+        "result": "Jonas paie et boude. (+5 argent, -3 réputation)"
+      }
+    ]
+  },
+  {
+    "id": "karim_v5",
+    "title": "Partage du Wi-Fi",
+    "description": "Karim : « Les Martin du palier veulent se brancher sur ma connexion. Le mot de passe fuite partout. »",
+    "residentId": "karim",
+    "mystery": false,
+    "caseId": "",
+    "marker": "facture",
+    "involves": "martin",
+    "choices": [
+      {
+        "label": "Créer un réseau invité dédié",
+        "money": -4,
+        "reputation": 5,
+        "result": "Wi-Fi invité sécurisé, tout le monde est content. (-4 argent, +5 réputation)"
+      },
+      {
+        "label": "Changer le mot de passe chaque semaine",
+        "money": 0,
+        "reputation": 2,
+        "result": "Les Martin oublient toujours le nouveau code. (+2 réputation)"
+      },
+      {
+        "label": "Leur faire payer la moitié de l'abonnement",
+        "money": 6,
+        "reputation": -2,
+        "result": "Ils paient, le débit baisse pour vous. (+6 argent, -2 réputation)"
+      }
+    ]
+  },
+  {
+    "id": "karim_v6",
+    "title": "Linge qui goutte du 2B",
+    "description": "Karim : « Sarah, du 2B au-dessus, fait sécher son linge et ça goutte sur mon balcon. »",
+    "residentId": "karim",
+    "mystery": false,
+    "caseId": "",
+    "marker": "fuite",
+    "involves": "couple1a",
+    "choices": [
+      {
+        "label": "Lui offrir un étendoir intérieur",
+        "money": -4,
+        "reputation": 4,
+        "result": "Plus de gouttes, Sarah est ravie. (-4 argent, +4 réputation)"
+      },
+      {
+        "label": "Monter lui en parler",
+        "money": 0,
+        "reputation": 3,
+        "result": "Elle décale le linge. (+3 réputation)"
+      },
+      {
+        "label": "Laisser sécher vos affaires mouillées",
+        "money": 0,
+        "reputation": -2,
+        "result": "Vos vêtements sentent le savon du 2B. (-2 réputation)"
+      }
+    ]
+  },
+  {
+    "id": "karim_v7",
+    "title": "Colis livré chez les Martin",
+    "description": "Karim : « Mon colis de livraison a encore été déposé chez les Martin, au palier. »",
+    "residentId": "karim",
+    "mystery": false,
+    "caseId": "",
+    "marker": "colis",
+    "involves": "martin",
+    "choices": [
+      {
+        "label": "Le récupérer chez les Martin",
+        "money": 0,
+        "reputation": 3,
+        "result": "Colis rendu, les Martin s'excusent. (+3 réputation)"
+      },
+      {
+        "label": "Changer l'adresse de livraison",
+        "money": -1,
+        "reputation": 4,
+        "result": "Plus d'erreur, livraison au point relais. (-1 argent, +4 réputation)"
+      },
+      {
+        "label": "Laisser le colis aux Martin",
+        "money": 0,
+        "reputation": -2,
+        "result": "Le colis attend une semaine. (-2 réputation)"
+      }
+    ]
+  },
+  {
+    "id": "karim_v8",
+    "title": "Soirée du 2B : invité ou pas ?",
+    "description": "Karim : « Le couple du 2B organise une soirée ce samedi. Je ne sais pas si je suis invité... »",
+    "residentId": "karim",
+    "mystery": false,
+    "caseId": "",
+    "marker": "dispute",
+    "involves": "couple1a",
+    "choices": [
+      {
+        "label": "Y aller même sans invitation",
+        "money": 0,
+        "reputation": 2,
+        "result": "Accueil mitigé. (+2 réputation)"
+      },
+      {
+        "label": "Leur demander franchement",
+        "money": 0,
+        "reputation": 3,
+        "result": "« Bien sûr ! » Soirée réussie. (+3 réputation)"
+      },
+      {
+        "label": "Organiser une soirée concurrente",
+        "money": -5,
+        "reputation": -2,
+        "result": "Deux soirées, ambiance bizarre. (-5 argent, -2 réputation)"
+      }
+    ]
+  },
+  {
+    "id": "karim_v9",
+    "title": "Garder Rose avec les Martin",
+    "description": "Karim : « Camille Martin, du palier, me redemande de garder Rose samedi soir. »",
+    "residentId": "karim",
+    "mystery": false,
+    "caseId": "",
+    "marker": "dispute",
+    "involves": "martin",
+    "choices": [
+      {
+        "label": "Accepter avec un playlist bébé spéciale",
+        "money": -1,
+        "reputation": 5,
+        "result": "Rose adore vos berceuses reggae. (-1 argent, +5 réputation)"
+      },
+      {
+        "label": "Refuser cette fois",
+        "money": 0,
+        "reputation": -2,
+        "result": "Les Martin comprennent. (-2 réputation)"
+      },
+      {
+        "label": "Négocier un salaire de garde",
+        "money": 10,
+        "reputation": -2,
+        "result": "Payé, mais les Martin trouvent ça cher. (+10 argent, -2 réputation)"
+      }
+    ]
+  },
+  {
+    "id": "karim_v10",
+    "title": "Fuite de la douche du 2B",
+    "description": "Karim : « La douche du 2B, au-dessus, fuit. Ça goutte sur mon plafond de salle de bain. »",
+    "residentId": "karim",
+    "mystery": false,
+    "caseId": "",
+    "marker": "fuite",
+    "involves": "couple1a",
+    "choices": [
+      {
+        "label": "Prévenir le couple du 2B",
+        "money": -1,
+        "reputation": 4,
+        "result": "Ils appellent le plombier. (-1 argent, +4 réputation)"
+      },
+      {
+        "label": "Mettre un seau",
+        "money": 0,
+        "reputation": 1,
+        "result": "Le seau tient le coup. (+1 réputation)"
+      },
+      {
+        "label": "Ignorer",
+        "money": 0,
+        "reputation": -4,
+        "result": "Tache au plafond de Karim. (-4 réputation)"
+      }
+    ]
+  },
+  {
+    "id": "karim_arc1_p1",
+    "title": "Nouveau mix à fond",
+    "description": "Karim teste son nouveau mix « Nuit des Lilas » à volume maximal, un mardi soir.",
+    "residentId": "karim",
+    "mystery": false,
+    "caseId": "",
+    "marker": "dispute",
+    "chain": "karim_arc1",
+    "part": 1,
+    "parts": 5,
+    "choices": [
+      {
+        "label": "Lui conseiller de tester au casque d'abord",
+        "money": 0,
+        "reputation": 3,
+        "result": "Prochaine fois, casque. (+3 réputation)"
+      },
+      {
+        "label": "Venir écouter chez lui",
+        "money": -1,
+        "reputation": 4,
+        "result": "Le mix est bon, vraiment bon. (-1 argent, +4 réputation)"
+      },
+      {
+        "label": "Appeler pour se plaindre du bruit",
+        "money": 0,
+        "reputation": -3,
+        "result": "Karim baisse tout, vexé. (-3 réputation)"
+      }
+    ],
+    "next": "karim_arc1_p2"
+  },
+  {
+    "id": "karim_arc1_p2",
+    "title": "Frappe au mur des Martin",
+    "description": "Les Martin, du palier, frappent au mur. Trois coups. Puis cinq.",
+    "residentId": "karim",
+    "mystery": false,
+    "caseId": "",
+    "marker": "dispute",
+    "chain": "karim_arc1",
+    "part": 2,
+    "parts": 5,
+    "choices": [
+      {
+        "label": "Aller s'excuser et baisser le volume",
+        "money": 0,
+        "reputation": 4,
+        "result": "Paix retrouvée, les Martin sourient. (+4 réputation)"
+      },
+      {
+        "label": "Frapper en retour",
+        "money": 0,
+        "reputation": -4,
+        "result": "Échange de coups de mur jusqu'à 1h. (-4 réputation)"
+      },
+      {
+        "label": "Monter le volume encore",
+        "money": 0,
+        "reputation": -5,
+        "result": "Les Martin menacent d'appeler le syndic. (-5 réputation)"
+      }
+    ],
+    "next": "karim_arc1_p3"
+  },
+  {
+    "id": "karim_arc1_p3",
+    "title": "Soirée improvisée",
+    "description": "Karim transforme le test en soirée et invite tout le palier... sauf qu'il a oublié de prévenir.",
+    "residentId": "karim",
+    "mystery": false,
+    "caseId": "",
+    "marker": "dispute",
+    "chain": "karim_arc1",
+    "part": 3,
+    "parts": 5,
+    "choices": [
+      {
+        "label": "Prévenir les voisins vous-même",
+        "money": -2,
+        "reputation": 5,
+        "result": "Tout le palier est prévenu, soirée réussie. (-2 argent, +5 réputation)"
+      },
+      {
+        "label": "Laisser la surprise",
+        "money": 0,
+        "reputation": -3,
+        "result": "Les Martin arrivent en pyjama. (-3 réputation)"
+      },
+      {
+        "label": "Annuler la soirée",
+        "money": 0,
+        "reputation": -2,
+        "result": "Karim est déçu mais comprend. (-2 réputation)"
+      }
+    ],
+    "next": "karim_arc1_p4"
+  },
+  {
+    "id": "karim_arc1_p4",
+    "title": "Plainte officielle au syndic",
+    "description": "Une plainte pour nuisance sonore atterrit chez le syndic, signée « les voisins du palier ».",
+    "residentId": "karim",
+    "mystery": false,
+    "caseId": "",
+    "marker": "facture",
+    "chain": "karim_arc1",
+    "part": 4,
+    "parts": 5,
+    "choices": [
+      {
+        "label": "Médier avant sanction",
+        "money": -3,
+        "reputation": 5,
+        "result": "Accord à l'amiable, plainte retirée. (-3 argent, +5 réputation)"
+      },
+      {
+        "label": "Payer l'amende du DJ",
+        "money": -10,
+        "reputation": 3,
+        "result": "Amende payée, Karim est reconnaissant. (-10 argent, +3 réputation)"
+      },
+      {
+        "label": "Contester la plainte",
+        "money": 0,
+        "reputation": -4,
+        "result": "Dossier qui traîne, ambiance froide. (-4 réputation)"
+      }
+    ],
+    "next": "karim_arc1_p5"
+  },
+  {
+    "id": "karim_arc1_p5",
+    "title": "Le casque, solution royale",
+    "description": "Karim mixe désormais au casque. Le palier dort, le mix est parfait.",
+    "residentId": "karim",
+    "mystery": false,
+    "caseId": "",
+    "marker": "dispute",
+    "chain": "karim_arc1",
+    "part": 5,
+    "parts": 5,
+    "choices": [
+      {
+        "label": "Lui offrir un casque pro",
+        "money": -15,
+        "reputation": 6,
+        "result": "Son prochain mix sera légendaire. (-15 argent, +6 réputation)"
+      },
+      {
+        "label": "Célébrer le retour du calme",
+        "money": -2,
+        "reputation": 4,
+        "result": "Petite fête du voisinage, tout le monde sourit. (-2 argent, +4 réputation)"
+      },
+      {
+        "label": "Rien, c'est réglé",
+        "money": 0,
+        "reputation": 3,
+        "result": "Nuits paisibles pour tous. (+3 réputation)"
+      }
+    ]
+  },
+  {
+    "id": "karim_arc2_p1",
+    "title": "Vélo dans l'escalier",
+    "description": "Karim : « Mon vélo de livraison bloque l'escalier entre le 1er et le 2e. »",
+    "residentId": "karim",
+    "mystery": false,
+    "caseId": "",
+    "marker": "colis",
+    "chain": "karim_arc2",
+    "part": 1,
+    "parts": 5,
+    "choices": [
+      {
+        "label": "Le rentrer dans l'appartement",
+        "money": 0,
+        "reputation": 2,
+        "result": "Escalier libre, vélo un peu encombrant. (+2 réputation)"
+      },
+      {
+        "label": "L'attacher dehors, bien cadenasé",
+        "money": -3,
+        "reputation": 3,
+        "result": "Vélo dehors, escalier dégagé. (-3 argent, +3 réputation)"
+      },
+      {
+        "label": "Le laisser là",
+        "money": 0,
+        "reputation": -3,
+        "result": "Quelqu'un trébuche dessus. (-3 réputation)"
+      }
+    ],
+    "next": "karim_arc2_p2"
+  },
+  {
+    "id": "karim_arc2_p2",
+    "title": "Sortie de secours bloquée",
+    "description": "Le règlement interdit de bloquer la sortie de secours. Le vélo est juste devant.",
+    "residentId": "karim",
+    "mystery": false,
+    "caseId": "",
+    "marker": "dispute",
+    "chain": "karim_arc2",
+    "part": 2,
+    "parts": 5,
+    "choices": [
+      {
+        "label": "Déplacer le vélo immédiatement",
+        "money": 0,
+        "reputation": 4,
+        "result": "Sortie dégagée, inspection passée. (+4 réputation)"
+      },
+      {
+        "label": "Installer un rack à vélos dans la cour",
+        "money": -10,
+        "reputation": 5,
+        "result": "Rack installé, tout le monde peut y mettre son vélo. (-10 argent, +5 réputation)"
+      },
+      {
+        "label": "Ignorer l'alerte",
+        "money": 0,
+        "reputation": -5,
+        "result": "Risque réel en cas d'incendie. (-5 réputation)"
+      }
+    ],
+    "next": "karim_arc2_p3"
+  },
+  {
+    "id": "karim_arc2_p3",
+    "title": "Le rack est plein",
+    "description": "Le nouveau rack est plein en deux jours. Le vélo de Karim retourne dans l'escalier.",
+    "residentId": "karim",
+    "mystery": false,
+    "caseId": "",
+    "marker": "colis",
+    "chain": "karim_arc2",
+    "part": 3,
+    "parts": 5,
+    "choices": [
+      {
+        "label": "Organiser un tour de vélo",
+        "money": 0,
+        "reputation": 3,
+        "result": "Chacun déplace son vélo à tour de rôle. (+3 réputation)"
+      },
+      {
+        "label": "Agrandir le rack",
+        "money": -8,
+        "reputation": 5,
+        "result": "Deux places de plus, problème réglé. (-8 argent, +5 réputation)"
+      },
+      {
+        "label": "Laisser le chaos",
+        "money": 0,
+        "reputation": -4,
+        "result": "L'escalier redevient un parking. (-4 réputation)"
+      }
+    ],
+    "next": "karim_arc2_p4"
+  },
+  {
+    "id": "karim_arc2_p4",
+    "title": "Vélo « emprunté » par le 2B",
+    "description": "Le vélo de Karim a disparu. Retrouvé chez le couple du 2B : ils l'avaient pris « pour aller chercher du pain ».",
+    "residentId": "karim",
+    "mystery": false,
+    "caseId": "",
+    "marker": "dispute",
+    "chain": "karim_arc2",
+    "part": 4,
+    "parts": 5,
+    "choices": [
+      {
+        "label": "Le récupérer avec le sourire",
+        "money": 0,
+        "reputation": 4,
+        "result": "Vélo rendu, ils s'excusent avec une tarte. (+4 réputation)"
+      },
+      {
+        "label": "Porter plainte pour vol",
+        "money": 0,
+        "reputation": -3,
+        "result": "Dossier lourd pour un emprunt. (-3 réputation)"
+      },
+      {
+        "label": "Leur prêter officiellement le vélo",
+        "money": 0,
+        "reputation": 3,
+        "result": "Vélo partagé, règle écrite. (+3 réputation)"
+      }
+    ],
+    "next": "karim_arc2_p5"
+  },
+  {
+    "id": "karim_arc2_p5",
+    "title": "Roulez jeunesse",
+    "description": "Karim a récupéré son vélo, le couple du 2B a fait des crêpes pour se faire pardonner.",
+    "residentId": "karim",
+    "mystery": false,
+    "caseId": "",
+    "marker": "colis",
+    "chain": "karim_arc2",
+    "part": 5,
+    "parts": 5,
+    "choices": [
+      {
+        "label": "Manger les crêpes avec tout le palier",
+        "money": -2,
+        "reputation": 6,
+        "result": "Crêpes partagées, amitié scellée. (-2 argent, +6 réputation)"
+      },
+      {
+        "label": "Rédiger la règle du vélo partagé",
+        "money": 0,
+        "reputation": 4,
+        "result": "Règle affichée dans le hall. (+4 réputation)"
+      },
+      {
+        "label": "Rien, c'est fini",
+        "money": 0,
+        "reputation": 3,
+        "result": "Tout le monde a bien ri. (+3 réputation)"
+      }
+    ]
+  },
+  {
+    "id": "mamie_v1",
+    "title": "La perceuse du samedi matin",
+    "description": "Mamie : « Sarah et Jonas, le couple du 2B à côté, percent le samedi à 8h. Moi, je fais la sieste le samedi. »",
+    "residentId": "mamie",
+    "mystery": false,
+    "caseId": "",
+    "marker": "dispute",
+    "involves": "couple1a",
+    "choices": [
+      {
+        "label": "Leur proposer de percer après 10h",
+        "money": 0,
+        "reputation": 4,
+        "result": "Accord trouvé, sieste sauvée. (+4 réputation)"
+      },
+      {
+        "label": "Mettre mes boules Quiès",
+        "money": -2,
+        "reputation": 1,
+        "result": "La perceuse résonne quand même. (-2 argent, +1 réputation)"
+      },
+      {
+        "label": "Aller dormir chez Minou, dans la cave",
+        "money": 0,
+        "reputation": 2,
+        "result": "Nuit calme à la cave. (+2 réputation)"
+      }
+    ]
+  },
+  {
+    "id": "mamie_v2",
+    "title": "Télescope pointé sur chez moi",
+    "description": "Mamie : « La prof du dessus, Céleste, a pointé son télescope droit sur ma fenêtre. Je me sens espionnée ! »",
+    "residentId": "mamie",
+    "mystery": false,
+    "caseId": "",
+    "marker": "telescope",
+    "involves": "celeste",
+    "choices": [
+      {
+        "label": "Monter lui expliquer gentiment",
+        "money": 0,
+        "reputation": 4,
+        "result": "Elle dévie le télescope vers le ciel. (+4 réputation)"
+      },
+      {
+        "label": "Fermer les rideaux le soir",
+        "money": 0,
+        "reputation": 2,
+        "result": "Elle observe quand même par la fente. (+2 réputation)"
+      },
+      {
+        "label": "Lui crier dessus depuis le balcon",
+        "money": 0,
+        "reputation": -3,
+        "result": "Céleste ne comprend pas le problème. (-3 réputation)"
+      }
+    ]
+  },
+  {
+    "id": "mamie_v3",
+    "title": "Le landau dans le hall",
+    "description": "Mamie : « Le couple du 2B laisse leur landau dans le hall. Je ne passe plus avec ma canne. »",
+    "residentId": "mamie",
+    "mystery": false,
+    "caseId": "",
+    "marker": "dispute",
+    "involves": "couple1a",
+    "choices": [
+      {
+        "label": "Leur demander de le rentrer",
+        "money": 0,
+        "reputation": 3,
+        "result": "Landau dans leur appartement. (+3 réputation)"
+      },
+      {
+        "label": "Installer un parking à landaux",
+        "money": -6,
+        "reputation": 5,
+        "result": "Espace dédié, tout le monde passe. (-6 argent, +5 réputation)"
+      },
+      {
+        "label": "Passer par la porte de service",
+        "money": 0,
+        "reputation": -2,
+        "result": "C'est long et ça râle. (-2 réputation)"
+      }
+    ]
+  },
+  {
+    "id": "mamie_v4",
+    "title": "Bruits étranges la nuit",
+    "description": "Mamie : « La nuit, du 3e étage au-dessus, j'entends des bruits métalliques. Comme un robot qui danse. »",
+    "residentId": "mamie",
+    "mystery": false,
+    "caseId": "",
+    "marker": "telescope",
+    "involves": "celeste",
+    "choices": [
+      {
+        "label": "Monter voir à 3h du matin",
+        "money": 0,
+        "reputation": 3,
+        "result": "C'est Céleste qui déplace son trépied. (+3 réputation)"
+      },
+      {
+        "label": "Mettre un coton dans les oreilles",
+        "money": 0,
+        "reputation": 1,
+        "result": "Elle dort quand même mieux. (+1 réputation)"
+      },
+      {
+        "label": "Appeler la police pour tapage nocturne",
+        "money": -5,
+        "reputation": -2,
+        "result": "Les policiers découvrent un télescope. (-5 argent, -2 réputation)"
+      }
+    ]
+  },
+  {
+    "id": "mamie_v5",
+    "title": "Gâteaux pour un couple au régime",
+    "description": "Mamie : « J'ai offert mes gâteaux au couple du 2B... mais Sarah est au régime. »",
+    "residentId": "mamie",
+    "mystery": false,
+    "caseId": "",
+    "marker": "dispute",
+    "involves": "couple1a",
+    "choices": [
+      {
+        "label": "Manger les gâteaux avec eux quand même",
+        "money": -1,
+        "reputation": 4,
+        "result": "Cheat day assumé, tout le monde rit. (-1 argent, +4 réputation)"
+      },
+      {
+        "label": "Garder les gâteaux pour Minou",
+        "money": 0,
+        "reputation": 2,
+        "result": "Minou adore (le sucre, c'est pour vous). (+2 réputation)"
+      },
+      {
+        "label": "Insister pour qu'ils mangent",
+        "money": 0,
+        "reputation": -2,
+        "result": "Sarah est gênée. (-2 réputation)"
+      }
+    ]
+  },
+  {
+    "id": "mamie_v6",
+    "title": "Les « signaux » de Céleste",
+    "description": "Mamie : « Céleste du dessus croit que je lui envoie des signaux extraterrestres avec ma télécommande. »",
+    "residentId": "mamie",
+    "mystery": false,
+    "caseId": "",
+    "marker": "telescope",
+    "involves": "celeste",
+    "choices": [
+      {
+        "label": "Lui expliquer que c'est la télé",
+        "money": 0,
+        "reputation": 4,
+        "result": "Céleste comprend, un peu vexée. (+4 réputation)"
+      },
+      {
+        "label": "Changer de chaîne en même temps qu'elle",
+        "money": 0,
+        "reputation": 2,
+        "result": "Elle croit à un complot. (+2 réputation)"
+      },
+      {
+        "label": "Laisser la télé allumée toute la nuit",
+        "money": 0,
+        "reputation": -3,
+        "result": "Céleste capte vraiment des « signaux ». (-3 réputation)"
+      }
+    ]
+  },
+  {
+    "id": "mamie_v7",
+    "title": "Odeur de peinture du 2B",
+    "description": "Mamie : « Depuis la rénovation du 2B, à côté, ça sent la peinture dans tout le palier. »",
+    "residentId": "mamie",
+    "mystery": false,
+    "caseId": "",
+    "marker": "dispute",
+    "involves": "couple1a",
+    "choices": [
+      {
+        "label": "Leur offrir un purificateur d'air",
+        "money": -8,
+        "reputation": 5,
+        "result": "Air purifié, Mamie respire. (-8 argent, +5 réputation)"
+      },
+      {
+        "label": "Aérer le palier toute la journée",
+        "money": 0,
+        "reputation": 3,
+        "result": "L'odeur part lentement. (+3 réputation)"
+      },
+      {
+        "label": "Subir",
+        "money": 0,
+        "reputation": -3,
+        "result": "Mamie tousse. (-3 réputation)"
+      }
+    ]
+  },
+  {
+    "id": "mamie_v8",
+    "title": "Lampe allumée toute la nuit",
+    "description": "Mamie : « La lampe de Céleste, au-dessus, reste allumée toute la nuit. Ma chambre est éclairée comme en plein jour. »",
+    "residentId": "mamie",
+    "mystery": false,
+    "caseId": "",
+    "marker": "telescope",
+    "involves": "celeste",
+    "choices": [
+      {
+        "label": "Lui offrir des rideaux occultants",
+        "money": -5,
+        "reputation": 5,
+        "result": "Mamie dort dans le noir complet. (-5 argent, +5 réputation)"
+      },
+      {
+        "label": "Lui demander d'éteindre après minuit",
+        "money": 0,
+        "reputation": 3,
+        "result": "Elle éteint à 1h. (+3 réputation)"
+      },
+      {
+        "label": "Dormir avec un masque",
+        "money": -2,
+        "reputation": 1,
+        "result": "Efficace. (-2 argent, +1 réputation)"
+      }
+    ]
+  },
+  {
+    "id": "mamie_v9",
+    "title": "Invitation à la soirée du 2B",
+    "description": "Mamie : « Le couple du 2B organise une soirée et... je ne sais pas si je suis invitée. »",
+    "residentId": "mamie",
+    "mystery": false,
+    "caseId": "",
+    "marker": "dispute",
+    "involves": "couple1a",
+    "choices": [
+      {
+        "label": "Lui demander franchement",
+        "money": 0,
+        "reputation": 4,
+        "result": "« Bien sûr, Mamie ! » Soirée mémorable. (+4 réputation)"
+      },
+      {
+        "label": "Y aller même sans invitation",
+        "money": -3,
+        "reputation": 3,
+        "result": "Accueil chaleureux mais gêné. (-3 argent, +3 réputation)"
+      },
+      {
+        "label": "Rester chez elle avec Minou",
+        "money": 0,
+        "reputation": 1,
+        "result": "Soirée calme. (+1 réputation)"
+      }
+    ]
+  },
+  {
+    "id": "mamie_v10",
+    "title": "Trépied tombé dans l'escalier",
+    "description": "Mamie : « Le trépied de Céleste, du dessus, est tombé dans l'escalier cette nuit. J'ai failli tomber dessus ! »",
+    "residentId": "mamie",
+    "mystery": false,
+    "caseId": "",
+    "marker": "telescope",
+    "involves": "celeste",
+    "choices": [
+      {
+        "label": "Le ranger contre le mur du 3e",
+        "money": 0,
+        "reputation": 3,
+        "result": "Escalier sécurisé. (+3 réputation)"
+      },
+      {
+        "label": "Monter prévenir Céleste",
+        "money": 0,
+        "reputation": 4,
+        "result": "Elle installe un crochet au plafond. (+4 réputation)"
+      },
+      {
+        "label": "Laisser le trépied là",
+        "money": 0,
+        "reputation": -3,
+        "result": "Le prochain voisin trébuche. (-3 réputation)"
+      }
+    ]
+  },
+  {
+    "id": "mamie_arc1_p1",
+    "title": "Minou a disparu",
+    "description": "Mamie : « Minou n'est pas rentré de sa promenade. Il a dû monter... ou descendre. »",
+    "residentId": "mamie",
+    "mystery": false,
+    "caseId": "",
+    "marker": "chat",
+    "chain": "mamie_arc1",
+    "part": 1,
+    "parts": 5,
+    "choices": [
+      {
+        "label": "Chercher dans la cave",
+        "money": -1,
+        "reputation": 4,
+        "result": "Minou retrouvé derrière les vélos. (-1 argent, +4 réputation)"
+      },
+      {
+        "label": "Mettre des affiches dans le hall",
+        "money": 2,
+        "reputation": 3,
+        "result": "Des dizaines d'appels. (+2 argent, +3 réputation)"
+      },
+      {
+        "label": "Attendre qu'il rentre seul",
+        "money": 0,
+        "reputation": -3,
+        "result": "Mamie passe la nuit à l'attendre. (-3 réputation)"
+      }
+    ],
+    "next": "mamie_arc1_p2"
+  },
+  {
+    "id": "mamie_arc1_p2",
+    "title": "Des affiches partout",
+    "description": "Les affiches « MINOU PERDU » sont collées dans tout l'immeuble. Même sur la boîte aux lettres.",
+    "residentId": "mamie",
+    "mystery": false,
+    "caseId": "",
+    "marker": "chat",
+    "chain": "mamie_arc1",
+    "part": 2,
+    "parts": 5,
+    "choices": [
+      {
+        "label": "Les laisser, mobiliser l'immeuble",
+        "money": -1,
+        "reputation": 5,
+        "result": "Tout le monde cherche Minou. (-1 argent, +5 réputation)"
+      },
+      {
+        "label": "Les retirer, c'est gênant",
+        "money": 0,
+        "reputation": -2,
+        "result": "Mamie insiste pour les garder. (-2 réputation)"
+      },
+      {
+        "label": "En rajouter dans l'ascenseur",
+        "money": 1,
+        "reputation": 2,
+        "result": "L'ascenseur est couvert d'affiches. (+1 argent, +2 réputation)"
+      }
+    ],
+    "next": "mamie_arc1_p3"
+  },
+  {
+    "id": "mamie_arc1_p3",
+    "title": "Croquettes vides près du 3e",
+    "description": "Un indice : le bol de croquettes de Mamie est vide, posé près de l'escalier du 3e étage.",
+    "residentId": "mamie",
+    "mystery": false,
+    "caseId": "",
+    "marker": "chat",
+    "chain": "mamie_arc1",
+    "part": 3,
+    "parts": 5,
+    "choices": [
+      {
+        "label": "Monter voir au 3e",
+        "money": 0,
+        "reputation": 4,
+        "result": "Minou est sur le palier du 3e, affamé. (+4 réputation)"
+      },
+      {
+        "label": "Laisser le bol là encore une nuit",
+        "money": 0,
+        "reputation": -2,
+        "result": "Minou ne revient pas au bol. (-2 réputation)"
+      },
+      {
+        "label": "Appeler la fourrière",
+        "money": -6,
+        "reputation": -2,
+        "result": "Minou n'est pas un chat errant. (-6 argent, -2 réputation)"
+      }
+    ],
+    "next": "mamie_arc1_p4"
+  },
+  {
+    "id": "mamie_arc1_p4",
+    "title": "Minou chez Céleste",
+    "description": "Minou a été recueilli sur le balcon de Prof. Céleste, au 3e, en train d'observer les étoiles avec elle.",
+    "residentId": "mamie",
+    "mystery": false,
+    "caseId": "",
+    "marker": "telescope",
+    "chain": "mamie_arc1",
+    "part": 4,
+    "parts": 5,
+    "choices": [
+      {
+        "label": "Remonter chercher Minou",
+        "money": 0,
+        "reputation": 5,
+        "result": "Céleste rend Minou avec émotion. (+5 réputation)"
+      },
+      {
+        "label": "Laisser Minou encore une nuit chez elle",
+        "money": 0,
+        "reputation": -3,
+        "result": "Minou adore le balcon... Mamie aussi. (-3 réputation)"
+      },
+      {
+        "label": "Accuser Céleste de voler Minou",
+        "money": 0,
+        "reputation": -5,
+        "result": "Fausse accusation, Céleste est furieuse. (-5 réputation)"
+      }
+    ],
+    "next": "mamie_arc1_p5"
+  },
+  {
+    "id": "mamie_arc1_p5",
+    "title": "Minou rentre, tout le monde fête ça",
+    "description": "Minou est rentré à la maison. Mamie offre un gâteau à Prof. Céleste pour la remercier.",
+    "residentId": "mamie",
+    "mystery": false,
+    "caseId": "",
+    "marker": "chat",
+    "chain": "mamie_arc1",
+    "part": 5,
+    "parts": 5,
+    "choices": [
+      {
+        "label": "Organiser un goûter de remerciement",
+        "money": -3,
+        "reputation": 6,
+        "result": "Goûter au 3e, nouvelle amitié Mamie-Céleste. (-3 argent, +6 réputation)"
+      },
+      {
+        "label": "Remercier simplement Céleste",
+        "money": 0,
+        "reputation": 4,
+        "result": "Céleste est touchée. (+4 réputation)"
+      },
+      {
+        "label": "Garder Minou enfermé désormais",
+        "money": 0,
+        "reputation": -2,
+        "result": "Minou miaule toute la nuit. (-2 réputation)"
+      }
+    ]
+  },
+  {
+    "id": "mamie_arc2_p1",
+    "title": "Une marmite de soupe",
+    "description": "Mamie a fait une énorme marmite de soupe « pour tout l'immeuble ». Il est 18h.",
+    "residentId": "mamie",
+    "mystery": false,
+    "caseId": "",
+    "marker": "chat",
+    "chain": "mamie_arc2",
+    "part": 1,
+    "parts": 5,
+    "choices": [
+      {
+        "label": "L'aider à distribuer",
+        "money": -2,
+        "reputation": 5,
+        "result": "Toute la soupe est servie. (-2 argent, +5 réputation)"
+      },
+      {
+        "label": "Goûter un bol vous-même",
+        "money": 0,
+        "reputation": 3,
+        "result": "Délicieuse, comme d'habitude. (+3 réputation)"
+      },
+      {
+        "label": "Dire que vous n'avez pas faim",
+        "money": 0,
+        "reputation": -2,
+        "result": "Mamie est vexée. (-2 réputation)"
+      }
+    ],
+    "next": "mamie_arc2_p2"
+  },
+  {
+    "id": "mamie_arc2_p2",
+    "title": "Distribution porte à porte",
+    "description": "Mamie frappe à toutes les portes avec sa louche. Le couple du 2B est au régime.",
+    "residentId": "mamie",
+    "mystery": false,
+    "caseId": "",
+    "marker": "dispute",
+    "chain": "mamie_arc2",
+    "part": 2,
+    "parts": 5,
+    "choices": [
+      {
+        "label": "Proposer un petit bol « pour le goût »",
+        "money": -1,
+        "reputation": 4,
+        "result": "Le couple du 2B cède. (-1 argent, +4 réputation)"
+      },
+      {
+        "label": "Respecter leur régime",
+        "money": 0,
+        "reputation": 3,
+        "result": "Mamie comprend. (+3 réputation)"
+      },
+      {
+        "label": "Insister avec la louche levée",
+        "money": 0,
+        "reputation": -3,
+        "result": "Le couple du 2B ferme la porte. (-3 réputation)"
+      }
+    ],
+    "next": "mamie_arc2_p3"
+  },
+  {
+    "id": "mamie_arc2_p3",
+    "title": "La casserole dans l'escalier",
+    "description": "En montant l'escalier avec la casserole, Mamie trébuche. La soupe est partout.",
+    "residentId": "mamie",
+    "mystery": false,
+    "caseId": "",
+    "marker": "fuite",
+    "chain": "mamie_arc2",
+    "part": 3,
+    "parts": 5,
+    "choices": [
+      {
+        "label": "Aider à nettoyer immédiatement",
+        "money": -1,
+        "reputation": 5,
+        "result": "Escalier nettoyé en 20 minutes. (-1 argent, +5 réputation)"
+      },
+      {
+        "label": "Appeler le concierge pour le nettoyage",
+        "money": -5,
+        "reputation": 3,
+        "result": "Nettoyage pro, facture modérée. (-5 argent, +3 réputation)"
+      },
+      {
+        "label": "Laisser sécher",
+        "money": 0,
+        "reputation": -4,
+        "result": "L'escalier colle encore le lendemain. (-4 réputation)"
+      }
+    ],
+    "next": "mamie_arc2_p4"
+  },
+  {
+    "id": "mamie_arc2_p4",
+    "title": "Tout le monde aide",
+    "description": "Les voisins descendent avec serpillières et balais. Mamie est touchée aux larmes.",
+    "residentId": "mamie",
+    "mystery": false,
+    "caseId": "",
+    "marker": "chat",
+    "chain": "mamie_arc2",
+    "part": 4,
+    "parts": 5,
+    "choices": [
+      {
+        "label": "Offrir un apéro pour remercier",
+        "money": -4,
+        "reputation": 6,
+        "result": "Apéro improvisé dans le hall, inoubliable. (-4 argent, +6 réputation)"
+      },
+      {
+        "label": "Remercier chacun individuellement",
+        "money": 0,
+        "reputation": 4,
+        "result": "Tout le monde se sent utile. (+4 réputation)"
+      },
+      {
+        "label": "Rien, c'était normal",
+        "money": 0,
+        "reputation": 2,
+        "result": "Mamie insiste quand même. (+2 réputation)"
+      }
+    ],
+    "next": "mamie_arc2_p5"
+  },
+  {
+    "id": "mamie_arc2_p5",
+    "title": "La soupe du dimanche",
+    "description": "Nouvelle tradition : le dimanche, Mamie fait la soupe et tout l'immeuble est invité au hall.",
+    "residentId": "mamie",
+    "mystery": false,
+    "caseId": "",
+    "marker": "chat",
+    "chain": "mamie_arc2",
+    "part": 5,
+    "parts": 5,
+    "choices": [
+      {
+        "label": "Participer à la première soupe du dimanche",
+        "money": -2,
+        "reputation": 6,
+        "result": "Tradition lancée, tout le monde revient. (-2 argent, +6 réputation)"
+      },
+      {
+        "label": "Mettre la tradition dans le règlement du hall",
+        "money": 0,
+        "reputation": 4,
+        "result": "Article « Soupe du dimanche » adopté. (+4 réputation)"
+      },
+      {
+        "label": "Juste goûter et repartir",
+        "money": 0,
+        "reputation": 3,
+        "result": "Mamie est contente quand même. (+3 réputation)"
+      }
+    ]
+  },
+  {
+    "id": "couple1a_v1",
+    "title": "Mamie frappe au sol",
+    "description": "Le couple du 2B : « Mamie, notre voisine de palier, frappe au sol avec sa canne quand on fait un peu de bruit. »",
+    "residentId": "couple1a",
+    "mystery": false,
+    "caseId": "",
+    "marker": "dispute",
+    "involves": "mamie",
+    "choices": [
+      {
+        "label": "Aller lui parler avec des chaussons",
+        "money": 0,
+        "reputation": 4,
+        "result": "Mamie baisse le rythme des coups. (+4 réputation)"
+      },
+      {
+        "label": "Poser un tapis épais",
+        "money": -5,
+        "reputation": 5,
+        "result": "Plus de bruit, Mamie est ravie. (-5 argent, +5 réputation)"
+      },
+      {
+        "label": "Faire encore plus de bruit",
+        "money": 0,
+        "reputation": -4,
+        "result": "Mamie frappe plus fort. (-4 réputation)"
+      }
+    ]
+  },
+  {
+    "id": "couple1a_v2",
+    "title": "Perceuse de Léo à 7h",
+    "description": "Le couple du 2B : « Léo, au-dessus, perce à 7h le dimanche. Notre grasse matinée est ruinée. »",
+    "residentId": "couple1a",
+    "mystery": false,
+    "caseId": "",
+    "marker": "automate",
+    "involves": "leon",
+    "choices": [
+      {
+        "label": "Lui proposer de percer après 9h",
+        "money": 0,
+        "reputation": 4,
+        "result": "Accord trouvé. (+4 réputation)"
+      },
+      {
+        "label": "Se coucher plus tard le samedi",
+        "money": 0,
+        "reputation": 1,
+        "result": "Vous dormez quand même mal. (+1 réputation)"
+      },
+      {
+        "label": "Percer vous-même à 7h aussi",
+        "money": 0,
+        "reputation": -3,
+        "result": "Duel de perceuses. (-3 réputation)"
+      }
+    ]
+  },
+  {
+    "id": "couple1a_v3",
+    "title": "Minou entré chez nous",
+    "description": "Le couple du 2B : « Minou, le chat de Mamie du palier, est entré chez nous par la fenêtre entrouverte. »",
+    "residentId": "couple1a",
+    "mystery": false,
+    "caseId": "",
+    "marker": "chat",
+    "involves": "mamie",
+    "choices": [
+      {
+        "label": "Le rendre à Mamie avec des friandises",
+        "money": 0,
+        "reputation": 4,
+        "result": "Mamie et Minou sont réunis. (+4 réputation)"
+      },
+      {
+        "label": "Garder Minou une soirée",
+        "money": 0,
+        "reputation": 2,
+        "result": "Minou a renversé un verre. (+2 réputation)"
+      },
+      {
+        "label": "Le laisser dehors",
+        "money": 0,
+        "reputation": -3,
+        "result": "Mamie cherche Minou toute la soirée. (-3 réputation)"
+      }
+    ]
+  },
+  {
+    "id": "couple1a_v4",
+    "title": "Vapeur de la machine de Léo",
+    "description": "Le couple du 2B : « La machine de Léo, au-dessus, souffle de la vapeur dans l'escalier. On dirait un sauna. »",
+    "residentId": "couple1a",
+    "mystery": false,
+    "caseId": "",
+    "marker": "automate",
+    "involves": "leon",
+    "choices": [
+      {
+        "label": "Lui demander de décaler la machine",
+        "money": 0,
+        "reputation": 3,
+        "result": "Vapeur à heures fixes, prévisible. (+3 réputation)"
+      },
+      {
+        "label": "Aérer l'escalier en grand",
+        "money": 0,
+        "reputation": 2,
+        "result": "Ça aide un peu. (+2 réputation)"
+      },
+      {
+        "label": "Subir la vapeur",
+        "money": 0,
+        "reputation": -3,
+        "result": "Le palier sent le repassage. (-3 réputation)"
+      }
+    ]
+  },
+  {
+    "id": "couple1a_v5",
+    "title": "La recette de la soupe",
+    "description": "Le couple du 2B : « Mamie du palier nous a donné sa soupe... on veut la recette pour la refaire. »",
+    "residentId": "couple1a",
+    "mystery": false,
+    "caseId": "",
+    "marker": "dispute",
+    "involves": "mamie",
+    "choices": [
+      {
+        "label": "Organiser un atelier soupe avec Mamie",
+        "money": -3,
+        "reputation": 6,
+        "result": "Atelier soupe du dimanche, tout le monde adore. (-3 argent, +6 réputation)"
+      },
+      {
+        "label": "Lui voler la recette discrètement",
+        "money": 0,
+        "reputation": -2,
+        "result": "Mamie le sait, elle rit. (-2 réputation)"
+      },
+      {
+        "label": "Acheter une soupe industrielle",
+        "money": 0,
+        "reputation": -1,
+        "result": "Rien ne vaut celle de Mamie. (-1 réputation)"
+      }
+    ]
+  },
+  {
+    "id": "couple1a_v6",
+    "title": "Machine à bulles dans le couloir",
+    "description": "Le couple du 2B : « Léo du dessus teste une machine à bulles dans le couloir du 3e. Il y a de la mousse partout. »",
+    "residentId": "couple1a",
+    "mystery": false,
+    "caseId": "",
+    "marker": "automate",
+    "involves": "leon",
+    "choices": [
+      {
+        "label": "Lui demander d'arrêter dans le couloir",
+        "money": 0,
+        "reputation": 4,
+        "result": "Bulles confinées à son appartement. (+4 réputation)"
+      },
+      {
+        "label": "S'amuser avec les bulles une fois",
+        "money": 0,
+        "reputation": 2,
+        "result": "C'était fun, une fois. (+2 réputation)"
+      },
+      {
+        "label": "Glisser et tomber dans la mousse",
+        "money": 0,
+        "reputation": -3,
+        "result": "Vous êtes trempé, Léo s'excuse. (-3 réputation)"
+      }
+    ]
+  },
+  {
+    "id": "couple1a_v7",
+    "title": "Chaussettes tricotées",
+    "description": "Le couple du 2B : « Mamie du palier nous a tricoté des chaussettes. Nous ne savons pas comment refuser... »",
+    "residentId": "couple1a",
+    "mystery": false,
+    "caseId": "",
+    "marker": "chat",
+    "involves": "mamie",
+    "choices": [
+      {
+        "label": "Les porter avec fierté",
+        "money": 0,
+        "reputation": 5,
+        "result": "Mamie est aux anges, tout le monde les admire. (+5 réputation)"
+      },
+      {
+        "label": "Les remercier chaleureusement",
+        "money": 0,
+        "reputation": 4,
+        "result": "Mamie offre la prochaine paire. (+4 réputation)"
+      },
+      {
+        "label": "Les cacher au fond du tiroir",
+        "money": 0,
+        "reputation": -2,
+        "result": "Mamie le sait. (-2 réputation)"
+      }
+    ]
+  },
+  {
+    "id": "couple1a_v8",
+    "title": "Tableau qui tremble",
+    "description": "Le couple du 2B : « Léo du dessus visse quelque chose dans le mur mitoyen : notre grand tableau tremble. »",
+    "residentId": "couple1a",
+    "mystery": false,
+    "caseId": "",
+    "marker": "automate",
+    "involves": "leon",
+    "choices": [
+      {
+        "label": "Lui demander de percer ailleurs",
+        "money": 0,
+        "reputation": 3,
+        "result": "Tableau stabilisé. (+3 réputation)"
+      },
+      {
+        "label": "Déplacer le tableau",
+        "money": 0,
+        "reputation": 2,
+        "result": "Solution temporaire. (+2 réputation)"
+      },
+      {
+        "label": "Visser aussi de votre côté",
+        "money": 0,
+        "reputation": -3,
+        "result": "Le mur entier vibre. (-3 réputation)"
+      }
+    ]
+  },
+  {
+    "id": "couple1a_v9",
+    "title": "Surveiller Minou",
+    "description": "Le couple du 2B : « Mamie du palier nous demande de surveiller Minou quand elle sort faire ses courses. »",
+    "residentId": "couple1a",
+    "mystery": false,
+    "caseId": "",
+    "marker": "chat",
+    "involves": "mamie",
+    "choices": [
+      {
+        "label": "Accepter volontiers",
+        "money": 0,
+        "reputation": 5,
+        "result": "Minou ronronne sur le canapé du 2B. (+5 réputation)"
+      },
+      {
+        "label": "Refuser poliment",
+        "money": 0,
+        "reputation": -2,
+        "result": "Mamie trouve une autre solution. (-2 réputation)"
+      },
+      {
+        "label": "Faire payer la garde de chat",
+        "money": 5,
+        "reputation": -2,
+        "result": "Mamie paie en râlant. (+5 argent, -2 réputation)"
+      }
+    ]
+  },
+  {
+    "id": "couple1a_v10",
+    "title": "Tambour à 6h du matin",
+    "description": "Le couple du 2B : « À 6h précises, un bruit de tambour vient du dessus. C'est Léo qui teste un prototype. »",
+    "residentId": "couple1a",
+    "mystery": false,
+    "caseId": "",
+    "marker": "automate",
+    "involves": "leon",
+    "choices": [
+      {
+        "label": "Monter voir ce que c'est",
+        "money": 0,
+        "reputation": 3,
+        "result": "C'est son « réveil musical » expérimental. (+3 réputation)"
+      },
+      {
+        "label": "Se rendormir avec des boules Quiès",
+        "money": -2,
+        "reputation": 1,
+        "result": "Efficace. (-2 argent, +1 réputation)"
+      },
+      {
+        "label": "Frapper au plafond en retour",
+        "money": 0,
+        "reputation": -3,
+        "result": "Léo frappe plus fort le lendemain. (-3 réputation)"
+      }
+    ]
+  },
+  {
+    "id": "couple1a_arc1_p1",
+    "title": "Perceuse le samedi matin",
+    "description": "Le couple du 2B lance les travaux : première perceuse à 8h précises, samedi.",
+    "residentId": "couple1a",
+    "mystery": false,
+    "caseId": "",
+    "marker": "dispute",
+    "chain": "couple1a_arc1",
+    "part": 1,
+    "parts": 5,
+    "choices": [
+      {
+        "label": "Leur rappeler les horaires de travaux",
+        "money": 0,
+        "reputation": 3,
+        "result": "Perceuse repoussée à 10h. (+3 réputation)"
+      },
+      {
+        "label": "Participer aux travaux",
+        "money": -2,
+        "reputation": 4,
+        "result": "Mur monté ensemble, fierté partagée. (-2 argent, +4 réputation)"
+      },
+      {
+        "label": "Se plaindre au syndic",
+        "money": 0,
+        "reputation": -3,
+        "result": "Dossier ouvert, ambiance tendue. (-3 réputation)"
+      }
+    ],
+    "next": "couple1a_arc1_p2"
+  },
+  {
+    "id": "couple1a_arc1_p2",
+    "title": "Mamie frappe au plafond",
+    "description": "Mamie du palier frappe au sol avec sa canne. Le signal est clair.",
+    "residentId": "couple1a",
+    "mystery": false,
+    "caseId": "",
+    "marker": "dispute",
+    "chain": "couple1a_arc1",
+    "part": 2,
+    "parts": 5,
+    "choices": [
+      {
+        "label": "Arrêter immédiatement et discuter",
+        "money": 0,
+        "reputation": 4,
+        "result": "Nouvel horaire négocié : 10h-12h et 14h-17h. (+4 réputation)"
+      },
+      {
+        "label": "Continuer à fond",
+        "money": 0,
+        "reputation": -4,
+        "result": "Mamie appelle le syndic. (-4 réputation)"
+      },
+      {
+        "label": "Proposer un café à Mamie pour négocier",
+        "money": -2,
+        "reputation": 5,
+        "result": "Café + horaires validés. (-2 argent, +5 réputation)"
+      }
+    ],
+    "next": "couple1a_arc1_p3"
+  },
+  {
+    "id": "couple1a_arc1_p3",
+    "title": "Léo du dessus se plaint aussi",
+    "description": "Léo, au-dessus, envoie un mot : « Votre perceuse fait vibrer mon laboratoire. »",
+    "residentId": "couple1a",
+    "mystery": false,
+    "caseId": "",
+    "marker": "automate",
+    "chain": "couple1a_arc1",
+    "part": 3,
+    "parts": 5,
+    "choices": [
+      {
+        "label": "Inclure Léo dans la négociation",
+        "money": -1,
+        "reputation": 5,
+        "result": "Tous les voisins signent l'accord d'horaires. (-1 argent, +5 réputation)"
+      },
+      {
+        "label": "Ignorer Léo",
+        "money": 0,
+        "reputation": -3,
+        "result": "Léo visse un absorbeur de vibrations dans le mur. (-3 réputation)"
+      },
+      {
+        "label": "Arrêter les travaux le week-end",
+        "money": 0,
+        "reputation": 3,
+        "result": "Travaux en semaine uniquement. (+3 réputation)"
+      }
+    ],
+    "next": "couple1a_arc1_p4"
+  },
+  {
+    "id": "couple1a_arc1_p4",
+    "title": "L'affiche des horaires",
+    "description": "Un papier « HORAIRES DE TRAVAUX DU 2B » est affiché dans le hall, signé par tous.",
+    "residentId": "couple1a",
+    "mystery": false,
+    "caseId": "",
+    "marker": "dispute",
+    "chain": "couple1a_arc1",
+    "part": 4,
+    "parts": 5,
+    "choices": [
+      {
+        "label": "Le respecter à la lettre",
+        "money": 0,
+        "reputation": 4,
+        "result": "Aucun conflit pendant un mois. (+4 réputation)"
+      },
+      {
+        "label": "L'enlever discrètement",
+        "money": 0,
+        "reputation": -2,
+        "result": "Les voisins râlent de nouveau. (-2 réputation)"
+      },
+      {
+        "label": "Ajouter « + apéro le vendredi »",
+        "money": -3,
+        "reputation": 5,
+        "result": "Apéro travaux chaque vendredi, nouvelle tradition. (-3 argent, +5 réputation)"
+      }
+    ],
+    "next": "couple1a_arc1_p5"
+  },
+  {
+    "id": "couple1a_arc1_p5",
+    "title": "Crémaillère du 2B rénové",
+    "description": "Les travaux sont finis ! Le couple du 2B organise une crémaillère et invite tout l'immeuble.",
+    "residentId": "couple1a",
+    "mystery": false,
+    "caseId": "",
+    "marker": "dispute",
+    "chain": "couple1a_arc1",
+    "part": 5,
+    "parts": 5,
+    "choices": [
+      {
+        "label": "Venir avec un cadeau et un discours",
+        "money": -5,
+        "reputation": 6,
+        "result": "Crémaillère mémorable, tout le monde applaudit. (-5 argent, +6 réputation)"
+      },
+      {
+        "label": "Venir juste pour l'apéro",
+        "money": 0,
+        "reputation": 4,
+        "result": "Belle soirée, nouveaux murs impeccables. (+4 réputation)"
+      },
+      {
+        "label": "Ne pas venir",
+        "money": 0,
+        "reputation": -2,
+        "result": "Le couple est un peu déçu. (-2 réputation)"
+      }
+    ]
+  },
+  {
+    "id": "couple1a_arc2_p1",
+    "title": "Un grand tableau",
+    "description": "Sarah accroche un grand tableau au-dessus du canapé du 2B. « C'est notre fierté. »",
+    "residentId": "couple1a",
+    "mystery": false,
+    "caseId": "",
+    "marker": "dispute",
+    "chain": "couple1a_arc2",
+    "part": 1,
+    "parts": 5,
+    "choices": [
+      {
+        "label": "L'admirer",
+        "money": 0,
+        "reputation": 3,
+        "result": "Sarah est ravie. (+3 réputation)"
+      },
+      {
+        "label": "Vérifier la fixation",
+        "money": 0,
+        "reputation": 4,
+        "result": "Deux chevilles, ça tient. (+4 réputation)"
+      },
+      {
+        "label": "Dire que c'est moche",
+        "money": 0,
+        "reputation": -3,
+        "result": "Sarah est vexée. (-3 réputation)"
+      }
+    ],
+    "next": "couple1a_arc2_p2"
+  },
+  {
+    "id": "couple1a_arc2_p2",
+    "title": "Le tableau penche",
+    "description": "Le tableau penche de plus en plus. Une cheville a lâché.",
+    "residentId": "couple1a",
+    "mystery": false,
+    "caseId": "",
+    "marker": "dispute",
+    "chain": "couple1a_arc2",
+    "part": 2,
+    "parts": 5,
+    "choices": [
+      {
+        "label": "Le redresser tout de suite",
+        "money": 0,
+        "reputation": 4,
+        "result": "Tableau droit, danger écarté. (+4 réputation)"
+      },
+      {
+        "label": "Mettre une cale en attendant",
+        "money": -1,
+        "reputation": 3,
+        "result": "Cale en bois, temporaire. (-1 argent, +3 réputation)"
+      },
+      {
+        "label": "Attendre le week-end",
+        "money": 0,
+        "reputation": -3,
+        "result": "Le tableau penche encore plus. (-3 réputation)"
+      }
+    ],
+    "next": "couple1a_arc2_p3"
+  },
+  {
+    "id": "couple1a_arc2_p3",
+    "title": "Chute dans la nuit",
+    "description": "À 3h du matin, le tableau tombe avec un fracas. Tout l'immeuble se réveille.",
+    "residentId": "couple1a",
+    "mystery": false,
+    "caseId": "",
+    "marker": "dispute",
+    "chain": "couple1a_arc2",
+    "part": 3,
+    "parts": 5,
+    "choices": [
+      {
+        "label": "Vérifier que tout le monde va bien",
+        "money": 0,
+        "reputation": 5,
+        "result": "Personne n'est blessé, tout le monde est soulagé. (+5 réputation)"
+      },
+      {
+        "label": "Rire de la situation",
+        "money": 0,
+        "reputation": 2,
+        "result": "Fracas mémorable mais sans gravité. (+2 réputation)"
+      },
+      {
+        "label": "Laisser le tableau par terre",
+        "money": 0,
+        "reputation": -3,
+        "result": "Le salon est en désordre. (-3 réputation)"
+      }
+    ],
+    "next": "couple1a_arc2_p4"
+  },
+  {
+    "id": "couple1a_arc2_p4",
+    "title": "Mamie offre le thé",
+    "description": "Mamie du palier monte avec sa théière : « Après un choc, il faut du thé. »",
+    "residentId": "couple1a",
+    "mystery": false,
+    "caseId": "",
+    "marker": "chat",
+    "chain": "couple1a_arc2",
+    "part": 4,
+    "parts": 5,
+    "choices": [
+      {
+        "label": "Accepter le thé de Mamie",
+        "money": 0,
+        "reputation": 5,
+        "result": "Thé réparateur, Mamie est une sainte. (+5 réputation)"
+      },
+      {
+        "label": "Refuser poliment",
+        "money": 0,
+        "reputation": -2,
+        "result": "Mamie insiste quand même. (-2 réputation)"
+      },
+      {
+        "label": "Rester seuls pour ranger",
+        "money": 0,
+        "reputation": -1,
+        "result": "Le thé attend. (-1 réputation)"
+      }
+    ],
+    "next": "couple1a_arc2_p5"
+  },
+  {
+    "id": "couple1a_arc2_p5",
+    "title": "Bien accroché cette fois",
+    "description": "Le tableau est réaccroché avec des chevilles à expansion. Il ne bougera plus.",
+    "residentId": "couple1a",
+    "mystery": false,
+    "caseId": "",
+    "marker": "dispute",
+    "chain": "couple1a_arc2",
+    "part": 5,
+    "parts": 5,
+    "choices": [
+      {
+        "label": "Fêter ça avec Mamie",
+        "money": -2,
+        "reputation": 5,
+        "result": "Petit goûter, tableau solide pour la vie. (-2 argent, +5 réputation)"
+      },
+      {
+        "label": "Vérifier une dernière fois",
+        "money": 0,
+        "reputation": 3,
+        "result": "Triple fixation, zéro risque. (+3 réputation)"
+      },
+      {
+        "label": "Rien, c'est bon",
+        "money": 0,
+        "reputation": 2,
+        "result": "Le 2B dort enfin tranquille. (+2 réputation)"
+      }
+    ]
+  },
+  {
+    "id": "celeste_v1",
+    "title": "Perceuse à 8h le dimanche",
+    "description": "Prof. Céleste : « Léo, mon voisin de palier, perce le mur mitoyen à 8h le dimanche. Mes nuits d'observation sont finies. »",
+    "residentId": "celeste",
+    "mystery": false,
+    "caseId": "",
+    "marker": "automate",
+    "involves": "leon",
+    "choices": [
+      {
+        "label": "Lui demander de percer en semaine",
+        "money": 0,
+        "reputation": 4,
+        "result": "Accord trouvé, elle dort le dimanche. (+4 réputation)"
+      },
+      {
+        "label": "Lui offrir des boules Quiès de compétition",
+        "money": -3,
+        "reputation": 4,
+        "result": "Elle dort malgré la perceuse. (-3 argent, +4 réputation)"
+      },
+      {
+        "label": "Percer aussi à 8h pour se venger",
+        "money": 0,
+        "reputation": -4,
+        "result": "Guerre des perceuses cosmiques. (-4 réputation)"
+      }
+    ]
+  },
+  {
+    "id": "celeste_v2",
+    "title": "Vapeur dans la fenêtre",
+    "description": "Prof. Céleste : « La vapeur de la machine de Léo, mon voisin de palier, entre par ma fenêtre entrouverte. »",
+    "residentId": "celeste",
+    "mystery": false,
+    "caseId": "",
+    "marker": "automate",
+    "involves": "leon",
+    "choices": [
+      {
+        "label": "Lui demander de déplacer la machine",
+        "money": 0,
+        "reputation": 3,
+        "result": "Vapeur redirigée. (+3 réputation)"
+      },
+      {
+        "label": "Fermer la fenêtre la nuit",
+        "money": 0,
+        "reputation": 2,
+        "result": "Elle rouvre pour observer. (+2 réputation)"
+      },
+      {
+        "label": "Subir la vapeur",
+        "money": 0,
+        "reputation": -3,
+        "result": "Ses cartes du ciel sont gondolées. (-3 réputation)"
+      }
+    ]
+  },
+  {
+    "id": "celeste_v3",
+    "title": "Courant sur la prise du palier",
+    "description": "Prof. Céleste : « Léo du palier a branché son prototype sur la prise du couloir. Mon télescope a bipé toute la nuit. »",
+    "residentId": "celeste",
+    "mystery": false,
+    "caseId": "",
+    "marker": "telescope",
+    "involves": "leon",
+    "choices": [
+      {
+        "label": "Lui demander une prise dédiée chez lui",
+        "money": 0,
+        "reputation": 3,
+        "result": "Prise du couloir libérée. (+3 réputation)"
+      },
+      {
+        "label": "Brancher son télescope sur batterie",
+        "money": -5,
+        "reputation": 3,
+        "result": "Autonomie retrouvée. (-5 argent, +3 réputation)"
+      },
+      {
+        "label": "Débrancher son câble « par erreur »",
+        "money": 0,
+        "reputation": -3,
+        "result": "Léo perd 3h de calculs. (-3 réputation)"
+      }
+    ]
+  },
+  {
+    "id": "celeste_v4",
+    "title": "Métal à 3h du matin",
+    "description": "Prof. Céleste : « À 3h, un bruit de métal monte du palier : c'est Léo qui teste un prototype. »",
+    "residentId": "celeste",
+    "mystery": false,
+    "caseId": "",
+    "marker": "automate",
+    "involves": "leon",
+    "choices": [
+      {
+        "label": "Noter le bruit dans son « journal des signaux »",
+        "money": 0,
+        "reputation": 2,
+        "result": "« Signal métallique non identifié, 3h. » (+2 réputation)"
+      },
+      {
+        "label": "Aller voir ce que c'est",
+        "money": 0,
+        "reputation": 3,
+        "result": "C'est un ressort. Rien de cosmique. (+3 réputation)"
+      },
+      {
+        "label": "Appeler la police",
+        "money": -5,
+        "reputation": -2,
+        "result": "Fausse alerte nocturne. (-5 argent, -2 réputation)"
+      }
+    ]
+  },
+  {
+    "id": "celeste_v5",
+    "title": "Pièces détachées dans le couloir",
+    "description": "Prof. Céleste : « Léo du palier laisse des pièces détachées dans le couloir. J'ai failli marcher sur un engrenage. »",
+    "residentId": "celeste",
+    "mystery": false,
+    "caseId": "",
+    "marker": "automate",
+    "involves": "leon",
+    "choices": [
+      {
+        "label": "Les ranger dans une boîte dédiée",
+        "money": -1,
+        "reputation": 3,
+        "result": "Couloir propre, Léo organisé. (-1 argent, +3 réputation)"
+      },
+      {
+        "label": "Lui offrir un tapis de travail",
+        "money": -4,
+        "reputation": 4,
+        "result": "Ses pièces restent sur le tapis. (-4 argent, +4 réputation)"
+      },
+      {
+        "label": "Enjamber les pièces chaque jour",
+        "money": 0,
+        "reputation": -3,
+        "result": "Un engrenage a roulé sous son pied. (-3 réputation)"
+      }
+    ]
+  },
+  {
+    "id": "celeste_v6",
+    "title": "Café renversé par le robot",
+    "description": "Prof. Céleste : « Le robot de Léo, mon voisin de palier, a renversé mon café dans l'escalier. »",
+    "residentId": "celeste",
+    "mystery": false,
+    "caseId": "",
+    "marker": "automate",
+    "involves": "leon",
+    "choices": [
+      {
+        "label": "Nettoyer tout de suite",
+        "money": 0,
+        "reputation": 3,
+        "result": "Escalier propre. (+3 réputation)"
+      },
+      {
+        "label": "Offrir un chiffon au robot",
+        "money": 0,
+        "reputation": 2,
+        "result": "Le robot essuie... en étalant. (+2 réputation)"
+      },
+      {
+        "label": "Laisser sécher",
+        "money": 0,
+        "reputation": -3,
+        "result": "L'escalier colle. (-3 réputation)"
+      }
+    ]
+  },
+  {
+    "id": "celeste_v7",
+    "title": "Lumière bleue de l'atelier",
+    "description": "Prof. Céleste : « La lumière bleue de l'atelier de Léo, au palier, gêne mes observations nocturnes. »",
+    "residentId": "celeste",
+    "mystery": false,
+    "caseId": "",
+    "marker": "telescope",
+    "involves": "leon",
+    "choices": [
+      {
+        "label": "Lui offrir des rideaux occultants pour son atelier",
+        "money": -6,
+        "reputation": 5,
+        "result": "Ciel noir retrouvé, Léo reconnaissant. (-6 argent, +5 réputation)"
+      },
+      {
+        "label": "Observer avec des filtres adaptés",
+        "money": -3,
+        "reputation": 3,
+        "result": "Les filtres sauvent la soirée. (-3 argent, +3 réputation)"
+      },
+      {
+        "label": "Subir la lumière bleue",
+        "money": 0,
+        "reputation": -3,
+        "result": "Ses photos de nébuleuse sont ratées. (-3 réputation)"
+      }
+    ]
+  },
+  {
+    "id": "celeste_v8",
+    "title": "Calibrer le télescope",
+    "description": "Prof. Céleste : « Léo du palier veut utiliser mon télescope « pour calibrer son invention ». »",
+    "residentId": "celeste",
+    "mystery": false,
+    "caseId": "",
+    "marker": "telescope",
+    "involves": "leon",
+    "choices": [
+      {
+        "label": "Lui accorder 10 minutes de télescope",
+        "money": 0,
+        "reputation": 3,
+        "result": "Il calibre, un peu ému. (+3 réputation)"
+      },
+      {
+        "label": "Refuser catégoriquement",
+        "money": 0,
+        "reputation": -3,
+        "result": "Léo est vexé. (-3 réputation)"
+      },
+      {
+        "label": "Lui apprendre à observer les vraies étoiles",
+        "money": -2,
+        "reputation": 5,
+        "result": "Léo tombe amoureux du ciel. (-2 argent, +5 réputation)"
+      }
+    ]
+  },
+  {
+    "id": "celeste_v9",
+    "title": "Fuite d'huile sur le palier",
+    "description": "Prof. Céleste : « Une fuite d'huile sort de l'atelier de Léo, mon voisin de palier, et arrive sur mon paillasson. »",
+    "residentId": "celeste",
+    "mystery": false,
+    "caseId": "",
+    "marker": "automate",
+    "involves": "leon",
+    "choices": [
+      {
+        "label": "Mettre un bac de récupération",
+        "money": -2,
+        "reputation": 3,
+        "result": "L'huile est contenue. (-2 argent, +3 réputation)"
+      },
+      {
+        "label": "Lui en parler",
+        "money": 0,
+        "reputation": 4,
+        "result": "Léo répare le joint. (+4 réputation)"
+      },
+      {
+        "label": "Glisser sur la flaque",
+        "money": 0,
+        "reputation": -3,
+        "result": "Vous êtes par terre, Léo s'excuse en panique. (-3 réputation)"
+      }
+    ]
+  },
+  {
+    "id": "celeste_v10",
+    "title": "Démo dans le hall",
+    "description": "Prof. Céleste : « Léo du palier veut faire une démo de ses inventions dans le hall. Tout l'immeuble est invité. »",
+    "residentId": "celeste",
+    "mystery": false,
+    "caseId": "",
+    "marker": "automate",
+    "involves": "leon",
+    "choices": [
+      {
+        "label": "Venir voir la démo",
+        "money": 0,
+        "reputation": 3,
+        "result": "Le robot fait le café, tout le monde applaudit. (+3 réputation)"
+      },
+      {
+        "label": "Refuser, vous avez cours",
+        "money": 0,
+        "reputation": -1,
+        "result": "Dommage. (-1 réputation)"
+      },
+      {
+        "label": "Critiquer la démo publiquement",
+        "money": 0,
+        "reputation": -4,
+        "result": "Léo est humilié. (-4 réputation)"
+      }
+    ]
+  },
+  {
+    "id": "celeste_arc1_p1",
+    "title": "Bruit métallique à 3h",
+    "description": "Prof. Céleste : « À 3h du matin, un bruit métallique vient du palier. Un signal ? »",
+    "residentId": "celeste",
+    "mystery": false,
+    "caseId": "",
+    "marker": "telescope",
+    "chain": "celeste_arc1",
+    "part": 1,
+    "parts": 5,
+    "choices": [
+      {
+        "label": "Pointer le télescope vers le palier",
+        "money": 0,
+        "reputation": 3,
+        "result": "Elle voit Léo déplacer un ressort. (+3 réputation)"
+      },
+      {
+        "label": "Enregistrer le bruit",
+        "money": -2,
+        "reputation": 3,
+        "result": "« Signal » archivé dans son journal. (-2 argent, +3 réputation)"
+      },
+      {
+        "label": "Ignorer et se rendormir",
+        "money": 0,
+        "reputation": -2,
+        "result": "Le bruit revient le lendemain. (-2 réputation)"
+      }
+    ],
+    "next": "celeste_arc1_p2"
+  },
+  {
+    "id": "celeste_arc1_p2",
+    "title": "Le télescope sur Léo",
+    "description": "Céleste pointe son télescope vers l'atelier de Léo, voisin de palier : « Je capte une forme métallique vivante. »",
+    "residentId": "celeste",
+    "mystery": false,
+    "caseId": "",
+    "marker": "automate",
+    "chain": "celeste_arc1",
+    "part": 2,
+    "parts": 5,
+    "choices": [
+      {
+        "label": "Frapper chez Léo pour vérifier",
+        "money": 0,
+        "reputation": 4,
+        "result": "C'est son prototype de bras robotique. (+4 réputation)"
+      },
+      {
+        "label": "Continuer à observer en secret",
+        "money": 0,
+        "reputation": -2,
+        "result": "Léo la surprend, gêné. (-2 réputation)"
+      },
+      {
+        "label": "Annoncer un « alien » au concierge",
+        "money": 0,
+        "reputation": -4,
+        "result": "Tout l'immeuble pense qu'elle délire. (-4 réputation)"
+      }
+    ],
+    "next": "celeste_arc1_p3"
+  },
+  {
+    "id": "celeste_arc1_p3",
+    "title": "La sonnette-robot",
+    "description": "Le « signal » de 3h était en fait la sonnette du robot-cafetière de Léo.",
+    "residentId": "celeste",
+    "mystery": false,
+    "caseId": "",
+    "marker": "automate",
+    "chain": "celeste_arc1",
+    "part": 3,
+    "parts": 5,
+    "choices": [
+      {
+        "label": "Rire avec Léo de la méprise",
+        "money": 0,
+        "reputation": 4,
+        "result": "Elle baptise le robot « Spoutnik ». (+4 réputation)"
+      },
+      {
+        "label": "Garder le secret sur le « signal »",
+        "money": 0,
+        "reputation": 2,
+        "result": "Elle continue de l'appeler « l'extraterrestre ». (+2 réputation)"
+      },
+      {
+        "label": "Accuser quand même Léo d'espionnage",
+        "money": 0,
+        "reputation": -4,
+        "result": "Léo est vexé pour de vrai. (-4 réputation)"
+      }
+    ],
+    "next": "celeste_arc1_p4"
+  },
+  {
+    "id": "celeste_arc1_p4",
+    "title": "L'antenne à café",
+    "description": "Léo avoue tester une « antenne qui capte les arômes de café ». Céleste veut la voir.",
+    "residentId": "celeste",
+    "mystery": false,
+    "caseId": "",
+    "marker": "automate",
+    "chain": "celeste_arc1",
+    "part": 4,
+    "parts": 5,
+    "choices": [
+      {
+        "label": "L'aider à la régler scientifiquement",
+        "money": -3,
+        "reputation": 5,
+        "result": "L'antenne capte le café du 2B. (-3 argent, +5 réputation)"
+      },
+      {
+        "label": "La démonter pour analyser",
+        "money": -5,
+        "reputation": 3,
+        "result": "Prototype démonté, Léo mécontent. (-5 argent, +3 réputation)"
+      },
+      {
+        "label": "La laisser telle quelle",
+        "money": 0,
+        "reputation": 2,
+        "result": "L'antenne marche, un peu. (+2 réputation)"
+      }
+    ],
+    "next": "celeste_arc1_p5"
+  },
+  {
+    "id": "celeste_arc1_p5",
+    "title": "Le pacte du palier",
+    "description": "Céleste et Léo signent un pacte : la science le jour, le silence après 23h.",
+    "residentId": "celeste",
+    "mystery": false,
+    "caseId": "",
+    "marker": "telescope",
+    "chain": "celeste_arc1",
+    "part": 5,
+    "parts": 5,
+    "choices": [
+      {
+        "label": "Rédiger le pacte ensemble et l'afficher",
+        "money": 0,
+        "reputation": 5,
+        "result": "Pacte signé, placardé dans le hall. (+5 réputation)"
+      },
+      {
+        "label": "Fêter ça autour d'un café",
+        "money": -2,
+        "reputation": 5,
+        "result": "Café détecté par l'antenne, pacte scellé. (-2 argent, +5 réputation)"
+      },
+      {
+        "label": "Poignée de main verbale",
+        "money": 0,
+        "reputation": 3,
+        "result": "Le palier retrouve la paix. (+3 réputation)"
+      }
+    ]
+  },
+  {
+    "id": "celeste_arc2_p1",
+    "title": "Préparation de l'éclipse",
+    "description": "Prof. Céleste : « Une éclipse partielle est annoncée ! Je prépare mon télescope sur le balcon. »",
+    "residentId": "celeste",
+    "mystery": false,
+    "caseId": "",
+    "marker": "telescope",
+    "chain": "celeste_arc2",
+    "part": 1,
+    "parts": 5,
+    "choices": [
+      {
+        "label": "Lui prêter votre chaise longue",
+        "money": -2,
+        "reputation": 4,
+        "result": "Elle observe confortablement. (-2 argent, +4 réputation)"
+      },
+      {
+        "label": "Lui souhaiter beau ciel",
+        "money": 0,
+        "reputation": 3,
+        "result": "Elle vérifie les prévisions météo. (+3 réputation)"
+      },
+      {
+        "label": "Dire que les nuages gâchent tout",
+        "money": 0,
+        "reputation": -2,
+        "result": "Elle espère quand même. (-2 réputation)"
+      }
+    ],
+    "next": "celeste_arc2_p2"
+  },
+  {
+    "id": "celeste_arc2_p2",
+    "title": "Les nuages arrivent",
+    "description": "Le jour de l'éclipse, le ciel se couvre complètement. Céleste est dévastée.",
+    "residentId": "celeste",
+    "mystery": false,
+    "caseId": "",
+    "marker": "telescope",
+    "chain": "celeste_arc2",
+    "part": 2,
+    "parts": 5,
+    "choices": [
+      {
+        "label": "Lui proposer le live NASA dans son salon",
+        "money": 0,
+        "reputation": 5,
+        "result": "Live NASA + pop-corn, soirée réussie. (+5 réputation)"
+      },
+      {
+        "label": "Lui dire d'attendre la prochaine",
+        "money": 0,
+        "reputation": 2,
+        "result": "Dans 3 ans. Elle soupire. (+2 réputation)"
+      },
+      {
+        "label": "Rire de sa déception",
+        "money": 0,
+        "reputation": -3,
+        "result": "Céleste vous fusille du regard. (-3 réputation)"
+      }
+    ],
+    "next": "celeste_arc2_p3"
+  },
+  {
+    "id": "celeste_arc2_p3",
+    "title": "Feux d'artifice du voisin d'en face",
+    "description": "Pendant l'éclipse, le voisin d'en face tire des feux d'artifice « pour fêter ça ». Le ciel s'illumine... de artifices.",
+    "residentId": "celeste",
+    "mystery": false,
+    "caseId": "",
+    "marker": "telescope",
+    "chain": "celeste_arc2",
+    "part": 3,
+    "parts": 5,
+    "choices": [
+      {
+        "label": "Aller voir le feu d'artifice avec elle",
+        "money": 0,
+        "reputation": 4,
+        "result": "Beau spectacle, malgré tout. (+4 réputation)"
+      },
+      {
+        "label": "Lui rappeler que ce n'est pas l'éclipse",
+        "money": 0,
+        "reputation": 3,
+        "result": "Elle note « faux positif » dans son carnet. (+3 réputation)"
+      },
+      {
+        "label": "Se plaindre au voisin d'en face",
+        "money": 0,
+        "reputation": -2,
+        "result": "Il s'en fiche, il a fini sa boîte. (-2 réputation)"
+      }
+    ],
+    "next": "celeste_arc2_p4"
+  },
+  {
+    "id": "celeste_arc2_p4",
+    "title": "Trente secondes de ciel dégagé",
+    "description": "Entre deux nuages, Céleste aperçoit l'éclipse pendant trente secondes. Elle filme tout.",
+    "residentId": "celeste",
+    "mystery": false,
+    "caseId": "",
+    "marker": "telescope",
+    "chain": "celeste_arc2",
+    "part": 4,
+    "parts": 5,
+    "choices": [
+      {
+        "label": "La féliciter pour sa ténacité",
+        "money": 0,
+        "reputation": 5,
+        "result": "Elle est la seule de l'immeuble à l'avoir vue. (+5 réputation)"
+      },
+      {
+        "label": "Demander à voir la vidéo",
+        "money": 0,
+        "reputation": 3,
+        "result": "Elle montre tout, émerveillée. (+3 réputation)"
+      },
+      {
+        "label": "Dire que trente secondes, c'est peu",
+        "money": 0,
+        "reputation": -3,
+        "result": "Céleste vous en veut. (-3 réputation)"
+      }
+    ],
+    "next": "celeste_arc2_p5"
+  },
+  {
+    "id": "celeste_arc2_p5",
+    "title": "La star du quartier",
+    "description": "Sa vidéo de l'éclipse tourne dans tout le quartier. Céleste passe même à la télé locale.",
+    "residentId": "celeste",
+    "mystery": false,
+    "caseId": "",
+    "marker": "telescope",
+    "chain": "celeste_arc2",
+    "part": 5,
+    "parts": 5,
+    "choices": [
+      {
+        "label": "Organiser une soirée « première » chez elle",
+        "money": -4,
+        "reputation": 6,
+        "result": "Soirée célébrité, tout l'immeuble est invité. (-4 argent, +6 réputation)"
+      },
+      {
+        "label": "Lui acheter un gâteau « éclipse »",
+        "money": -3,
+        "reputation": 5,
+        "result": "Gâteau en forme de lune. (-3 argent, +5 réputation)"
+      },
+      {
+        "label": "La féliciter simplement",
+        "money": 0,
+        "reputation": 4,
+        "result": "Elle signe des autographes sur des serviettes. (+4 réputation)"
+      }
+    ]
+  },
+  {
+    "id": "leon_v1",
+    "title": "Céleste se plaint du bruit",
+    "description": "Léo : « Prof. Céleste, ma voisine de palier, dit que mes prototypes font trop de bruit. C'est de la science ! »",
+    "residentId": "leon",
+    "mystery": false,
+    "caseId": "",
+    "marker": "automate",
+    "involves": "celeste",
+    "choices": [
+      {
+        "label": "Lui promettre des horaires de labo",
+        "money": 0,
+        "reputation": 4,
+        "result": "Prototype permis de 9h à 22h. (+4 réputation)"
+      },
+      {
+        "label": "L'inviter à tester un prototype",
+        "money": -2,
+        "reputation": 5,
+        "result": "Elle adore le robot ménager. (-2 argent, +5 réputation)"
+      },
+      {
+        "label": "Faire plus de bruit pour protester",
+        "money": 0,
+        "reputation": -4,
+        "result": "Céleste débranche votre rallonge. (-4 réputation)"
+      }
+    ]
+  },
+  {
+    "id": "leon_v2",
+    "title": "Télescope sur mon atelier",
+    "description": "Léo : « Céleste du palier pointe son télescope vers mon atelier et prétend capter des « signaux ». »",
+    "residentId": "leon",
+    "mystery": false,
+    "caseId": "",
+    "marker": "telescope",
+    "involves": "celeste",
+    "choices": [
+      {
+        "label": "Lui montrer l'atelier, portes ouvertes",
+        "money": 0,
+        "reputation": 4,
+        "result": "Elle voit : pas d'alien, juste des ressorts. (+4 réputation)"
+      },
+      {
+        "label": "La laisser observer, ça la distraira",
+        "money": 0,
+        "reputation": 2,
+        "result": "Elle note quand même « signal » dans son carnet. (+2 réputation)"
+      },
+      {
+        "label": "Cacher les prototypes",
+        "money": 0,
+        "reputation": -2,
+        "result": "Elle observe encore plus. (-2 réputation)"
+      }
+    ]
+  },
+  {
+    "id": "leon_v3",
+    "title": "Échelle empruntée à Céleste",
+    "description": "Léo : « Céleste du palier m'a prêté son échelle pour nettoyer ma fenêtre haute. Je la rends... bientôt. »",
+    "residentId": "leon",
+    "mystery": false,
+    "caseId": "",
+    "marker": "dispute",
+    "involves": "celeste",
+    "choices": [
+      {
+        "label": "La lui rendre aujourd'hui",
+        "money": 0,
+        "reputation": 3,
+        "result": "Échelle rendue, Céleste sourit. (+3 réputation)"
+      },
+      {
+        "label": "Lui offrir un café en échange",
+        "money": -1,
+        "reputation": 4,
+        "result": "Café contre échelle, deal équitable. (-1 argent, +4 réputation)"
+      },
+      {
+        "label": "La garder encore une semaine",
+        "money": 0,
+        "reputation": -3,
+        "result": "Céleste a besoin de son échelle. (-3 réputation)"
+      }
+    ]
+  },
+  {
+    "id": "leon_v4",
+    "title": "Lumière bleue qui gêne",
+    "description": "Léo : « Céleste du palier se plaint que la lumière bleue de mon atelier l'empêche d'observer les étoiles. »",
+    "residentId": "leon",
+    "mystery": false,
+    "caseId": "",
+    "marker": "telescope",
+    "involves": "celeste",
+    "choices": [
+      {
+        "label": "Passer en lumière rouge, moins gênante",
+        "money": -2,
+        "reputation": 4,
+        "result": "Céleste peut observer, vous travaillez. (-2 argent, +4 réputation)"
+      },
+      {
+        "label": "Éteindre après 23h",
+        "money": 0,
+        "reputation": 3,
+        "result": "Nuits noires pour Céleste. (+3 réputation)"
+      },
+      {
+        "label": "Laisser la lumière bleue toute la nuit",
+        "money": 0,
+        "reputation": -3,
+        "result": "Céleste filme votre fenêtre comme un « OVNI ». (-3 réputation)"
+      }
+    ]
+  },
+  {
+    "id": "leon_v5",
+    "title": "Qui a le meilleur café ?",
+    "description": "Léo : « Céleste du palier m'offre un café... mais mon robot-cafetière en fait un meilleur. »",
+    "residentId": "leon",
+    "mystery": false,
+    "caseId": "",
+    "marker": "automate",
+    "involves": "celeste",
+    "choices": [
+      {
+        "label": "Organiser un duel de cafés",
+        "money": -3,
+        "reputation": 5,
+        "result": "Duel légendaire, le robot gagne. (-3 argent, +5 réputation)"
+      },
+      {
+        "label": "Goûter le sien avec enthousiasme",
+        "money": 0,
+        "reputation": 3,
+        "result": "Son café est bon aussi. (+3 réputation)"
+      },
+      {
+        "label": "Dire que le robot est meilleur, haut et fort",
+        "money": 0,
+        "reputation": -2,
+        "result": "Céleste est vexée. (-2 réputation)"
+      }
+    ]
+  },
+  {
+    "id": "leon_v6",
+    "title": "Soudure à 7h",
+    "description": "Léo : « Céleste du palier dit que ma soudure à 7h du matin la réveille. Moi, 7h, c'est tôt. »",
+    "residentId": "leon",
+    "mystery": false,
+    "caseId": "",
+    "marker": "automate",
+    "involves": "celeste",
+    "choices": [
+      {
+        "label": "Souffler à souder après 9h désormais",
+        "money": 0,
+        "reputation": 4,
+        "result": "Céleste dort, vous soudez. (+4 réputation)"
+      },
+      {
+        "label": "Lui offrir un masque anti-bruit",
+        "money": -4,
+        "reputation": 4,
+        "result": "Elle dort mieux. (-4 argent, +4 réputation)"
+      },
+      {
+        "label": "Souder quand même à 7h",
+        "money": 0,
+        "reputation": -4,
+        "result": "Céleste frappe au mur mitoyen. (-4 réputation)"
+      }
+    ]
+  },
+  {
+    "id": "leon_v7",
+    "title": "Validation scientifique",
+    "description": "Léo : « Céleste du palier pourrait « valider scientifiquement » mon invention. Elle refuse de signer. »",
+    "residentId": "leon",
+    "mystery": false,
+    "caseId": "",
+    "marker": "telescope",
+    "involves": "celeste",
+    "choices": [
+      {
+        "label": "Lui faire passer un vrai test en labo",
+        "money": -4,
+        "reputation": 5,
+        "result": "Test concluant, elle signe le certificat. (-4 argent, +5 réputation)"
+      },
+      {
+        "label": "Accepter de ne pas être validé",
+        "money": 0,
+        "reputation": 2,
+        "result": "L'invention marche quand même. (+2 réputation)"
+      },
+      {
+        "label": "Publier sans validation",
+        "money": 0,
+        "reputation": -3,
+        "result": "La communauté scientifique ricane. (-3 réputation)"
+      }
+    ]
+  },
+  {
+    "id": "leon_v8",
+    "title": "Détecteur de fumée déclenché",
+    "description": "Léo : « La fumée de mon atelier a déclenché le détecteur de fumée de Céleste, ma voisine de palier. »",
+    "residentId": "leon",
+    "mystery": false,
+    "caseId": "",
+    "marker": "automate",
+    "involves": "celeste",
+    "choices": [
+      {
+        "label": "Lui installer un détecteur chez vous aussi",
+        "money": -6,
+        "reputation": 4,
+        "result": "Deux détecteurs, zéro alerte. (-6 argent, +4 réputation)"
+      },
+      {
+        "label": "Aérer l'atelier après chaque test",
+        "money": 0,
+        "reputation": 3,
+        "result": "Plus de fumée, plus d'alerte. (+3 réputation)"
+      },
+      {
+        "label": "Ignorer le détecteur",
+        "money": 0,
+        "reputation": -4,
+        "result": "L'alerte sonne toutes les nuits. (-4 réputation)"
+      }
+    ]
+  },
+  {
+    "id": "leon_v9",
+    "title": "L'OVNI était un drone",
+    "description": "Léo : « Céleste du palier a vu un « OVNI » au-dessus du toit. C'était mon drone. »",
+    "residentId": "leon",
+    "mystery": false,
+    "caseId": "",
+    "marker": "telescope",
+    "involves": "celeste",
+    "choices": [
+      {
+        "label": "Lui avouer et la rassurer",
+        "money": 0,
+        "reputation": 4,
+        "result": "« Un drone », elle est rassurée... un peu déçue. (+4 réputation)"
+      },
+      {
+        "label": "Laisser croire à l'OVNI",
+        "money": 0,
+        "reputation": 2,
+        "result": "Elle le raconte à tout l'immeuble. (+2 réputation)"
+      },
+      {
+        "label": "Lui montrer le drone",
+        "money": 0,
+        "reputation": 3,
+        "result": "Elle filme le « vaisseau » avec son télescope. (+3 réputation)"
+      }
+    ]
+  },
+  {
+    "id": "leon_v10",
+    "title": "Interdire les expériences après 22h",
+    "description": "Léo : « Céleste du palier veut interdire mes expériences après 22h. Mais c'est la nuit que les idées viennent ! »",
+    "residentId": "leon",
+    "mystery": false,
+    "caseId": "",
+    "marker": "dispute",
+    "involves": "celeste",
+    "choices": [
+      {
+        "label": "Trouver un compromis : labo silencieux après 22h",
+        "money": 0,
+        "reputation": 5,
+        "result": "Compromis signé des deux côtés. (+5 réputation)"
+      },
+      {
+        "label": "Tester en cachette après 22h",
+        "money": 0,
+        "reputation": -3,
+        "result": "Céleste vous surprend. (-3 réputation)"
+      },
+      {
+        "label": "Arrêter les tests le soir",
+        "money": 0,
+        "reputation": 3,
+        "result": "Journées de labo prolongées. (+3 réputation)"
+      }
+    ]
+  },
+  {
+    "id": "leon_arc1_p1",
+    "title": "Le robot s'échappe",
+    "description": "Léo : « Mon robot-cafetière s'est échappé dans l'escalier en sifflant ! »",
+    "residentId": "leon",
+    "mystery": false,
+    "caseId": "",
+    "marker": "automate",
+    "chain": "leon_arc1",
+    "part": 1,
+    "parts": 5,
+    "choices": [
+      {
+        "label": "L'attraper avec un filet",
+        "money": -2,
+        "reputation": 4,
+        "result": "Robot capturé, café offert en récompense. (-2 argent, +4 réputation)"
+      },
+      {
+        "label": "Le guider vers sa porte",
+        "money": 0,
+        "reputation": 3,
+        "result": "Il rentre tout seul, fier. (+3 réputation)"
+      },
+      {
+        "label": "Le laisser courir",
+        "money": 0,
+        "reputation": -4,
+        "result": "Il renverse une poubelle. (-4 réputation)"
+      }
+    ],
+    "next": "leon_arc1_p2"
+  },
+  {
+    "id": "leon_arc1_p2",
+    "title": "Le courrier arrosé",
+    "description": "Le robot-cafetière a arrosé tout le courrier du hall de café brûlant.",
+    "residentId": "leon",
+    "mystery": false,
+    "caseId": "",
+    "marker": "automate",
+    "chain": "leon_arc1",
+    "part": 2,
+    "parts": 5,
+    "choices": [
+      {
+        "label": "Sécher le courrier au sèche-cheveux du concierge",
+        "money": -2,
+        "reputation": 5,
+        "result": "Courrier sauvé, tout le monde admire l'effort. (-2 argent, +5 réputation)"
+      },
+      {
+        "label": "Prévenir les voisins de ne pas lire",
+        "money": 0,
+        "reputation": 2,
+        "result": "Certains ont déjà goûté. (+2 réputation)"
+      },
+      {
+        "label": "Laisser le courrier sécher seul",
+        "money": 0,
+        "reputation": -4,
+        "result": "Le courrier est illisible. (-4 réputation)"
+      }
+    ],
+    "next": "leon_arc1_p3"
+  },
+  {
+    "id": "leon_arc1_p3",
+    "title": "Céleste glisse",
+    "description": "Prof. Céleste, voisine de palier, a glissé sur une flaque de café dans l'escalier.",
+    "residentId": "leon",
+    "mystery": false,
+    "caseId": "",
+    "marker": "automate",
+    "chain": "leon_arc1",
+    "part": 3,
+    "parts": 5,
+    "choices": [
+      {
+        "label": "L'aider à se relever et nettoyer",
+        "money": 0,
+        "reputation": 5,
+        "result": "Céleste va bien, elle rit de la mésaventure. (+5 réputation)"
+      },
+      {
+        "label": "Mettre un panneau « sol glissant »",
+        "money": -1,
+        "reputation": 3,
+        "result": "Panneau posé, plus de chute. (-1 argent, +3 réputation)"
+      },
+      {
+        "label": "Nier que c'était son robot",
+        "money": 0,
+        "reputation": -5,
+        "result": "Céleste sait que c'est lui. (-5 réputation)"
+      }
+    ],
+    "next": "leon_arc1_p4"
+  },
+  {
+    "id": "leon_arc1_p4",
+    "title": "Le robot chez Céleste",
+    "description": "Le robot-cafetière est entré par la fenêtre entrouverte de Céleste et fait le café dans sa cuisine.",
+    "residentId": "leon",
+    "mystery": false,
+    "caseId": "",
+    "marker": "automate",
+    "chain": "leon_arc1",
+    "part": 4,
+    "parts": 5,
+    "choices": [
+      {
+        "label": "Aller le récupérer et s'excuser",
+        "money": 0,
+        "reputation": 4,
+        "result": "Céleste garde le café, Léo est confus. (+4 réputation)"
+      },
+      {
+        "label": "Le laisser finir son café chez elle",
+        "money": 0,
+        "reputation": 3,
+        "result": "Céleste boit un café gratuit, un peu gênée. (+3 réputation)"
+      },
+      {
+        "label": "Le récupérer de force",
+        "money": 0,
+        "reputation": -2,
+        "result": "Le robot résiste, petite bagarre mécanique. (-2 réputation)"
+      }
+    ],
+    "next": "leon_arc1_p5"
+  },
+  {
+    "id": "leon_arc1_p5",
+    "title": "Robot réparé, café parfait",
+    "description": "Léo a réparé le robot : il sert désormais un café parfait à tout le palier, Céleste comprise.",
+    "residentId": "leon",
+    "mystery": false,
+    "caseId": "",
+    "marker": "automate",
+    "chain": "leon_arc1",
+    "part": 5,
+    "parts": 5,
+    "choices": [
+      {
+        "label": "Inaugurer le « café du palier »",
+        "money": -3,
+        "reputation": 6,
+        "result": "Rituel du matin, tout le 3e étage attend son café. (-3 argent, +6 réputation)"
+      },
+      {
+        "label": "Offrir un café à Céleste chaque matin",
+        "money": -2,
+        "reputation": 5,
+        "result": "Amitié scellée autour du robot. (-2 argent, +5 réputation)"
+      },
+      {
+        "label": "Rien, c'est réparé",
+        "money": 0,
+        "reputation": 3,
+        "result": "Le palier sent bon le café. (+3 réputation)"
+      }
+    ]
+  },
+  {
+    "id": "leon_arc2_p1",
+    "title": "Test de la machine à bulles",
+    "description": "Léo teste sa nouvelle machine à bulles dans le hall, « pour voir l'effet sur le public ».",
+    "residentId": "leon",
+    "mystery": false,
+    "caseId": "",
+    "marker": "automate",
+    "chain": "leon_arc2",
+    "part": 1,
+    "parts": 5,
+    "choices": [
+      {
+        "label": "Aller voir le test",
+        "money": 0,
+        "reputation": 3,
+        "result": "Bulles géantes, tout le monde rit. (+3 réputation)"
+      },
+      {
+        "label": "Lui demander de tester dehors",
+        "money": 0,
+        "reputation": 2,
+        "result": "Il teste sur le trottoir. (+2 réputation)"
+      },
+      {
+        "label": "Fuir avant l'explosion de bulles",
+        "money": 0,
+        "reputation": -1,
+        "result": "Trop tard. (-1 réputation)"
+      }
+    ],
+    "next": "leon_arc2_p2"
+  },
+  {
+    "id": "leon_arc2_p2",
+    "title": "Bulles partout",
+    "description": "La machine à bulles produit des tonnes de mousse. Le hall ressemble à une baignoire géante.",
+    "residentId": "leon",
+    "mystery": false,
+    "caseId": "",
+    "marker": "automate",
+    "chain": "leon_arc2",
+    "part": 2,
+    "parts": 5,
+    "choices": [
+      {
+        "label": "Aider à balayer la mousse",
+        "money": -1,
+        "reputation": 4,
+        "result": "Hall nettoyé en équipe. (-1 argent, +4 réputation)"
+      },
+      {
+        "label": "Glisser joyeusement dans la mousse",
+        "money": 0,
+        "reputation": 2,
+        "result": "Vous êtes trempé, les voisins rient. (+2 réputation)"
+      },
+      {
+        "label": "Laisser la mousse sécher",
+        "money": 0,
+        "reputation": -4,
+        "result": "Le sol colle pendant des jours. (-4 réputation)"
+      }
+    ],
+    "next": "leon_arc2_p3"
+  },
+  {
+    "id": "leon_arc2_p3",
+    "title": "Patinoire de mousse",
+    "description": "Mamie, qui passait par là, a failli glisser dans la mousse. Le hall est une patinoire.",
+    "residentId": "leon",
+    "mystery": false,
+    "caseId": "",
+    "marker": "automate",
+    "chain": "leon_arc2",
+    "part": 3,
+    "parts": 5,
+    "choices": [
+      {
+        "label": "Nettoyer en urgence avec tout le monde",
+        "money": -2,
+        "reputation": 6,
+        "result": "Mission nettoyage générale, Mamie est sauvée. (-2 argent, +6 réputation)"
+      },
+      {
+        "label": "Mettre un panneau « ATTENTION MOUSSE »",
+        "money": -1,
+        "reputation": 3,
+        "result": "Panneau visible, plus de chute. (-1 argent, +3 réputation)"
+      },
+      {
+        "label": "Laisser Mamie se débrouiller",
+        "money": 0,
+        "reputation": -5,
+        "result": "Mamie est furieuse. (-5 réputation)"
+      }
+    ],
+    "next": "leon_arc2_p4"
+  },
+  {
+    "id": "leon_arc2_p4",
+    "title": "Tout le monde nettoie",
+    "description": "Les voisins descendent avec serpillières, balais et bonne humeur. Léo offre des gâteaux.",
+    "residentId": "leon",
+    "mystery": false,
+    "caseId": "",
+    "marker": "automate",
+    "chain": "leon_arc2",
+    "part": 4,
+    "parts": 5,
+    "choices": [
+      {
+        "label": "Participer au nettoyage collectif",
+        "money": -1,
+        "reputation": 5,
+        "result": "Hall nickel, gâteaux partagés. (-1 argent, +5 réputation)"
+      },
+      {
+        "label": "Regarder depuis son appartement",
+        "money": 0,
+        "reputation": -2,
+        "result": "Les voisins trouvent ça lâche. (-2 réputation)"
+      },
+      {
+        "label": "Proposer de passer l'aspirateur-eau",
+        "money": -4,
+        "reputation": 4,
+        "result": "Sol séché en 10 minutes. (-4 argent, +4 réputation)"
+      }
+    ],
+    "next": "leon_arc2_p5"
+  },
+  {
+    "id": "leon_arc2_p5",
+    "title": "Interdit dans le hall",
+    "description": "Règle votée : plus de machine à bulles dans le hall. Les démos se font sur le toit uniquement.",
+    "residentId": "leon",
+    "mystery": false,
+    "caseId": "",
+    "marker": "automate",
+    "chain": "leon_arc2",
+    "part": 5,
+    "parts": 5,
+    "choices": [
+      {
+        "label": "Organiser la première démo sur le toit",
+        "money": -3,
+        "reputation": 6,
+        "result": "Démo au coucher du soleil, spectacle magique. (-3 argent, +6 réputation)"
+      },
+      {
+        "label": "Rédiger l'article « bulles » du règlement",
+        "money": 0,
+        "reputation": 4,
+        "result": "Règlement à jour, paix retrouvée. (+4 réputation)"
+      },
+      {
+        "label": "Rien, la règle est votée",
+        "money": 0,
+        "reputation": 3,
+        "result": "Le hall redevient propre. (+3 réputation)"
+      }
     ]
   }
 ]

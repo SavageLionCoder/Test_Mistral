@@ -197,7 +197,12 @@ export class Apartment {
     this.activeQuest = q;
     this.criticality = 0;
     if (q) {
-      const tex = await ArtLoader.texture('marker_' + q.id);
+      let tex: THREE.Texture;
+      try {
+        tex = await ArtLoader.texture('marker_' + (q.marker ?? q.id));
+      } catch {
+        tex = await ArtLoader.texture('marker_dispute');
+      }
       const mat = this.marker.material as THREE.SpriteMaterial;
       mat.map = tex;
       mat.color.setRGB(1, 1, 1);

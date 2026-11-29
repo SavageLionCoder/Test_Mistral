@@ -1,10 +1,66 @@
 [
-  { "id": "mme_dubois", "name": "Mme Dubois", "color": "#E58BB0", "apartment": 0 },
-  { "id": "lucas", "name": "Lucas l'étudiant", "color": "#4A7FD4", "apartment": 1 },
-  { "id": "martin", "name": "Les Martin", "color": "#5FA05A", "apartment": 2 },
-  { "id": "karim", "name": "Karim", "color": "#E8B93C", "apartment": 3 },
-  { "id": "mamie", "name": "Mamie du 2A", "color": "#B39DDB", "apartment": 4 },
-  { "id": "couple1a", "name": "Le couple du 2B", "color": "#E88C3C", "apartment": 5 },
-  { "id": "celeste", "name": "Prof. Céleste", "color": "#5C7CFA", "apartment": 6 },
-  { "id": "leon", "name": "Léon l'Inventeur", "color": "#E67E22", "apartment": 7 }
+  {
+    "id": "mme_dubois",
+    "name": "Mme Dubois",
+    "color": "#E58BB0",
+    "apartment": 0,
+    "tone": "normal",
+    "lore": "Ancienne institutrice de 68 ans, présidente du conseil syndical depuis 12 ans. Elle connaît le règlement par cœur et ne laisse rien passer."
+  },
+  {
+    "id": "lucas",
+    "name": "Lucas l'étudiant",
+    "color": "#4A7FD4",
+    "apartment": 1,
+    "tone": "comique",
+    "lore": "Étudiant en médecine en 3e année : il rate ses partiels mais réussit ses soirées. Vit de pâtes, de café et de playlists ratées."
+  },
+  {
+    "id": "martin",
+    "name": "Les Martin",
+    "color": "#5FA05A",
+    "apartment": 2,
+    "tone": "normal",
+    "lore": "Les Martin : Camille et Théo, 32 ans, et leur bébé Rose. Un appartement rangé, des nuits courtes."
+  },
+  {
+    "id": "karim",
+    "name": "Karim",
+    "color": "#E8B93C",
+    "apartment": 3,
+    "tone": "comique",
+    "lore": "Karim, 29 ans, livre les repas à vélo et mixe le week-end sous le nom de DJ K-Rim. Toujours en retard pour les charges, toujours de bonne humeur."
+  },
+  {
+    "id": "mamie",
+    "name": "Mamie du 2A",
+    "color": "#B39DDB",
+    "apartment": 4,
+    "tone": "comique",
+    "lore": "82 ans, veuve, propriétaire du 2A depuis 1974. Tricote pour tout l'immeuble et nourrit Minou, son chat... et tout le monde."
+  },
+  {
+    "id": "couple1a",
+    "name": "Le couple du 2B",
+    "color": "#E88C3C",
+    "apartment": 5,
+    "tone": "normal",
+    "lore": "Le couple du 2B : Sarah et Jonas, jeunes mariés qui rénovent leur appartement le week-end, perceuse comprise."
+  },
+  {
+    "id": "celeste",
+    "name": "Prof. Céleste",
+    "color": "#5C7CFA",
+    "apartment": 6,
+    "tone": "absurde",
+    "lore": "Professeure d'astrophysique de 45 ans. Passe ses nuits derrière son télescope : elle observe les étoiles... et jure que les voisins lui envoient des signaux extraterrestres."
+  },
+  {
+    "id": "leon",
+    "name": "Léon l'Inventeur",
+    "color": "#E67E22",
+    "apartment": 7,
+    "tone": "absurde",
+    "lore": "Léo, 40 ans, « inventeur » autoproclamé. Son appartement est un laboratoire : robots, machines à café expérimentales et prototypes qui s'échappent parfois dans l'escalier."
+  }
 ]

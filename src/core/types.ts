@@ -1,8 +1,12 @@
+export type ResidentTone = 'normal' | 'comique' | 'absurde';
+
 export interface ResidentData {
   id: string;
   name: string;
   color: string;
   apartment: number;
+  tone?: ResidentTone;
+  lore?: string;
 }
 
 export interface QuestChoice {
@@ -19,6 +23,12 @@ export interface QuestData {
   residentId: string;
   mystery: boolean;
   caseId: string;
+  marker?: string;
+  involves?: string;
+  chain?: string;
+  part?: number;
+  parts?: number;
+  next?: string;
   choices: QuestChoice[];
 }
 

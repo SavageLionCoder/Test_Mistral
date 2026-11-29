@@ -28,7 +28,7 @@ résolues en mode **enquête**. Un seul immeuble actif à la fois ; d'autres dé
 | # | Décision | Impact Three.js |
 |---|---|---|
 | 1 | Moteur | **Three.js (dernier r1xx) + Vite + TypeScript** ; APK via Capacitor si besoin |
-| 2 | Scope MVP | 8 appartements (2×4 : RDC + 3 étages, dont 2 atypiques), 7 quêtes, 2 cas d'enquête, 2 jauges (argent, réputation — la jauge de suspicion a été retirée) + confiance par voisin |
+| 2 | Scope MVP | 8 appartements (2×4 : RDC + 3 étages, dont 2 atypiques) avec **lore/ton par résident**, **167 quêtes** (10 mini-quêtes par voisin de palier/dessus + 2 arcs de 5 parties suivies par résident), 2 cas d'enquête, 2 jauges (argent, réputation — la jauge de suspicion a été retirée) + confiance par voisin |
 | 3 | Visuels | Sprites PNG existants (`public/sprites/`) chargés comme textures sur des planes/`THREE.Sprite` ; look 3D low-poly cartoon (boxes) en complément. Direction artistique de la capture conservée, transposée en 3D |
 | 4 | Rythme | Temps réel + pause auto à l'ouverture d'une carte (boucle `requestAnimationFrame`, `clock` stoppé = pause) |
 | 5 | Enquête MVP | 1 cas complet : zoom caméra (lerp `OrthographicCamera`), 3 indices cliquables via **Raycaster**, 3 suspects |

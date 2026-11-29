@@ -47,10 +47,12 @@ Stack : **Three.js (WebGL) + Vite + TypeScript** ; APK Android via **Capacitor**
 - **Feedback** : sfx WebAudio synthétisés (`src/audio.ts`), vibrations, textes flottants (+/− sur les
   jauges avec flèche de tendance ▲/▼), toasts et flash d'erreur.
 
-Données du jeu (modifiables sans toucher au code) : `public/data/` — `residents.json` (**8 voisins**),
-`quests.json` (**7 quêtes** + leurs 3 choix avec impacts), `cases.json` (**2 cas d'enquête** : briefing,
-3 indices, 3 suspects, coupable, récompenses), `building.json` (immeuble **2×4 = 8 appartements**, RDC +
-3 étages dont 2 atypiques : observatoire de Prof. Céleste et atelier de Léon l'inventeur).
+Données du jeu (modifiables sans toucher au code) : `public/data/` — `residents.json` (**8 voisins** avec leur
+**lore** et leur **ton** normal/comique/absurde, affiché dans la fiche de quête), `quests.json` (**167 quêtes** :
+mini-quêtes liées au voisin de palier/du dessus via `involves`, et arcs suivis en 5 parties via
+`chain`/`part`/`next`), `cases.json` (**2 cas d'enquête** : briefing, 3 indices, 3 suspects, coupable,
+récompenses), `building.json` (immeuble **2×4 = 8 appartements**, RDC + 3 étages dont 2 atypiques :
+observatoire de Prof. Céleste et atelier de Léon l'inventeur).
 
 ## Lancer le jeu en local
 

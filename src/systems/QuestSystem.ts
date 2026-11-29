@@ -20,12 +20,16 @@ export class QuestSystem {
   onFirstQuest: (() => void) | null = null;
   private timer = Math.max(0, CONFIG.questInterval - 2);
   private firstSpawned = false;
+  private followups: QuestData[] = [];
 
   constructor(private building: Building) {}
 
   update(dt: number): void {
     const gm = GameManager.instance;
     if (gm.paused || gm.gameOver) return;
+    if (this.followups.length && this.queue.length < CONFIG.maxQueue) {
+      this.spawn(this.followups.shift()!);
+    }
     this.timer += dt;
     if (this.timer >= CONFIG.questInterval) {
       this.timer = 0;
@@ -35,9 +39,13 @@ export class QuestSystem {
 
   private trySpawn(): void {
     const gm = GameManager.instance;
+    const pool = gm.poolQuests.length ? gm.poolQuests : gm.quests;
+    if (!pool.length) return;
+    this.spawn(pool[Math.floor(Math.random() * pool.length)]);
+  }
+
+  private spawn(q: QuestData): void {
     if (this.queue.length >= CONFIG.maxQueue) return;
-    if (!gm.quests.length) return;
-    const q = gm.quests[Math.floor(Math.random() * gm.quests.length)];
     let apt = this.building.apartmentOfResident(q.residentId);
     if (!apt || apt.activeQuest) apt = this.building.firstFree();
     if (!apt) return;
@@ -92,6 +100,11 @@ export class QuestSystem {
     UI.instance.toast(c.result);
     UI.instance.hideSheet();
     this.finish(p);
+    const nextId = p.data.next;
+    if (nextId) {
+      const next = gm.questById(nextId);
+      if (next) this.followups.push(next);
+    }
   }
 
   private showDeltas(c: QuestChoice): void {
