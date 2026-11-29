@@ -20,6 +20,10 @@ Stack : **Three.js (WebGL) + Vite + TypeScript** ; APK Android via **Capacitor**
   (ex. « Payer un plombier » = −10 argent, +5 réputation).
 - Si vous ignorez une quête trop longtemps, elle **s'échelonne** : −5 réputation et le voisin passe en
   humeur **mécontent**.
+- Le contenu est riche : chaque voisin a un **lore** et un **ton** (normal / comique / absurde, affiché
+  dans la fiche), **20 mini-quêtes par résident** (160 au total) : 10 impliquent le voisin de **palier**
+  ou du **dessus** (`involves`), et 10 forment **2 arcs suivis de 5 parties** (`chain`/`part`/`next`,
+  label « Partie X/5 ») dont la partie suivante se déclenche automatiquement à la résolution.
 - Certaines quêtes sont des **mystères** (badge « ? » violet ; 2 cas : colis volé, télescope saboté) :
   « Enquêter » (ou la loupe 🔍, badgée du nombre de mystères en attente) ouvre le **mode enquête guidé**
   — briefing de l'affaire, la caméra zoome sur la pièce, vous cliquez sur **3 indices** (compteur affiché),
@@ -125,7 +129,7 @@ Workflow : [`.github/workflows/web.yml`](.github/workflows/web.yml) — détail 
 index.html  vite.config.ts  tsconfig.json  package.json  capacitor.config.ts
 public/sprites/*.png    38 textures (3 panoramas jour/crépuscule/nuit, façade, logo, hall + paliers,
                         8 intérieurs d'appartements, 8 résidents, 8 portraits, 7 marqueurs)
-public/data/*.json      contenu du jeu (8 résidents, 7 quêtes, 2 cas, immeuble 2×4)
+public/data/*.json      contenu du jeu (8 résidents avec lore, 167 quêtes, 2 cas, immeuble 2×4)
 src/main.ts             bootstrap : chargement, scène 3D, boucle de rendu, écrans (titre, tutoriel),
                         wiring UI/systèmes + live update au démarrage
 src/audio.ts            sfx WebAudio synthétisés + haptique (navigator.vibrate)

@@ -159,7 +159,7 @@ images IA : même nom de fichier. Voir [SPRITES.md](SPRITES.md).
    atelier d'inventeur), cycle jour/nuit complet, refonte esthétique façon maquette.
 2. ◐ APK Capacitor : build auto CI versionné par n° de build ✅ ; reste : publication store
    (keystore release local, jamais committé).
-3. ◐ Contenu : 8 appartements / 7 quêtes / 2 cas livrés ; reste : autres immeubles débloquables,
+3. ◐ Contenu : 8 appartements / **167 quêtes** (20 mini-quêtes par résident : voisin de palier/dessus + arcs de 5 parties) / 2 cas livrés ; reste : autres immeubles débloquables,
    plus de quêtes/cas, mur de liège d'enquête.
 4. ⬜ Paiement one-shot (Stripe/PayPal ou Play Billing), vérification serveur.
 5. ◐ Audio (sfx ✅), tutoriel (✅), localisation FR/EN (⬜).
@@ -220,3 +220,11 @@ L'historique git conserve les commits précédents si besoin de revenir en arri�
   rendez-vous (file de quêtes en cours) ; le téléphone liste les appels en attente avec pastille
   « Décrocher » qui ouvre la fiche quête. Libellé d'appartement cohérent via
   `GameRules.apartmentLabel(floor, column)` + `Building.labelOf()` (+ test unitaire).
+
+- **PR #10 — lore des 8 résidents + 160 mini-quêtes** : chaque résident a un **lore** et un **ton**
+  (normal / comique / absurde) dans `residents.json`, affiché dans la fiche de quête. **167 quêtes au
+  total** dans `quests.json` : 10 par voisin de **palier/dessus** (`involves`) et **2 arcs de 5 parties
+  suivies** par résident (`chain`/`part`/`parts`/`next` — la suite se déclenche automatiquement via
+  `QuestSystem.followups`, label « Partie X/5 » sur carte, bulle et fiche ; seules les parties 1 restent
+  dans le pool aléatoire `GameRules.poolQuests`). Marqueurs réutilisant les 7 sprites existants via un
+  champ `marker`. Nouveaux tests `tests/QuestData.test.ts` (14 tests au total).
