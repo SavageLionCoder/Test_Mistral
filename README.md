@@ -2,31 +2,49 @@
 
 **Le Concierge** est un jeu de gestion/simulation 3D jouable dans le navigateur (et en APK Android) :
 vous êtes le concierge de l'immeuble « Les Lilas », un petit bâtiment résidentiel affiché en maquette 3D
-en coupe (cutaway). Vous gérez les doléances des 6 voisins en temps réel, entre deux jauges qui décident
+en coupe (cutaway) de 2 colonnes × 4 niveaux (RDC + 3 étages, 8 appartements dont 2 atypiques).
+Vous gérez les doléances des **8 voisins** en temps réel, entre deux jauges qui décident
 de votre survie : **argent** et **réputation** (plus une troisième, **suspicion**).
 
 Stack : **Three.js (WebGL) + Vite + TypeScript** ; APK Android via **Capacitor**. Zéro licence, zéro secret CI.
 
 ## Comment ça se joue
 
-- Le temps passe en continu : un **jour dure 180 s** (le fond passe au noir la nuit), et une **nouvelle
-  quête arrive toutes les 8 s** (5 maximum en file d'attente). Chaque quête est signalée par un
-  marqueur au-dessus d'un appartement et une carte en bas de l'écran.
-- Cliquez sur un **appartement** (ou sur sa carte) pour ouvrir la quête : un texte de voisin et
-  **3 choix**, chacun avec un impact sur les jauges (ex. « Payer un plombier » = −10 argent, +5 réputation).
-- Si vous ignorez une quête trop longtemps, elle **s'échelonne** : −5 réputation, +2 suspicion.
-- Certaines quêtes sont des **mystères** (ex. le colis volé) : choisissez « Enquêter » (ou la loupe 🔍)
-  pour passer en **mode enquête** — la caméra zoome sur la pièce, vous cliquez sur **3 indices**, puis vous
-  désignez **1 coupable parmi 3 suspects**. Bonne accusation = récompense ; mauvaise = −5 réputation, +5 suspicion.
-- **Game over** si l'argent ou la réputation tombe à 0. Écran de score avec le nombre de jours tenus
-  et de quêtes résolues, et bouton pour recommencer.
-- **Sauvegarde automatique** dans le `localStorage` du navigateur après chaque action : recharger la page
-  reprend la partie (argent, réputation, suspicion, jour, quêtes résolues).
-- Boutons HUD : **pause**, **vitesse ×2**, **loupe** (ouvre le premier mystère en attente), **recommencer**.
+- Le temps passe en continu : un **jour dure 180 s** avec un **cycle jour/nuit complet** — aube → jour
+  ensoleillé → crépuscule → nuit étoilée — les 3 panoramas (`background_day/dusk/night`) sont fondus en
+  continu et les lumières 3D suivent ; au changement de jour, **30 % de chance de pluie**. Une
+  **nouvelle quête arrive toutes les 8 s** (5 maximum en file d'attente), signalée par un marqueur
+  au-dessus de l'appartement et une carte en bas de l'écran.
+- Cliquez sur un **appartement** (ou sur sa carte) pour ouvrir la quête : portrait et **confiance** du
+  voisin (étoiles), texte de la doléance et **3 choix dont l'impact est affiché avant de cliquer**
+  (ex. « Payer un plombier » = −10 argent, +5 réputation).
+- Si vous ignorez une quête trop longtemps, elle **s'échelonne** : −5 réputation, +2 suspicion, et le
+  voisin passe en humeur **mécontent**.
+- Certaines quêtes sont des **mystères** (badge « ? » violet ; 2 cas : colis volé, télescope saboté) :
+  « Enquêter » (ou la loupe 🔍, badgée du nombre de mystères en attente) ouvre le **mode enquête guidé**
+  — briefing de l'affaire, la caméra zoome sur la pièce, vous cliquez sur **3 indices** (compteur affiché),
+  puis vous désignez **1 coupable parmi 3 suspects**. Bonne accusation = récompense (ex. +10 argent,
+  +8 réputation) ; mauvaise = −5 réputation, +5 suspicion.
+- **Game over** si l'argent ou la réputation tombe à 0 : écran de score (jours tenus, quêtes résolues),
+  **médaille** selon la durée (🥉 ≥ 3 j, 🥈 ≥ 5 j, 🥇 ≥ 10 j) et **record** 🏆 persisté, bouton pour
+  recommencer.
+- **Sauvegarde automatique** dans le `localStorage` après chaque action : recharger la page reprend la
+  partie (jauges, jour, quêtes résolues) ; le record, les réglages et le tutoriel vu sont aussi persistés.
+- **Évolution** : chaque voisin a une confiance (−2 … +3) qui pilote son humeur 3D (heureux / mécontent) ;
+  l'immeuble évolue visuellement par **paliers** — Crise → Niv. 1 → Rénové → Prestige — selon réputation,
+  jours tenus et quêtes résolues.
+- **Écrans** : chargement → **titre** (Continuer / Nouvelle partie / Réglages, record affiché ; le jeu
+  tourne en pause derrière, immeuble illuminé) → **tutoriel** en 3 étapes à la première partie → jeu.
+  HUD : **pause**, **vitesse ×2**, **loupe**. Menu pause : Reprendre / Réglages / Quitter vers le titre.
+  **Réglages** : effets sonores, vibrations, taille de texte (S/M/L), réduction des mouvements (respecte
+  `prefers-reduced-motion`), et ligne « Télécharger l'APK » si un build plus récent est publié.
+- **Feedback** : sfx WebAudio synthétisés (`src/audio.ts`), vibrations, textes flottants (+/− sur les
+  jauges avec flèche de tendance ▲/▼), toasts et flash d'erreur.
 
-Données du jeu (modifiables sans toucher au code) : `public/data/` — `residents.json` (6 voisins),
-`quests.json` (5 quêtes + leurs 3 choix), `cases.json` (cas d'enquête : indices, suspects, coupable),
-`building.json` (immeuble 2×3, 6 appartements).
+Données du jeu (modifiables sans toucher au code) : `public/data/` — `residents.json` (**8 voisins**),
+`quests.json` (**7 quêtes** + leurs 3 choix avec impacts), `cases.json` (**2 cas d'enquête** : briefing,
+3 indices, 3 suspects, coupable, récompenses), `building.json` (immeuble **2×4 = 8 appartements**, RDC +
+3 étages dont 2 atypiques : observatoire de Prof. Céleste et atelier de Léon l'inventeur).
 
 ## Lancer le jeu en local
 
@@ -73,7 +91,8 @@ En CI, les livrables auto-commités dans **`releases/`** sont : `apk/concierge-<
 L'app vérifie `releases/version.json` au démarrage : le bundle live-update est versionné par le
 **numéro de build** (`build`) et appliqué au prochain lancement (plugin
 `@capawesome/capacitor-live-update`, rollback auto) ; si un nouvel APK est publié (`apkUrl` →
-`releases/apk/concierge-<build>.apk`), une ligne « Télécharger l'APK » apparaît dans les réglages.
+`releases/apk/concierge-<build>.apk`), un toast apparaît au démarrage et une ligne
+« Télécharger l'APK » dans les réglages.
 Déploiement = un push sur `main`. Détails & hébergement (repo privé) : [docs/LIVE_UPDATE.md](docs/LIVE_UPDATE.md).
 
 ## La CI
@@ -96,25 +115,31 @@ Workflow : [`.github/workflows/web.yml`](.github/workflows/web.yml) — détail 
 
 ```
 index.html  vite.config.ts  tsconfig.json  package.json  capacitor.config.ts
-public/sprites/*.png    14 textures (background, façade, 6 résidents, 5 marqueurs, logo)
-public/data/*.json      contenu du jeu (résidents, quêtes, cas, immeuble)
-src/main.ts             bootstrap : scène 3D, boucle de rendu, wiring UI/systèmes
-src/core/               GameConfig (constantes), GameRules (pur, testé), GameManager (état),
-                        SaveSystem (localStorage), TimeSystem (jour/nuit), types
-src/systems/            QuestSystem (spawn/résolution), IncidentSystem (escalade),
-                        InvestigationController (mode enquête)
-src/world/              Building, Apartment, Resident (meshes Three.js)
-src/ui/                 UI (HUD, cartes de quêtes, fiche, enquête, game over) en DOM/CSS
+public/sprites/*.png    38 textures (3 panoramas jour/crépuscule/nuit, façade, logo, hall + paliers,
+                        8 intérieurs d'appartements, 8 résidents, 8 portraits, 7 marqueurs)
+public/data/*.json      contenu du jeu (8 résidents, 7 quêtes, 2 cas, immeuble 2×4)
+src/main.ts             bootstrap : chargement, scène 3D, boucle de rendu, écrans (titre, tutoriel),
+                        wiring UI/systèmes + live update au démarrage
+src/audio.ts            sfx WebAudio synthétisés + haptique (navigator.vibrate)
+src/core/               GameConfig (constantes + réglages), GameRules (pur, testé), GameManager (état),
+                        SaveSystem (localStorage + record), TimeSystem (cycle jour/nuit complet), types
+src/systems/            QuestSystem (spawn/résolution + humeurs), IncidentSystem (escalade),
+                        InvestigationController (enquête guidée : briefing, indices, suspects)
+src/world/              Building (maquette + paliers d'évolution), Apartment, Resident (humeurs 3D)
+src/ui/                 TitleScreen, Tutorial, UI (HUD, file de quêtes, fiche, enquête, pause,
+                        réglages, game over + médaille/record) en DOM/CSS
+src/updater.ts          live update self-hosted v6 (fetch version.json, downloadBundle, setNextBundle)
 src/utils/              CameraController (ortho + zoom), ArtLoader, InputRaycaster (clic 3D)
-tests/                  tests Vitest
-tools/gen_sprites.py    régénère les sprites pixel art (Python stdlib)
-docs/                   LE_CONCIERGE.md (vision/décisions), CI_SETUP.md, SPRITES.md
-.github/workflows/      web.yml (CI web + APK auto)
+tests/                  tests Vitest (GameRules)
+tools/gen_sprites.py    sprites pixel art d'origine, sous-ensemble (Python stdlib)
+docs/                   LE_CONCIERGE.md (vision/décisions), CI_SETUP.md, LIVE_UPDATE.md, SPRITES.md
+.github/workflows/      web.yml (CI web + APK auto versionné par n° de build)
 releases/               apk/concierge-<build>.apk (5 derniers, buildés par la CI), bundle.zip, version.json
 ```
 
 ## Docs
 
-- [docs/LE_CONCIERGE.md](docs/LE_CONCIERGE.md) — vision, décisions de conception, mapping Unity → Three.js, roadmap
-- [docs/CI_SETUP.md](docs/CI_SETUP.md) — détail du workflow CI (étapes, artifacts, APK auto)
-- [docs/SPRITES.md](docs/SPRITES.md) — les 14 textures et comment les remplacer
+- [docs/LE_CONCIERGE.md](docs/LE_CONCIERGE.md) — vision, décisions de conception, écrans & UX, mapping Unity → Three.js, roadmap
+- [docs/CI_SETUP.md](docs/CI_SETUP.md) — détail du workflow CI (étapes, artifacts, APK auto versionné)
+- [docs/LIVE_UPDATE.md](docs/LIVE_UPDATE.md) — mise à jour auto de l'app (bundle web + APK) depuis `releases/`
+- [docs/SPRITES.md](docs/SPRITES.md) — les 38 textures et comment les remplacer / étendre l'immeuble

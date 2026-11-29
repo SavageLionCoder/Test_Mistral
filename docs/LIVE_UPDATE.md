@@ -8,16 +8,18 @@ télécharger un **nouveau bundle web** depuis GitHub à chaque lancement, sans 
 1. **CI** (`.github/workflows/web.yml`) : à chaque build, publie dans `releases/` (commité auto) :
    - `apk/concierge-<build>.apk` (APK debug, **version = n° de build CI** ; seuls les **5 derniers** sont conservés)
    - `bundle.zip` (le `dist/` zippé = contenu web de l’app)
-   - `version.json` (manifeste : `build` = n° de build, `version` = sha court, `apkUrl` = APK du build, `bundleUrl`)
+   - `version.json` (manifeste : `build` = n° de build, `version` = sha court, `sha`, `builtAt`, `apkUrl` = APK du build, `bundleUrl`)
 2. **App** (`src/updater.ts`, appelé depuis `main.ts` via `initLiveUpdate()`, plugin
-   `@capawesome/capacitor-live-update`, mode self-hosted) : au démarrage, fetch du manifeste
-   `version.json` ; le bundle est versionné par le **n° de build** (`bundleId = build-<n>`, repli sur
-   `version` = sha court), comparé à `getCurrentBundle()`, et si plus récent :
-   `downloadBundle({ url: bundleUrl, bundleId })` + `setNextBundle(...)` →
+   `@capawesome/capacitor-live-update` **v6, mode self-hosted**) : au démarrage, `fetch` de
+   `UPDATE_MANIFEST_URL` (`releases/version.json` en raw GitHub, `cache: 'no-store'`) ; le bundle est
+   versionné par `bundleId = "build-<n>"` (repli sur `version` = sha court), comparé à
+   `getCurrentBundle().bundleId`, et si plus récent :
+   `downloadBundle({ url: bundleUrl, bundleId })` + `setNextBundle({ bundleId })` →
    le bundle est appliqué **au prochain lancement** (rollback auto si crash via `LiveUpdate.ready()`).
+   Note : `sync()` / `updateUrl` ne servent qu’au mode **Capawesome Cloud**, pas au self-hosted.
    Si le manifeste annonce un APK plus récent (`build` > dernier build vu, champ `apkUrl` →
    `releases/apk/concierge-<build>.apk`), l’app le signale : toast au démarrage + ligne
-   « Télécharger l’APK » dans les réglages.
+   « Mise à jour : build N — Télécharger l’APK » dans les réglages.
 
 ## Le point clé : rendre le manifeste lisible par l’app (repo privé)
 
@@ -46,9 +48,9 @@ qui renvoie le contenu de `releases/version.json` (avec les URLs de bundle réé
 Le live update ne couvre que le contenu web (`bundle.zip`) : un changement natif (plugin,
 permission) nécessite un nouvel APK. Les APK étant versionnés par n° de build et seuls les 5
 derniers étant gardés dans `releases/apk/`, l’app compare `build` du manifeste au dernier build
-vu (localStorage `leconcierge.apkBuildSeen`) : si un build plus récent existe, elle affiche un
-toast au démarrage et une ligne « Mise à jour : build N — Télécharger l’APK » dans les réglages
-(lien `apkUrl` du manifeste).
+vu (localStorage `leconcierge.apkBuildSeen`, info mise à jour stockée dans `leconcierge.apkUpdate`) :
+si un build plus récent existe, elle affiche un toast au démarrage et une ligne
+« Mise à jour : build N — Télécharger l’APK » dans les réglages (lien `apkUrl` du manifeste).
 
 ## Règles store (à vérifier au moment de la soumission)
 
