@@ -4,10 +4,24 @@ import { CouncilSystem } from '../src/systems/CouncilSystem';
 import { GameRules } from '../src/core/GameRules';
 import type { CouncilProposalData, ResidentData } from '../src/core/types';
 
-const uiMock = vi.hoisted(() => ({
-  instance: { toast: vi.fn(), floatText: vi.fn() }
+const uiBridgeMock = vi.hoisted(() => ({
+  spawnCard: vi.fn(() => null),
+  spawnBubble: vi.fn(() => null),
+  removeCard: vi.fn(),
+  removeBubble: vi.fn(),
+  showSheet: vi.fn(),
+  hideSheet: vi.fn(),
+  showInvestigation: vi.fn(),
+  hideInvestigation: vi.fn(),
+  toast: vi.fn(),
+  floatText: vi.fn(),
+  flash: vi.fn()
 }));
-vi.mock('../src/ui/UI', () => ({ UI: uiMock }));
+vi.mock('../src/ui/UiBridge', () => ({
+  uiBridge: uiBridgeMock,
+  callBridge: (k: keyof typeof uiBridgeMock, ...args: unknown[]) =>
+    (uiBridgeMock[k] as (...a: unknown[]) => unknown)(...args)
+}));
 vi.mock('../src/audio', () => ({
   sfx: { tap: vi.fn(), newQuest: vi.fn(), clue: vi.fn(), success: vi.fn(), win: vi.fn(), error: vi.fn(), gameover: vi.fn() },
   haptic: vi.fn(),
@@ -109,7 +123,7 @@ describe('CouncilSystem (conseil syndical)', () => {
     expect(gm.getTrust('r2')).toBe(1);
     expect(gm.council.lastMeetingDay).toBe(7);
     expect(gm.council.meetingsHeld).toBe(1);
-    expect(uiMock.instance.toast).toHaveBeenCalledWith('ok a');
+    expect(uiBridgeMock.toast).toHaveBeenCalledWith('ok a');
   });
 
   it('propose rejetée (vote défavorable) : -2 réputation, pas de coût, pas adopted', () => {
@@ -120,7 +134,7 @@ describe('CouncilSystem (conseil syndical)', () => {
     expect(gm.money).toBe(100);
     expect(gm.reputation).toBe(48);
     expect(gm.council.lastMeetingDay).toBe(7);
-    expect(uiMock.instance.toast).toHaveBeenCalledWith('ko a');
+    expect(uiBridgeMock.toast).toHaveBeenCalledWith('ko a');
   });
 
   it('propose sans fonds suffisants : rien ne change + toast', () => {
@@ -130,7 +144,7 @@ describe('CouncilSystem (conseil syndical)', () => {
     expect(gm.money).toBe(5);
     expect(gm.reputation).toBe(50);
     expect(gm.council.owned).toEqual([]);
-    expect(uiMock.instance.toast).toHaveBeenCalledWith('Fonds insuffisants pour cette proposition.');
+    expect(uiBridgeMock.toast).toHaveBeenCalledWith('Fonds insuffisants pour cette proposition.');
   });
 
   it('propose une proposition déjà adoptée : ignoré', () => {

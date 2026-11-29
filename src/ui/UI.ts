@@ -1,4 +1,7 @@
-import * as THREE from 'three';
+import { projectToScreen } from '../utils/ScreenProject';
+import type { CameraLike } from '../utils/ScreenProject';
+import { uiBridge } from './UiBridge';
+import type { UiBridgeApi } from './UiBridge';
 import { ArtLoader } from '../utils/ArtLoader';
 import { GameManager } from '../core/GameManager';
 import { GameRules } from '../core/GameRules';
@@ -139,7 +142,6 @@ export class UI {
   private lastContract: ContractView | null = null;
   private lastClues: string[] | null = null;
   private canReveal = false;
-  private projVec = new THREE.Vector3();
   public onSheetOpened: (() => void) | null = null;
 
   constructor() {
@@ -352,6 +354,20 @@ export class UI {
     }
     this.el['over-logo'].setAttribute('src', ArtLoader.base() + 'sprites/logo.png');
     this.bindRipples(root);
+    const bridge: UiBridgeApi = {
+      spawnCard: (q, who, onClick) => this.spawnCard(q, who, onClick),
+      spawnBubble: (q, who, rid, onClick) => this.spawnBubble(q, who, rid, onClick),
+      removeCard: (el) => this.removeCard(el),
+      removeBubble: (el) => this.removeBubble(el),
+      showSheet: (p, who) => this.showSheet(p as PendingQuest, who),
+      hideSheet: () => this.hideSheet(),
+      showInvestigation: (p, c, labels) => this.showInvestigation(p as PendingQuest, c, labels),
+      hideInvestigation: () => this.hideInvestigation(),
+      toast: (msg) => this.toast(msg),
+      floatText: (text, cls) => this.floatText(text, cls),
+      flash: (color) => this.flash(color)
+    };
+    Object.assign(uiBridge, bridge);
   }
 
   private bindRipples(root: HTMLElement): void {
@@ -562,7 +578,7 @@ export class UI {
     window.setTimeout(() => el.remove(), 200);
   }
 
-  updateBubbles(queue: PendingQuest[], camera: THREE.Camera, dom: HTMLElement): void {
+  updateBubbles(queue: PendingQuest[], camera: CameraLike, dom: HTMLElement): void {
     const w = dom.clientWidth || window.innerWidth;
     const h = dom.clientHeight || window.innerHeight;
     const isPortrait = isPortraitWidth(w);
@@ -575,10 +591,9 @@ export class UI {
       if (!el || !apt) continue;
 
       const world = apt.getBubbleAnchorWorld();
-      this.projVec.copy(world).project(camera);
-
-      const sx = (this.projVec.x * 0.5 + 0.5) * w;
-      const sy = (-this.projVec.y * 0.5 + 0.5) * h;
+      const sp = projectToScreen(camera, world, dom);
+      const sx = sp.x;
+      const sy = sp.y;
 
       const isLeft = apt.column === 0;
       const bw = el.offsetWidth || (isPortrait ? BUBBLE_FALLBACK_SIZE.portraitW : BUBBLE_FALLBACK_SIZE.landscapeW);

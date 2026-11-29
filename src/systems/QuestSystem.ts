@@ -1,8 +1,7 @@
 import { CONFIG } from '../core/GameConfig';
 import { GameManager } from '../core/GameManager';
 import { GameRules } from '../core/GameRules';
-import { UI } from '../ui/UI';
-import { InvestigationController } from './InvestigationController';
+import { callBridge } from '../ui/UiBridge';
 import { Building } from '../world/Building';
 import { specialQuest } from '../core/specialQuests';
 import { sfx, haptic } from '../audio';
@@ -120,8 +119,8 @@ export class QuestSystem {
     const pending: PendingQuest = { data: q, apartment: apt, cardEl: null, bubbleEl: null };
     const who = apt.resident?.name ?? '?';
     const resId = apt.resident?.id ?? q.residentId;
-    pending.cardEl = UI.instance.spawnCard(q, who, () => this.open(pending));
-    pending.bubbleEl = UI.instance.spawnBubble(q, who, resId, () => this.open(pending));
+    pending.cardEl = callBridge('spawnCard', q, who, () => this.open(pending));
+    pending.bubbleEl = callBridge('spawnBubble', q, who, resId, () => this.open(pending));
     this.queue.push(pending);
     sfx.newQuest();
     if (!this.firstSpawned) {
@@ -147,11 +146,11 @@ export class QuestSystem {
     if (!p) return;
     sfx.tap();
     GameManager.instance.setPaused(true);
-    UI.instance.showSheet(p, p.apartment?.resident?.name ?? '?');
+    callBridge('showSheet', p, p.apartment?.resident?.name ?? '?');
   }
 
   dismissSheet(): void {
-    UI.instance.hideSheet();
+    callBridge('hideSheet');
     GameManager.instance.setPaused(false);
   }
 
@@ -172,7 +171,7 @@ export class QuestSystem {
     const gm = GameManager.instance;
     const cost = this.apCostFor(p.data);
     if (!gm.spendAp(cost)) {
-      UI.instance.toast(`Pas assez de points d'action (${cost} PA requis, ${gm.actionPoints} restants) : reporter ou laisser échelonner.`);
+      callBridge('toast', `Pas assez de points d'action (${cost} PA requis, ${gm.actionPoints} restants) : reporter ou laisser échelonner.`);
       sfx.error();
       return;
     }
@@ -195,8 +194,8 @@ export class QuestSystem {
     haptic(15);
     this.showDeltas({ ...c, money });
     p.apartment?.residentObj?.setMood(c.reputation < 0 ? 'angry' : 'happy');
-    UI.instance.toast(c.result);
-    UI.instance.hideSheet();
+    callBridge('toast', c.result);
+    callBridge('hideSheet');
     this.onQuestResolved?.(p, c);
     this.finish(p);
     const nextId = p.data.next;
@@ -213,28 +212,27 @@ export class QuestSystem {
     const trust = resId ? gm.getTrust(resId) : 0;
     const freeSkill = gm.skillLevel('mediation') >= 3 && gm.useFreeSkillToday();
     if (p.postponed) {
-      UI.instance.toast('Déjà reportée.');
+      callBridge('toast', 'Déjà reportée.');
       return;
     }
     if (!GameRules.canPostpone(trust) && !freeSkill) {
       sfx.error();
-      UI.instance.toast('Ce voisin ne vous fait pas confiance : impossible de reporter. La quête va échelonner.');
+      callBridge('toast', 'Ce voisin ne vous fait pas confiance : impossible de reporter. La quête va échelonner.');
       return;
     }
     p.postponed = true;
     if (p.apartment) p.apartment.criticality = 0.4;
     sfx.tap();
     haptic(10);
-    UI.instance.toast('Reportée à demain. Le voisin vous fait confiance.');
-    UI.instance.hideSheet();
+    callBridge('toast', 'Reportée à demain. Le voisin vous fait confiance.');
+    callBridge('hideSheet');
     gm.setPaused(false);
     gm.save();
   }
 
   private showDeltas(c: QuestChoice): void {
-    const ui = UI.instance;
-    if (c.money !== 0) ui.floatText((c.money > 0 ? '+' : '') + c.money + ' \ud83d\udcb0', c.money > 0 ? 'pos' : 'neg');
-    if (c.reputation !== 0) ui.floatText((c.reputation > 0 ? '+' : '') + c.reputation + ' \u2b50', c.reputation > 0 ? 'pos' : 'neg');
+    if (c.money !== 0) callBridge('floatText', (c.money > 0 ? '+' : '') + c.money + ' \ud83d\udcb0', c.money > 0 ? 'pos' : 'neg');
+    if (c.reputation !== 0) callBridge('floatText', (c.reputation > 0 ? '+' : '') + c.reputation + ' \u2b50', c.reputation > 0 ? 'pos' : 'neg');
   }
 
   escalate(apt: Apartment): void {
@@ -248,9 +246,9 @@ export class QuestSystem {
     if (resId && !GameRules.pardonneEscalade(gm.getTrust(resId))) gm.adjustTrust(resId, -1);
     sfx.error();
     haptic([40, 40]);
-    UI.instance.floatText(dr + ' \u2b50', 'neg');
+    callBridge('floatText', dr + ' \u2b50', 'neg');
     apt.residentObj?.setMood('angry');
-    UI.instance.toast('Trop tard... le voisin est mécontent. (' + dr + ' réputation)');
+    callBridge('toast', 'Trop tard... le voisin est mécontent. (' + dr + ' réputation)');
     if (p.data.cascade) {
       const below = this.apartmentBelow(apt);
       this.followupsNextDay.push({
@@ -258,7 +256,7 @@ export class QuestSystem {
         apartmentIndex: below?.index,
         residentId: below?.resident?.id ?? p.data.residentId
       });
-      UI.instance.toast('La fuite s\u2019est propagée en dessous ! (quête demain)');
+      callBridge('toast', 'La fuite s\u2019est propagée en dessous ! (quête demain)');
     }
     this.onQuestResolved?.(p, null);
     this.finish(p);
@@ -274,19 +272,19 @@ export class QuestSystem {
     const gm = GameManager.instance;
     const cost = this.apCostFor(p.data);
     if (!gm.spendAp(cost)) {
-      UI.instance.toast(`Pas assez de points d'action (${cost} PA requis).`);
+      callBridge('toast', `Pas assez de points d'action (${cost} PA requis).`);
       sfx.error();
       return;
     }
-    UI.instance.hideSheet();
-    InvestigationController.instance.begin(p);
+    callBridge('hideSheet');
+    gm.emit('startInvestigation', p);
   }
 
   finish(p: PendingQuest): void {
     this.queue = this.queue.filter((x) => x !== p);
     void p.apartment?.setQuest(null);
-    if (p.cardEl) UI.instance.removeCard(p.cardEl);
-    if (p.bubbleEl) UI.instance.removeBubble(p.bubbleEl);
+    if (p.cardEl) callBridge('removeCard', p.cardEl);
+    if (p.bubbleEl) callBridge('removeBubble', p.bubbleEl);
     GameManager.instance.save();
     GameManager.instance.setPaused(false);
     this.onQueueChanged?.();

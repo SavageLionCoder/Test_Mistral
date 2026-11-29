@@ -1,7 +1,6 @@
-import * as THREE from 'three';
 import { GameManager } from '../core/GameManager';
 import { GameRules } from '../core/GameRules';
-import { UI } from '../ui/UI';
+import { callBridge } from '../ui/UiBridge';
 import { CameraController } from '../utils/CameraController';
 import { QuestSystem } from './QuestSystem';
 import { sfx, haptic } from '../audio';
@@ -28,9 +27,9 @@ export class InvestigationController {
       labels = [...labels.slice(0, at), decoy, ...labels.slice(at)];
       this.suspectMap = labels.map((l, i) => (l === decoy ? -1 : i < at ? i : i - 1));
     }
-    UI.instance.showInvestigation(p, c, labels);
-    const pos = p.apartment ? p.apartment.group.position : new THREE.Vector3();
-    this.camera.zoomTo(new THREE.Vector3(pos.x, pos.y + 0.4, 12), 2.4);
+    callBridge('showInvestigation', p, c, labels);
+    const pos = p.apartment ? p.apartment.group.position : { x: 0, y: 0, z: 0 };
+    this.camera.zoomTo({ x: pos.x, y: pos.y + 0.4, z: 12 }, 2.4);
   }
 
   resolve(displayIndex: number): void {
@@ -52,24 +51,23 @@ export class InvestigationController {
     const resId = this.current.apartment?.resident?.id;
     if (resId) gm.adjustTrust(resId, ok ? 2 : -1);
     if (this.current.data.xpTrack) gm.addXp(this.current.data.xpTrack, 1);
-    const ui = UI.instance;
     if (ok && c) {
       sfx.win();
       haptic(30);
-      ui.flash('rgba(90, 230, 120, 0.35)');
-      ui.floatText('+' + dm + ' \ud83d\udcb0  +' + dr + ' \u2b50', 'pos');
-      ui.toast(c.success);
+      callBridge('flash', 'rgba(90, 230, 120, 0.35)');
+      callBridge('floatText', '+' + dm + ' \ud83d\udcb0  +' + dr + ' \u2b50', 'pos');
+      callBridge('toast', c.success);
       this.current.apartment?.residentObj?.setMood('happy');
       if (c.clue) gm.addClue(c.clue + (c.cluePointsTo?.length ? ' (pointe vers ' + c.cluePointsTo.join(' & ') + ', disculpe ' + (c.clueExonerates ?? '?') + ')' : ''));
     } else {
       sfx.error();
       haptic([60, 40, 60]);
-      ui.flash('rgba(230, 60, 60, 0.35)');
-      ui.floatText(dr + ' \u2b50', 'neg');
-      ui.toast(pickedCorrect ? 'L\u2019accusation n\u2019a pas convaincu le conseil (pas assez d\u2019indices).' : c ? c.fail : 'Erreur de cas.');
+      callBridge('flash', 'rgba(230, 60, 60, 0.35)');
+      callBridge('floatText', dr + ' \u2b50', 'neg');
+      callBridge('toast', pickedCorrect ? 'L\u2019accusation n\u2019a pas convaincu le conseil (pas assez d\u2019indices).' : c ? c.fail : 'Erreur de cas.');
       this.current.apartment?.residentObj?.setMood('angry');
     }
-    ui.hideInvestigation();
+    callBridge('hideInvestigation');
     this.camera.resetZoom();
     this.quests.finish(this.current);
     this.current = null;

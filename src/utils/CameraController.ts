@@ -45,7 +45,7 @@ export class CameraController {
     this.camera.updateProjectionMatrix();
   }
 
-  zoomTo(pos: THREE.Vector3, zoom: number): void {
+  zoomTo(pos: { x: number; y: number; z: number }, zoom: number): void {
     this.target = { pos: new THREE.Vector3(pos.x, pos.y, 12), zoom };
   }
 

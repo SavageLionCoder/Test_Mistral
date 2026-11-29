@@ -1,7 +1,7 @@
 import { CONFIG } from '../core/GameConfig';
 import { GameManager } from '../core/GameManager';
 import { GameRules } from '../core/GameRules';
-import { UI } from '../ui/UI';
+import { callBridge } from '../ui/UiBridge';
 import { Building } from '../world/Building';
 import { QuestSystem } from './QuestSystem';
 import { sfx } from '../audio';
@@ -29,20 +29,20 @@ export class EconomySystem {
       gm.loan.remaining -= loanRepay;
       if (gm.loan.remaining <= 0) {
         gm.loan = null;
-        UI.instance.toast('\ud83d\udcb0 Crédit remboursé. Liberté !');
+        callBridge('toast', '\ud83d\udcb0 Crédit remboursé. Liberté !');
       }
     }
     const dm = rent - CONFIG.dailyUpkeep - loanRepay;
     if (dm !== 0) {
       gm.applyDeltas(dm, 0);
-      if (dm > 0) UI.instance.floatText('+' + dm + ' \ud83d\udcb0 (loyers - charges' + (loanRepay ? ' - crédit' : '') + ')', 'pos');
-      else UI.instance.floatText(dm + ' \ud83d\udcb0 (charges/loyers)', 'neg');
+      if (dm > 0) callBridge('floatText', '+' + dm + ' \ud83d\udcb0 (loyers - charges' + (loanRepay ? ' - crédit' : '') + ')', 'pos');
+      else callBridge('floatText', dm + ' \ud83d\udcb0 (charges/loyers)', 'neg');
     }
     for (const resId of withheld) {
       const apt = this.building.apartmentOfResident(resId);
       if (apt && !this.quests.queue.some((p) => p.apartment === apt)) {
         this.quests.spawnSpecial('loyer_impaye', apt, resId);
-        UI.instance.toast('\u26a0\ufe0f ' + (apt.resident?.name ?? 'Un voisin') + ' retient son loyer !');
+        callBridge('toast', '\u26a0\ufe0f ' + (apt.resident?.name ?? 'Un voisin') + ' retient son loyer !');
       }
     }
     gm.save();
@@ -51,13 +51,13 @@ export class EconomySystem {
   takeLoan(): boolean {
     const gm = GameManager.instance;
     if (gm.loan) {
-      UI.instance.toast('Crédit déjà en cours.');
+      callBridge('toast', 'Crédit déjà en cours.');
       return false;
     }
     if (gm.money < 0) return false;
     gm.loan = { remaining: CONFIG.loanAmount, perDay: CONFIG.loanDailyRepay };
     gm.applyDeltas(CONFIG.loanAmount, 0);
-    UI.instance.toast('\ud83d\udcb0 Crédit de ' + CONFIG.loanAmount + ' : remboursé ' + CONFIG.loanDailyRepay + '/jour pendant ' + CONFIG.loanDays + ' jours.');
+    callBridge('toast', '\ud83d\udcb0 Crédit de ' + CONFIG.loanAmount + ' : remboursé ' + CONFIG.loanDailyRepay + '/jour pendant ' + CONFIG.loanDays + ' jours.');
     sfx.tap();
     gm.save();
     return true;

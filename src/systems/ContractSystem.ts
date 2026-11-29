@@ -1,7 +1,7 @@
 import { CONFIG } from '../core/GameConfig';
 import { GameManager } from '../core/GameManager';
 import { GameRules } from '../core/GameRules';
-import { UI } from '../ui/UI';
+import { callBridge } from '../ui/UiBridge';
 import { sfx, haptic } from '../audio';
 import type { ContractData } from '../core/types';
 
@@ -27,7 +27,7 @@ export class ContractSystem {
         .sort(() => Math.random() - 0.5)
         .slice(0, 3)
         .map((c) => c.id);
-      UI.instance.toast('\ud83d\udccb Le syndic propose 3 contrats pour la semaine (voir Agenda).');
+      callBridge('toast', '\ud83d\udccb Le syndic propose 3 contrats pour la semaine (voir Agenda).');
       sfx.newQuest();
     }
     gm.save();
@@ -41,7 +41,7 @@ export class ContractSystem {
     gm.contract.active = { id, weekStart: gm.day, progress: 0 };
     gm.contract.offered = [];
     this.weekStartQuests = gm.questsResolved;
-    UI.instance.toast('Contrat accepté : ' + c.title);
+    callBridge('toast', 'Contrat accepté : ' + c.title);
     sfx.tap();
     haptic(10);
     gm.save();
@@ -98,12 +98,12 @@ export class ContractSystem {
     const done = GameRules.contractDone(c.target, progress);
     if (done) {
       gm.applyDeltas(c.rewardMoney, c.rewardReputation);
-      UI.instance.toast('\u2705 Contrat réussi : ' + c.title + ' (+' + c.rewardMoney + ' \ud83d\udcb0, +' + c.rewardReputation + ' \u2b50)');
+      callBridge('toast', '\u2705 Contrat réussi : ' + c.title + ' (+' + c.rewardMoney + ' \ud83d\udcb0, +' + c.rewardReputation + ' \u2b50)');
       sfx.win();
       haptic(30);
     } else {
       gm.applyDeltas(0, c.failReputation);
-      UI.instance.toast('\u274c Contrat raté : ' + c.title + ' (' + progress + '/' + c.target.value + ') — ' + c.failReputation + ' \u2b50');
+      callBridge('toast', '\u274c Contrat raté : ' + c.title + ' (' + progress + '/' + c.target.value + ') — ' + c.failReputation + ' \u2b50');
       sfx.error();
       haptic([40, 40]);
     }
