@@ -178,6 +178,11 @@ export class QuestSystem {
     UI.instance.hideSheet();
     this.onQuestResolved?.(p, c);
     this.finish(p);
+    const nextId = p.data.next;
+    if (nextId) {
+      const next = gm.questById(nextId);
+      if (next) this.followups.push(next);
+    }
   }
 
   /** Reporter la quête au lendemain : possible si le voisin nous fait confiance (ou skill médiateur niv. 3). */

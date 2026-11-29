@@ -73,20 +73,22 @@ beforeEach(() => {
   quests = { finish: vi.fn() } as unknown as QuestSystem;
   inv = new InvestigationController(cam, quests);
 });
-afterEach(() => vi.unstubAllGlobals());
+afterEach(() => { vi.unstubAllGlobals(); vi.restoreAllMocks(); });
 
 describe('InvestigationController (mode enquête guidé des mystères)', () => {
   it('begin ouvre le mode enquête et zoome la caméra sur la pièce', () => {
     const p = makePending();
     inv.begin(p);
-    expect(uiMock.instance.showInvestigation).toHaveBeenCalledWith(p, caseData);
+    expect(uiMock.instance.showInvestigation).toHaveBeenCalledWith(p, caseData, expect.any(Array));
     expect(cam.zoomTo).toHaveBeenCalledTimes(1);
   });
 
   it('bonne accusation : récompense (argent + réputation), +2 confiance, quête terminée, caméra reset', () => {
+    const rand = vi.spyOn(Math, 'random').mockReturnValue(0);
     const p = makePending();
     inv.begin(p);
     inv.resolve(caseData.correct);
+    rand.mockRestore();
     expect(gm.money).toBe(CONFIG.startMoney + 10);
     expect(gm.reputation).toBe(CONFIG.startReputation + 8);
     expect(gm.questsResolved).toBe(1);

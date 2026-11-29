@@ -28,7 +28,7 @@ Ce fichier logue chaque **régression réelle et grave détectée par les tests 
 | Date | Commit / PR | Description | Sévérité | Détectée par | Correction |
 |---|---|---|---|---|---|
 | 2026-11-28 | PR #2, branche `vibe/live-update-2899d1` | `src/updater.ts(16,45)` : `error TS2353` — `updateUrl` n'existe pas dans le type `SyncOptions` (appel à l'API live-update mal typé) ; le build web échouait | 🟠 Majeure | `npm run build` (tsc) en CI, run `46187839912` (étape « Build web ») | corrigé sur la branche avant merge — run suivant `46189612089` vert |
-| 2026-11-29 | — | Aucune régression grave détectée par les tests depuis le début du journal. (Le run `46314828769` en échec était un HTTP 429 Maven Central — panne d'infra, pas une régression de code.) | — | — | — |
+| 2026-11-29 | PR #12 (`568c7a7`) — détectée en mergant la PR #14 | **Enchaînement des arcs cassé** : `QuestSystem.resolveChoice` ne pousse plus `p.data.next` dans `followups` → la partie suivante d'un arc (5 parties, PR #10) n'apparaît jamais. Régression réelle de code, pas d'infra | 🟠 Majeure | `tests/QuestSystem.test.ts` (PR #14) : « resolveChoice … enchaîne la partie suivante » en échec après merge #12+#14 | restauré dans `resolveChoice` (fix commit suivant) — 103/103 tests verts |
 
 ## Processus
 
