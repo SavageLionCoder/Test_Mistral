@@ -12,7 +12,6 @@ import type {
   CaseData,
   ContractData,
   CouncilProposalData,
-  CouncilProposalKind,
   CouncilView,
   QuestChoice,
   QuestData,
@@ -21,6 +20,29 @@ import type {
 } from '../core/types';
 import type { PendingQuest } from '../systems/QuestSystem';
 import type { DayPhase } from '../core/TimeSystem';
+import {
+  BUBBLE_FALLBACK_SIZE,
+  COUNCIL_KIND_META,
+  GAUGE_ICONS,
+  PHASE_META,
+  PHASE_ORDER,
+  TIER_NAMES,
+  bubbleBadgeText,
+  bubbleBarWidth,
+  computeBubblePos,
+  dayProgressWidth,
+  deltaInfo,
+  gameOverText,
+  gaugeFillWidth,
+  gaugeTrend,
+  isGaugeCritical,
+  isPortraitWidth,
+  isUrgentBubble,
+  medalFor,
+  phaseIcon,
+  questLabel,
+  trustPill
+} from './ux';
 
 export interface UICallbacks {
   onChoice: (p: PendingQuest, c: QuestChoice) => void;
@@ -46,14 +68,6 @@ export interface UICallbacks {
   onLodgeClose: () => void;
   onLodgeOpen: (p: PendingQuest) => void;
 }
-
-const GAUGE_ICONS: Record<string, string> = { 'g-money': '💰', 'g-rep': '⭐' };
-const TIER_NAMES: Record<BuildingTier, string> = {
-  0: 'Crise',
-  1: 'Niv. 1',
-  2: 'Rénové',
-  3: 'Prestige'
-};
 
 export interface LodgeItem {
   quest: PendingQuest;
@@ -105,19 +119,6 @@ export interface AgendaView {
   phase: DayPhase;
   progress: number;
 }
-
-const COUNCIL_KIND_META: Record<CouncilProposalKind, { icon: string; label: string }> = {
-  improvement: { icon: '🔧', label: "Amélioration de l'immeuble" },
-  rule: { icon: '📜', label: 'Règle de copro' }
-};
-
-const PHASE_ORDER: DayPhase[] = ['dawn', 'day', 'dusk', 'night'];
-const PHASE_META: Record<DayPhase, { icon: string; label: string; duty: string }> = {
-  dawn: { icon: '🌅', label: 'Aube', duty: 'Ouverture de la loge' },
-  day: { icon: '☀️', label: 'Journée', duty: 'Accueil & doléances' },
-  dusk: { icon: '🌇', label: 'Crépuscule', duty: 'Ronde du soir' },
-  night: { icon: '🌙', label: 'Nuit', duty: 'Veille de nuit' }
-};
 
 export class UI {
   static instance: UI;
@@ -434,23 +435,22 @@ export class UI {
 
   private setGauge(id: string, v: number, prevV: number): void {
     const g = this.el[id];
-    (g.querySelector('.fill') as HTMLElement).style.width = (v <= 0 ? 0 : Math.max(v, 6)) + '%';
+    (g.querySelector('.fill') as HTMLElement).style.width = gaugeFillWidth(v) + '%';
     const trend = g.querySelector('.trend') as HTMLElement;
-    trend.textContent = v > prevV ? '▲' : v < prevV ? '▼' : '';
-    const isGood = v > prevV;
-    trend.className = 'trend ' + (v === prevV ? '' : isGood ? 'up' : 'down');
+    const t = gaugeTrend(v, prevV);
+    trend.textContent = t.icon;
+    trend.className = t.cls;
     (g.querySelector('.label') as HTMLElement).textContent = GAUGE_ICONS[id] + ' ' + v;
-    g.classList.toggle('critical', v < 20);
+    g.classList.toggle('critical', isGaugeCritical(v));
   }
 
-  setDay(d: number, phase: 'dawn' | 'day' | 'dusk' | 'night' = 'night'): void {
-    const icon = phase === 'day' ? '☀️ ' : phase === 'dawn' ? '🌅 ' : phase === 'dusk' ? '🌇 ' : '🌙 ';
-    this.el['day'].textContent = icon + 'J' + d;
+  setDay(d: number, phase: DayPhase = 'night'): void {
+    this.el['day'].textContent = phaseIcon(phase) + 'J' + d;
   }
 
-  setDayProgress(p: number, phase: 'dawn' | 'day' | 'dusk' | 'night'): void {
+  setDayProgress(p: number, phase: DayPhase): void {
     const fill = this.el['day-progress-fill'];
-    fill.style.width = Math.max(0, Math.min(100, p * 100)) + '%';
+    fill.style.width = dayProgressWidth(p) + '%';
     fill.className = 'phase-' + phase;
   }
 
@@ -487,10 +487,6 @@ export class UI {
     this.el['empty-state'].classList.toggle('hidden', !empty);
   }
 
-  private questLabel(q: QuestData): string {
-    return q.part && q.parts ? `Partie ${q.part}/${q.parts} · ${q.title}` : q.title;
-  }
-
   spawnCard(q: QuestData, who: string, onClick: () => void): HTMLElement {
     const card = document.createElement('button');
     card.type = 'button';
@@ -502,7 +498,7 @@ export class UI {
     info.className = 'card-info';
     const t = document.createElement('div');
     t.className = 't';
-    t.textContent = this.questLabel(q);
+    t.textContent = questLabel(q);
     const w = document.createElement('div');
     w.className = 'w';
     w.textContent = who + (q.mystery ? ' · 🔍' : '');
@@ -540,7 +536,7 @@ export class UI {
     text.className = 'qb-text';
     const title = document.createElement('div');
     title.className = 'qb-title';
-    title.textContent = this.questLabel(q);
+    title.textContent = questLabel(q);
     const sub = document.createElement('div');
     sub.className = 'qb-sub';
     sub.textContent = who;
@@ -569,10 +565,9 @@ export class UI {
   updateBubbles(queue: PendingQuest[], camera: THREE.Camera, dom: HTMLElement): void {
     const w = dom.clientWidth || window.innerWidth;
     const h = dom.clientHeight || window.innerHeight;
-    const isPortrait = w < 680;
+    const isPortrait = isPortraitWidth(w);
     const usedYLeft: number[] = [];
     const usedYRight: number[] = [];
-    const minGap = isPortrait ? 58 : 66;
 
     for (const p of queue) {
       const el = p.bubbleEl;
@@ -586,42 +581,19 @@ export class UI {
       const sy = (-this.projVec.y * 0.5 + 0.5) * h;
 
       const isLeft = apt.column === 0;
-      const bw = el.offsetWidth || (isPortrait ? 148 : 178);
-      const bh = el.offsetHeight || 52;
+      const bw = el.offsetWidth || (isPortrait ? BUBBLE_FALLBACK_SIZE.portraitW : BUBBLE_FALLBACK_SIZE.landscapeW);
+      const bh = el.offsetHeight || BUBBLE_FALLBACK_SIZE.h;
 
-      let tx: number;
-      if (isPortrait) {
-        tx = isLeft ? 8 : Math.max(8, w - bw - 8);
-      } else {
-        tx = isLeft ? sx - bw - 14 : sx + 14;
-        tx = Math.max(12, Math.min(w - bw - 12, tx));
-      }
-
-      let ty = sy - bh * 0.5;
-      const minY = 74;
-      const maxY = h - (isPortrait ? 146 : 126) - bh;
-      ty = Math.max(minY, Math.min(maxY, ty));
-
-      // Simple vertical anti-overlap per side
       const list = isLeft ? usedYLeft : usedYRight;
-      for (const prevY of list) {
-        if (Math.abs(ty - prevY) < minGap) {
-          ty = Math.min(maxY, prevY + minGap);
-        }
-      }
-      list.push(ty);
-
-      el.style.transform = `translate3d(${Math.round(tx)}px, ${Math.round(ty)}px, 0)`;
+      const pos = computeBubblePos({ w, h, sx, sy, isLeft, bw, bh, usedY: list });
+      el.style.transform = `translate3d(${pos.x}px, ${pos.y}px, 0)`;
 
       const crit = apt.criticality;
-      el.classList.toggle('urgent', crit > 0.65);
+      el.classList.toggle('urgent', isUrgentBubble(crit));
       const fill = el.querySelector('.qb-bar-fill') as HTMLElement | null;
-      if (fill) fill.style.width = Math.max(4, Math.round((1 - crit) * 100)) + '%';
+      if (fill) fill.style.width = bubbleBarWidth(crit) + '%';
       const badge = el.querySelector('.qb-badge') as HTMLElement | null;
-      if (badge && !p.data.mystery) {
-        const secs = Math.max(1, Math.ceil((1 - crit) * 25));
-        badge.textContent = crit > 0.6 ? String(secs) : '!';
-      }
+      if (badge) badge.textContent = bubbleBadgeText(crit, p.data.mystery);
     }
   }
 
@@ -639,9 +611,9 @@ export class UI {
 
     const trustVal = res ? gm.getTrust(res.id) : 0;
     const trustEl = this.el['sh-trust'];
-    const stars = trustVal > 0 ? '★'.repeat(trustVal) + ' ' : trustVal < 0 ? '⛈ ' : '';
-    trustEl.textContent = stars + GameRules.trustLabel(trustVal);
-    trustEl.className = 'trust-pill ' + (trustVal > 0 ? 'pos' : trustVal < 0 ? 'neg' : 'neu');
+    const pill = trustPill(trustVal);
+    trustEl.textContent = pill.stars + pill.label;
+    trustEl.className = 'trust-pill ' + pill.cls;
 
     this.currentPending = p;
     const urg = q.urgence ?? 1;
@@ -660,7 +632,7 @@ export class UI {
         ? 'Reporter la quête au lendemain (la confiance du voisin le permet)'
         : 'Impossible sans la confiance du voisin (≥ 1 ★) — ou Médiateur niv. 3';
 
-    this.el['sh-title'].textContent = this.questLabel(q);
+    this.el['sh-title'].textContent = questLabel(q);
     this.el['sh-desc'].textContent = q.description;
     const loreEl = this.el['sh-lore'];
     loreEl.textContent = res?.lore ?? '';
@@ -1221,11 +1193,8 @@ export class UI {
   showGameOver(gm: GameManager): void {
     const isRecord = SaveSystem.submitScore(gm.day);
     const best = SaveSystem.getBest();
-    const medal = GameRules.medal(gm.day);
-    this.el['over-medal'].textContent = medal;
-    const reason = gm.reputation <= 0 ? 'Réputation à 0 : vous êtes viré.' : 'Faillite du syndic.';
-    this.el['over-text'].textContent =
-      'Partie terminée\n' + reason + '\nJours tenus : ' + gm.day + '\nQuêtes résolues : ' + gm.questsResolved;
+    this.el['over-medal'].textContent = medalFor(gm.day);
+    this.el['over-text'].textContent = gameOverText(gm);
     this.el['over-best'].textContent = (isRecord ? '🏆 Nouveau record ! ' : 'Record : ') + best + ' jour(s)';
     this.el['gameover'].classList.remove('hidden');
   }
@@ -1272,10 +1241,10 @@ export class UI {
 
 function deltaSpan(v: number, icon: string, invertColor: boolean): HTMLElement {
   const s = document.createElement('span');
-  if (v === 0) return s;
-  const good = invertColor ? v < 0 : v > 0;
-  s.className = 'delta ' + (good ? 'pos' : 'neg');
-  s.textContent = (v > 0 ? '+' : '') + v + ' ' + icon;
+  const info = deltaInfo(v, icon, invertColor);
+  if (!info) return s;
+  s.className = 'delta ' + info.cls;
+  s.textContent = info.text;
   return s;
 }
 

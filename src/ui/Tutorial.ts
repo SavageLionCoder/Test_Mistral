@@ -1,6 +1,6 @@
 const TUTO_KEY = 'leconcierge_tuto';
 
-const STEPS = [
+export const STEPS = [
   {
     title: 'Bienvenue, concierge ! 👋',
     text: "Une doléance arrive en bas de l'écran (ou sur l'immeuble). Touchez la carte ou l'appartement pour la lire."
