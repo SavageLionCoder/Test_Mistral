@@ -3,6 +3,7 @@ import { GameManager } from '../core/GameManager';
 import { UI } from '../ui/UI';
 import { CameraController } from '../utils/CameraController';
 import { QuestSystem } from './QuestSystem';
+import { sfx, haptic } from '../audio';
 import type { PendingQuest } from './QuestSystem';
 
 export class InvestigationController {
@@ -32,8 +33,23 @@ export class InvestigationController {
     const ds = ok && c ? c.suspicion : 5;
     gm.applyDeltas(dm, dr, ds);
     gm.questsResolved++;
-    UI.instance.toast(ok && c ? c.success : c ? c.fail : 'Erreur de cas.');
-    UI.instance.hideInvestigation();
+    const ui = UI.instance;
+    if (ok && c) {
+      sfx.win();
+      haptic(30);
+      ui.flash('rgba(90, 230, 120, 0.35)');
+      ui.floatText('+' + c.money + ' 💰  +' + c.reputation + ' ⭐', 'pos');
+      ui.toast(c.success);
+      this.current.apartment?.residentObj?.setMood('happy');
+    } else {
+      sfx.error();
+      haptic([60, 40, 60]);
+      ui.flash('rgba(230, 60, 60, 0.35)');
+      ui.floatText('-5 ⭐  +5 👁', 'neg');
+      ui.toast(c ? c.fail : 'Erreur de cas.');
+      this.current.apartment?.residentObj?.setMood('angry');
+    }
+    ui.hideInvestigation();
     this.camera.resetZoom();
     this.quests.finish(this.current);
     this.current = null;
