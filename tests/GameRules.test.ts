@@ -1,5 +1,6 @@
 import { describe, it, expect } from 'vitest';
 import { GameRules } from '../src/core/GameRules';
+import { TimeSystem } from '../src/core/TimeSystem';
 
 describe('GameRules', () => {
   it('clamp limite à [0, 100]', () => {
@@ -38,3 +39,22 @@ describe('GameRules', () => {
     expect(GameRules.buildingTier(70, 5, 6)).toBe(3);
   });
 });
+
+describe('TimeSystem cycle jour/nuit', () => {
+  it('retourne jour plein en milieu de journée, crépuscule au coucher, nuit le soir', () => {
+    const day = TimeSystem.computeCycleWeights(0.32);
+    expect(day.day).toBe(1);
+    expect(day.night).toBe(0);
+    expect(day.phase).toBe('day');
+
+    const dusk = TimeSystem.computeCycleWeights(0.59);
+    expect(dusk.dusk).toBeCloseTo(1, 2);
+    expect(dusk.phase).toBe('dusk');
+
+    const night = TimeSystem.computeCycleWeights(0.8);
+    expect(night.night).toBe(1);
+    expect(night.day).toBe(0);
+    expect(night.phase).toBe('night');
+  });
+});
+

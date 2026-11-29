@@ -77,12 +77,24 @@ async function init(): Promise<void> {
   dirLight.position.set(3, 7, 8);
   scene.add(dirLight);
 
-  // Full-bleed responsive twilight cityscape background (16:9 image scaled with cover fit!)
-  const bgTex = await ArtLoader.texture('background');
-  const bgMat = new THREE.MeshBasicMaterial({ map: bgTex, color: new THREE.Color(0xffffff) });
-  const bg = new THREE.Mesh(new THREE.PlaneGeometry(1, 1), bgMat);
-  bg.position.set(0, 0, -8);
-  scene.add(bg);
+  // Full-bleed responsive Day / Dusk / Night Parisian cityscape layers (crossfaded smoothly!)
+  const [bgDayTex, bgDuskTex, bgNightTex] = await Promise.all([
+    ArtLoader.texture('background_day'),
+    ArtLoader.texture('background_dusk'),
+    ArtLoader.texture('background')
+  ]);
+  const bgDayMat = new THREE.MeshBasicMaterial({ map: bgDayTex, transparent: true, opacity: 0, depthWrite: false });
+  const bgDuskMat = new THREE.MeshBasicMaterial({ map: bgDuskTex, transparent: true, opacity: 0, depthWrite: false });
+  const bgNightMat = new THREE.MeshBasicMaterial({ map: bgNightTex, transparent: true, opacity: 1, depthWrite: false });
+
+  const bgGeo = new THREE.PlaneGeometry(1, 1);
+  const bgDay = new THREE.Mesh(bgGeo, bgDayMat);
+  const bgDusk = new THREE.Mesh(bgGeo, bgDuskMat);
+  const bgNight = new THREE.Mesh(bgGeo, bgNightMat);
+  bgDay.position.set(0, 0, -8.2);
+  bgDusk.position.set(0, 0, -8.1);
+  bgNight.position.set(0, 0, -8.0);
+  scene.add(bgDay, bgDusk, bgNight);
 
   function fitBackground(): void {
     const viewW = cam.halfW * 2;
@@ -94,13 +106,18 @@ async function init(): Promise<void> {
       bh = viewH;
       bw = bh * imgAspect;
     }
-    // Slight extra margin so camera zoom never reveals empty edges
-    bg.scale.set(bw * 1.06, bh * 1.06, 1);
-    bg.position.set(0, cam.camera.position.y * 0.65, -8);
+    const sx = bw * 1.06;
+    const sy = bh * 1.06;
+    const by = cam.camera.position.y * 0.55;
+    for (const m of [bgDay, bgDusk, bgNight]) {
+      m.scale.set(sx, sy, 1);
+      m.position.x = 0;
+      m.position.y = by;
+    }
   }
   fitBackground();
 
-  // Animated twinkling sky stars overlay
+  // Animated twinkling sky stars overlay (fades out cleanly during bright daytime!)
   const starTex = makeStarTexture();
   const stars: { sprite: THREE.Sprite; phase: number; speed: number; baseScale: number }[] = [];
   const starGroup = new THREE.Group();
@@ -114,7 +131,7 @@ async function init(): Promise<void> {
     });
     const sp = new THREE.Sprite(mat);
     const sx = (Math.random() - 0.5) * 14;
-    const sy = 2.0 + Math.random() * 4.5;
+    const sy = 2.6 + Math.random() * 4.5;
     sp.position.set(sx, sy, -6.5);
     const baseScale = 0.14 + Math.random() * 0.24;
     sp.scale.set(baseScale, baseScale, 1);
@@ -227,7 +244,7 @@ async function init(): Promise<void> {
   };
 
   gm.on('gauges', () => ui.refreshGauges(gm));
-  gm.on('day', () => ui.setDay(gm.day, true));
+  gm.on('day', () => ui.setDay(gm.day, time.cycleWeights.phase));
   gm.on('evolution', syncEvolution);
   gm.on('gameover', () => {
     sfx.gameover();
@@ -273,7 +290,7 @@ async function init(): Promise<void> {
     gm.setPaused(false);
     syncEvolution();
     ui.refreshGauges(gm);
-    ui.setDay(gm.day, true);
+    ui.setDay(gm.day, time.cycleWeights.phase);
     ui.refreshPause(gm);
     ui.refreshSpeed(gm);
     ui.refreshMysteries(0);
@@ -281,8 +298,12 @@ async function init(): Promise<void> {
     if (!Tutorial.isDone()) tutorial.start();
   }
 
-  let lastNightState = true;
+  let lastPhase = time.cycleWeights.phase;
   const clock = new THREE.Clock();
+  const cDaySky = new THREE.Color(0x2f80ed);
+  const cDuskSky = new THREE.Color(0x3a2f6e);
+  const cNightSky = new THREE.Color(0x0d1b3e);
+
   function animate(): void {
     requestAnimationFrame(animate);
     const dt = Math.min(clock.getDelta(), 0.1);
@@ -296,25 +317,53 @@ async function init(): Promise<void> {
     cam.update(dt);
     building.animate(elapsed, dt);
 
-    // Smooth cozy twilight-to-midnight sky modulation (keeps mockup's magical starry night vibe!)
-    const nightPhase = Math.sin(time.progress * Math.PI); // 0 -> 1 -> 0
-    const bgLight = 0.88 + (1 - nightPhase) * 0.16;
-    bgMat.color.setRGB(bgLight * 0.97, bgLight * 0.99, Math.min(1.06, bgLight * 1.04));
+    // Continuous smooth Day / Dusk / Night background & scene lighting cycle
+    const w = time.cycleWeights;
+    bgDayMat.opacity = w.day;
+    bgDuskMat.opacity = w.dusk;
+    bgNightMat.opacity = w.night;
+    bgDay.visible = w.day > 0.005;
+    bgDusk.visible = w.dusk > 0.005;
+    bgNight.visible = w.night > 0.005;
 
-    const isNightView = time.isNight || time.progress < 0.2;
-    if (isNightView !== lastNightState) {
-      lastNightState = isNightView;
-      building.setDaylight(isNightView);
-      ui.setDay(gm.day, isNightView);
+    skyColor.setRGB(
+      cDaySky.r * w.day + cDuskSky.r * w.dusk + cNightSky.r * w.night,
+      cDaySky.g * w.day + cDuskSky.g * w.dusk + cNightSky.g * w.night,
+      cDaySky.b * w.day + cDuskSky.b * w.dusk + cNightSky.b * w.night
+    );
+
+    // Ambient & directional light shift with sun/moon cycle
+    ambLight.intensity = 0.85 * w.night + 0.96 * w.dusk + 1.15 * w.day;
+    ambLight.color.setRGB(
+      0.82 * w.night + 1.0 * w.dusk + 0.98 * w.day,
+      0.88 * w.night + 0.82 * w.dusk + 0.99 * w.day,
+      1.0 * w.night + 0.85 * w.dusk + 1.0 * w.day
+    );
+    dirLight.intensity = 1.05 * w.night + 1.18 * w.dusk + 1.32 * w.day;
+    dirLight.color.setRGB(
+      0.95 * w.night + 1.0 * w.dusk + 1.0 * w.day,
+      0.90 * w.night + 0.78 * w.dusk + 0.97 * w.day,
+      0.78 * w.night + 0.62 * w.dusk + 0.90 * w.day
+    );
+
+    building.setCycleLighting(w.day, w.dusk, w.night);
+
+    if (w.phase !== lastPhase) {
+      lastPhase = w.phase;
+      ui.setDay(gm.day, w.phase);
     }
 
-    // Gentle twinkling stars
-    if (!settings.reducedMotion) {
+    // Twinkling stars fade cleanly in at dusk/night and vanish during bright day
+    const starVis = Math.min(1, w.night + w.dusk * 0.35);
+    starGroup.visible = starVis > 0.02;
+    if (starGroup.visible) {
       for (const st of stars) {
-        const pulse = 0.55 + Math.sin(elapsed * st.speed + st.phase) * 0.45;
-        (st.sprite.material as THREE.SpriteMaterial).opacity = pulse * (isNightView ? 0.85 : 0.45);
-        const sc = st.baseScale * (0.85 + pulse * 0.35);
-        st.sprite.scale.set(sc, sc, 1);
+        const pulse = settings.reducedMotion ? 0.75 : 0.55 + Math.sin(elapsed * st.speed + st.phase) * 0.45;
+        (st.sprite.material as THREE.SpriteMaterial).opacity = pulse * 0.85 * starVis;
+        if (!settings.reducedMotion) {
+          const sc = st.baseScale * (0.85 + pulse * 0.35);
+          st.sprite.scale.set(sc, sc, 1);
+        }
       }
     }
 
@@ -325,3 +374,4 @@ async function init(): Promise<void> {
 }
 
 void init();
+

@@ -235,8 +235,9 @@ export class UI {
     g.classList.toggle('critical', isCritical);
   }
 
-  setDay(d: number, isNight = true): void {
-    this.el['day'].textContent = (isNight ? '🌙 ' : '☀️ ') + 'J' + d;
+  setDay(d: number, phase: 'dawn' | 'day' | 'dusk' | 'night' = 'night'): void {
+    const icon = phase === 'day' ? '☀️ ' : phase === 'dawn' ? '🌅 ' : phase === 'dusk' ? '🌇 ' : '🌙 ';
+    this.el['day'].textContent = icon + 'J' + d;
   }
 
   setTier(tier: BuildingTier): void {

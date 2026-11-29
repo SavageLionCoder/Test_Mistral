@@ -24,14 +24,13 @@ export class CameraController {
 
   private computeFrustum(aspect: number): void {
     const safeAspect = Math.max(aspect, 0.35);
-    // Ensure building (~5.04 wide) + streetlamps fit comfortably on portrait phones,
-    // while showing the lush panoramic cityscape on landscape/desktop.
-    const minHalfW = safeAspect < 0.85 ? 3.24 : 4.6;
-    const baseHalfH = safeAspect < 0.85 ? 4.6 : 4.25;
+    // Ensure 4-floor building (~5.04 wide x ~6.4 tall) + streetlamps + crosswalk fit cleanly
+    const minHalfW = safeAspect < 0.85 ? 3.28 : 5.2;
+    const baseHalfH = safeAspect < 0.85 ? 5.2 : 4.95;
     this.halfH = Math.max(baseHalfH, minHalfW / safeAspect);
     this.halfW = this.halfH * safeAspect;
-    // Frame building nicely between top HUD and bottom crosswalk CTA
-    this.home.y = safeAspect < 0.85 ? 0.15 : 0.42;
+    // Frame 4-story building balanced between top HUD and bottom crosswalk CTA
+    this.home.y = safeAspect < 0.85 ? 0.45 : 0.48;
     if (this.target.zoom === 1) {
       this.target.pos.y = this.home.y;
     }

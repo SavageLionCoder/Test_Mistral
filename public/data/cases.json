@@ -15,5 +15,22 @@
     "money": 10,
     "reputation": 8,
     "suspicion": 0
+  },
+  {
+    "id": "telescope_sabote",
+    "questId": "telescope",
+    "briefing": "La précieuse lentille du télescope de Prof. Céleste a été remplacée cette nuit. Analysez les 3 indices et démasquez le saboteur.",
+    "clues": [
+      "Un mot froissé sur le balcon : « Arrêtez d'espionner mon salon avec votre longue-vue ! »",
+      "Des traces de confiture de fraise collées sur le rebord du bocal",
+      "Le voisin de l'immeuble d'en face a fermé tous ses volets ce matin"
+    ],
+    "suspects": ["Léon l'Inventeur", "Le voisin d'en face agacé", "Minou le chat de Mamie"],
+    "correct": 1,
+    "success": "Le voisin d'en face rend la lentille en s'excusant : Prof. Céleste observait Jupiter ! (+12 argent, +8 réputation)",
+    "fail": "Fausse piste ! Prof. Céleste jure que Mercure est rétrograde. (-5 réputation, +5 suspicion)",
+    "money": 12,
+    "reputation": 8,
+    "suspicion": 0
   }
 ]

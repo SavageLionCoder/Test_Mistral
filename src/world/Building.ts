@@ -8,7 +8,7 @@ const SLAB_T = 0.11;
 const DIV_T = 0.09;
 const WALL_T = 0.14;
 const FLOOR_STEP = ROOM_H + SLAB_T;
-const BASE_Y = -1.78;
+const BASE_Y = -2.35;
 
 function makeGlowSprite(r: number, g: number, b: number, size: number, opacity = 0.75): THREE.Sprite {
   const c = document.createElement('canvas');
@@ -40,16 +40,22 @@ export class Building {
   group = new THREE.Group();
   apartments: Apartment[] = [];
   totalWidth = 5.0;
-  totalHeight = 4.4;
+  totalHeight = 5.5;
 
   private frameMat!: THREE.MeshLambertMaterial;
   private corniceMat!: THREE.MeshLambertMaterial;
+  private sidewalkMat!: THREE.MeshBasicMaterial;
+  private roadMat!: THREE.MeshBasicMaterial;
+  private roadDeepMat!: THREE.MeshBasicMaterial;
+  private lanternGlassMats: THREE.MeshBasicMaterial[] = [];
+  private lampPools: THREE.Sprite[] = [];
   private tier2Group = new THREE.Group();
   private tier3Group = new THREE.Group();
   private lampHalos: THREE.Sprite[] = [];
   private fairyBulbs: THREE.Sprite[] = [];
   private lobbyLanternGlow: THREE.Sprite | null = null;
   private currentTier: BuildingTier = 1;
+  private nightIntensity = 1;
 
   async build(data: BuildingData, residents: ResidentData[]): Promise<void> {
     const cols = Math.max(1, data.columns);
@@ -324,34 +330,28 @@ export class Building {
     const street = new THREE.Group();
 
     // Warm sunlit-twilight stone sidewalk plinth right under the building
-    const sidewalk = new THREE.Mesh(
-      new THREE.PlaneGeometry(18, 0.34),
-      new THREE.MeshBasicMaterial({ color: 0xc7a89e })
-    );
+    this.sidewalkMat = new THREE.MeshBasicMaterial({ color: 0xc7a89e });
+    const sidewalk = new THREE.Mesh(new THREE.PlaneGeometry(24, 0.34), this.sidewalkMat);
     sidewalk.position.set(0, BASE_Y - 0.17, -0.05);
     street.add(sidewalk);
 
     // Sidewalk curb shadow edge
     const curb = new THREE.Mesh(
-      new THREE.PlaneGeometry(18, 0.09),
+      new THREE.PlaneGeometry(24, 0.09),
       new THREE.MeshBasicMaterial({ color: 0x454e73 })
     );
     curb.position.set(0, BASE_Y - 0.36, -0.04);
     street.add(curb);
 
     // Dark blue-slate city road extending seamlessly past the bottom of tall mobile viewports
-    const road = new THREE.Mesh(
-      new THREE.PlaneGeometry(24, 14),
-      new THREE.MeshBasicMaterial({ color: 0x1d2645 })
-    );
+    this.roadMat = new THREE.MeshBasicMaterial({ color: 0x1d2645 });
+    const road = new THREE.Mesh(new THREE.PlaneGeometry(26, 14), this.roadMat);
     road.position.set(0, BASE_Y - 7.38, -0.06);
     street.add(road);
 
     // Subtle darker foreground horizon band at bottom of road
-    const roadDeep = new THREE.Mesh(
-      new THREE.PlaneGeometry(24, 10),
-      new THREE.MeshBasicMaterial({ color: 0x151d38 })
-    );
+    this.roadDeepMat = new THREE.MeshBasicMaterial({ color: 0x151d38 });
+    const roadDeep = new THREE.Mesh(new THREE.PlaneGeometry(26, 10), this.roadDeepMat);
     roadDeep.position.set(0, BASE_Y - 6.8, -0.055);
     street.add(roadDeep);
 
@@ -391,10 +391,9 @@ export class Building {
       street.add(base);
 
       // Lantern head
-      const lantern = new THREE.Mesh(
-        new THREE.BoxGeometry(0.20, 0.24, 0.12),
-        new THREE.MeshBasicMaterial({ color: 0xffc847 })
-      );
+      const lGlassMat = new THREE.MeshBasicMaterial({ color: 0xffc847 });
+      this.lanternGlassMats.push(lGlassMat);
+      const lantern = new THREE.Mesh(new THREE.BoxGeometry(0.20, 0.24, 0.12), lGlassMat);
       lantern.position.set(lx, BASE_Y + 1.24, 0.14);
       street.add(lantern);
 
@@ -416,6 +415,7 @@ export class Building {
       const pool = makeGlowSprite(255, 188, 80, 1.15, 0.35);
       pool.scale.set(1.2, 0.42, 1);
       pool.position.set(lx, BASE_Y - 0.12, 0.05);
+      this.lampPools.push(pool);
       street.add(pool);
 
       // Cute sidewalk bush next to building corner
@@ -451,7 +451,8 @@ export class Building {
 
     if (this.lobbyLanternGlow) {
       const m = this.lobbyLanternGlow.material as THREE.SpriteMaterial;
-      m.opacity = tier === 0 ? 0.2 : tier >= 3 ? 0.8 : 0.55;
+      const base = tier === 0 ? 0.2 : tier >= 3 ? 0.8 : 0.55;
+      m.opacity = base * (0.2 + this.nightIntensity * 0.8);
     }
   }
 
@@ -463,10 +464,53 @@ export class Building {
     }
   }
 
-  setDaylight(isNight: boolean): void {
-    for (const apt of this.apartments) apt.setDaylight(isNight);
+  setCycleLighting(day: number, dusk: number, night: number): void {
+    const glowFactor = Math.min(1, night + dusk * 0.65);
+    this.nightIntensity = glowFactor;
+
+    for (const apt of this.apartments) apt.setCycleLighting(glowFactor);
+
+    // Street & sidewalk shift cleanly between sunny day, warm dusk, and starry night
+    if (this.sidewalkMat) {
+      this.sidewalkMat.color.setRGB(
+        0.72 * night + 0.80 * dusk + 0.89 * day,
+        0.61 * night + 0.62 * dusk + 0.83 * day,
+        0.58 * night + 0.56 * dusk + 0.78 * day
+      );
+    }
+    if (this.roadMat) {
+      this.roadMat.color.setRGB(
+        0.115 * night + 0.18 * dusk + 0.31 * day,
+        0.15 * night + 0.19 * dusk + 0.36 * day,
+        0.27 * night + 0.32 * dusk + 0.47 * day
+      );
+    }
+    if (this.roadDeepMat) {
+      this.roadDeepMat.color.setRGB(
+        0.08 * night + 0.13 * dusk + 0.25 * day,
+        0.11 * night + 0.14 * dusk + 0.30 * day,
+        0.22 * night + 0.26 * dusk + 0.41 * day
+      );
+    }
+
+    // Streetlamps turn OFF in bright daylight and glow warmly at dusk/night!
     for (const halo of this.lampHalos) {
-      (halo.material as THREE.SpriteMaterial).opacity = isNight ? 0.76 : 0.32;
+      (halo.material as THREE.SpriteMaterial).opacity = glowFactor * 0.78;
+    }
+    for (const pool of this.lampPools) {
+      (pool.material as THREE.SpriteMaterial).opacity = glowFactor * 0.38;
+    }
+    for (const gm of this.lanternGlassMats) {
+      gm.color.setRGB(
+        0.84 + glowFactor * 0.16,
+        0.89 - glowFactor * 0.11,
+        0.95 - glowFactor * 0.67
+      );
+    }
+    if (this.lobbyLanternGlow) {
+      const m = this.lobbyLanternGlow.material as THREE.SpriteMaterial;
+      const base = this.currentTier === 0 ? 0.2 : this.currentTier >= 3 ? 0.8 : 0.55;
+      m.opacity = base * (0.2 + glowFactor * 0.8);
     }
   }
 

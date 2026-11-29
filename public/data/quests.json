@@ -2,7 +2,7 @@
   {
     "id": "fuite",
     "title": "Fuite d'eau",
-    "description": "Mme Dubois : « La salle de bain du 2A fuit sur mon plafond ! »",
+    "description": "Mme Dubois : « La salle de bain du dessus fuit sur mon plafond ! »",
     "residentId": "mme_dubois",
     "mystery": false,
     "caseId": "",
@@ -41,7 +41,7 @@
   {
     "id": "chat",
     "title": "Chat perdu",
-    "description": "Mamie du 3B : « Mon petit Minou a disparu depuis ce matin... »",
+    "description": "Mamie : « Mon petit Minou a disparu depuis ce matin... »",
     "residentId": "mamie",
     "mystery": false,
     "caseId": "",
@@ -62,6 +62,30 @@
       { "label": "Échelonner le paiement", "money": -2, "reputation": 4, "suspicion": 0, "result": "Un accord est trouvé. (-2 argent, +4 réputation)" },
       { "label": "Exiger le paiement immédiat", "money": 5, "reputation": -4, "suspicion": 2, "result": "Karim rouspète. (+5 argent, -4 réputation, +2 suspicion)" },
       { "label": "Offrir un geste commercial", "money": -3, "reputation": 6, "suspicion": 0, "result": "Karim vous recommande à tout le monde. (-3 argent, +6 réputation)" }
+    ]
+  },
+  {
+    "id": "automate",
+    "title": "Automate en fuite",
+    "description": "Léon l'Inventeur : « Mon robot-cafetière s'est échappé dans l'escalier en sifflant de la vapeur ! »",
+    "residentId": "leon",
+    "mystery": false,
+    "caseId": "",
+    "choices": [
+      { "label": "L'attraper avec un filet", "money": -2, "reputation": 6, "suspicion": 0, "result": "Automate capturé ! Léon vous offre un café parfait. (-2 argent, +6 réputation)" },
+      { "label": "Facturer les dégâts de vapeur", "money": 6, "reputation": -3, "suspicion": 1, "result": "Léon paye en râlant dans sa moustache. (+6 argent, -3 réputation, +1 suspicion)" },
+      { "label": "Le laisser tourner dans le hall", "money": 0, "reputation": -5, "suspicion": 3, "result": "L'automate a arrosé le courrier de café brûlant ! (-5 réputation, +3 suspicion)" }
+    ]
+  },
+  {
+    "id": "telescope",
+    "title": "Télescope saboté",
+    "description": "Prof. Céleste : « Scandale cosmique ! On a échangé la lentille de mon télescope contre un fond de bocal ! »",
+    "residentId": "celeste",
+    "mystery": true,
+    "caseId": "telescope_sabote",
+    "choices": [
+      { "label": "Enquêter", "money": 0, "reputation": 0, "suspicion": 0, "result": "Lancer l'enquête." }
     ]
   }
 ]

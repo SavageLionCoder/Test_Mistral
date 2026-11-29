@@ -7,9 +7,9 @@ export const ROOM_W = 1.78;
 export const ROOM_H = 1.24;
 export const ROOM_D = 0.56;
 
-const ROOM_VARIANT_COUNT = 6;
+const ROOM_VARIANT_COUNT = 8;
 // Slight horizontal offset per room so each character stands naturally in open floor space
-const RESIDENT_X_OFFSETS = [0.06, -0.05, 0.0, 0.05, 0.14, 0.0];
+const RESIDENT_X_OFFSETS = [0.08, -0.02, 0.0, 0.08, 0.02, 0.0, -0.06, 0.08];
 
 function makeSoftGlowTex(r: number, g: number, b: number): THREE.CanvasTexture {
   const c = document.createElement('canvas');
@@ -175,21 +175,22 @@ export class Apartment {
     this.applyLighting();
   }
 
-  setDaylight(isNight: boolean): void {
-    this.dayTint = isNight ? 1.0 : 1.06;
-    this.applyLighting();
+  setCycleLighting(nightFactor: number): void {
+    this.dayTint = 1.06 - nightFactor * 0.06;
+    this.applyLighting(nightFactor);
   }
 
-  private applyLighting(): void {
+  private applyLighting(nightFactor = 1): void {
     if (!this.backMat) return;
     // Tier 0 dims rooms slightly; Tier 2-3 & high trust warm and brighten rooms!
-    const tierMul = this.tier === 0 ? 0.78 : this.tier === 1 ? 0.96 : this.tier === 2 ? 1.02 : 1.07;
-    const trustMul = 1 + this.trust * 0.035;
-    const v = Math.min(1.15, Math.max(0.68, tierMul * trustMul * this.dayTint));
-    // Warm golden tone
-    this.backMat.color.setRGB(v, v * 0.985, v * (this.tier === 0 ? 1.03 : 0.94));
-    this.warmOverlayMat.opacity =
-      this.tier === 0 ? 0.08 : Math.min(0.46, 0.20 + this.tier * 0.05 + Math.max(0, this.trust) * 0.04);
+    const tierMul = this.tier === 0 ? 0.8 : this.tier === 1 ? 0.98 : this.tier === 2 ? 1.03 : 1.08;
+    const trustMul = 1 + this.trust * 0.03;
+    const v = Math.min(1.14, Math.max(0.72, tierMul * trustMul * this.dayTint));
+    // Cooler/brighter crisp light by day, richer golden amber glow at night
+    const blueTint = this.tier === 0 ? 1.02 : 0.93 + (1 - nightFactor) * 0.08;
+    this.backMat.color.setRGB(v, v * 0.99, v * blueTint);
+    const baseWarm = this.tier === 0 ? 0.06 : Math.min(0.44, 0.18 + this.tier * 0.05 + Math.max(0, this.trust) * 0.035);
+    this.warmOverlayMat.opacity = baseWarm * (0.35 + nightFactor * 0.65);
   }
 
   async setQuest(q: QuestData | null): Promise<void> {
