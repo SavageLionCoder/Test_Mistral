@@ -152,7 +152,8 @@ src/updater.ts          live update self-hosted v6 (fetch version.json, download
 src/utils/              CameraController (ortho + zoom), ArtLoader, InputRaycaster (clic 3D)
 tests/                  tests Vitest (GameRules)
 tools/gen_sprites.py    sprites pixel art d'origine, sous-ensemble (Python stdlib)
-docs/                   LE_CONCIERGE.md (vision/décisions), CI_SETUP.md, LIVE_UPDATE.md, SPRITES.md
+docs/                   LE_CONCIERGE.md (vision/décisions), CODING_RULES.md (règles de codage : max 700 lignes/fichier,
+                        architecture modulaire), CI_SETUP.md, LIVE_UPDATE.md, SPRITES.md
 .github/workflows/      web.yml (CI web + APK auto versionné par n° de build)
 releases/               apk/concierge-<build>.apk (5 derniers, buildés par la CI), bundle.zip, version.json
 ```
@@ -160,6 +161,7 @@ releases/               apk/concierge-<build>.apk (5 derniers, buildés par la C
 ## Docs
 
 - [docs/LE_CONCIERGE.md](docs/LE_CONCIERGE.md) — vision, décisions de conception, écrans & UX, mapping Unity → Three.js, roadmap
+- [docs/CODING_RULES.md](docs/CODING_RULES.md) — règles de codage : max 700 lignes par fichier, architecture modulaire (`core` pur → `systems`/`ui`), données en JSON, conventions TS, tests, CI
 - [docs/CI_SETUP.md](docs/CI_SETUP.md) — détail du workflow CI (étapes, artifacts, APK auto versionné)
 - [docs/LIVE_UPDATE.md](docs/LIVE_UPDATE.md) — mise à jour auto de l'app (bundle web + APK) depuis `releases/`
 - [docs/SPRITES.md](docs/SPRITES.md) — les 38 textures et comment les remplacer / étendre l'immeuble
