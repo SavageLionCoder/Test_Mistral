@@ -191,6 +191,9 @@ images IA : même nom de fichier. Voir [SPRITES.md](SPRITES.md).
 25. ✅ Spawns de quêtes répartis sur toute la journée (créneau dayDuration/maxQueue × 0.5–1.5, doublé la nuit) au lieu d'une rafale en début de jour (PR #33, 461 tests).
 26. ✅ Frise chronologique graduée 6h / Midi / 18h sur la barre de journée (HUD + agenda), calée sur le cycle jour/nuit via `TimeSystem.hourAt`/`progressAtHour` (PR #35, 466 tests ; PR #34 fermée, remplacée par #35).
 27. ✅ Quêtes hors périmètre concierge réorientées vers le foyer interne et les discussions inter-résidents (PR #36, 466 tests).
+28. ✅ Visualisateur de personnages dans l'admin — onglet 👤 Personnages, fiches complètes (lore, moral/amitié, quêtes liées) (PR #37, 470 tests).
+29. ✅ Horloge 24h en haut à droite du HUD (à la place de « Jn + palier »), calée sur le cycle jour/nuit via `TimeSystem.hourAt` (PR #38, 472 tests).
+30. ✅ Niveaux de l'immeuble 1..5 : propreté max 20→100, étages débloqués (rép. 40/60/80), appartements verrouillés en noir, passage = réputation + améliorations du conseil (PR #39, 503 tests).
 13. ✅ Absences prises en compte partout (vacances/travail bloquent les quêtes sur tous les chemins de spawn, quêtes retirées au départ d'un voisin), coût de réponse 0-2 PA selon la valence (quêtes + accusations), anti-répétition : 1 quête/jour max, arcs uniques, max 2 quêtes d'arc/jour (340 tests).
 
 Sprints UI/UX livrés : **P0** lisibilité/décisions (impacts pré-affichés, flèches de tendance),
@@ -403,3 +406,21 @@ L'historique git conserve les commits précédents si besoin de revenir en arri�
   (emprunts entre voisins, objets perdus hors immeuble…) sont réécrites dans le **foyer interne** (loge,
   palier, parties communes) ou en **discussions inter-résidents** de l'immeuble — 11 fichiers JSON de
   `public/data/` réécrits, quêtes toujours 162, schéma inchangé. **466 tests.**
+
+- **PR #37 — visualisateur de personnages (admin 👤)** : nouvel onglet **Personnages** dans l'overlay admin :
+  une fiche par personnage connu (résidents installés + candidats du pool) — portrait, lore, métier, ton,
+  moral 🫠 / amitié ❤️, affinités, quêtes liées (perso ou impliquant), sponsors au conseil, et s'il habite
+  l'immeuble. Logique pure dans `src/core/AdminCharacters.ts` (testable en Node), affichage dans `AdminView`.
+  +4 tests → **470 tests**.
+- **PR #38 — horloge 24h dans le HUD** : la pilule de jour « Jn + palier » est remplacée par une **horloge 24h**
+  (`#clock`, en haut à droite du HUD) affichant l'heure de l'immeuble calée sur le cycle jour/nuit
+  (`TimeSystem.hourAt` : aube 6h → p=0) + icône de phase ; le badge de niveau **Niv. X** reste affiché à côté.
+  +2 tests → **472 tests**.
+- **PR #39 — niveaux de l'immeuble (1..5)** : nouveau `BuildingLevelSystem` — la **propreté max** passe de 20 à 100
+  par niveau, les **étages se débloquent** à réputation ≥ 40/60/80 (1er/2e/3e) avec les appartements verrouillés
+  affichés **en noir** en 3D et non cliquables ; au départ seuls les résidents du RDC sont installés
+  (`gm.allResidents` + filtre `GameRules.isFloorUnlocked`). Le passage de niveau exige la réputation requise +
+  les améliorations votées au **conseil syndical** (`buildingLevels.checkLevelUp()` à chaque conseil, `onLevelUp`
+  → `building.setLevel`, déblocage des résidents, refresh UI). Onglet 🏠 Immeuble enrichi : niveau, jauge de propreté
+  X/max, conditions du niveau suivant. Doc dédiée `docs/NIVEAUX_IMMEUBLE.md`. Badge HUD « Niv. X · nom du niveau ».
+  +31 tests → **503 tests**.

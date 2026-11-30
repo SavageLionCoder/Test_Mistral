@@ -63,7 +63,7 @@ Stack : **Three.js (WebGL) + Vite + TypeScript** ; APK Android via **Capacitor**
   **Autres** (grille des 8 appartements, résidents avec confiance/**moral**/**amitié** + baseline
   sociale + statut, pool de résidents candidats, parties communes, entretien du jour, spécialistes
   prévus, contrat actif avec progression, compétences, cas d’enquête, indices, alliances, crédit,
-  tâches d’entretien). Au titre, l’admin affiche l’état de la sauvegarde ; en jeu, l’état live.
+  tâches d'entretien), et **👤 Personnages** (fiche par personnage connu — résident installé ou candidat du pool : portrait, lore, métier, ton, moral/amitié, affinités, quêtes liées, sponsor au conseil, habite ou non l'immeuble). Au titre, l'admin affiche l'état de la sauvegarde ; en jeu, l'état live.
 - **Mécaniques de profondeur** : **points d'action** (⚡ 12/jour dans le HUD ; chaque quête coût 1-3 PA selon son **urgence** 🔥 ;
   à 0 PA, « Reporter à demain » n'est possible que si le voisin a confiance ≥ 1 ★, sinon la quête échoue avec malus et peut **se propager en
   cascade** le lendemain, ex. fuite vers l'appartement du dessous) ; **économie** (charges 4/jour, loyer 3/jour/appartement
@@ -79,12 +79,13 @@ Stack : **Three.js (WebGL) + Vite + TypeScript** ; APK Android via **Capacitor**
   poubelles de cave, toit, grand ménage) qui **arrivent chaque jour dans la file comme des quêtes** : on peut les **reporter au lendemain**,
   mais on ne peut en **traiter que 2 par jour** soi-même (compteur X/2 dans l'onglet 🏠 Immeuble) — une tâche ignorée ou expirée
   fait **dégrader** la zone concernée (-15 🧹) et rapporte de l'XP **bricolage** si on la fait soi-même ; la jauge 🧹 du HUD affiche l'état général.
+- **Niveaux de l'immeuble** (1..5) : la **propreté max** passe de 20 à 100 ; les **étages se débloquent** (réputation ≥ 40 = 1er étage, ≥ 60 = 2e, ≥ 80 = 3e) et leurs appartements restent **en noir** tant que le niveau est verrouillé ; le passage de niveau exige réputation + **améliorations votées au conseil syndical** (voir [docs/NIVEAUX_IMMEUBLE.md](docs/NIVEAUX_IMMEUBLE.md)).
 - **Évolution** : chaque voisin a une confiance (−2 … +3) qui pilote son humeur 3D (heureux / mécontent) ;
   l'immeuble évolue visuellement par **paliers** — Crise → Niv. 1 → Rénové → Prestige — selon réputation,
   jours tenus et quêtes résolues.
 - **Écrans** : chargement → **titre** (Continuer / Nouvelle partie / Réglages, record affiché ; le jeu
   tourne en pause derrière, immeuble illuminé) → **tutoriel** en 3 étapes à la première partie → jeu.
-  HUD : **pause**, **vitesse ×1/×5**, **loupe**, pilule ⚡ **PA**, et bouton 🧹 **panneau Concierge** en bas de l'écran.
+  HUD : **pause**, **vitesse ×1/×5**, **horloge 24h** (heure de l'immeuble calée sur le cycle jour/nuit) + badge **Niv. X · nom du niveau**, **loupe**, pilule ⚡ **PA**, et bouton 🧹 **panneau Concierge** en bas de l'écran.
   Menu pause : Reprendre / Réglages / Quitter vers le titre. **Réglages** : effets sonores, vibrations,
   taille de texte (S/M/L), réduction des mouvements (respecte `prefers-reduced-motion`), et ligne
   « Télécharger l'APK » si un build plus récent est publié.
@@ -112,7 +113,7 @@ npm run dev        # serveur Vite avec hot reload -> http://localhost:5173
 Autres commandes utiles :
 
 ```bash
-npm test           # tests Vitest — 38 fichiers / 466 tests (règles, systèmes, UI/UX, admin, social, responsive, sauvegarde, données JSON, world, utils)
+npm test           # tests Vitest — 39 fichiers / 503 tests (règles, systèmes, UI/UX, admin, social, responsive, sauvegarde, données JSON, world, utils)
 npm run test:coverage  # vitest + coverage v8 : seuil 80 % par partie de src/ (exit 1 si non atteint, voir docs/COVERAGE_AUDIT.md)
 npm run typecheck  # tsc --noEmit
 npm run build      # typecheck + build Vite -> dist/ (site statique)
