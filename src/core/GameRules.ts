@@ -16,6 +16,7 @@ import type {
   ScheduledEntry,
   SpecialistSave,
   SpecialistTier,
+  WorkElement,
   XpTrack
 } from './types';
 
@@ -157,6 +158,26 @@ export class GameRules {
 
   static councilDailyIncome(proposals: CouncilProposalData[], owned: string[]): number {
     return proposals.reduce((sum, p) => (owned.includes(p.id) ? sum + p.moneyPerDay : sum), 0);
+  }
+
+  /** Niveau actuel de chaque élément de travaux (niveau max adopté), 0 si aucun. */
+  static workLevels(proposals: CouncilProposalData[], owned: string[]): Record<WorkElement, number> {
+    const levels: Record<WorkElement, number> = { escalier: 0, lumieres: 0, toit: 0, isolation: 0 };
+    for (const p of proposals) {
+      if (p.work && owned.includes(p.id)) {
+        levels[p.work.element] = Math.max(levels[p.work.element], p.work.level);
+      }
+    }
+    return levels;
+  }
+
+  /** Un travail de niveau n n'est proposable que si le niveau n-1 du même élément est déjà adopté. */
+  static canProposeWork(proposals: CouncilProposalData[], owned: string[], id: string): boolean {
+    const p = proposals.find((x) => x.id === id);
+    if (!p?.work || p.work.level <= 1) return true;
+    return proposals.some(
+      (x) => x.work && x.work.element === p.work!.element && x.work.level === p.work!.level - 1 && owned.includes(x.id)
+    );
   }
 
   static escalationFactor(calmRules: number): number {

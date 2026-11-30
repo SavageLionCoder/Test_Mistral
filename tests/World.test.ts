@@ -30,7 +30,7 @@ import { Resident, setWorldReducedMotion } from '../src/world/Resident';
 import { Apartment, ROOM_W, ROOM_H } from '../src/world/Apartment';
 import { Building } from '../src/world/Building';
 import { WorldScene } from '../src/world/WorldScene';
-import type { BuildingData, QuestData, ResidentData } from '../src/core/types';
+import type { BuildingData, CouncilProposalData, QuestData, ResidentData, WorkElement } from '../src/core/types';
 
 beforeEach(() => {
   // jsdom ne fournit pas de contexte 2d : proxy absorbant pour les CanvasTexture
@@ -266,6 +266,109 @@ describe('Building', () => {
     expect(() => b.animate(1, 0.016)).not.toThrow();
     b.setTier(3);
     expect(() => b.animate(2, 0.016)).not.toThrow(); // branche fairyBulbs (tier 3)
+  });
+});
+
+describe('BuildingWorks (travaux visuels du conseil syndical)', () => {
+  const data: BuildingData = {
+    id: 'b1',
+    name: 'Les Lilas',
+    columns: 2,
+    floors: 3,
+    residents: ['r1', 'r2'],
+    quests: [],
+    cases: [],
+    commonAreas: [{ id: 'hall', name: 'Hall', condition: 60 }]
+  };
+
+  const workProposal = (id: string, element: WorkElement, level: number, asset?: string): CouncilProposalData => ({
+    id,
+    kind: 'improvement',
+    title: id,
+    description: '',
+    cost: 10,
+    reputation: 1,
+    moneyPerDay: 0,
+    calm: false,
+    trustAll: 0,
+    accepted: '',
+    rejected: '',
+    work: asset ? { element, level, asset } : { element, level }
+  });
+
+  const workProposals: CouncilProposalData[] = [
+    workProposal('escalier_n1', 'escalier', 1, 'stair_lvl1'),
+    workProposal('escalier_n2', 'escalier', 2, 'stair_lvl2'),
+    workProposal('escalier_n3', 'escalier', 3, 'stair_lvl3'),
+    workProposal('lumieres_n1', 'lumieres', 1, 'light_lvl1'),
+    workProposal('lumieres_n2', 'lumieres', 2, 'light_lvl2'),
+    workProposal('lumieres_n3', 'lumieres', 3, 'light_lvl3'),
+    workProposal('toit_n1', 'toit', 1, 'roof_lvl1'),
+    workProposal('toit_n2', 'toit', 2, 'roof_lvl2'),
+    workProposal('toit_n3', 'toit', 3, 'roof_lvl3'),
+    workProposal('isolation_n1', 'isolation', 1)
+  ];
+
+  const allLevels = (over: Partial<Record<WorkElement, number>>): Record<WorkElement, number> => ({
+    escalier: 0,
+    lumieres: 0,
+    toit: 0,
+    isolation: 0,
+    ...over
+  });
+
+  async function makeBuildingWithWorks(): Promise<Building> {
+    const b = new Building();
+    await b.build(data, [residentData('r1', 0), residentData('r2', 3)], workProposals);
+    return b;
+  }
+
+  it('applyWorks : niveau 0 = texture de base des paliers ; niveau n = asset du niveau n', async () => {
+    const b = await makeBuildingWithWorks();
+    const works = (b as any).works;
+    const baseMap = works.landingMats[0].map;
+    expect(baseMap).toBeTruthy();
+    b.applyWorks(allLevels({}));
+    expect(works.landingMats[0].map).toBe(baseMap);
+    expect(works.landingMats[1].map).toBe(baseMap);
+    b.applyWorks(allLevels({ escalier: 2 }));
+    expect(works.landingMats[0].map).toBe(works.stairTexByLevel[1]);
+    expect(works.landingMats[0].map).not.toBe(baseMap);
+    b.applyWorks(allLevels({ escalier: 3 }));
+    expect(works.landingMats[0].map).toBe(works.stairTexByLevel[2]);
+  });
+
+  it('applyWorks : groupes de niveaux visibles cumulativement (niveau n => groupes 1..n) ; isolation sans groupe', async () => {
+    const b = await makeBuildingWithWorks();
+    const works = (b as any).works;
+    b.applyWorks(allLevels({ lumieres: 2, toit: 1, isolation: 3 }));
+    expect(works.levelGroups.lumieres[0].visible).toBe(true);
+    expect(works.levelGroups.lumieres[1].visible).toBe(true);
+    expect(works.levelGroups.lumieres[2].visible).toBe(false);
+    expect(works.levelGroups.toit[0].visible).toBe(true);
+    expect(works.levelGroups.toit[1].visible).toBe(false);
+    expect(works.levelGroups.toit[2].visible).toBe(false);
+    expect(works.levelGroups.isolation.length).toBe(0);
+    b.applyWorks(allLevels({ lumieres: 3, toit: 3 }));
+    expect(works.levelGroups.lumieres[2].visible).toBe(true);
+    expect(works.levelGroups.toit[2].visible).toBe(true);
+    b.applyWorks(allLevels({}));
+    expect(works.levelGroups.lumieres[0].visible).toBe(false);
+    expect(works.levelGroups.toit[0].visible).toBe(false);
+  });
+
+  it('setCycleLighting : halos des luminaires plus forts la nuit ; animate parcourt les guirlandes', async () => {
+    const b = await makeBuildingWithWorks();
+    const works = (b as any).works;
+    b.applyWorks(allLevels({ lumieres: 3, toit: 3 }));
+    expect(works.glowMats.length).toBeGreaterThan(0);
+    b.setCycleLighting(1, 0, 0); // jour
+    const dayOp = works.glowMats[0].mat.opacity;
+    b.setCycleLighting(0, 0, 1); // nuit
+    const nightOp = works.glowMats[0].mat.opacity;
+    expect(nightOp).toBeGreaterThan(dayOp);
+    expect(() => b.animate(1, 0.016)).not.toThrow();
+    expect(() => b.animate(2.5, 0.016)).not.toThrow();
   });
 });
 

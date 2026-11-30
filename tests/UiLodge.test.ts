@@ -290,6 +290,20 @@ describe('LodgeView (loge du concierge)', () => {
     expect(q('cs-proposals-empty').classList.contains('hidden')).toBe(true);
   });
 
+  it('onglet conseil : une ligne de travaux affiche l’élément et le niveau (niv. X/3), chip idem', () => {
+    const w1: CouncilProposalData = {
+      id: 'w1', kind: 'improvement', title: 'Escalier niv. 2', description: 'd', cost: 10, reputation: 2,
+      moneyPerDay: 0, calm: false, trustAll: 0, accepted: 'a', rejected: 'r',
+      work: { element: 'escalier', level: 2, asset: 'stair_lvl2' }
+    };
+    ui.showCouncil({ day: 4, nextMeetingDay: 8, meetingActive: true, money: 50, proposals: [w1], rules: [], improvements: [w1] });
+    const row = q('cs-proposals').children[0] as HTMLElement;
+    expect(row.textContent).toContain('Cage d’escalier');
+    expect(row.textContent).toContain('niv. 2/3');
+    const chip = q('cs-improvements').children[0] as HTMLElement;
+    expect(chip.textContent).toContain('Escalier niv. 2');
+  });
+
   it('onglet immeuble : appartements, parties communes (ronde), compétences', () => {
     ui.showImmeuble({
       apartments: [{ label: 'A1', name: 'Lucas', status: 'vacant', trust: -1, morale: 12, liked: 64, hasQuest: true }],

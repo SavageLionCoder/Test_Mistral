@@ -87,15 +87,15 @@ Boucle complète : **chargement** → **écran titre** → **tutoriel** (1re par
 
 ```
 package.json  vite.config.ts  tsconfig.json  index.html  capacitor.config.ts
-public/sprites/*.png          (38 textures : 3 panoramas, façade, logo, hall/paliers, 8 rooms,
-                               8 résidents, 8 portraits, 7 marqueurs)
-public/data/*.json            (contenu : residents ×8 avec lore, quests/ ×162 en part-*.json, cases ×2, council ×8, contracts, skills, maintenance ×10, residents_pool ×12 (20 résidents possibles) + pool_quests_a/b ×36, tutorial, building 2×4)
+public/sprites/*.png          (47 textures : 3 panoramas, façade, logo, hall/paliers + 3 paliers travaux,
+                               9 sprites travaux (luminaires/toit), 8 rooms, 8 résidents, 8 portraits, 7 marqueurs)
+public/data/*.json            (contenu : residents ×8 avec lore, quests/ ×162 en part-*.json, cases ×2, council ×16, contracts, skills, maintenance ×10, residents_pool ×12 (20 résidents possibles) + pool_quests_a/b ×36, tutorial, building 2×4)
 src/main.ts                   (bootstrap : chargement, scène, boucle, écrans titre/tutoriel, live update)
 src/audio.ts                  (sfx WebAudio + haptique)
 src/updater.ts                (live update self-hosted v6)
 src/core/    GameConfig (+Settings), GameRules (pur, testé), GameManager, SaveSystem (+record), TimeSystem
 src/systems/ QuestSystem, IncidentSystem, InvestigationController, CouncilSystem (conseil syndical J4+)
-src/world/   Building (paliers), Apartment, Resident (humeurs)
+src/world/   Building (paliers), BuildingWorks (travaux du conseil), Apartment, Resident (humeurs)
 src/ui/      TitleScreen, Tutorial, ux.ts, templates.ts, viewModels.ts, domHelpers.ts, SheetView/LodgeView/InvestigationView/OverlaysView,
              UiBridge (pont systems→UI, casse les cycles), UI (orchestrateur, API inchangée pour main.ts)
 src/utils/   CameraController (ortho), ArtLoader (TextureLoader), RaycastInput
@@ -271,6 +271,15 @@ L'historique git conserve les commits précédents si besoin de revenir en arri�
   doléances (`GameRules.escalationFactor`, appliqué dans `IncidentSystem` via `gm.escalationFactor`).
   Hors réunion, la vue loge liste les règles et améliorations adoptées + la prochaine réunion
   (`GameRules.nextCouncilDay`). Logique pure testée : `tests/CouncilRules.test.ts`.
+  **Travaux à impact visuel (3 niveaux par élément)** : les propositions `kind: "improvement"` portent un champ
+  `work: { element, level, asset }` (`escalier` / `lumieres` / `toit` / `isolation`) dans `public/data/council.json`.
+  Le niveau n exige le niveau n-1 adopté (`GameRules.canProposeWork`, l'agenda ne tire que les niveaux débloqués) ;
+  `GameRules.workLevels` donne le niveau atteint par élément et `BuildingWorks` (`src/world/BuildingWorks.ts`) applique
+  le rendu 3D via `Building.applyWorks` appelé dans `syncEvolution` (main.ts) : texture des paliers remplacée par
+  `stair_lvlN.png`, luminaires `light_lvlN.png` (halos renforcés la nuit) et décors de toit `roof_lvlN.png`,
+  visibles cumulativement (niveau n = groupes 1..n). L'isolation n'a pas d'asset : aucun impact visuel.
+  Sprites générés par `tools/gen_works_sprites.py`. Tests : `tests/CouncilRules.test.ts`, `tests/CouncilSystem.test.ts`,
+  `tests/GameData.test.ts`, `tests/World.test.ts`, `tests/UiLodge.test.ts`.
 
 - **PR #12 — mécaniques de profondeur V1/V2/V3** (branche `vibe/mecaniques-progression-453df9`) : panneau unique 🧹 **Concierge** en bas (onglets Agenda /
   Standard / Conseil / Immeuble / Indices) remplaçant les 3 boutons HUD loge. V1 : points d'action (`CONFIG.actionPointsPerDay`,

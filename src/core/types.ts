@@ -139,6 +139,17 @@ export type BuildingTier = 0 | 1 | 2 | 3;
 
 export type CouncilProposalKind = 'improvement' | 'rule';
 
+/** Éléments de travaux votés au conseil syndical, chacun avec 3 niveaux à impact visuel croissant. */
+export type WorkElement = 'escalier' | 'lumieres' | 'toit' | 'isolation';
+
+export interface CouncilWork {
+  element: WorkElement;
+  /** Niveau du travail (1..3) : le niveau n exige le niveau n-1 adopté au préalable. */
+  level: number;
+  /** Sprite du niveau (texture de palier ou accessoire 3D) ; absent pour un travail sans impact visuel. */
+  asset?: string;
+}
+
 export interface CouncilProposalData {
   id: string;
   kind: CouncilProposalKind;
@@ -155,6 +166,8 @@ export interface CouncilProposalData {
   sponsor?: string;
   accepted: string;
   rejected: string;
+  /** travaux de l'immeuble : niveaux visuels appliqués à la scène 3D quand adoptés. */
+  work?: CouncilWork;
 }
 
 export interface CouncilSave {

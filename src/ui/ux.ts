@@ -1,7 +1,7 @@
 import { GameRules } from '../core/GameRules';
 import { TimeSystem } from '../core/TimeSystem';
 import type { DayPhase } from '../core/TimeSystem';
-import type { BuildingTier, CouncilProposalKind, QuestData } from '../core/types';
+import type { BuildingTier, CouncilProposalKind, QuestData, WorkElement } from '../core/types';
 
 export const GAUGE_ICONS: Record<string, string> = { 'g-money': '💰', 'g-rep': '⭐', 'g-upkeep': '🧹' };
 
@@ -15,6 +15,13 @@ export const TIER_NAMES: Record<BuildingTier, string> = {
 export const COUNCIL_KIND_META: Record<CouncilProposalKind, { icon: string; label: string }> = {
   improvement: { icon: '🔧', label: "Amélioration de l'immeuble" },
   rule: { icon: '📜', label: 'Règle de copro' }
+};
+
+export const WORK_ELEMENT_META: Record<WorkElement, { icon: string; label: string }> = {
+  escalier: { icon: '🪜', label: "Cage d’escalier" },
+  lumieres: { icon: '💡', label: 'Éclairage des communs' },
+  toit: { icon: '🌿', label: 'Jardin sur le toit' },
+  isolation: { icon: '🧱', label: 'Isolation' }
 };
 
 export const PHASE_ORDER: DayPhase[] = ['dawn', 'day', 'dusk', 'night'];
