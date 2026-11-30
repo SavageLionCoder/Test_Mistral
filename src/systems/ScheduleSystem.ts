@@ -128,6 +128,7 @@ export class ScheduleSystem {
       receivedDay: pending.receivedDay ?? gm.day,
       ...(choiceIndex >= 0 ? { choiceIndex } : {})
     });
+    if (pending.apartment) pending.apartment.criticality = 0; // planifi\u00e9e : le compte \u00e0 rebours dispara\u00eet
     const s = GameRules.slotDef(slotId);
     callBridge('toast', '\ud83d\udcc5 \u00ab ' + pending.data.title + ' \u00bb planifi\u00e9e J' + day + ' \u00b7 ' + s.icon + ' ' + s.label + ' (' + hours + 'h, ' + s.startHour + 'h\u2013' + (s.startHour + s.hours) + 'h).');
     sfx.tap();

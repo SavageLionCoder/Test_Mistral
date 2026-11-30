@@ -8,6 +8,7 @@ import type { UiBridgeApi } from './UiBridge';
 import { ROOT_HTML } from './templates';
 import { SheetView } from './SheetView';
 import { LodgeView } from './LodgeView';
+import { PlanningView } from './PlanningView';
 import { InvestigationView } from './InvestigationView';
 import { OverlaysView } from './OverlaysView';
 import { AdminView } from './AdminView';
@@ -16,6 +17,7 @@ import {
   BUBBLE_FALLBACK_SIZE,
   BUBBLE_MIN_Y,
   GAUGE_ICONS,
+  PHASE_META,
   bubbleBadgeText,
   bubbleBarWidth,
   clockText,
@@ -44,6 +46,9 @@ export class UI {
   public onSheetOpened: (() => void) | null = null;
   private sheet!: SheetView;
   private lodge!: LodgeView;
+  private planner!: PlanningView;
+  private plannerItems: LodgeItem[] = [];
+  private lastPlanner: { days: PlanningDayView[]; overdue: ScheduleEntryView[]; progress: number } | null = null;
   private investigation!: InvestigationView;
   private overlays!: OverlaysView;
   private admin!: AdminView;
@@ -79,6 +84,7 @@ export class UI {
       'sh-meta', 'btn-postpone', 'btn-validate', 'sh-plan-actions', 'btn-plan', 'btn-selfdone', 'btn-refuse',
       'btn-admin-pause',
       'admin-backdrop', 'admin', 'btn-admin-close', 'admin-tabs', 'adm-meta', 'adm-gauges', 'adm-quests', 'adm-council', 'adm-misc', 'adm-planning',
+      'planner-backdrop', 'planner', 'pl-day', 'btn-planner-close', 'pl-pick-hint', 'pl-planning',
       'toast'
     ]) {
       this.el[id] = root.querySelector('#' + id) as HTMLElement;
@@ -87,6 +93,11 @@ export class UI {
     this.bindRipples(root);
     this.sheet = new SheetView(this.el, { hideLodge: () => this.hideLodge(), onOpened: () => this.onSheetOpened?.() });
     this.lodge = new LodgeView(this.el);
+    this.planner = new PlanningView(
+      { 'ag-planning': this.el['pl-planning'], 'ag-pick-hint': this.el['pl-pick-hint'] },
+      () => this.cb,
+      () => this.plannerItems
+    );
     this.investigation = new InvestigationView(this.el);
     this.overlays = new OverlaysView(this.el);
     this.admin = new AdminView(this.el);
@@ -130,6 +141,8 @@ export class UI {
     };
     (this.el['btn-speed'] as HTMLButtonElement).onclick = () => cb.onSpeed();
     (this.el['btn-concierge'] as HTMLButtonElement).onclick = () => cb.onConcierge(this.lodge.openTab ?? 'agenda');
+    (this.el['btn-planner-close'] as HTMLButtonElement).onclick = () => cb.onPlannerClose();
+    this.el['planner-backdrop'].onclick = () => cb.onPlannerClose();
     this.sheet.init(cb);
     this.lodge.init(cb);
     this.investigation.init(cb);
@@ -299,12 +312,15 @@ export class UI {
       el.style.transform = `translate3d(${pos.x}px, ${pos.y}px, 0)`;
 
       const crit = apt.criticality;
-      el.classList.toggle('urgent', isUrgentBubble(crit));
-      if (p.cardEl) p.cardEl.classList.toggle('urgent', isUrgentBubble(crit));
+      // Quête planifiée dans le calendrier : le compte à rebours disparaît (travaux pris en compte).
+      const scheduled = GameManager.instance.schedule.some((e) => e.questId === p.data.id);
+      el.classList.toggle('planned', scheduled);
+      el.classList.toggle('urgent', !scheduled && isUrgentBubble(crit));
+      if (p.cardEl) p.cardEl.classList.toggle('urgent', !scheduled && isUrgentBubble(crit));
       const fill = el.querySelector('.qb-bar-fill') as HTMLElement | null;
       if (fill) fill.style.width = bubbleBarWidth(crit) + '%';
       const badge = el.querySelector('.qb-badge') as HTMLElement | null;
-      if (badge) badge.textContent = bubbleBadgeText(crit, p.data.mystery);
+      if (badge) badge.textContent = scheduled ? '📅' : bubbleBadgeText(crit, p.data.mystery);
     }
   }
 
@@ -360,6 +376,46 @@ export class UI {
 
   clearSchedulePick(): void {
     this.lodge.clearSchedulePick();
+  }
+
+  // ----- Écran dédié « Planifier » (calendrier plein écran, hors loge) -----
+
+  setPlannerItems(items: LodgeItem[]): void {
+    this.plannerItems = items;
+  }
+
+  isPlannerOpen(): boolean {
+    return !this.el['planner'].classList.contains('hidden');
+  }
+
+  showPlanner(days: PlanningDayView[], overdue: ScheduleEntryView[], progress: number, phase: DayPhase, day: number): void {
+    this.lastPlanner = { days, overdue, progress };
+    this.el['pl-day'].textContent = PHASE_META[phase].icon + ' J' + day;
+    this.el['planner-backdrop'].classList.remove('hidden');
+    this.el['planner'].classList.remove('hidden');
+    this.planner.render(days, overdue, progress);
+  }
+
+  hidePlanner(): void {
+    this.planner.clearPick();
+    this.el['planner'].classList.add('hidden');
+    this.el['planner-backdrop'].classList.add('hidden');
+  }
+
+  setPlannerPlanning(days: PlanningDayView[], progress: number): void {
+    if (!this.lastPlanner) return;
+    this.lastPlanner = { ...this.lastPlanner, days, progress };
+    if (this.isPlannerOpen()) this.planner.render(this.lastPlanner.days, this.lastPlanner.overdue, this.lastPlanner.progress);
+  }
+
+  beginPlannerPick(p: PendingQuest): void {
+    this.planner.beginPick(p);
+    if (this.lastPlanner && this.isPlannerOpen()) this.planner.render(this.lastPlanner.days, this.lastPlanner.overdue, this.lastPlanner.progress);
+  }
+
+  clearPlannerPick(): void {
+    this.planner.clearPick();
+    if (this.lastPlanner && this.isPlannerOpen()) this.planner.render(this.lastPlanner.days, this.lastPlanner.overdue, this.lastPlanner.progress);
   }
 
   hideLodge(): void {

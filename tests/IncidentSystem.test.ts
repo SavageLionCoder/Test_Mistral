@@ -78,6 +78,17 @@ describe('IncidentSystem (escalade des quêtes ignorées)', () => {
     expect(quests.escalate).toHaveBeenCalledTimes(1);
   });
 
+  it('quête planifiée dans le calendrier : plus de compte à rebours ni d’escalade', () => {
+    const apt = makeApt(true);
+    const building = { apartments: [apt] } as unknown as Building;
+    const quests = { escalate: vi.fn() } as unknown as QuestSystem;
+    const inc = new IncidentSystem(building, quests);
+    gm.schedule = [{ questId: 'q', day: 2, slot: 'matin', hours: 1, receivedDay: 1 }];
+    inc.update(100);
+    expect(apt.criticality).toBe(0); // aucun tick
+    expect(quests.escalate).not.toHaveBeenCalled();
+  });
+
   it('rien ne se passe en pause, en game over, ou sans quête active', () => {
     const apt = makeApt(true);
     const free = makeApt(false);

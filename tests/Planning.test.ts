@@ -229,6 +229,14 @@ describe('ScheduleSystem — planifier / placer / exécuter', () => {
     expect(qs.queue.length).toBe(1);
   });
 
+  it('plan : une quête planifiée perd son compte à rebours (criticality remise à 0)', () => {
+    spawnNow('q1');
+    apts[0].criticality = 0.8;
+    sched.setNow(1, 9);
+    expect(sched.plan('q1', 2, 'matin')).toBe(true);
+    expect(apts[0].criticality).toBe(0);
+  });
+
   it('plan : jour seul => premier créneau du jour qui tient (auto) ; refus hors file/doublon/horizon/jour plein', () => {
     expect(sched.plan('q1', 2)).toBe(false);
     spawnNow('q1');
