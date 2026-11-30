@@ -72,7 +72,7 @@ const quests: QuestData[] = [
 ];
 const proposals: CouncilProposalData[] = [
   { id: 'p1', kind: 'rule', title: 'Règle calme', description: 'd', cost: 10, reputation: 2, moneyPerDay: 0, calm: true, trustAll: 1, accepted: 'a', rejected: 'r' },
-  { id: 'p2', kind: 'improvement', title: 'LED', description: 'd', cost: 15, reputation: 4, moneyPerDay: 1, calm: false, trustAll: 0, accepted: 'a', rejected: 'r' }
+  { id: 'p2', kind: 'improvement', title: 'LED', description: 'd', cost: 15, reputation: 4, moneyPerDay: 1, calm: false, trustAll: 0, sponsor: 'r1', accepted: 'a', rejected: 'r' }
 ];
 const data: AdminData = {
   buildingName: 'Les Lilas',
@@ -85,7 +85,12 @@ const data: AdminData = {
   contracts: [{ id: 'ct1', title: 'Contrat 1', description: 'd', target: { type: 'quests', value: 3 }, rewardMoney: 10, rewardReputation: 2, failReputation: 1 } as ContractData],
   skills: [{ id: 'bricolage', name: 'Bricolage', icon: '🔧', levels: [{ xp: 5, label: 'Bricoleur' }] } as SkillTrackData],
   maintenance: [{ id: 'm1', icon: '🚿', name: 'Fuite cave', description: 'd', areaId: 'cave', ap: 1, money: 0, restore: 30, xp: 1 } as MaintenanceTaskData],
-  queueIds: ['q2'],
+  floors: 4,
+  poolResidents: [{ id: 'nina', name: 'Nina', color: '#fff', apartment: -1, tone: 'comique' }],
+  poolResidentQuests: [{ id: 'nina_v1', title: 'Post viral', description: 'd', residentId: 'nina', mystery: false, caseId: '', urgence: 1, ap: 1, choices: [] }],
+  queue: [{ id: 'q2', title: 'Colis volé', who: 'Lucas', apartment: '0B', mystery: true, urgent: false, criticality: 0.3, postponed: false }],
+  phase: 'day',
+  dayProgress: 0.5,
   blocBonus: 1
 };
 
@@ -103,16 +108,22 @@ function snap(over: Partial<AdminSnapshot> = {}): AdminSnapshot {
     clues: ['indice x'],
     skills: { bricolage: 6, mediation: 0, enquete: 0 },
     loan: null,
-    apartments: {},
     contractOffered: ['ct1'],
-    contractActiveId: null,
+    contractActive: null,
     alliances: { 'r1|r2': 2 },
     specialists: [{ kind: 'plombier', arrivalDay: 8, tier: 'eco', questId: 'q1' }],
     questSpawnedOn: { q1: 7 },
     arcsStarted: [],
+    arcToday: {},
+    morale: { r1: 80, r2: 10 },
+    liked: { r1: 55, r2: 0 },
+    maintenanceDoneToday: 1,
+    freeSkillUsedDay: 0,
+    paused: true,
     best: 5,
     speed: 1,
     gameOver: false,
+    apartments: { '1': { status: 'vacation', daysLeft: 2 } },
     ...over
   };
 }
@@ -165,12 +176,18 @@ describe('AdminView (panneau admin)', () => {
     expect(q('adm-gauges').classList.contains('hidden')).toBe(true);
     const tabs = Array.from(q('admin-tabs').querySelectorAll('.atab'));
     expect((tabs.find((t) => (t as HTMLElement).dataset.tab === 'quests') as HTMLElement).classList.contains('active')).toBe(true);
-    // onglet quêtes : toutes les quêtes rendues avec badges d'état
-    const rows = q('adm-quests').querySelectorAll('.adm-row');
-    expect(rows.length).toBe(2);
+    // file d'attente détaillée en tête, puis catalogue + quêtes du pool
+    const queueRows = q('adm-quests').querySelectorAll('.adm-queue-row');
+    expect(queueRows.length).toBe(1);
+    expect(queueRows[0].textContent).toContain('#1 Colis volé');
+    expect(queueRows[0].textContent).toContain('0B · Lucas');
+    const rows = q('adm-quests').querySelectorAll('.adm-row:not(.adm-queue-row)');
+    expect(rows.length).toBe(3); // 2 catalogue + 1 pool
     expect(rows[1].textContent).toContain('Colis volé');
     expect(rows[1].textContent).toContain('📥 en file');
     expect(rows[0].textContent).toContain('📅 sortie aujourd’hui');
+    expect(rows[2].textContent).toContain('Nina');
+    expect(rows[2].textContent).toContain('pool');
     ui.switchAdminTab('council');
     expect(q('adm-council').classList.contains('hidden')).toBe(false);
     ui.switchAdminTab('misc');
@@ -191,7 +208,7 @@ describe('AdminView (panneau admin)', () => {
     ui.switchAdminTab('council');
     const summary2 = q('adm-council').querySelector('.adm-council-summary') as HTMLElement;
     expect(summary2.classList.contains('due')).toBe(false);
-    expect(summary2.textContent).toContain('Prochaine réunion : J12');
+    expect(summary2.textContent).toContain('prochaine : J12');
     const rows = q('adm-council').querySelectorAll('.adm-row.council');
     expect(rows.length).toBe(2);
     const p1 = rows[0] as HTMLElement;
@@ -263,5 +280,72 @@ describe('Accès admin depuis le menu', () => {
   it('menu pause : le bouton 🛠️ Admin déclenche onAdmin', () => {
     (q('btn-admin-pause') as HTMLButtonElement).click();
     expect(cb.onAdmin).toHaveBeenCalledTimes(1);
+  });
+});
+
+describe('AdminView — nouveaux éléments (morale/amitié, pool, file détaillée, conseil J+4)', () => {
+  it('meta : phase du jour, progression, pause', () => {
+    ui.showAdmin(AdminStats.build(snap(), data));
+    const meta = q('adm-meta').textContent!;
+    expect(meta).toContain('Journée'); // phase 'day'
+    expect(meta).toContain('50 %'); // dayProgress 0.5
+    expect(meta).toContain('⏸'); // paused
+  });
+
+  it('onglet jauges : entretien du jour + moral moyen + amitié moyenne (critiques)', () => {
+    ui.showAdmin(AdminStats.build(snap(), data));
+    const txt = q('adm-gauges').textContent!;
+    expect(txt).toContain('Entretien traité aujourd’hui');
+    expect(txt).toContain('1/2');
+    expect(txt).toContain('Moral moyen des voisins');
+    expect(txt).toContain('45'); // (80 + 10) / 2
+    expect(txt).toContain('Amitié moyenne');
+    expect(txt).toContain('28'); // (55 + 0) / 2 arrondi
+    const moraleRow = Array.from(q('adm-gauges').querySelectorAll('.adm-gauge')).find((r) => r.textContent!.includes('Moral moyen')) as HTMLElement;
+    expect(moraleRow.classList.contains('critical')).toBe(true); // min 10 < 20
+  });
+
+  it('onglet quêtes : en-tête file/catalogue/pool/arcs + section quêtes du pool', () => {
+    ui.showAdmin(AdminStats.build(snap(), data));
+    ui.switchAdminTab('quests');
+    const txt = q('adm-quests').textContent!;
+    expect(txt).toContain('File d’attente (1)');
+    expect(txt).toContain('catalogue principal (2)');
+    expect(txt).toContain('quêtes du pool (1)');
+    expect(txt).toContain('Quêtes du pool — résidents arrivants (1)');
+    expect(txt).toContain('Post viral');
+  });
+
+  it('onglet conseil : intervalle J+4, sponsor, exclusion d’un voisin détesté', () => {
+    ui.showAdmin(AdminStats.build(snap({ day: 8 }), data));
+    ui.switchAdminTab('council');
+    let txt = q('adm-council').textContent!;
+    expect(txt).toContain('EN ATTENTE (J8)');
+    expect(txt).toContain('portée par Mme Dubois'); // sponsor de p2
+    expect(txt).toContain('Lucas est détesté de tous (amitié 0)');
+    expect(txt).toContain('exclusion passe au vote');
+    // hors réunion : l'intervalle (tous les 4 jours) et la prochaine date sont affichés
+    ui.showAdmin(AdminStats.build(snap({ day: 8, council: { lastMeetingDay: 8, owned: ['p1'], meetingsHeld: 1 } }), data));
+    ui.switchAdminTab('council');
+    txt = q('adm-council').textContent!;
+    expect(txt).toContain('tous les 4 jours');
+    expect(txt).toContain('prochaine : J12');
+  });
+
+  it('onglet autres : grille des 8 appartements + mini-jauges moral/amitié + pool + entretien du jour', () => {
+    ui.showAdmin(AdminStats.build(snap(), data));
+    ui.switchAdminTab('misc');
+    const txt = q('adm-misc').textContent!;
+    expect(txt).toContain('Appartements (8)');
+    expect(txt).toContain('0B · Lucas');
+    expect(txt).toContain('2 j restant(s)');
+    expect(txt).toContain('😊 moral 10 — Au fond du gouffre');
+    expect(txt).toContain('🫶 aimé 0 — Détesté');
+    expect(txt).toContain('Pool de résidents (1)');
+    expect(txt).toContain('📦 Nina');
+    expect(txt).toContain('Entretien du jour : 1/2 tâches traitées');
+    const rows = q('adm-misc').querySelectorAll('.adm-row.apt');
+    expect(rows.length).toBe(8);
+    expect((Array.from(rows).find((r) => r.textContent!.includes('0B')) as HTMLElement).className).toContain('vacation');
   });
 });

@@ -51,13 +51,18 @@ Stack : **Three.js (WebGL) + Vite + TypeScript** ; APK Android via **Capacitor**
   « apaisantes » qui ralentissent l'escalade des doléances) ; rejetée = −2 réputation. Règles et
   améliorations votées listées dans la loge et persistées dans la sauvegarde.
 - 🛠️ **Interface admin** (bouton **🛠️ Admin** du menu titre et du menu pause) : panneau à onglets
-  **Jauges** (argent, réputation, entretien, PA, jour, palier, escalade, crédit, record…),
-  **Quêtes** (catalogue complet des quêtes avec métadonnées et état : en file, sortie aujourd’hui,
-  arc lancé, mystère…), **Conseil** (réunions tenues, prochaine réunion, revenu/jour, facteur
-  d’escalade, chance de vote et **toutes les propositions** avec leur état adopté ou non) et
-  **Autres** (résidents/confiance/statut, parties communes, spécialistes prévus, contrat,
-  compétences, cas d’enquête, indices, alliances, crédit, tâches d’entretien). Au titre, l’admin
-  affiche l’état de la sauvegarde ; en jeu, l’état live.
+  **Jauges** (argent, réputation, entretien de l’immeuble, entretien traité aujourd’hui X/2,
+  moral moyen, amitié moyenne, PA, jour + phase, palier, escalade, crédit, record…),
+  **Quêtes** (file d’attente détaillée en tête — ordre, criticité, report, urgence — puis le
+  catalogue complet avec métadonnées et état : en file, sortie aujourd’hui, arc lancé, mystère…,
+  et les **quêtes du pool** des résidents arrivants), **Conseil** (intervalle J+4, réunion en
+  attente/prochaine, réunions tenues, revenu/jour, facteur d’escalade, chance de vote, **toutes les
+  propositions** avec état adopté ou non et **sponsor**, plus les **exclusions** des voisins
+  détestés (amitié à 0) soumises au vote) et
+  **Autres** (grille des 8 appartements, résidents avec confiance/**moral**/**amitié** + baseline
+  sociale + statut, pool de résidents candidats, parties communes, entretien du jour, spécialistes
+  prévus, contrat actif avec progression, compétences, cas d’enquête, indices, alliances, crédit,
+  tâches d’entretien). Au titre, l’admin affiche l’état de la sauvegarde ; en jeu, l’état live.
 - **Mécaniques de profondeur** : **points d'action** (⚡ 12/jour dans le HUD ; chaque quête coût 1-3 PA selon son **urgence** 🔥 ;
   à 0 PA, « Reporter à demain » n'est possible que si le voisin a confiance ≥ 1 ★, sinon la quête échoue avec malus et peut **se propager en
   cascade** le lendemain, ex. fuite vers l'appartement du dessous) ; **économie** (charges 4/jour, loyer 3/jour/appartement

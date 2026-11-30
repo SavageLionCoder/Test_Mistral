@@ -143,6 +143,11 @@
   background: rgba(255, 255, 255, 0.12);
   color: #cdd9f5;
 }
+.adm-kind.sponsor { background: rgba(255, 159, 36, 0.22); color: #ffd9a0; text-transform: none; }
+.adm-row.apt.vacant { border-style: dashed; opacity: 0.75; }
+.adm-mini { display: flex; flex-direction: column; gap: 0.15rem; margin-top: 0.3rem; }
+.adm-mini-label { font-size: 0.72rem; color: #a9b8dd; }
+.adm-mini-label.critical { color: #ff9c9c; font-weight: 800; }
 .adm-tags { display: flex; flex-wrap: wrap; gap: 0.3rem; margin-top: 0.3rem; }
 .adm-tags .delta { font-size: 0.72rem; }
 .adm-council-summary {
