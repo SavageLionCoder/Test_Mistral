@@ -304,16 +304,30 @@ async function init(): Promise<void> {
     return {
       buildingName: buildingData.name,
       columns: buildingData.columns,
+      floors: buildingData.floors,
       quests: gm.quests,
       residents: gm.residents,
+      poolResidents: poolList,
+      poolResidentQuests: gm.poolResidentQuests,
       cases: gm.cases,
       councilProposals: gm.councilProposals,
       commonAreas: gm.building.commonAreas ?? [],
       contracts: contractList,
       skills: skillTracks,
       maintenance: maintenanceList,
-      queueIds: questSystem.queue.map((p) => p.data.id),
-      blocBonus: alliances.blocBonus()
+      queue: questSystem.queue.map((p) => ({
+        id: p.data.id,
+        title: p.data.title,
+        who: p.apartment?.resident?.name ?? '?',
+        apartment: p.apartment ? building.labelOf(p.apartment) : '—',
+        mystery: p.data.mystery,
+        urgent: (p.apartment?.criticality ?? 0) > 0.65,
+        criticality: p.apartment?.criticality ?? 0,
+        postponed: !!p.postponed
+      })),
+      blocBonus: alliances.blocBonus(),
+      phase: time.cycleWeights.phase,
+      dayProgress: time.progress
     };
   }
 

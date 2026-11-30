@@ -32,7 +32,7 @@ const quests: QuestData[] = [
 
 const proposals: CouncilProposalData[] = [
   { id: 'p1', kind: 'rule', title: 'Règle calme', description: 'd', cost: 10, reputation: 2, moneyPerDay: 0, calm: true, trustAll: 1, accepted: 'a', rejected: 'r' },
-  { id: 'p2', kind: 'improvement', title: 'LED', description: 'd', cost: 15, reputation: 4, moneyPerDay: 1, calm: false, trustAll: 0, accepted: 'a', rejected: 'r' }
+  { id: 'p2', kind: 'improvement', title: 'LED', description: 'd', cost: 15, reputation: 4, moneyPerDay: 1, calm: false, trustAll: 0, sponsor: 'r1', accepted: 'a', rejected: 'r' }
 ];
 
 const cases: CaseData[] = [
@@ -68,7 +68,12 @@ function makeData(over: Partial<AdminData> = {}): AdminData {
     contracts,
     skills,
     maintenance,
-    queueIds: ['q2'],
+    floors: 4,
+    poolResidents: [{ id: 'nina', name: 'Nina', color: '#fff', apartment: -1, tone: 'comique' }],
+    poolResidentQuests: [{ id: 'nina_v1', title: 'Post viral', description: 'd', residentId: 'nina', mystery: false, caseId: '', urgence: 1, ap: 1, choices: [] }],
+    queue: [{ id: 'q2', title: 'Colis volé', who: 'Lucas', apartment: '0B', mystery: true, urgent: false, criticality: 0.3, postponed: false }],
+    phase: 'day',
+    dayProgress: 0.5,
     blocBonus: 1,
     ...over
   };
@@ -90,7 +95,6 @@ function makeSnap(over: Partial<AdminSnapshot> = {}): AdminSnapshot {
     loan: { remaining: 9, perDay: 3 },
     apartments: { '1': { status: 'vacation', daysLeft: 2 } },
     contractOffered: ['ct1'],
-    contractActiveId: null,
     alliances: { 'r1|r2': 2 },
     specialists: [{ kind: 'plombier', arrivalDay: 8, tier: 'eco', questId: 'q1' }],
     questSpawnedOn: { q1: 7 },
@@ -98,6 +102,13 @@ function makeSnap(over: Partial<AdminSnapshot> = {}): AdminSnapshot {
     best: 5,
     speed: 2,
     gameOver: false,
+    morale: { r1: 80, r2: 10 },
+    liked: { r1: 55, r2: 0 },
+    arcToday: { arc1: 1 },
+    maintenanceDoneToday: 1,
+    freeSkillUsedDay: 7,
+    contractActive: null,
+    paused: true,
     ...over
   };
 }
@@ -201,7 +212,7 @@ describe('AdminStats — quêtes', () => {
   });
 
   it('questRows : catalogue réel complet (toutes les quêtes du jeu, résidents résolus)', () => {
-    const data = makeData({ quests: questsJson, queueIds: [] });
+    const data = makeData({ quests: questsJson, queue: [] });
     const rows = AdminStats.questRows(data, makeSnap({ day: 1, questSpawnedOn: {}, arcsStarted: [] }));
     expect(rows.length).toBe(questsJson.length);
     expect(rows.length).toBeGreaterThan(100);
@@ -266,8 +277,8 @@ describe('AdminStats — autres éléments', () => {
     expect(brico.nextXp).toBe(12);
     expect(brico.nextLabel).toBe('Expert');
     expect(m.clues).toEqual(['indice x']);
-    expect(m.contractOffered).toEqual(['ct1']);
-    expect(m.contractActive).toBeNull();
+    expect(m.contract.offered).toEqual(['ct1']);
+    expect(m.contract.active).toBeNull();
     expect(m.alliances).toEqual([{ pair: 'r1 ↔ r2', value: 2 }]);
     expect(m.loan).toEqual({ remaining: 9, perDay: 3 });
     expect(m.cases.length).toBe(1);
@@ -289,5 +300,129 @@ describe('AdminStats — build', () => {
     expect(vm.quests.length).toBe(2);
     expect(vm.council.proposals.length).toBe(2);
     expect(vm.misc.residents.length).toBe(2);
+  });
+});
+
+describe('AdminStats — éléments ajoutés (morale/amitié, pool, file détaillée, conseil J+4)', () => {
+  it('snapshots : morale, amitié, arcToday, entretien du jour, compétence gratuite, contrat actif, pause', () => {
+    const def = AdminStats.snapshotFromSave(null, 5);
+    expect(def.morale).toEqual({});
+    expect(def.liked).toEqual({});
+    expect(def.arcToday).toEqual({});
+    expect(def.maintenanceDoneToday).toBe(0);
+    expect(def.freeSkillUsedDay).toBe(0);
+    expect(def.contractActive).toBeNull();
+    expect(def.paused).toBe(false);
+    const s = AdminStats.snapshotFromSave(
+      {
+        day: 9, money: 10, reputation: 10, questsResolved: 1,
+        morale: { r1: 10 }, liked: { r2: 0 }, arcToday: { arc1: 1 },
+        maintenanceDay: 9, maintenanceDoneToday: 2, freeSkillUsedDay: 9,
+        contract: { offered: [], active: { id: 'ct1', weekStart: 8, progress: 2 } }
+      },
+      3
+    );
+    expect(s.morale).toEqual({ r1: 10 });
+    expect(s.liked).toEqual({ r2: 0 });
+    expect(s.arcToday).toEqual({ arc1: 1 });
+    expect(s.maintenanceDoneToday).toBe(2); // maintenanceDay === day
+    expect(s.freeSkillUsedDay).toBe(9);
+    expect(s.contractActive).toEqual({ id: 'ct1', weekStart: 8, progress: 2 });
+    const otherDay = AdminStats.snapshotFromSave({ day: 9, money: 1, reputation: 1, questsResolved: 0, maintenanceDay: 8, maintenanceDoneToday: 2 }, 3);
+    expect(otherDay.maintenanceDoneToday).toBe(0); // autre jour -> remis à 0
+    const gm = new GameManager();
+    gm.morale = { r1: 5 };
+    gm.liked = { r2: 0 };
+    gm.paused = true;
+    gm.arcToday = { arc1: 1 };
+    gm.maintenanceDoneToday = 2;
+    gm.freeSkillUsedDay = 3;
+    gm.contract.active = { id: 'ct1', weekStart: 1, progress: 3 };
+    const live = AdminStats.snapshotFromManager(gm, 8);
+    expect(live.morale).toEqual({ r1: 5 });
+    expect(live.liked).toEqual({ r2: 0 });
+    expect(live.paused).toBe(true);
+    expect(live.arcToday).toEqual({ arc1: 1 });
+    expect(live.maintenanceDoneToday).toBe(2);
+    expect(live.freeSkillUsedDay).toBe(3);
+    expect(live.contractActive).toEqual({ id: 'ct1', weekStart: 1, progress: 3 });
+  });
+
+  it('gauges : entretien du jour (X/max), moral moyen et amitié moyenne (critique si min < 20)', () => {
+    const g = AdminStats.gauges(makeSnap(), makeData());
+    const byId = Object.fromEntries(g.map((x) => [x.id, x]));
+    expect(byId.maintenance.value).toBe('1/' + CONFIG.maintenanceMaxPerDay);
+    expect(byId.maintenance.critical).toBe(false);
+    expect(byId.maintenance.fill).toBe(Math.round((1 / CONFIG.maintenanceMaxPerDay) * 100));
+    const full = Object.fromEntries(AdminStats.gauges(makeSnap({ maintenanceDoneToday: CONFIG.maintenanceMaxPerDay }), makeData()).map((x) => [x.id, x]));
+    expect(full.maintenance.critical).toBe(true);
+    // moral : (80 + 10) / 2 = 45, min 10 < 20 -> critique
+    expect(byId.moraleAvg.value).toBe('45');
+    expect(byId.moraleAvg.critical).toBe(true);
+    // amitié : (55 + 0) / 2 = 27.5 -> 28, min 0 -> critique
+    expect(byId.likedAvg.value).toBe('28');
+    expect(byId.likedAvg.critical).toBe(true);
+  });
+
+  it('quêtes du pool : noms résolus via residents + poolResidents, appartement "pool" si apartment < 0', () => {
+    const vm = AdminStats.build(makeSnap(), makeData());
+    expect(vm.poolQuests.length).toBe(1);
+    expect(vm.poolQuests[0].id).toBe('nina_v1');
+    expect(vm.poolQuests[0].resident).toBe('Nina');
+    expect(vm.poolQuests[0].apartment).toBe('pool');
+    // la file détaillée est exposée telle quelle, et marque aussi les quêtes du catalogue
+    expect(vm.queue.length).toBe(1);
+    expect(vm.queue[0].id).toBe('q2');
+    expect(vm.queue[0].criticality).toBe(0.3);
+    const q2row = vm.quests.find((r) => r.id === 'q2')!;
+    expect(q2row.inQueue).toBe(true);
+    expect(vm.arcs.started).toEqual(['arc1']);
+    expect(vm.arcs.today).toEqual({ arc1: 1 });
+  });
+
+  it('conseil : intervalle CONFIG, sponsor résolu en nom, exclusions des voisins détestés (amitié <= 0)', () => {
+    const c = AdminStats.councilSection(makeSnap({ day: 8 }), makeData());
+    expect(c.interval).toBe(CONFIG.councilInterval);
+    expect(c.proposals.find((p) => p.id === 'p2')!.sponsorName).toBe('Mme Dubois');
+    expect(c.proposals.find((p) => p.id === 'p1')!.sponsorName).toBeNull();
+    expect(c.exclusions).toEqual([{ id: 'r2', name: 'Lucas', liked: 0 }]);
+    const noExcl = AdminStats.councilSection(makeSnap({ liked: { r1: 50, r2: 50 } }), makeData());
+    expect(noExcl.exclusions).toEqual([]);
+  });
+
+  it('misc : résidents avec moral/amitié/baseline/daysLeft + grille des appartements + pool + contrat actif + entretien', () => {
+    const m = AdminStats.miscSection(makeSnap({ contractActive: { id: 'ct1', weekStart: 6, progress: 2 } }), makeData());
+    const r2 = m.residents.find((r) => r.id === 'r2')!;
+    expect(r2.morale).toBe(10);
+    expect(r2.moraleLabel).toBe('Au fond du gouffre');
+    expect(r2.liked).toBe(0);
+    expect(r2.likedLabel).toBe('Détesté');
+    expect(r2.daysLeft).toBe(2);
+    expect(r2.baseline).toBe(GameRules.socialBaseline(residents[1], [residents[0]], { 'r1|r2': 2 }, 2));
+    const r1 = m.residents.find((r) => r.id === 'r1')!;
+    expect(r1.daysLeft).toBeNull();
+    // grille : floors x columns = 8 appartements, ceux sans résident -> '—'
+    expect(m.apartments.length).toBe(8);
+    const apt0B = m.apartments.find((a) => a.label === '0B')!;
+    expect(apt0B.resident).toBe('Lucas');
+    expect(apt0B.status).toBe('vacation');
+    expect(apt0B.daysLeft).toBe(2);
+    const apt1A = m.apartments.find((a) => a.label === '1A')!;
+    expect(apt1A.resident).toBe('—');
+    expect(apt1A.status).toBe('present');
+    // pool : nina non installé
+    expect(m.poolResidents).toEqual([{ id: 'nina', name: 'Nina', installed: false, apartment: 'pool' }]);
+    // contrat actif résolu avec progression/cible/récompenses
+    expect(m.contract.active).toEqual({ id: 'ct1', title: 'Contrat 1', progress: 2, target: { type: 'quests', value: 3 }, rewardMoney: 10, rewardReputation: 2 });
+    expect(m.maintenanceDone).toBe(1);
+    expect(m.maintenanceMax).toBe(CONFIG.maintenanceMaxPerDay);
+    expect(m.freeSkillUsedToday).toBe(true); // freeSkillUsedDay === day (7)
+  });
+
+  it('build : meta avec phase, progression du jour et pause', () => {
+    const vm = AdminStats.build(makeSnap(), makeData());
+    expect(vm.meta.phase).toBe('day');
+    expect(vm.meta.dayProgress).toBe(0.5);
+    expect(vm.meta.paused).toBe(true);
   });
 });
