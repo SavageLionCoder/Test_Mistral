@@ -69,7 +69,7 @@ Boucle complète : **chargement** → **écran titre** → **tutoriel** (1re par
   de progression de la journée sous le HUD (couleur selon la phase), compteur de jour avec icône de phase,
   badge de palier de l'immeuble, pilule ⚡ **PA**, bouton 🧹 **panneau Concierge** (onglets
   Agenda / Standard / Conseil / Immeuble / Indices), file de quêtes en bas
-  (badges `!` / `?`), loupe 🔍 badgée du nombre de mystères en attente, pause ⏸, vitesse ×2.
+  (badges `!` / `?`), loupe 🔍 badgée du nombre de mystères en attente, pause ⏸, vitesse ×5.
 - **Fiche de quête** : portrait du voisin, **confiance** (étoiles + libellé, plage −2…+3), description,
   **3 choix avec impact pré-affiché** (💰 / ⭑), bouton « 🔍 Lancer l'enquête » pour les mystères.
 - **Enquête guidée** : overlay plein écran avec briefing, zoom caméra sur la pièce, compteur
@@ -366,7 +366,7 @@ L'historique git conserve les commits précédents si besoin de revenir en arri�
   Jauges affichées dans la fiche voisin et l'onglet 🏠 Immeuble (alerte < 20). Les résidents absents (travail,
   vacances, vacant) sont **masqués en 3D**. 18 nouveaux tests → **437 tests**.
 
-- **PR #29 — réorganisation HUD / barre du bas** : ⏸ pause en bas à gauche, ×1/×2 vitesse en bas à droite
+- **PR #29 — réorganisation HUD / barre du bas** : ⏸ pause en bas à gauche, ×1/×5 vitesse en bas à droite
   (`#cta-bar` en `space-between`, 🧹 CONCIERGE centré) ; bouton ENQUÊTER 🔍 retiré du HUD et intégré à la loge
   (onglet 🕵️ Indices, `#btn-lodge-investigate` + badge) ; pilule ⚡ PA déplacée dans la ligne des jauges
   (`.hud-gauges`, après `g-upkeep`). Tutoriel et contrats responsive mis à jour. **441 tests.**
