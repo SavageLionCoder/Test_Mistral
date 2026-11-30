@@ -65,6 +65,8 @@ export interface AdminSnapshot {
   arcToday: Record<string, number>;
   maintenanceDoneToday: number;
   freeSkillUsedDay: number;
+  buildingLevel: number;
+  cleanliness: number;
   best: number;
   speed: number;
   gameOver: boolean;
@@ -332,6 +334,8 @@ export class AdminStats {
       arcToday: { ...gm.arcToday },
       maintenanceDoneToday: gm.maintenanceDoneToday,
       freeSkillUsedDay: gm.freeSkillUsedDay,
+      buildingLevel: gm.buildingLevel,
+      cleanliness: gm.cleanliness,
       best,
       speed: gm.speed,
       gameOver: gm.gameOver,
@@ -342,6 +346,7 @@ export class AdminStats {
   /** Snapshot depuis une sauvegarde (écran titre) ; valeurs par défaut si aucune save. */
   static snapshotFromSave(save: SaveData | null, best: number): AdminSnapshot {
     const day = save?.day ?? 1;
+    const buildingLevel = save?.buildingLevel ?? GameRules.migratedLevel(save?.apartments ?? {}, 2);
     return {
       money: save?.money ?? CONFIG.startMoney,
       reputation: save?.reputation ?? CONFIG.startReputation,
@@ -375,6 +380,8 @@ export class AdminStats {
       arcToday: save?.arcToday ? { ...save.arcToday } : {},
       maintenanceDoneToday: save?.maintenanceDay === day ? save?.maintenanceDoneToday ?? 0 : 0,
       freeSkillUsedDay: save?.freeSkillUsedDay ?? 0,
+      buildingLevel,
+      cleanliness: GameRules.clampClean(save?.cleanliness ?? CONFIG.cleanlinessStart, buildingLevel),
       best,
       speed: 1,
       gameOver: false,
@@ -430,6 +437,17 @@ export class AdminStats {
       },
       { id: 'day', icon: '📅', label: 'Jour', value: 'J' + snap.day, fill: null, critical: false },
       { id: 'tier', icon: '🏢', label: 'Palier de l’immeuble', value: String(tier), fill: Math.round((tier / 3) * 100), critical: tier === 0, tier },
+      {
+        id: 'level', icon: '🏢', label: 'Niveau de l’immeuble',
+        value: snap.buildingLevel + ' · ' + GameRules.levelName(snap.buildingLevel),
+        fill: Math.round((snap.buildingLevel / CONFIG.buildingMaxLevel) * 100), critical: snap.buildingLevel <= 1
+      },
+      {
+        id: 'clean', icon: '🧹', label: 'Propreté de l’immeuble',
+        value: snap.cleanliness + '/' + GameRules.maxCleanForLevel(snap.buildingLevel),
+        fill: Math.round((snap.cleanliness / Math.max(1, GameRules.maxCleanForLevel(snap.buildingLevel))) * 100),
+        critical: GameRules.isInsalubrious(snap.cleanliness)
+      },
       { id: 'escalation', icon: '📈', label: 'Escalade des doléances', value: '×' + escalation.toFixed(2), fill: Math.round((1 - escalation) * 100), critical: escalation >= 1 },
       { id: 'questsResolved', icon: '🎯', label: 'Quêtes résolues', value: String(snap.questsResolved), fill: null, critical: false },
       { id: 'investigations', icon: '🔍', label: 'Enquêtes résolues', value: String(snap.investigationsResolved), fill: null, critical: false },

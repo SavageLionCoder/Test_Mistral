@@ -47,6 +47,10 @@ export class Apartment {
   private tier: BuildingTier = 1;
   private trust = 0;
   private dayTint = 1;
+  /** étage verrouillé (niveau de l'immeuble insuffisant) -> rendu noir */
+  private locked = false;
+  /** appartement inoccupé (vacant) -> rendu noir */
+  private vacantVisual = false;
 
   constructor(
     index: number,
@@ -179,6 +183,36 @@ export class Apartment {
     if (this.residentObj) this.residentObj.group.visible = present;
   }
 
+  /** Étage verrouillé : l'appartement est rendu noir (non débloqué par le niveau de l'immeuble). */
+  setLocked(locked: boolean): void {
+    this.locked = locked;
+    this.applyLighting();
+  }
+
+  /** Appartement inoccupé (vacant) : rendu noir. */
+  setVacantVisual(vacant: boolean): void {
+    this.vacantVisual = vacant;
+    this.applyLighting();
+  }
+
+  /** Installe/retire le résident 3D (emménagement d'un nouvel étage débloqué ou arrivée du pool). */
+  async setResident(resident: ResidentData | null): Promise<void> {
+    this.resident = resident;
+    if (resident && !this.residentObj) {
+      this.residentObj = new Resident(resident);
+      await this.residentObj.init();
+      const roomIdx = this.index % ROOM_VARIANT_COUNT;
+      const xOff = RESIDENT_X_OFFSETS[roomIdx] ?? 0;
+      this.residentObj.group.position.set(xOff, 0, 0.02);
+      this.residentObj.setBaseY(-ROOM_H / 2 + 0.05);
+      this.group.add(this.residentObj.group);
+    } else if (!resident && this.residentObj) {
+      this.group.remove(this.residentObj.group);
+      this.residentObj = null;
+    }
+    this.applyLighting();
+  }
+
   setCycleLighting(nightFactor: number): void {
     this.dayTint = 1.06 - nightFactor * 0.06;
     this.applyLighting(nightFactor);
@@ -186,6 +220,12 @@ export class Apartment {
 
   private applyLighting(nightFactor = 1): void {
     if (!this.backMat) return;
+    // Appartement inoccupé ou étage verrouillé : rendu noir
+    if (this.locked || this.vacantVisual) {
+      this.backMat.color.setRGB(0.03, 0.035, 0.055);
+      this.warmOverlayMat.opacity = 0;
+      return;
+    }
     // Tier 0 dims rooms slightly; Tier 2-3 & high trust warm and brighten rooms!
     const tierMul = this.tier === 0 ? 0.8 : this.tier === 1 ? 0.98 : this.tier === 2 ? 1.03 : 1.08;
     const trustMul = 1 + this.trust * 0.03;

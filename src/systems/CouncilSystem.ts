@@ -16,9 +16,9 @@ export class CouncilSystem {
     const gm = GameManager.instance;
     if (gm.gameOver) return;
     const income = GameRules.councilDailyIncome(gm.councilProposals, gm.council.owned);
-    if (income > 0) {
+    if (income !== 0) {
       gm.applyDeltas(income, 0);
-      callBridge('floatText', '+' + income + ' 💰 (copro)', 'pos');
+      callBridge('floatText', (income > 0 ? '+' : '') + income + ' 💰 (copro)', income > 0 ? 'pos' : 'neg');
       gm.save();
     }
     if (this.isMeetingDue()) {

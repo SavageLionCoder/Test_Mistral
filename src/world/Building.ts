@@ -56,6 +56,7 @@ export class Building {
   private fairyBulbs: THREE.Sprite[] = [];
   private lobbyLanternGlow: THREE.Sprite | null = null;
   private currentTier: BuildingTier = 1;
+  private currentLevel = 1;
   private nightIntensity = 1;
 
   async build(data: BuildingData, residents: ResidentData[]): Promise<void> {
@@ -431,6 +432,15 @@ export class Building {
     this.group.add(street);
   }
 
+  /** Niveau de l'immeuble : verrouille visuellement (noir) les étages non débloqués ; niveau 1 = façade assombrie (insalubre). */
+  setLevel(level: number): void {
+    this.currentLevel = GameRules.clampLevel(level);
+    for (const apt of this.apartments) {
+      apt.setLocked(!GameRules.isFloorUnlocked(this.currentLevel, apt.floor));
+    }
+    this.setTier(this.currentTier);
+  }
+
   setTier(tier: BuildingTier): void {
     this.currentTier = tier;
     if (tier === 0) {
@@ -445,6 +455,12 @@ export class Building {
     } else {
       this.frameMat.color.setHex(0x5272a6);
       this.corniceMat.color.setHex(0x88aae0);
+    }
+
+    if (this.currentLevel === 1) {
+      // Niveau 1 insalubre : façade plus sombre et terne
+      this.frameMat.color.multiplyScalar(0.74);
+      this.corniceMat.color.multiplyScalar(0.74);
     }
 
     this.tier2Group.visible = tier >= 2;

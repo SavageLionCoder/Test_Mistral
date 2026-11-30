@@ -3,6 +3,7 @@ import { describe, it, expect, beforeEach, afterEach, vi } from 'vitest';
 import * as THREE from 'three';
 import { UI } from '../src/ui/UI';
 import { GameManager } from '../src/core/GameManager';
+import { GameRules } from '../src/core/GameRules';
 import { CONFIG } from '../src/core/GameConfig';
 import { CameraController } from '../src/utils/CameraController';
 import { GAUGE_ICONS } from '../src/ui/ux';
@@ -138,6 +139,7 @@ describe('UI.build/init + HUD', () => {
     expect((q('g-money').querySelector('.label') as HTMLElement).textContent).toBe(GAUGE_ICONS['g-money'] + ' 80');
     expect((q('g-money').querySelector('.fill') as HTMLElement).style.width).not.toBe('');
     expect(q('g-rep').classList.contains('critical')).toBe(true); // réputation basse
+    expect(q('tier-badge').textContent).toBe('Niv. ' + gm.buildingLevel + ' \u00b7 ' + GameRules.levelName(gm.buildingLevel));
   });
 
   it('refreshGauges : jauge d’entretien g-upkeep = moyenne des parties communes, critique si basse', () => {
@@ -168,7 +170,7 @@ describe('UI.build/init + HUD', () => {
     ui.setClock(0.8, 'night');
     expect(q('clock').textContent).toBe('\ud83c\udf19 01h12');
     expect(q('day')).toBeNull();
-    expect(q('tier-badge')).toBeNull();
+    expect(q('tier-badge')).not.toBeNull();
     ui.setDayProgress(0.5, 'dusk');
     expect((q('day-progress-fill') as HTMLElement).style.width).toBe('50%');
     expect(q('day-progress-fill').className).toBe('phase-dusk');

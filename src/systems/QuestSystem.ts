@@ -184,7 +184,7 @@ export class QuestSystem {
     for (const a of this.building.apartments) {
       if (a.activeQuest || !a.resident) continue;
       const status = gm.getApartmentStatus(a.index);
-      if (status === 'vacant' || status === 'vacation') continue;
+      if (status === 'vacant' || status === 'vacation' || status === 'locked') continue;
       return a;
     }
     return null;

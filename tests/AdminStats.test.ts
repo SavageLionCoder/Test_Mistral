@@ -99,6 +99,8 @@ function makeSnap(over: Partial<AdminSnapshot> = {}): AdminSnapshot {
     specialists: [{ kind: 'plombier', arrivalDay: 8, tier: 'eco', questId: 'q1' }],
     questSpawnedOn: { q1: 7 },
     arcsStarted: ['arc1'],
+    buildingLevel: 2,
+    cleanliness: 30,
     best: 5,
     speed: 2,
     gameOver: false,

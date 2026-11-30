@@ -39,7 +39,7 @@ const resident = (id: string, schedule?: ResidentData['schedule']): ResidentData
 });
 
 function makeApt(index: number, res: ResidentData | null): any {
-  return { index, resident: res, activeQuest: null, setResidentPresent: vi.fn() };
+  return { index, floor: 0, resident: res, activeQuest: null, setResidentPresent: vi.fn(), setVacantVisual: vi.fn(), setResident: vi.fn(async () => {}) };
 }
 
 let gm: GameManager;

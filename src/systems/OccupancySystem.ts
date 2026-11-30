@@ -25,10 +25,25 @@ export class OccupancySystem {
   init(): void {
     const gm = GameManager.instance;
     for (const apt of this.building.apartments) {
+      const locked = !GameRules.isFloorUnlocked(gm.buildingLevel, apt.floor);
       if (!gm.apartments[String(apt.index)]) {
-        gm.setApartmentStatus(apt.index, apt.resident ? 'present' : 'vacant', apt.resident ? undefined : GameRules.randDays(CONFIG.vacantMinDays, CONFIG.vacantMaxDays));
+        if (locked) gm.setApartmentStatus(apt.index, 'locked');
+        else gm.setApartmentStatus(apt.index, apt.resident ? 'present' : 'vacant', apt.resident ? undefined : GameRules.randDays(CONFIG.vacantMinDays, CONFIG.vacantMaxDays));
+      } else if (locked && gm.getApartmentStatus(apt.index) !== 'locked') {
+        gm.setApartmentStatus(apt.index, 'locked');
       }
       this.syncResidentVisual(apt);
+    }
+  }
+
+  /** Réattache les résidents installés (reprise de sauvegarde) aux appartements 3D. */
+  async syncResidents(): Promise<void> {
+    const gm = GameManager.instance;
+    for (const apt of this.building.apartments) {
+      const want = gm.residents.find((r) => r.apartment === apt.index) ?? null;
+      if ((apt.resident?.id ?? null) !== (want?.id ?? null)) {
+        await apt.setResident(want);
+      }
     }
   }
 
@@ -38,6 +53,10 @@ export class OccupancySystem {
     if (gm.paused || gm.gameOver) return;
     for (const apt of this.building.apartments) {
       const cur = gm.getApartmentStatus(apt.index);
+      if (cur === 'locked') {
+        this.syncResidentVisual(apt);
+        continue;
+      }
       if (cur !== 'vacant' && cur !== 'vacation' && apt.resident) {
         const next = GameRules.statusForSchedule(apt.resident.schedule, phase);
         if (next !== cur) gm.setApartmentStatus(apt.index, next);
@@ -48,7 +67,9 @@ export class OccupancySystem {
 
   /** Un résident absent (travail, vacances, vacant) n'apparaît pas dans l'appartement en 3D. */
   private syncResidentVisual(apt: (typeof this.building.apartments)[number]): void {
-    apt.setResidentPresent(GameManager.instance.getApartmentStatus(apt.index) === 'present');
+    const status = GameManager.instance.getApartmentStatus(apt.index);
+    apt.setResidentPresent(status === 'present');
+    apt.setVacantVisual(status === 'vacant' || status === 'locked');
   }
 
   /** Changement de jour : vacances aléatoires, départs (hostile) et arrivées (vacant). */
@@ -58,6 +79,7 @@ export class OccupancySystem {
     for (const apt of this.building.apartments) {
       const key = String(apt.index);
       const cur = gm.apartments[key] ?? { status: 'present' as const };
+      if (cur.status === 'locked') continue;
       if (cur.status === 'vacant') {
         const left = (cur.daysLeft ?? 1) - 1;
         if (left <= 0) this.arriveNewResident(apt);
@@ -119,6 +141,47 @@ export class OccupancySystem {
   }
 
   /** Chaque jour, la jauge "aimé" dérive vers sa baseline sociale (affinités + alliances). */
+  /**
+   * L'immeuble monte de niveau : ouvre les appartements des étages nouvellement débloqués.
+   * Le résident nommé de l'étage (residents.json) s'y installe ; sinon l'appartement passe
+   * "vacant" et un nouveau voisin du pool y emménagera bientôt.
+   */
+  applyUnlockedFloors(level: number): void {
+    const gm = GameManager.instance;
+    if (gm.gameOver) return;
+    const floorsUnlocked = new Set<number>();
+    for (const apt of this.building.apartments) {
+      if (gm.getApartmentStatus(apt.index) !== 'locked') continue;
+      if (!GameRules.isFloorUnlocked(level, apt.floor)) continue;
+      floorsUnlocked.add(apt.floor);
+      const named = (gm.allResidents ?? []).find(
+        (r) => r.apartment === apt.index && !gm.residents.some((x) => x.id === r.id)
+      );
+      if (named) {
+        gm.residents.push({ ...named });
+        apt.resident = named;
+        void apt.setResident(named);
+        gm.setApartmentStatus(apt.index, 'present');
+        callBridge('toast', '\ud83c\udfe0 ' + named.name + ' emménage au ' + GameRules.floorLabel(apt.floor) + ' (appartement ' + this.building.labelOf(apt) + ') !');
+        sfx.win();
+        this.quests.spawnSpecial('visite_appartement', apt, named.id);
+        const personal = GameRules.poolQuests(gm.quests).filter((q) => q.residentId === named.id);
+        if (personal.length) this.quests.spawnQuest(personal[Math.floor(Math.random() * personal.length)]);
+      } else {
+        const days = GameRules.randDays(CONFIG.unlockArrivalMinDays, CONFIG.unlockArrivalMaxDays);
+        gm.setApartmentStatus(apt.index, 'vacant', days);
+      }
+      this.syncResidentVisual(apt);
+    }
+    for (const fl of floorsUnlocked) {
+      callBridge('toast', '\ud83d\udd13 ' + GameRules.floorLabel(fl) + ' débloqué (niveau ' + level + ') : de nouveaux voisins vont s\u2019installer !');
+    }
+    if (floorsUnlocked.size) {
+      gm.save();
+      gm.emit('occupancy');
+    }
+  }
+
   private driftLikedTowardBaseline(): void {
     const gm = GameManager.instance;
     const columns = gm.building?.columns || 2;
@@ -170,6 +233,7 @@ export class OccupancySystem {
     const resident: ResidentData = { ...pick, apartment: apt.index };
     gm.residents.push(resident);
     apt.resident = resident;
+    void apt.setResident(resident);
     gm.setApartmentStatus(apt.index, 'present');
     gm.save();
     callBridge('toast', '\ud83c\udfe0 ' + resident.name + ' emménage dans l\u2019appartement ' + this.building.labelOf(apt) + ' !');

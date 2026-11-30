@@ -53,7 +53,21 @@ export const CONFIG = {
   cleaningCompanyRestore: 40,
   inspectionChance: 0.25,
   liesReputationBelow: 30,
-  skillXpThresholds: [5, 12, 20]
+  skillXpThresholds: [5, 12, 20],
+  buildingMaxLevel: 5,
+  cleanPerLevel: 20,
+  cleanlinessStart: 10,
+  cleanDecayPerDay: 2,
+  cleanPerRound: 6,
+  cleanPerMaintenance: 8,
+  cleanPerCleaning: 10,
+  insalubrityRepPenalty: 4,
+  insalubrityMoralePenalty: 5,
+  insalubrityWarnRatio: 0.3,
+  unlockArrivalMinDays: 1,
+  unlockArrivalMaxDays: 2,
+  levelReputation: [0, 45, 60, 75, 90],
+  levelImprovements: [0, 1, 2, 3, 4]
 };
 
 export const SPECIALIST_KIND_META: Record<SpecialistKind, { label: string; icon: string }> = {

@@ -30,7 +30,7 @@ import {
   phaseIcon,
   questLabel
 } from './ux';
-import type { CaseData, CouncilView, QuestData } from '../core/types';
+import type { BuildingTier, CaseData, CouncilView, QuestData } from '../core/types';
 import type { PendingQuest } from '../systems/QuestSystem';
 import type { DayPhase } from '../core/TimeSystem';
 import type { AdminTab, AgendaView, ContractView, ImmeubleView, LodgeItem, LodgeTab, PlanningDayView, UICallbacks } from './viewModels';
@@ -58,7 +58,7 @@ export class UI {
     root.insertAdjacentHTML('beforeend', ROOT_HTML);
 
     for (const id of [
-      'bubbles-layer', 'float-layer', 'flash', 'hud', 'g-money', 'g-rep', 'g-upkeep', 'clock', 'day-progress', 'day-progress-fill',
+      'bubbles-layer', 'float-layer', 'flash', 'hud', 'g-money', 'g-rep', 'g-upkeep', 'clock', 'tier-badge', 'day-progress', 'day-progress-fill',
       'btn-pause', 'btn-speed', 'btn-lodge-investigate', 'inv-lodge-badge', 'lobby', 'empty-state', 'queue',
       'sheet-backdrop', 'sheet', 'btn-sheet-close', 'sh-portrait', 'sh-portrait-img', 'sh-name', 'sh-trust',
       'sh-morale-fill', 'sh-morale-val', 'sh-liked-fill', 'sh-liked-val',
@@ -72,7 +72,8 @@ export class UI {
       'phone', 'ph-count', 'ph-items', 'ph-empty', 'ph-spec', 'ph-spec-tiers', 'ph-quests', 'ph-quests-title', 'ph-spec-pending', 'btn-loan',
       'council', 'cs-pill', 'cs-next', 'cs-hint', 'cs-proposals-title', 'cs-proposals',
       'cs-proposals-empty', 'cs-rules-title', 'cs-rules', 'cs-improvements-title', 'cs-improvements',
-      'pane-immeuble', 'pane-clues', 'im-apts', 'im-areas', 'im-skills', 'im-day', 'im-maint', 'cl-list', 'cl-empty', 'cl-count', 'btn-reveal-clue',
+      'pane-immeuble', 'pane-clues', 'im-apts', 'im-areas', 'im-skills', 'im-day', 'im-maint', 'im-level', 'im-clean-fill', 'im-clean-label', 'im-next',
+      'cl-list', 'cl-empty', 'cl-count', 'btn-reveal-clue',
       'sh-meta', 'btn-postpone',
       'btn-admin-pause',
       'admin-backdrop', 'admin', 'btn-admin-close', 'admin-tabs', 'adm-meta', 'adm-gauges', 'adm-quests', 'adm-council', 'adm-characters', 'adm-misc',
@@ -158,6 +159,7 @@ export class UI {
     this.setGauge('g-rep', gm.reputation, this.prev.reputation);
     this.setGauge('g-upkeep', upkeep, this.prev.upkeep);
     this.prev = { money: gm.money, reputation: gm.reputation, upkeep };
+    this.setTier(gm.getBuildingTier());
   }
 
   private setGauge(id: string, v: number, prevV: number): void {
@@ -179,6 +181,13 @@ export class UI {
     const fill = this.el['day-progress-fill'];
     fill.style.width = dayProgressWidth(p) + '%';
     fill.className = 'phase-' + phase;
+  }
+
+  setTier(tier: BuildingTier): void {
+    const b = this.el['tier-badge'];
+    const gm = GameManager.instance;
+    b.textContent = 'Niv. ' + gm.buildingLevel + ' \u00b7 ' + GameRules.levelName(gm.buildingLevel);
+    b.className = 'tier-' + tier;
   }
 
   refreshPause(gm: GameManager): void {

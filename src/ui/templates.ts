@@ -9,7 +9,7 @@ export const ROOT_HTML = `<div id="bubbles-layer"></div>
           <div id="ap-pill" title="Points d’action restants aujourd’hui">⚡ <span id="ap-val">12</span></div>
         </div>
         <div class="hud-meta">
-          <div id="day-pill" title="Heure de l’immeuble"><span id="clock">🌙 06h00</span></div>
+          <div id="day-pill" title="Heure de l’immeuble"><span id="clock">🌙 06h00</span><span id="tier-badge">Niv. 1</span></div>
         </div>
         <div id="day-progress" aria-hidden="true"><div id="day-progress-fill"></div></div>
       </div>
@@ -126,6 +126,11 @@ export const ROOT_HTML = `<div id="bubbles-layer"></div>
       </div>
       <div id="pane-immeuble" class="lodge-pane hidden">
         <div class="lodge-head"><h2>🏠 Immeuble</h2><span class="lodge-pill" id="im-day"></span></div>
+        <div class="lodge-section">Niveau de l'immeuble</div>
+        <div id="im-level" class="im-level"></div>
+        <div class="qb-bar im-clean-bar"><div id="im-clean-fill" class="qb-bar-fill"></div></div>
+        <div id="im-clean-label" class="im-maint"></div>
+        <div id="im-next" class="im-maint"></div>
         <div class="lodge-section">Appartements</div>
         <div id="im-apts"></div>
         <div class="lodge-section">Parties communes (ronde : -2 PA, -3 💰, +40)</div>

@@ -103,5 +103,33 @@
     "trustAll": 0,
     "accepted": "Chiens en laisse adoptés : les communs sont plus tranquilles, les doléances montent moins vite. (+2 réputation)",
     "rejected": "Le conseil a rejeté la règle des chiens en laisse. (-2 réputation)"
+  },
+  {
+    "id": "contrat_nettoyage",
+    "kind": "improvement",
+    "title": "Contrat de nettoyage régulier",
+    "description": "Une société passe chaque semaine nettoyer hall et paliers : l'immeuble reste propre tout seul.",
+    "cost": 25,
+    "reputation": 3,
+    "moneyPerDay": -1,
+    "cleanPerDay": 3,
+    "calm": false,
+    "trustAll": 0,
+    "accepted": "Contrat de nettoyage signé : +3 propreté/jour, -1 💰/jour de charges. (+3 réputation)",
+    "rejected": "Le conseil a rejeté le contrat de nettoyage. (-2 réputation)"
+  },
+  {
+    "id": "rafraichir_paliers",
+    "kind": "improvement",
+    "title": "Rafraîchir les paliers",
+    "description": "Peinture et grand nettoyage des paliers : les étages montent plus volontiers s'installer.",
+    "cost": 18,
+    "reputation": 5,
+    "moneyPerDay": 0,
+    "cleanPerDay": 1,
+    "calm": false,
+    "trustAll": 1,
+    "accepted": "Paliers rafraîchis : +1 propreté/jour, +1 confiance pour tous. (+5 réputation)",
+    "rejected": "Le conseil a rejeté le rafraîchissement des paliers. (-2 réputation)"
   }
 ]

@@ -20,6 +20,7 @@ import { EconomySystem } from './systems/EconomySystem';
 import { AllianceSystem } from './systems/AllianceSystem';
 import { SpecialistSystem } from './systems/SpecialistSystem';
 import { CommonAreaSystem } from './systems/CommonAreaSystem';
+import { BuildingLevelSystem } from './systems/BuildingLevelSystem';
 import { UI } from './ui/UI';
 import type { AptView, AreaView, ContractView, ImmeubleView, LodgeItem, LodgeTab, PlanningDayView, SkillView } from './ui/UI';
 import { TitleScreen } from './ui/TitleScreen';
@@ -69,7 +70,9 @@ async function init(): Promise<void> {
       ArtLoader.data<QuestData[]>('pool_quests_b.json')
     ]);
   const questList = (await Promise.all(questIndex.map((f) => ArtLoader.data<QuestData[]>('quests/' + f)))).flat();
-  gm.residents = residents;
+  gm.allResidents = residents;
+  // Au départ (niveau 1) seuls les résidents du RDC sont installés ; les autres arrivent avec les étages débloqués
+  gm.residents = residents.filter((r) => GameRules.isFloorUnlocked(1, Math.floor(r.apartment / buildingData.columns)));
   gm.quests = questList;
   gm.poolQuests = GameRules.poolQuests(questList);
   gm.poolResidentQuests = [...poolQuestListA, ...poolQuestListB];
@@ -99,7 +102,16 @@ async function init(): Promise<void> {
   const specialists = new SpecialistSystem(questSystem);
   const commonAreas = new CommonAreaSystem(questSystem);
   commonAreas.setTasks(maintenanceList);
+  const buildingLevels = new BuildingLevelSystem();
+  commonAreas.cleanBonus = (n) => buildingLevels.addClean(n);
+  specialists.cleanBonus = (n) => buildingLevels.addClean(n);
   councilSystem.blocBonus = () => alliances.blocBonus();
+  buildingLevels.onLevelUp = (level) => {
+    building.setLevel(level);
+    occupancy.applyUnlockedFloors(level);
+    ui.setTier(gm.getBuildingTier());
+    refreshImmeubleIfOpen();
+  };
   const time = new TimeSystem(() => {
     gm.nextDay();
     questSystem.onNewDay();
@@ -109,6 +121,7 @@ async function init(): Promise<void> {
     commonAreas.onNewDay();
     contracts.onNewDay();
     councilSystem.onNewDay();
+    buildingLevels.onNewDay();
     ui.setPlanning(planningView());
     refreshConciergeBadge();
   });
@@ -289,7 +302,20 @@ async function init(): Promise<void> {
         nextLabel: next ? next.label : null
       };
     });
-    return { apartments, areas, skills, maintenanceDone: gm.maintenanceDoneToday, maintenanceMax: CONFIG.maintenanceMaxPerDay };
+    return {
+      apartments,
+      areas,
+      skills,
+      maintenanceDone: gm.maintenanceDoneToday,
+      maintenanceMax: CONFIG.maintenanceMaxPerDay,
+      level: gm.buildingLevel,
+      levelName: GameRules.levelName(gm.buildingLevel),
+      clean: gm.cleanliness,
+      cleanMax: GameRules.maxCleanForLevel(gm.buildingLevel),
+      floorsUnlocked: GameRules.unlockedFloorCount(gm.buildingLevel, buildingData.floors),
+      floorsTotal: buildingData.floors,
+      nextLevel: buildingLevels.nextLevelInfo()
+    };
   }
 
   function refreshConciergeBadge(): void {
@@ -390,6 +416,8 @@ async function init(): Promise<void> {
   const syncEvolution = () => {
     const tier = gm.getBuildingTier();
     building.applyEvolution(tier, (id) => gm.getTrust(id));
+    building.setLevel(gm.buildingLevel);
+    ui.setTier(tier);
   };
 
   gm.on('startInvestigation', (p) => investigation.begin(p as PendingQuest));
@@ -403,9 +431,15 @@ async function init(): Promise<void> {
   });
   gm.on('council', () => {
     councilSystem.syncEscalation();
+    buildingLevels.checkLevelUp();
     ui.refreshCouncil(councilSystem.view());
     refreshConciergeBadge();
   });
+  gm.on('level', () => {
+    ui.setTier(gm.getBuildingTier());
+    refreshImmeubleIfOpen();
+  });
+  gm.on('clean', () => refreshImmeubleIfOpen());
   gm.on('ap', () => ui.refreshAp(gm));
   gm.on('clues', () => ui.setClues(gm.clues, gm.skillLevel('enquete') >= 3));
   gm.on('skills', refreshImmeubleIfOpen);
@@ -423,7 +457,7 @@ async function init(): Promise<void> {
 
   new InputRaycaster(world.cam.camera, world.renderer.domElement, building.hitboxes(), (obj) => {
     const apt = building.apartments.find((a) => a.hitbox === obj);
-    if (apt) questSystem.openFromApartment(apt);
+    if (apt && GameRules.isFloorUnlocked(gm.buildingLevel, apt.floor)) questSystem.openFromApartment(apt);
   });
 
   window.addEventListener('resize', () => world.resize());
@@ -477,13 +511,15 @@ async function init(): Promise<void> {
     }
   });
 
-  function start(newGame: boolean): void {
+  async function start(newGame: boolean): Promise<void> {
     if (started) return;
     started = true;
     if (newGame) SaveSystem.clear();
     title.hide();
     ui.setHudVisible(true);
     if (!newGame) gm.load();
+    buildingLevels.init();
+    if (!newGame) await occupancy.syncResidents();
     gm.setPaused(false);
     syncEvolution();
     ui.refreshGauges(gm);

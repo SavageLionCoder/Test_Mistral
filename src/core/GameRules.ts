@@ -1,6 +1,7 @@
 import { CONFIG } from './GameConfig';
 import type { DayPhase } from './TimeSystem';
 import type {
+  ApartmentSave,
   ApartmentStatus,
   BuildingTier,
   CouncilProposalData,
@@ -439,5 +440,98 @@ export class GameRules {
     });
     const pool = urgent.length ? urgent : eligible;
     return pool[Math.floor(Math.random() * pool.length)];
+  }
+
+  // ----- Niveau de l'immeuble & propreté -----
+
+  static clampLevel(level: number): number {
+    return Math.max(1, Math.min(CONFIG.buildingMaxLevel, Math.round(level)));
+  }
+
+  /** Propreté max de l'immeuble pour un niveau : 20, 40, 60, 80, 100. */
+  static maxCleanForLevel(level: number): number {
+    return GameRules.clampLevel(level) * CONFIG.cleanPerLevel;
+  }
+
+  /** Un étage est ouvert si la propreté max du niveau atteint son seuil (20=RDC, 40=1er, 60=2e, 80=3e). */
+  static isFloorUnlocked(level: number, floor: number): boolean {
+    if (!Number.isFinite(floor) || floor <= 0) return true;
+    return GameRules.maxCleanForLevel(level) >= CONFIG.cleanPerLevel * (floor + 1);
+  }
+
+  static unlockedFloorCount(level: number, floors: number): number {
+    let n = 0;
+    for (let f = 0; f < floors; f++) if (GameRules.isFloorUnlocked(level, f)) n++;
+    return n;
+  }
+
+  /** Prérequis pour ATTEINDRE `level` : réputation minimale + nombre d'améliorations votées au conseil. */
+  static levelRequirement(level: number): { reputation: number; improvements: number } {
+    const l = GameRules.clampLevel(level);
+    return {
+      reputation: CONFIG.levelReputation[l - 1] ?? 0,
+      improvements: CONFIG.levelImprovements[l - 1] ?? 0
+    };
+  }
+
+  /** Nombre d'améliorations de l'immeuble (kind 'improvement') votées au conseil syndical. */
+  static ownedImprovementsCount(proposals: CouncilProposalData[], owned: string[]): number {
+    return proposals.filter((p) => p.kind === 'improvement' && owned.includes(p.id)).length;
+  }
+
+  /** Peut-on passer du niveau actuel au suivant ? Réputation + améliorations du conseil requises. */
+  static canLevelUp(currentLevel: number, reputation: number, improvementsOwned: number): boolean {
+    const cur = GameRules.clampLevel(currentLevel);
+    if (cur >= CONFIG.buildingMaxLevel) return false;
+    const req = GameRules.levelRequirement(cur + 1);
+    return reputation >= req.reputation && improvementsOwned >= req.improvements;
+  }
+
+  /** Propreté courante bornée [0, maxClean(niveau)]. */
+  static clampClean(v: number, level: number): number {
+    return Math.max(0, Math.min(GameRules.maxCleanForLevel(level), Math.round(v)));
+  }
+
+  static decayClean(clean: number, level: number, decay = CONFIG.cleanDecayPerDay): number {
+    return GameRules.clampClean(clean - decay, level);
+  }
+
+  /** Immeuble insalubre : propreté à 0 (pénalité). */
+  static isInsalubrious(clean: number): boolean {
+    return clean <= 0;
+  }
+
+  /** Avertissement visuel quand la propreté descend sous le ratio du max (mais > 0). */
+  static cleanWarning(clean: number, level: number): boolean {
+    return clean > 0 && clean < GameRules.maxCleanForLevel(level) * CONFIG.insalubrityWarnRatio;
+  }
+
+  /** Propreté restaurée chaque jour par les améliorations votées (contrat de nettoyage...). */
+  static councilCleanPerDay(proposals: CouncilProposalData[], owned: string[]): number {
+    return proposals.reduce((sum, p) => (owned.includes(p.id) ? sum + (p.cleanPerDay ?? 0) : sum), 0);
+  }
+
+  static levelName(level: number): string {
+    const names = ['', 'Insalubre', 'En ordre', 'Confortable', 'Rénové', 'Prestigieux'];
+    return names[GameRules.clampLevel(level)] ?? names[1];
+  }
+
+  static floorLabel(floor: number): string {
+    if (floor <= 0) return 'RDC';
+    if (floor === 1) return '1er étage';
+    return floor + 'e étage';
+  }
+
+  /** Migration vieilles sauvegardes (sans buildingLevel) : niveau déduit du plus haut étage occupé. */
+  static migratedLevel(apartments: Record<string, ApartmentSave>, columns: number): number {
+    const cols = Math.max(1, columns || 1);
+    let topFloor = 0;
+    for (const key of Object.keys(apartments)) {
+      const st = apartments[key]?.status;
+      if (st === 'present' || st === 'work' || st === 'vacation') {
+        topFloor = Math.max(topFloor, Math.floor(Number(key) / cols));
+      }
+    }
+    return GameRules.clampLevel(topFloor + 1);
   }
 }

@@ -116,6 +116,27 @@ describe('GameManager (état de la partie)', () => {
     expect(gm3.council).toEqual({ lastMeetingDay: 0, owned: [], meetingsHeld: 0 });
   });
 
+  it('save/load : roundtrip niveau de l’immeuble, propreté et résidents installés', () => {
+    gm.buildingLevel = 3;
+    gm.cleanliness = 55;
+    gm.residents = [{ id: 'martin', name: 'Martin', color: '#fff', apartment: 2 }];
+    gm.save();
+    const gm2 = new GameManager();
+    gm2.load();
+    expect(gm2.buildingLevel).toBe(3);
+    expect(gm2.cleanliness).toBe(55);
+    expect(gm2.residents.map((r) => r.id)).toEqual(['martin']);
+  });
+
+  it('load sans buildingLevel (vieille save) : niveau migré depuis les étages occupés', () => {
+    SaveSystem.save({ money: 5, reputation: 6, day: 2, questsResolved: 0, apartments: { '0': { status: 'present' }, '5': { status: 'present' } } });
+    const gm2 = new GameManager();
+    gm2.building = { id: 'b', name: 'b', columns: 2, floors: 4, residents: [], quests: [], cases: [] };
+    gm2.load();
+    expect(gm2.buildingLevel).toBe(3); // apt 5 = étage 2 (2 colonnes) => niveau 3
+    expect(gm2.cleanliness).toBe(CONFIG.cleanlinessStart);
+  });
+
   it('getBuildingTier suit la réputation (évolution visuelle de l’immeuble)', () => {
     gm.reputation = 20;
     expect(gm.getBuildingTier()).toBe(0);

@@ -161,6 +161,18 @@ button { position: relative; overflow: hidden; font-family: inherit; }
   letter-spacing: 0.02em;
 }
 
+#tier-badge {
+  font-size: 0.68rem;
+  font-weight: 800;
+  padding: 0.1rem 0.42rem;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.14);
+  color: #dbe8ff;
+}
+#tier-badge.tier-0 { background: rgba(239, 68, 68, 0.28); color: #ffb4b4; }
+#tier-badge.tier-2 { background: rgba(56, 211, 159, 0.24); color: #8bf7d2; }
+#tier-badge.tier-3 { background: rgba(255, 209, 102, 0.28); color: #ffe394; }
+
 .hbtn {
   min-width: 2.75rem;
   height: 2.75rem;

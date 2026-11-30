@@ -109,6 +109,8 @@ export interface CouncilProposalData {
   cost: number;
   reputation: number;
   moneyPerDay: number;
+  /** propreté de l'immeuble restaurée chaque jour par cette amélioration votée (ex. contrat de nettoyage). */
+  cleanPerDay?: number;
   calm: boolean;
   trustAll: number;
   /** voisin qui porte la proposition : les autres votent pour/contre LUI selon le vote. */
@@ -133,7 +135,7 @@ export interface CouncilView {
   improvements: CouncilProposalData[];
 }
 
-export type ApartmentStatus = 'present' | 'work' | 'vacation' | 'vacant';
+export type ApartmentStatus = 'present' | 'work' | 'vacation' | 'vacant' | 'locked';
 
 export interface ApartmentSave {
   status: ApartmentStatus;
@@ -210,4 +212,10 @@ export interface SaveData {
   arcToday?: Record<string, number>;
   maintenanceDay?: number;
   maintenanceDoneToday?: number;
+  /** niveau de l'immeuble (1..5) : propreté max = 20 x niveau, débloque les étages. */
+  buildingLevel?: number;
+  /** propreté courante de l'immeuble (0..maxClean(niveau)). */
+  cleanliness?: number;
+  /** résidents effectivement installés (départ = ceux du RDC ; les autres arrivent avec les étages). */
+  residentsSave?: ResidentData[];
 }

@@ -50,9 +50,13 @@ export class GameManager {
   arcToday: Record<string, number> = {};
   maintenanceDay = 0;
   maintenanceDoneToday = 0;
+  buildingLevel = 1;
+  cleanliness = CONFIG.cleanlinessStart;
 
   building!: BuildingData;
   residents: ResidentData[] = [];
+  /** Tous les résidents de l'immeuble (residents.json) : ceux des étages verrouillés n'y sont pas encore installés. */
+  allResidents: ResidentData[] = [];
   quests: QuestData[] = [];
   poolQuests: QuestData[] = [];
   /** Quêtes personnelles des résidents du pool (residents_pool.json) : spawnables dès leur arrivée. */
@@ -245,7 +249,10 @@ export class GameManager {
       arcsStarted: [...this.arcsStarted],
       arcToday: { ...this.arcToday },
       maintenanceDay: this.maintenanceDay,
-      maintenanceDoneToday: this.maintenanceDoneToday
+      maintenanceDoneToday: this.maintenanceDoneToday,
+      buildingLevel: this.buildingLevel,
+      cleanliness: this.cleanliness,
+      residentsSave: this.residents.map((r) => ({ ...r }))
     });
   }
 
@@ -285,6 +292,9 @@ export class GameManager {
     this.arcToday = d.arcToday ? { ...d.arcToday } : {};
     this.maintenanceDay = d.maintenanceDay ?? 0;
     this.maintenanceDoneToday = this.maintenanceDay === this.day ? d.maintenanceDoneToday ?? 0 : 0;
+    this.buildingLevel = d.buildingLevel ?? GameRules.migratedLevel(d.apartments ?? {}, this.building?.columns ?? 2);
+    this.cleanliness = GameRules.clampClean(d.cleanliness ?? CONFIG.cleanlinessStart, this.buildingLevel);
+    if (d.residentsSave?.length) this.residents = d.residentsSave.map((r) => ({ ...r }));
     this.emit('gauges');
     this.emit('day');
     this.emit('ap');
@@ -294,5 +304,7 @@ export class GameManager {
     this.emit('clues');
     this.emit('skills');
     this.emit('occupancy');
+    this.emit('level');
+    this.emit('clean');
   }
 }
