@@ -332,6 +332,25 @@ describe('Design — stabilité verticale et cibles tactiles (audit UX P0-P2)', 
   });
 });
 
+describe('Réorganisation HUD/lobby (pause & vitesse en bas, PA en haut, enquête dans la loge)', () => {
+  it('barre du bas #cta-bar en space-between : pause à gauche, CONCIERGE au centre, vitesse à droite', () => {
+    const m = css.match(/#cta-bar \{[^}]*\}/);
+    expect(m).not.toBeNull();
+    expect(m![0]).toContain('justify-content: space-between');
+    expect(css).toContain('.cta-side');
+  });
+
+  it('pilule PA/énergie (#ap-pill) dans la ligne des jauges, à côté de g-upkeep', () => {
+    expect(css).toContain('.hud-gauges #ap-pill');
+  });
+
+  it('plus de .hud-actions dans le HUD ; bouton ENQUÊTER intégré à la loge (#inv-lodge-wrap)', () => {
+    expect(css).not.toContain('.hud-actions');
+    expect(css).toContain('#inv-lodge-wrap');
+    expect(css).toContain('#inv-lodge-wrap .investigate-cta');
+  });
+});
+
 describe('Plein écran edge-to-edge (barre système + caméra)', () => {
   it('coquille en hauteur dynamique pleine écran : html/body 100% puis 100dvh', () => {
     const m = css.match(/html, body \{([^}]*)\}/);

@@ -31,6 +31,7 @@ export class LodgeView {
     }
     (this.el['btn-loan'] as HTMLButtonElement).onclick = () => cb.onTakeLoan();
     (this.el['btn-reveal-clue'] as HTMLButtonElement).onclick = () => cb.onRevealClue();
+    (this.el['btn-lodge-investigate'] as HTMLButtonElement).onclick = () => cb.onMagnifier();
     for (const b of Array.from(this.el['lodge'].querySelectorAll('.ph-spec-btn[data-kind]'))) {
       (b as HTMLButtonElement).onclick = () =>
         cb.onCallSpecialist((b as HTMLElement).dataset.kind as SpecialistKind, this.specTier);

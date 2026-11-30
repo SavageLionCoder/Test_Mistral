@@ -6,14 +6,10 @@ export const ROOT_HTML = `<div id="bubbles-layer"></div>
           <div class="gauge" id="g-money" role="progressbar" aria-label="Argent" aria-valuemin="0" aria-valuemax="100" aria-valuenow="50"><div class="fill"></div><div class="label"></div><div class="trend"></div></div>
           <div class="gauge" id="g-rep" role="progressbar" aria-label="Réputation" aria-valuemin="0" aria-valuemax="100" aria-valuenow="50"><div class="fill"></div><div class="label"></div><div class="trend"></div></div>
           <div class="gauge" id="g-upkeep" role="progressbar" aria-label="Entretien de l’immeuble" aria-valuemin="0" aria-valuemax="100" aria-valuenow="100"><div class="fill"></div><div class="label"></div><div class="trend"></div></div>
+          <div id="ap-pill" title="Points d’action restants aujourd’hui">⚡ <span id="ap-val">12</span></div>
         </div>
         <div class="hud-meta">
           <div id="day-pill"><span id="day">🌙 J1</span><span id="tier-badge">Niv. 1</span></div>
-          <div id="ap-pill" title="Points d’action restants aujourd’hui">⚡ <span id="ap-val">12</span></div>
-          <div class="hud-actions">
-            <button class="hbtn" id="btn-pause" aria-label="Pause" title="Pause" aria-pressed="false">⏸</button>
-            <button class="hbtn" id="btn-speed" aria-label="Vitesse" title="Vitesse" aria-pressed="false">×1</button>
-          </div>
         </div>
         <div id="day-progress" aria-hidden="true"><div id="day-progress-fill"></div></div>
       </div>
@@ -23,16 +19,13 @@ export const ROOT_HTML = `<div id="bubbles-layer"></div>
           <div id="queue"></div>
         </div>
         <div id="cta-bar">
-          <button id="btn-concierge" class="investigate-cta concierge-cta" aria-label="Concierge" title="Concierge : agenda, téléphone, conseil, immeuble, indices">
-            <span class="cta-icon">🧹</span>
+          <button class="hbtn cta-side" id="btn-pause" aria-label="Pause" title="Pause" aria-pressed="false">\u23f8</button>
+          <button id="btn-concierge" class="investigate-cta concierge-cta" aria-label="Concierge" title="Concierge : agenda, t\u00e9l\u00e9phone, conseil, immeuble, indices">
+            <span class="cta-icon">\ud83e\uddf9</span>
             <span class="cta-text">CONCIERGE</span>
             <span id="concierge-badge" class="cta-badge hidden">!</span>
           </button>
-          <button id="btn-magnifier" class="investigate-cta" aria-label="Enquêter">
-            <span class="cta-icon">🔍</span>
-            <span class="cta-text">ENQUÊTER</span>
-            <span id="cta-badge" class="cta-badge hidden">0</span>
-          </button>
+          <button class="hbtn cta-side" id="btn-speed" aria-label="Vitesse" title="Vitesse" aria-pressed="false">\u00d71</button>
         </div>
       </div>
       <div id="sheet-backdrop" class="hidden"></div>
@@ -141,6 +134,14 @@ export const ROOT_HTML = `<div id="bubbles-layer"></div>
       </div>
       <div id="pane-clues" class="lodge-pane hidden">
         <div class="lodge-head"><h2>🔍 Indices</h2><span class="lodge-pill" id="cl-count">0</span></div>
+        <div class="lodge-section">Myst\u00e8re en attente</div>
+        <div id="inv-lodge-wrap">
+          <button id="btn-lodge-investigate" class="investigate-cta" aria-label="Enqu\u00eater sur le myst\u00e8re en attente" title="Enqu\u00eater sur le myst\u00e8re en attente">
+            <span class="cta-icon">\ud83d\udd0d</span>
+            <span class="cta-text">ENQU\u00caTER</span>
+            <span id="inv-lodge-badge" class="cta-badge hidden">0</span>
+          </button>
+        </div>
         <div class="lodge-section">Mystère du hall — chaque enquête résolue rapporte un indice</div>
         <div id="cl-list"></div>
         <div id="cl-empty" class="lodge-empty hidden">Aucun indice pour l’instant. Résolvez des mystères.</div>

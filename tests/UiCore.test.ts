@@ -114,10 +114,21 @@ describe('UI.build/init + HUD', () => {
     expect(q('pausemenu').classList.contains('hidden')).toBe(false);
     (q('btn-speed') as HTMLButtonElement).click();
     expect(cb.onSpeed).toHaveBeenCalledTimes(1);
-    (q('btn-magnifier') as HTMLButtonElement).click();
+    (q('btn-lodge-investigate') as HTMLButtonElement).click();
     expect(cb.onMagnifier).toHaveBeenCalledTimes(1);
     (q('btn-concierge') as HTMLButtonElement).click();
     expect(cb.onConcierge).toHaveBeenCalledWith('agenda');
+  });
+
+  it('structure : pause/vitesse en bas dans #cta-bar, pilule PA dans la ligne des jauges, plus de bouton loupe hors loge', () => {
+    expect(q('cta-bar').contains(q('btn-pause'))).toBe(true);
+    expect(q('cta-bar').contains(q('btn-speed'))).toBe(true);
+    expect(q('hud').contains(q('btn-pause'))).toBe(false);
+    expect(q('hud').contains(q('btn-speed'))).toBe(false);
+    expect(root.querySelector('.hud-gauges')!.contains(q('ap-pill'))).toBe(true);
+    expect(q('btn-magnifier')).toBeNull();
+    expect(q('btn-lodge-investigate')).not.toBeNull();
+    expect(q('pane-clues').contains(q('btn-lodge-investigate'))).toBe(true);
   });
 
   it('refreshGauges : jauges remplies + libellés + badge de palier', () => {
@@ -159,10 +170,12 @@ describe('UI.build/init + HUD', () => {
     expect(q('btn-speed').textContent).toBe('×3');
     expect(q('btn-speed').classList.contains('active')).toBe(true);
     ui.refreshMysteries(2);
-    expect(q('cta-badge').textContent).toBe('2');
-    expect(q('cta-badge').classList.contains('hidden')).toBe(false);
+    expect(q('inv-lodge-badge').textContent).toBe('2');
+    expect(q('inv-lodge-badge').classList.contains('hidden')).toBe(false);
+    expect(q('btn-lodge-investigate').classList.contains('has-mystery')).toBe(true);
     ui.refreshMysteries(0);
-    expect(q('cta-badge').classList.contains('hidden')).toBe(true);
+    expect(q('inv-lodge-badge').classList.contains('hidden')).toBe(true);
+    expect(q('btn-lodge-investigate').classList.contains('no-mystery')).toBe(true);
     ui.setHudVisible(false);
     expect(q('hud').classList.contains('hidden')).toBe(true);
     ui.setEmpty(true);

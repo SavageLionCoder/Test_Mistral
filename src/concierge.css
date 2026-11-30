@@ -2,6 +2,7 @@
 #ap-pill {
   display: inline-flex;
   align-items: center;
+  justify-content: center;
   gap: 0.2rem;
   height: 2.75rem;
   padding: 0 0.55rem;
@@ -12,15 +13,22 @@
   font-weight: 800;
   font-size: 0.82rem;
 }
+.hud-gauges #ap-pill { flex: 0 1 auto; min-width: 3.4rem; }
 #ap-pill.critical { color: var(--coral); border-color: rgba(255, 92, 92, 0.5); animation: pulse 1.2s infinite; }
 @keyframes pulse { 50% { opacity: 0.55; } }
 
 .concierge-cta {
   background: linear-gradient(180deg, #5ad0a0 0%, #2fa878 55%, #1f8a5e 100%);
   border-color: rgba(220, 255, 235, 0.9);
-  margin-right: 0.6rem;
   box-shadow: 0 6px 22px rgba(47, 168, 120, 0.45), inset 0 2px 3px rgba(255, 255, 255, 0.4);
 }
+
+#inv-lodge-wrap {
+  display: flex;
+  justify-content: center;
+  margin-bottom: 0.45rem;
+}
+#inv-lodge-wrap .investigate-cta { width: 100%; max-width: 22rem; }
 
 #lodge-tabs {
   display: flex;
