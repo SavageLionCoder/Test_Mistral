@@ -168,6 +168,7 @@ export const ROOT_HTML = `<div id="bubbles-layer"></div>
         <h2>Pause</h2>
         <button id="btn-resume">▶ Reprendre</button>
         <button id="btn-settings-pause">⚙ Réglages</button>
+        <button id="btn-admin-pause">🛠️ Admin</button>
         <button id="btn-quit">Quitter vers le titre</button>
       </div>
       <div id="settings" class="hidden">
@@ -180,5 +181,25 @@ export const ROOT_HTML = `<div id="bubbles-layer"></div>
         <label class="set-row"><input type="checkbox" id="set-motion" /> Réduire les animations</label>
         <div id="set-update" class="set-row hidden"></div>
         <button id="btn-settings-close">Fermer</button>
+      </div>
+      <div id="admin-backdrop" class="hidden"></div>
+      <div id="admin" class="hidden" role="dialog" aria-label="Interface admin">
+        <div class="admin-head">
+          <h2>🛠️ Admin</h2>
+          <span class="admin-pill" id="adm-meta"></span>
+          <button id="btn-admin-close" class="sheet-close" aria-label="Fermer l’admin">✕</button>
+        </div>
+        <div id="admin-tabs">
+          <button class="atab" data-tab="gauges" aria-label="Jauges" title="Jauges">📊 Jauges</button>
+          <button class="atab" data-tab="quests" aria-label="Quêtes" title="Quêtes">📋 Quêtes</button>
+          <button class="atab" data-tab="council" aria-label="Conseil syndical" title="Conseil syndical">🏛️ Conseil</button>
+          <button class="atab" data-tab="misc" aria-label="Autres éléments" title="Autres éléments">🧩 Autres</button>
+        </div>
+        <div class="admin-body">
+          <div id="adm-gauges" class="admin-pane hidden"></div>
+          <div id="adm-quests" class="admin-pane hidden"></div>
+          <div id="adm-council" class="admin-pane hidden"></div>
+          <div id="adm-misc" class="admin-pane hidden"></div>
+        </div>
       </div>
       <div id="toast" class="hidden" role="status" aria-live="polite"></div>`;

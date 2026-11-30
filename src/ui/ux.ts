@@ -208,6 +208,7 @@ export function titleHtml(info: TitleInfo, logoSrc: string): string {
           ${info.hasSave ? '<button id="btn-continue" class="tbtn primary">▶ Continuer</button>' : ''}
           <button id="btn-newgame" class="tbtn ${info.hasSave ? 'secondary' : 'primary'}">Nouvelle partie</button>
           <button id="btn-tsettings" class="tbtn ghost">⚙ Réglages</button>
+          <button id="btn-tadmin" class="tbtn ghost">🛠️ Admin</button>
         </div>
         <p class="hint">Sauvegarde automatique · Évolution des voisins et de l'immeuble</p>
       </div>`;

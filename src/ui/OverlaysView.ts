@@ -21,6 +21,7 @@ export class OverlaysView {
     (this.el['btn-resume'] as HTMLButtonElement).onclick = () => cb.onResume();
     (this.el['btn-quit'] as HTMLButtonElement).onclick = () => cb.onQuitToTitle();
     (this.el['btn-settings-pause'] as HTMLButtonElement).onclick = () => this.showSettings(true);
+    (this.el['btn-admin-pause'] as HTMLButtonElement).onclick = () => cb.onAdmin();
     (this.el['btn-settings-close'] as HTMLButtonElement).onclick = () => this.hideSettings();
     this.initSettingsPanel();
   }

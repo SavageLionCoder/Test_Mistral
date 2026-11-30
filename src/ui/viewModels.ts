@@ -27,7 +27,11 @@ export interface UICallbacks {
   onCouncilPropose: (id: string) => void;
   onLodgeClose: () => void;
   onLodgeOpen: (p: PendingQuest) => void;
+  onAdmin: () => void;
+  onAdminClose: () => void;
 }
+
+export type AdminTab = 'gauges' | 'quests' | 'council' | 'misc';
 
 export interface LodgeItem {
   quest: PendingQuest;

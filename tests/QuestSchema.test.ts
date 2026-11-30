@@ -1,0 +1,171 @@
+import { describe, it, expect } from 'vitest';
+import { existsSync, readdirSync } from 'node:fs';
+import { resolve, dirname } from 'node:path';
+import { fileURLToPath } from 'node:url';
+import questIndex from '../public/data/quests/index.json';
+import residentsJson from '../public/data/residents.json';
+import casesJson from '../public/data/cases.json';
+import maintenanceJson from '../public/data/maintenance.json';
+import buildingJson from '../public/data/building.json';
+import { questsJson } from './helpers/quests';
+import { maintenanceQuest, specialQuest } from '../src/core/specialQuests';
+import type { CaseData, MaintenanceTaskData, QuestData, ResidentData } from '../src/core/types';
+
+/**
+ * Contrat de schéma des quêtes (documenté dans docs/QUESTS.md) : chaque quête de
+ * public/data/quests/part-*.json respecte strictement cette structure, pour que le
+ * contenu reste modulaire et sans ambiguïté pour un humain comme pour un IA.
+ */
+
+const root = resolve(dirname(fileURLToPath(import.meta.url)), '..');
+const sprite = (name: string): boolean => existsSync(resolve(root, 'public/sprites', name + '.png'));
+
+const quests = questsJson as unknown as QuestData[];
+const residents = residentsJson as unknown as ResidentData[];
+const cases = casesJson as unknown as CaseData[];
+const maintenance = maintenanceJson as unknown as MaintenanceTaskData[];
+const building = buildingJson as unknown as { quests: string[] };
+
+const ID_RE = /^[a-z0-9]+([-_][a-z0-9]+)*$/;
+const QUEST_KEYS = new Set([
+  'id', 'title', 'description', 'residentId', 'mystery', 'caseId', 'choices',
+  'marker', 'involves', 'chain', 'part', 'parts', 'next',
+  'urgence', 'ap', 'when', 'cascade', 'xpTrack', 'specialist', 'maintenance'
+]);
+const XP_TRACKS = ['bricolage', 'mediation', 'enquete'];
+const SPECIALISTS = ['plombier', 'serrurier', 'detective', 'nettoyage'];
+const WHENS = ['day', 'night'];
+const MARKERS = ['automate', 'chat', 'colis', 'dispute', 'facture', 'fuite', 'telescope'];
+const residentIds = new Set(residents.map((r) => r.id));
+const questIds = new Set(quests.map((q) => q.id));
+const caseIds = new Set(cases.map((c) => c.id));
+const maintenanceIds = new Set(maintenance.map((t) => t.id));
+
+function expectQuestShape(q: QuestData, label: string): void {
+  for (const k of Object.keys(q)) expect(QUEST_KEYS.has(k), `${label} : clé inconnue "${k}"`).toBe(true);
+  expect(q.id, label).toMatch(ID_RE);
+  expect(q.title.length, label).toBeGreaterThan(0);
+  expect(q.description.length, label).toBeGreaterThan(0);
+  expect(residentIds.has(q.residentId), `${label} : residentId inconnu`).toBe(true);
+  expect(typeof q.mystery, label).toBe('boolean');
+  expect(typeof q.caseId, label).toBe('string');
+  expect(Array.isArray(q.choices), label).toBe(true);
+  expect([1, 2, 3], label).toContain(q.urgence);
+  expect(Number.isInteger(q.ap) && q.ap! >= 1, label).toBe(true);
+  if (q.xpTrack !== undefined) expect(XP_TRACKS, label).toContain(q.xpTrack);
+  if (q.when !== undefined) expect(WHENS, label).toContain(q.when);
+  if (q.specialist !== undefined) expect(SPECIALISTS, label).toContain(q.specialist);
+  if (q.marker !== undefined) expect(MARKERS, label).toContain(q.marker);
+  if (q.maintenance !== undefined) expect(maintenanceIds.has(q.maintenance), label).toBe(true);
+  if (q.chain !== undefined) {
+    expect(q.chain, label).toMatch(ID_RE);
+    expect(Number.isInteger(q.part) && Number.isInteger(q.parts), label).toBe(true);
+  }
+  if (q.next !== undefined) expect(questIds.has(q.next), label).toBe(true);
+  // cascade cible une quête statique OU une quête générée (specialQuests.ts, ex. fuite_propagee)
+  if (q.cascade !== undefined) expect(questIds.has(q.cascade) || specialQuest(q.cascade) !== undefined, label).toBe(true);
+  if (q.involves !== undefined) expect(residentIds.has(q.involves), label).toBe(true);
+  // sprite du marqueur (marker explicite, sinon l'id lui-même)
+  expect(sprite('marker_' + (q.marker ?? q.id)), `${label} : sprite marker_${q.marker ?? q.id}.png`).toBe(true);
+  for (const c of q.choices) {
+    expect(c.label.length, label).toBeGreaterThan(0);
+    expect(c.result.length, label).toBeGreaterThan(0);
+    expect(Number.isInteger(c.money), label).toBe(true);
+    expect(Number.isInteger(c.reputation), label).toBe(true);
+  }
+}
+
+describe('quests/ : organisation modulaire des fichiers', () => {
+  it('index.json liste exactement les fichiers part-*.json présents sur le disque', () => {
+    const onDisk = readdirSync(resolve(root, 'public/data/quests')).filter((f) => /^part-\d+\.json$/.test(f)).sort();
+    expect([...questIndex].sort()).toEqual(onDisk);
+    for (const f of questIndex) expect(f).toMatch(/^part-\d+\.json$/);
+  });
+
+  it('building.json référence exactement toutes les quêtes (aucune orpheline, aucune manquante)', () => {
+    expect(new Set(building.quests)).toEqual(questIds);
+  });
+});
+
+describe('quests/ : schéma strict de chaque quête (docs/QUESTS.md)', () => {
+  it('167 quêtes, ids uniques en minuscules (kebab/snake), aucun champ inconnu', () => {
+    expect(quests.length).toBe(167);
+    expect(new Set(quests.map((q) => q.id)).size).toBe(quests.length);
+    for (const q of quests) expectQuestShape(q, q.id);
+  });
+
+  it('mystère <=> caseId renseigné et cas existant ; sinon caseId vide et exactement 3 choix', () => {
+    for (const q of quests) {
+      if (q.mystery) {
+        expect(q.caseId.length, q.id).toBeGreaterThan(0);
+        const c = cases.find((x) => x.id === q.caseId);
+        expect(c, `${q.id} : cas ${q.caseId}`).toBeDefined();
+        expect(c!.questId, q.id).toBe(q.id);
+        expect(q.choices.length).toBeGreaterThanOrEqual(1);
+      } else {
+        expect(q.caseId, q.id).toBe('');
+        expect(q.choices.length, q.id).toBe(3);
+      }
+    }
+  });
+
+  it('arcs : part/parts cohérents, next pointe vers la partie suivante du même arc', () => {
+    const byId = new Map(quests.map((q) => [q.id, q]));
+    for (const q of quests) {
+      if (!q.chain) {
+        expect(q.part, q.id).toBeUndefined();
+        expect(q.parts, q.id).toBeUndefined();
+        expect(q.next, q.id).toBeUndefined();
+        continue;
+      }
+      expect(q.parts, q.id).toBe(5);
+      expect(q.part).toBeGreaterThanOrEqual(1);
+      expect(q.part).toBeLessThanOrEqual(q.parts!);
+      if (q.next) {
+        const nxt = byId.get(q.next)!;
+        expect(nxt.chain, q.id).toBe(q.chain);
+        expect(nxt.part, q.id).toBe(q.part! + 1);
+      }
+    }
+  });
+});
+
+describe('quests/ : quêtes générées en code (specialQuests.ts) respectent le même schéma', () => {
+  it('chaque factory produit une quête valide', () => {
+    const factories = ['fuite_propagee', 'loyer_impaye', 'arroser_plantes', 'recuperer_courrier', 'cambriolage', 'etat_des_lieux', 'visite_appartement'];
+    for (const id of factories) {
+      const q = specialQuest(id, 'mme_dubois');
+      expect(q, id).toBeDefined();
+      expect(q!.id).toBe(id);
+      expectQuestShape(q!, 'special:' + id);
+    }
+  });
+
+  it('maintenanceQuest(task) produit une quête valide avec maintenance valide', () => {
+    for (const t of maintenance) {
+      const q = maintenanceQuest(t, 'Hall', 'test');
+      expect(q.id).toBe('maint_' + t.id + '_test');
+      expect(q.maintenance).toBe(t.id);
+      expectQuestShape(q, 'maint:' + t.id);
+    }
+  });
+});
+
+describe('cases.json : liens avec les quêtes mystère', () => {
+  it('chaque cas pointe vers une quête mystère dont le caseId est le cas ; indices/suspects/coupable valides', () => {
+    for (const c of cases) {
+      expect(caseIds.has(c.id)).toBe(true);
+      const q = quests.find((x) => x.id === c.questId);
+      expect(q, c.id).toBeDefined();
+      expect(q!.mystery, c.id).toBe(true);
+      expect(q!.caseId, c.id).toBe(c.id);
+      expect(c.clues.length).toBe(3);
+      expect(c.suspects.length).toBe(3);
+      expect(c.correct).toBeGreaterThanOrEqual(0);
+      expect(c.correct).toBeLessThan(c.suspects.length);
+      expect(Number.isInteger(c.money) && Number.isInteger(c.reputation)).toBe(true);
+      for (const s of c.cluePointsTo ?? []) expect(residentIds.has(s), `${c.id} cluePointsTo`).toBe(true);
+      if (c.clueExonerates) expect(residentIds.has(c.clueExonerates), `${c.id} clueExonerates`).toBe(true);
+    }
+  });
+});

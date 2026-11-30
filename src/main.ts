@@ -1,5 +1,7 @@
 import { GameManager } from './core/GameManager';
 import { GameRules } from './core/GameRules';
+import { AdminStats } from './core/AdminStats';
+import type { AdminData } from './core/AdminStats';
 import { TimeSystem } from './core/TimeSystem';
 import { SaveSystem } from './core/SaveSystem';
 import { ArtLoader } from './utils/ArtLoader';
@@ -201,7 +203,9 @@ async function init(): Promise<void> {
     onLodgeOpen: (p) => {
       ui.hideLodge();
       questSystem.open(p);
-    }
+    },
+    onAdmin: () => openAdmin(true),
+    onAdminClose: () => closeAdmin()
   });
   ui.onSheetOpened = () => {
     tutorial.onSheetOpened();
@@ -284,6 +288,46 @@ async function init(): Promise<void> {
 
   function refreshConciergeBadge(): void {
     ui.refreshConciergeBadge(councilSystem.isMeetingDue() || gm.contract.offered.length > 0 || gm.specialists.length > 0);
+  }
+
+  // ----- Panneau admin (depuis le menu titre ou le menu pause) -----
+
+  let adminFromPause = false;
+
+  function adminData(): AdminData {
+    return {
+      buildingName: buildingData.name,
+      columns: buildingData.columns,
+      quests: gm.quests,
+      residents: gm.residents,
+      cases: gm.cases,
+      councilProposals: gm.councilProposals,
+      commonAreas: gm.building.commonAreas ?? [],
+      contracts: contractList,
+      skills: skillTracks,
+      maintenance: maintenanceList,
+      queueIds: questSystem.queue.map((p) => p.data.id),
+      blocBonus: alliances.blocBonus()
+    };
+  }
+
+  function openAdmin(fromPause: boolean): void {
+    adminFromPause = fromPause;
+    if (fromPause) ui.hidePauseMenu();
+    sfx.tap();
+    const snap = started
+      ? AdminStats.snapshotFromManager(gm, SaveSystem.getBest())
+      : AdminStats.snapshotFromSave(SaveSystem.load(), SaveSystem.getBest());
+    ui.showAdmin(AdminStats.build(snap, adminData()));
+  }
+
+  function closeAdmin(): void {
+    ui.hideAdmin();
+    if (adminFromPause) {
+      adminFromPause = false;
+      ui.showPauseMenu();
+      ui.refreshPause(gm);
+    }
   }
 
   function refreshImmeubleIfOpen(): void {
@@ -374,12 +418,14 @@ async function init(): Promise<void> {
   title.init({
     onContinue: () => start(false),
     onNewGame: () => start(true),
-    onSettings: () => ui.showSettings(false)
+    onSettings: () => ui.showSettings(false),
+    onAdmin: () => openAdmin(false)
   });
 
   window.addEventListener('keydown', (e) => {
     if (e.key === 'Escape') {
       if (ui.isSettingsOpen()) ui.hideSettings();
+      else if (ui.isAdminOpen()) closeAdmin();
       else if (ui.isPauseMenuOpen()) {
         gm.setPaused(false);
         ui.hidePauseMenu();
@@ -394,7 +440,7 @@ async function init(): Promise<void> {
       return;
     }
     if (e.code !== 'Space' || !started || gm.gameOver) return;
-    if (ui.isSheetOpen() || ui.isLodgeOpen() || ui.isInvestigationOpen() || ui.isSettingsOpen()) return;
+    if (ui.isSheetOpen() || ui.isLodgeOpen() || ui.isInvestigationOpen() || ui.isSettingsOpen() || ui.isAdminOpen()) return;
     e.preventDefault();
     if (gm.paused) {
       gm.setPaused(false);

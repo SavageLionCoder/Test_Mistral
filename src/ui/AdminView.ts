@@ -1,0 +1,377 @@
+import { SPECIALIST_KIND_META, SPECIALIST_TIER_META } from '../core/GameConfig';
+import { COUNCIL_KIND_META, TIER_NAMES, trustPill } from './ux';
+import { deltaSpan, tagSpan } from './domHelpers';
+import type {
+  AdminCouncilProposalRow,
+  AdminGauge,
+  AdminQuestRow,
+  AdminViewModel
+} from '../core/AdminStats';
+import type { AdminTab, UICallbacks } from './viewModels';
+
+const STATUS_LABEL: Record<string, string> = {
+  present: '🏠 présent',
+  work: '💼 au travail',
+  vacation: '🏖️ en vacances',
+  vacant: '🚪 vacant'
+};
+
+/**
+ * Panneau admin (ouvert depuis le menu titre ou le menu pause) : affiche le modèle
+ * `AdminViewModel` (core/AdminStats) en 4 onglets — jauges, quêtes, conseil, autres.
+ * Aucune règle métier ici : que du rendu DOM.
+ */
+export class AdminView {
+  private cb!: Pick<UICallbacks, 'onAdminClose'>;
+  private tab: AdminTab = 'gauges';
+  private vm: AdminViewModel | null = null;
+
+  constructor(private el: Record<string, HTMLElement>) {}
+
+  init(cb: Pick<UICallbacks, 'onAdminClose'>): void {
+    this.cb = cb;
+    (this.el['btn-admin-close'] as HTMLButtonElement).onclick = () => this.cb.onAdminClose();
+    this.el['admin-backdrop'].onclick = () => this.cb.onAdminClose();
+    for (const b of Array.from(this.el['admin-tabs'].querySelectorAll('.atab'))) {
+      (b as HTMLButtonElement).onclick = () => this.switchTab((b as HTMLElement).dataset.tab as AdminTab);
+    }
+  }
+
+  show(vm: AdminViewModel): void {
+    this.vm = vm;
+    this.el['adm-meta'].textContent =
+      '🏢 ' + vm.meta.buildingName + ' · J' + vm.meta.day + ' · 🏆 ' + vm.meta.best + ' j' +
+      (vm.meta.speed > 1 ? ' · ×' + vm.meta.speed : '') + (vm.meta.gameOver ? ' · ⚰' : '');
+    this.renderGauges();
+    this.renderQuests();
+    this.renderCouncil();
+    this.renderMisc();
+    this.el['admin-backdrop'].classList.remove('hidden');
+    this.el['admin'].classList.remove('hidden');
+    this.switchTab('gauges');
+  }
+
+  hide(): void {
+    this.el['admin'].classList.add('hidden');
+    this.el['admin-backdrop'].classList.add('hidden');
+  }
+
+  isOpen(): boolean {
+    return !this.el['admin'].classList.contains('hidden');
+  }
+
+  switchTab(tab: AdminTab): void {
+    this.tab = tab;
+    for (const pane of ['adm-gauges', 'adm-quests', 'adm-council', 'adm-misc']) this.el[pane].classList.add('hidden');
+    for (const b of Array.from(this.el['admin-tabs'].querySelectorAll('.atab'))) {
+      const on = (b as HTMLElement).dataset.tab === tab;
+      b.classList.toggle('active', on);
+      b.setAttribute('aria-pressed', String(on));
+    }
+    this.el['adm-' + tab].classList.remove('hidden');
+  }
+
+  private section(title: string): HTMLElement {
+    const h = document.createElement('div');
+    h.className = 'adm-section';
+    h.textContent = title;
+    return h;
+  }
+
+  private renderGauges(): void {
+    const vm = this.vm;
+    if (!vm) return;
+    const pane = this.el['adm-gauges'];
+    pane.innerHTML = '';
+    for (const g of vm.gauges) pane.appendChild(this.gaugeRow(g));
+  }
+
+  private gaugeRow(g: AdminGauge): HTMLElement {
+    const row = document.createElement('div');
+    row.className = 'adm-gauge' + (g.critical ? ' critical' : '');
+    const icon = document.createElement('span');
+    icon.className = 'adm-gauge-icon';
+    icon.textContent = g.icon;
+    const info = document.createElement('div');
+    info.className = 'adm-gauge-info';
+    const label = document.createElement('div');
+    label.className = 'adm-gauge-label';
+    label.textContent = g.label;
+    info.appendChild(label);
+    if (g.fill !== null) {
+      const bar = document.createElement('div');
+      bar.className = 'qb-bar';
+      const fill = document.createElement('div');
+      fill.className = 'qb-bar-fill' + (g.critical ? ' low' : '');
+      fill.style.width = Math.max(0, Math.min(100, g.fill)) + '%';
+      bar.appendChild(fill);
+      info.appendChild(bar);
+    }
+    const value = document.createElement('span');
+    value.className = 'adm-gauge-value' + (g.critical ? ' critical' : '');
+    value.textContent = g.id === 'tier' && g.tier !== undefined ? TIER_NAMES[g.tier] : g.value;
+    row.append(icon, info, value);
+    return row;
+  }
+
+  private renderQuests(): void {
+    const vm = this.vm;
+    if (!vm) return;
+    const pane = this.el['adm-quests'];
+    pane.innerHTML = '';
+    const inQueue = vm.quests.filter((q) => q.inQueue).length;
+    const mysteries = vm.quests.filter((q) => q.mystery).length;
+    const today = vm.quests.filter((q) => q.spawnedToday).length;
+    pane.appendChild(this.section(
+      'Catalogue des quêtes (' + vm.quests.length + ') — en file : ' + inQueue + ' · mystères : ' + mysteries + ' · sorties aujourd’hui : ' + today
+    ));
+    for (const q of vm.quests) pane.appendChild(this.questRow(q));
+  }
+
+  private questRow(q: AdminQuestRow): HTMLElement {
+    const row = document.createElement('div');
+    row.className = 'adm-row' + (q.mystery ? ' mystery' : '') + (q.inQueue ? ' in-queue' : '');
+    const title = document.createElement('div');
+    title.className = 'adm-row-title';
+    title.textContent = q.title + (q.mystery ? ' 🔍' : '');
+    const sub = document.createElement('div');
+    sub.className = 'adm-row-sub';
+    const bits = [q.apartment + ' · ' + q.resident, '⚡' + q.ap + (q.urgence ? ' · urgence ' + q.urgence : ''), 'quand : ' + q.when];
+    if (q.chain) bits.push('arc ' + q.chain);
+    if (q.involves) bits.push('implique ' + q.involves);
+    if (q.maintenance) bits.push('entretien ' + q.maintenance);
+    if (q.specialist) bits.push('spécialiste ' + q.specialist);
+    if (q.caseId) bits.push('cas ' + q.caseId);
+    sub.textContent = bits.join(' · ');
+    const tags = document.createElement('div');
+    tags.className = 'adm-tags';
+    if (q.inQueue) tags.appendChild(tagSpan('📥 en file'));
+    if (q.spawnedToday) tags.appendChild(tagSpan('📅 sortie aujourd’hui'));
+    if (q.arcStarted) tags.appendChild(tagSpan('🔗 arc lancé'));
+    row.append(title, sub);
+    if (tags.children.length) row.appendChild(tags);
+    return row;
+  }
+
+  private renderCouncil(): void {
+    const vm = this.vm;
+    if (!vm) return;
+    const c = vm.council;
+    const pane = this.el['adm-council'];
+    pane.innerHTML = '';
+    const summary = document.createElement('div');
+    summary.className = 'adm-council-summary' + (c.meetingDue ? ' due' : '');
+    const lines = [
+      c.meetingDue ? '🏛️ Réunion du conseil EN ATTENTE (J' + c.day + ')' : 'Prochaine réunion : J' + c.nextMeetingDay,
+      'Dernière réunion : J' + c.lastMeetingDay + ' · réunions tenues : ' + c.meetingsHeld,
+      'Revenu de la copro : +' + c.dailyIncome + ' 💰/jour · facteur d’escalade : ×' + c.escalationFactor.toFixed(2),
+      'Confiance moyenne : ' + c.avgTrust.toFixed(1) + ' · bonus de bloc : +' + c.blocBonus +
+        ' · chance de vote : ' + Math.round(c.voteChance * 100) + ' %'
+    ];
+    for (const l of lines) {
+      const d = document.createElement('div');
+      d.textContent = l;
+      summary.appendChild(d);
+    }
+    pane.appendChild(summary);
+    pane.appendChild(this.section('Propositions du conseil (' + c.proposals.length + ') — adoptées : ' + c.proposals.filter((p) => p.owned).length));
+    for (const p of c.proposals) pane.appendChild(this.councilRow(p));
+    pane.appendChild(this.section('Règles en vigueur (' + c.ownedRules.length + ')'));
+    pane.appendChild(this.idChips(c.ownedRules));
+    pane.appendChild(this.section('Améliorations réalisées (' + c.ownedImprovements.length + ')'));
+    pane.appendChild(this.idChips(c.ownedImprovements));
+  }
+
+  private idChips(ids: string[]): HTMLElement {
+    const box = document.createElement('div');
+    box.className = 'adm-chips';
+    if (!ids.length) {
+      const e = document.createElement('div');
+      e.className = 'adm-empty';
+      e.textContent = '—';
+      box.appendChild(e);
+      return box;
+    }
+    for (const id of ids) {
+      const chip = document.createElement('span');
+      chip.className = 'adm-chip';
+      chip.textContent = id;
+      box.appendChild(chip);
+    }
+    return box;
+  }
+
+  private councilRow(p: AdminCouncilProposalRow): HTMLElement {
+    const meta = COUNCIL_KIND_META[p.kind];
+    const row = document.createElement('div');
+    row.className = 'adm-row council ' + p.kind + (p.owned ? ' owned' : '');
+    const head = document.createElement('div');
+    head.className = 'adm-row-title';
+    head.textContent = meta.icon + ' ' + p.title + (p.owned ? ' ✅' : '');
+    const kind = document.createElement('span');
+    kind.className = 'adm-kind';
+    kind.textContent = p.owned ? 'adoptée' : meta.label;
+    head.appendChild(kind);
+    const desc = document.createElement('div');
+    desc.className = 'adm-row-sub';
+    desc.textContent = p.description;
+    const effects = document.createElement('div');
+    effects.className = 'adm-tags';
+    if (p.cost > 0) effects.appendChild(deltaSpan(-p.cost, '💰', false));
+    if (p.reputation !== 0) effects.appendChild(deltaSpan(p.reputation, '⭐', false));
+    if (p.moneyPerDay > 0) effects.appendChild(deltaSpan(p.moneyPerDay, '💰/jour', false));
+    if (p.calm) effects.appendChild(tagSpan('🧘 doléances moins vives'));
+    if (p.trustAll > 0) effects.appendChild(tagSpan('🤝 +' + p.trustAll + ' confiance de tous'));
+    row.append(head, desc, effects);
+    return row;
+  }
+
+  private renderMisc(): void {
+    const vm = this.vm;
+    if (!vm) return;
+    const m = vm.misc;
+    const pane = this.el['adm-misc'];
+    pane.innerHTML = '';
+
+    pane.appendChild(this.section('Résidents (' + m.residents.length + ')'));
+    for (const r of m.residents) {
+      const row = document.createElement('div');
+      row.className = 'adm-row';
+      const title = document.createElement('div');
+      title.className = 'adm-row-title';
+      title.textContent = r.apartment + ' · ' + r.name;
+      const sub = document.createElement('div');
+      sub.className = 'adm-row-sub';
+      sub.textContent = STATUS_LABEL[r.status] ?? r.status;
+      const pill = trustPill(r.trust);
+      const tp = document.createElement('span');
+      tp.className = 'trust-pill ' + pill.cls;
+      tp.textContent = pill.stars + pill.label;
+      sub.appendChild(tp);
+      row.append(title, sub);
+      pane.appendChild(row);
+    }
+
+    pane.appendChild(this.section('Parties communes (' + m.areas.length + ')'));
+    for (const a of m.areas) {
+      const row = document.createElement('div');
+      row.className = 'adm-row';
+      const title = document.createElement('div');
+      title.className = 'adm-row-title';
+      title.textContent = a.name + ' (' + Math.round(a.condition) + ')' + (a.needsInspection ? ' ⚠️' : '');
+      const bar = document.createElement('div');
+      bar.className = 'qb-bar';
+      const fill = document.createElement('div');
+      fill.className = 'qb-bar-fill' + (a.needsInspection ? ' low' : '');
+      fill.style.width = Math.max(4, a.condition) + '%';
+      bar.appendChild(fill);
+      row.append(title, bar);
+      pane.appendChild(row);
+    }
+
+    pane.appendChild(this.section('Spécialistes prévus (' + m.specialists.length + ')'));
+    if (!m.specialists.length) pane.appendChild(this.empty('Aucune intervention prévue.'));
+    for (const s of m.specialists) {
+      const row = document.createElement('div');
+      row.className = 'adm-row';
+      const title = document.createElement('div');
+      title.className = 'adm-row-title';
+      const km = SPECIALIST_KIND_META[s.kind];
+      const tm = SPECIALIST_TIER_META[s.tier];
+      title.textContent = 'J' + s.arrivalDay + ' · ' + tm.icon + ' ' + km.icon + ' ' + km.label + (s.questId ? ' · quête ' + s.questId : '');
+      row.appendChild(title);
+      pane.appendChild(row);
+    }
+
+    pane.appendChild(this.section('Contrat de la semaine'));
+    const cRow = document.createElement('div');
+    cRow.className = 'adm-row';
+    const cTitle = document.createElement('div');
+    cTitle.className = 'adm-row-title';
+    cTitle.textContent = m.contractActive ? 'Contrat actif : ' + m.contractActive : 'Aucun contrat actif';
+    const cSub = document.createElement('div');
+    cSub.className = 'adm-row-sub';
+    cSub.textContent = 'Propositions : ' + (m.contractOffered.length ? m.contractOffered.join(', ') : 'aucune');
+    cRow.append(cTitle, cSub);
+    pane.appendChild(cRow);
+
+    pane.appendChild(this.section('Compétences (' + m.skills.length + ')'));
+    for (const s of m.skills) {
+      const row = document.createElement('div');
+      row.className = 'adm-row';
+      const title = document.createElement('div');
+      title.className = 'adm-row-title';
+      title.textContent = s.icon + ' ' + s.name + ' — niv. ' + s.level + (s.nextXp ? ' (' + s.xp + '/' + s.nextXp + ' XP → ' + s.nextLabel + ')' : ' (max)');
+      row.appendChild(title);
+      pane.appendChild(row);
+    }
+
+    pane.appendChild(this.section('Cas d’enquête (' + m.cases.length + ')'));
+    for (const c of m.cases) {
+      const row = document.createElement('div');
+      row.className = 'adm-row';
+      const title = document.createElement('div');
+      title.className = 'adm-row-title';
+      title.textContent = '🔍 ' + c.id + ' (quête ' + c.questId + ')';
+      const sub = document.createElement('div');
+      sub.className = 'adm-row-sub';
+      sub.textContent = c.clueCount + ' indices · ' + c.suspects + ' suspects · récompense ' + c.money + ' 💰 / ' + c.reputation + ' ⭐';
+      row.append(title, sub);
+      pane.appendChild(row);
+    }
+
+    pane.appendChild(this.section('Indices (' + m.clues.length + ')'));
+    if (!m.clues.length) pane.appendChild(this.empty('Aucun indice.'));
+    for (const c of m.clues) {
+      const row = document.createElement('div');
+      row.className = 'adm-row';
+      const title = document.createElement('div');
+      title.className = 'adm-row-sub';
+      title.textContent = '🕎 ' + c;
+      row.appendChild(title);
+      pane.appendChild(row);
+    }
+
+    pane.appendChild(this.section('Alliances (' + m.alliances.length + ')'));
+    if (!m.alliances.length) pane.appendChild(this.empty('Aucune alliance nouée.'));
+    for (const a of m.alliances) {
+      const row = document.createElement('div');
+      row.className = 'adm-row';
+      const title = document.createElement('div');
+      title.className = 'adm-row-sub';
+      title.textContent = '🤝 ' + a.pair + ' : ' + (a.value > 0 ? '+' : '') + a.value;
+      row.appendChild(title);
+      pane.appendChild(row);
+    }
+
+    pane.appendChild(this.section('Crédit bancaire'));
+    const loanRow = document.createElement('div');
+    loanRow.className = 'adm-row';
+    const loanTitle = document.createElement('div');
+    loanTitle.className = 'adm-row-sub';
+    loanTitle.textContent = m.loan ? '💳 En cours : ' + m.loan.remaining + ' 💰 restants (' + m.loan.perDay + '/jour)' : '💳 Aucun crédit en cours';
+    loanRow.appendChild(loanTitle);
+    pane.appendChild(loanRow);
+
+    pane.appendChild(this.section('Tâches d’entretien (' + m.maintenance.length + ')'));
+    for (const t of m.maintenance) {
+      const row = document.createElement('div');
+      row.className = 'adm-row';
+      const title = document.createElement('div');
+      title.className = 'adm-row-title';
+      title.textContent = t.icon + ' ' + t.name + ' (' + t.areaId + ')';
+      const sub = document.createElement('div');
+      sub.className = 'adm-row-sub';
+      sub.textContent = '⚡' + t.ap + ' · ' + t.money + ' 💰 · restaure +' + t.restore + ' · zone ' + t.areaId;
+      row.append(title, sub);
+      pane.appendChild(row);
+    }
+  }
+
+  private empty(text: string): HTMLElement {
+    const e = document.createElement('div');
+    e.className = 'adm-empty';
+    e.textContent = text;
+    return e;
+  }
+}

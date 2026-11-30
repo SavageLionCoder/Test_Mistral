@@ -8,6 +8,7 @@ export interface TitleCallbacks {
   onContinue: () => void;
   onNewGame: () => void;
   onSettings: () => void;
+  onAdmin: () => void;
 }
 
 export class TitleScreen {
@@ -46,6 +47,7 @@ export class TitleScreen {
       cb.onNewGame();
     });
     q('#btn-tsettings')?.addEventListener('click', () => cb.onSettings());
+    q('#btn-tadmin')?.addEventListener('click', () => cb.onAdmin());
   }
 
   hide(): void {

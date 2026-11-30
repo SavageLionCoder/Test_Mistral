@@ -50,6 +50,14 @@ Stack : **Three.js (WebGL) + Vite + TypeScript** ; APK Android via **Capacitor**
   confiance des voisins. Adoptée = coût, réputation, confiance et effets durables (revenu/jour, règles
   « apaisantes » qui ralentissent l'escalade des doléances) ; rejetée = −2 réputation. Règles et
   améliorations votées listées dans la loge et persistées dans la sauvegarde.
+- 🛠️ **Interface admin** (bouton **🛠️ Admin** du menu titre et du menu pause) : panneau à onglets
+  **Jauges** (argent, réputation, entretien, PA, jour, palier, escalade, crédit, record…),
+  **Quêtes** (catalogue complet des quêtes avec métadonnées et état : en file, sortie aujourd’hui,
+  arc lancé, mystère…), **Conseil** (réunions tenues, prochaine réunion, revenu/jour, facteur
+  d’escalade, chance de vote et **toutes les propositions** avec leur état adopté ou non) et
+  **Autres** (résidents/confiance/statut, parties communes, spécialistes prévus, contrat,
+  compétences, cas d’enquête, indices, alliances, crédit, tâches d’entretien). Au titre, l’admin
+  affiche l’état de la sauvegarde ; en jeu, l’état live.
 - **Mécaniques de profondeur** : **points d'action** (⚡ 12/jour dans le HUD ; chaque quête coût 1-3 PA selon son **urgence** 🔥 ;
   à 0 PA, « Reporter à demain » n'est possible que si le voisin a confiance ≥ 1 ★, sinon la quête échoue avec malus et peut **se propager en
   cascade** le lendemain, ex. fuite vers l'appartement du dessous) ; **économie** (charges 4/jour, loyer 3/jour/appartement
@@ -164,14 +172,15 @@ src/main.ts             bootstrap : chargement, scène 3D, boucle de rendu, écr
                         wiring UI/systèmes + live update au démarrage
 src/audio.ts            sfx WebAudio synthétisés + haptique (navigator.vibrate)
 src/core/               GameConfig (constantes + réglages), GameRules (pur, testé), GameManager (état),
-                        SaveSystem (localStorage + record), TimeSystem (cycle jour/nuit complet), types
+                        SaveSystem (localStorage + record), TimeSystem (cycle jour/nuit complet), types,
+                        AdminStats (vue admin pure : jauges, quêtes, conseil, autres — testée)
 src/systems/            QuestSystem (spawn/résolution + humeurs + arcs), IncidentSystem (escalade),
                         InvestigationController (enquête guidée), CouncilSystem (conseil syndical, réunion J7+)
 src/world/              Building (maquette + paliers d'évolution), Apartment, Resident (humeurs 3D)
 src/ui/                 TitleScreen, Tutorial, ux.ts (helpers purs testés), UiBridge (pont systems->UI), templates.ts,
-                        UI (coquille : HUD, file de quêtes, bulles) + vues SheetView/LodgeView/InvestigationView/OverlaysView,
+                        UI (coquille : HUD, file de quêtes, bulles) + vues SheetView/LodgeView/InvestigationView/OverlaysView/AdminView,
                         viewModels.ts, domHelpers.ts — DOM/CSS uniquement
-src/*.css               style.css (base+HUD+bulles), panels.css, screens.css, lodge.css, concierge.css (< 700 lignes chacune)
+src/*.css               style.css (base+HUD+bulles), panels.css, screens.css, lodge.css, concierge.css, admin.css (< 700 lignes chacune)
 src/updater.ts          live update self-hosted v6 (fetch version.json, downloadBundle, setNextBundle)
 src/utils/              CameraController (ortho + zoom), ArtLoader, InputRaycaster (clic 3D)
 tests/                  tests Vitest (règles, systèmes, sauvegarde, live-update, données JSON, sprites, tailles de fichiers)
@@ -179,7 +188,7 @@ tests/helpers/          quests.ts (reassemble public/data/quests/part-*.json pou
 tools/gen_sprites.py    sprites pixel art d'origine, sous-ensemble (Python stdlib)
 tools/android-edge-to-edge.mjs  patch edge-to-edge du thème Android généré par `cap add` (CI, après `cap sync`) : jeu en pleine hauteur, marges barre système/caméra en safe-area CSS
 docs/                   LE_CONCIERGE.md (vision/décisions), UI_UX.md (inventaire), CODING_RULES.md (règles + TDD), REGRESSIONS.md (journal),
-                        architecture modulaire), CI_SETUP.md, LIVE_UPDATE.md, SPRITES.md
+                        QUESTS.md (schéma des quêtes, lecture IA), CI_SETUP.md, LIVE_UPDATE.md, SPRITES.md
 .github/workflows/      web.yml (CI web + APK auto versionné par n° de build)
 releases/               apk/concierge-<build>.apk (5 derniers, buildés par la CI), bundle.zip, version.json
 ```
@@ -194,3 +203,4 @@ releases/               apk/concierge-<build>.apk (5 derniers, buildés par la C
 - [docs/CI_SETUP.md](docs/CI_SETUP.md) — détail du workflow CI (étapes, artifacts, APK auto versionné)
 - [docs/LIVE_UPDATE.md](docs/LIVE_UPDATE.md) — mise à jour auto de l'app (bundle web + APK) depuis `releases/`
 - [docs/SPRITES.md](docs/SPRITES.md) — les 38 textures et comment les remplacer / étendre l'immeuble
+- [docs/QUESTS.md](docs/QUESTS.md) — schéma des quêtes `public/data/quests/` (champ par champ, enums, arcs, mystères, liens croisés, checklists) + test de contrat `tests/QuestSchema.test.ts`
