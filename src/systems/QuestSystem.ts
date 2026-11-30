@@ -148,7 +148,7 @@ export class QuestSystem {
 
   private trySpawn(): void {
     const gm = GameManager.instance;
-    const pool = gm.poolQuests.length ? gm.poolQuests : gm.quests;
+    const pool = [...(gm.poolQuests.length ? gm.poolQuests : gm.quests), ...gm.poolResidentQuests];
     if (!pool.length) return;
     const candidates = pool.filter(
       (q) =>

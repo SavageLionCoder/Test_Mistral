@@ -46,5 +46,101 @@
     "age": 19,
     "wealth": "poor",
     "affinities": { "lucas": 2, "karim": 2, "mamie": 1 }
+  },
+  {
+    "id": "paul",
+    "name": "Paul le pompier",
+    "color": "#D14D4D",
+    "apartment": -1,
+    "tone": "normal",
+    "lore": "Paul, 35 ans, pompier volontaire : il fait ses gardes de nuit et inspecte les d\u00e9tecteurs de fum\u00e9e de l'immeuble chaque semaine. Calme, il dort le jour, rideaux tir\u00e9s.",
+    "schedule": "night",
+    "age": 35,
+    "wealth": "mid",
+    "affinities": { "roger": 2, "mamie": 1, "mme_dubois": 1, "leon": -1 }
+  },
+  {
+    "id": "ines",
+    "name": "In\u00e8s l'infirmi\u00e8re",
+    "color": "#3FA7A0",
+    "apartment": -1,
+    "tone": "normal",
+    "lore": "In\u00e8s, 28 ans, infirmi\u00e8re aux urgences : elle rentre \u00e0 l'aube, dort l'apr\u00e8s-midi et soigne les petits bobos des voisins le week-end. Douce mais franche.",
+    "schedule": "night",
+    "age": 28,
+    "wealth": "mid",
+    "affinities": { "mamie": 2, "lucas": 1, "martin": 1, "paul": 1, "karim": -1 }
+  },
+  {
+    "id": "leroy",
+    "name": "M. Leroy",
+    "color": "#8D6E63",
+    "apartment": -1,
+    "tone": "normal",
+    "lore": "M. Leroy, 52 ans, professeur d'histoire-g\u00e9ographie au lyc\u00e9e du coin. Il raconte l'immeuble comme un vieux quartier de Paris, r\u00e8glement de copropri\u00e9t\u00e9 compris.",
+    "schedule": "day",
+    "age": 52,
+    "wealth": "mid",
+    "affinities": { "mme_dubois": 2, "mamie": 1, "celeste": 1, "lucas": 1, "vandenberg": -1, "nina": -1 }
+  },
+  {
+    "id": "hugo",
+    "name": "Hugo le boulanger",
+    "color": "#D9A05B",
+    "apartment": -1,
+    "tone": "comique",
+    "lore": "Hugo, 41 ans, boulanger : lev\u00e9 \u00e0 4h du matin, il d\u00e9pose parfois une baguette chaude dans les bo\u00eetes aux lettres. Odeur de croissant garantie dans le hall.",
+    "schedule": "night",
+    "age": 41,
+    "wealth": "poor",
+    "affinities": { "mamie": 2, "enzo": 1, "karim": 1, "mme_dubois": 1, "leon": 1, "roger": 1 }
+  },
+  {
+    "id": "sofia",
+    "name": "Sofia la violoniste",
+    "color": "#B565D8",
+    "apartment": -1,
+    "tone": "absurde",
+    "lore": "Sofia, 37 ans, violoniste : elle r\u00e9p\u00e8te le soir et jure que les machines de L\u00e9o lui r\u00e9pondent. Elle consigne chaque \u00ab r\u00e9ponse \u00bb dans un carnet au crayon.",
+    "schedule": "night",
+    "age": 37,
+    "wealth": "poor",
+    "affinities": { "karim": 1, "celeste": 1, "nina": 1, "martin": -1, "couple1a": -1, "leon": -2 }
+  },
+  {
+    "id": "amandine",
+    "name": "Amandine la fleuriste",
+    "color": "#F0A6C0",
+    "apartment": -1,
+    "tone": "comique",
+    "lore": "Amandine, 34 ans, tient la boutique de fleurs du rez-de-chauss\u00e9e. Elle offre un bouquet aux nouveaux voisins et r\u00e2le contre Minou, le chat de Mamie.",
+    "schedule": "day",
+    "age": 34,
+    "wealth": "poor",
+    "affinities": { "mamie": 2, "nina": 1, "couple1a": 1, "celeste": 1, "sarah_jeune": 1 }
+  },
+  {
+    "id": "bruno",
+    "name": "Bruno le coach",
+    "color": "#3E8E7E",
+    "apartment": -1,
+    "tone": "comique",
+    "lore": "Bruno, 45 ans, coach sportif : il anime ses cours dans la cour de l'immeuble le samedi matin. Tout le monde l'entend compter \u00ab un, deux, trois\u2026 \u00bb.",
+    "schedule": "day",
+    "age": 45,
+    "wealth": "mid",
+    "affinities": { "lucas": 1, "enzo": 1, "karim": 1, "paul": 1, "couple1a": -1 }
+  },
+  {
+    "id": "vandenberg",
+    "name": "M. Van den Berg",
+    "color": "#5D6D7E",
+    "apartment": -1,
+    "tone": "normal",
+    "lore": "M. Van den Berg, 58 ans, consultant international : il loue le grand appartement pour ses d\u00eeners d'affaires. Il trouve l'immeuble \u00ab charmant, mais bruyant \u00bb.",
+    "schedule": "day",
+    "age": 58,
+    "wealth": "rich",
+    "affinities": { "couple1a": 2, "mme_dubois": 1, "sarah_jeune": 1, "celeste": -1, "karim": -1 }
   }
 ]

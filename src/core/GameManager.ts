@@ -55,6 +55,8 @@ export class GameManager {
   residents: ResidentData[] = [];
   quests: QuestData[] = [];
   poolQuests: QuestData[] = [];
+  /** Quêtes personnelles des résidents du pool (residents_pool.json) : spawnables dès leur arrivée. */
+  poolResidentQuests: QuestData[] = [];
   cases: CaseData[] = [];
   councilProposals: CouncilProposalData[] = [];
 
