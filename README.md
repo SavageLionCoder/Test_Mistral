@@ -177,6 +177,7 @@ src/utils/              CameraController (ortho + zoom), ArtLoader, InputRaycast
 tests/                  tests Vitest (règles, systèmes, sauvegarde, live-update, données JSON, sprites, tailles de fichiers)
 tests/helpers/          quests.ts (reassemble public/data/quests/part-*.json pour les tests)
 tools/gen_sprites.py    sprites pixel art d'origine, sous-ensemble (Python stdlib)
+tools/android-edge-to-edge.mjs  patch edge-to-edge du thème Android généré par `cap add` (CI, après `cap sync`) : jeu en pleine hauteur, marges barre système/caméra en safe-area CSS
 docs/                   LE_CONCIERGE.md (vision/décisions), UI_UX.md (inventaire), CODING_RULES.md (règles + TDD), REGRESSIONS.md (journal),
                         architecture modulaire), CI_SETUP.md, LIVE_UPDATE.md, SPRITES.md
 .github/workflows/      web.yml (CI web + APK auto versionné par n° de build)

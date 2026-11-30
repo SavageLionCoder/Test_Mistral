@@ -1,5 +1,9 @@
 import { describe, it, expect } from 'vitest';
-import { readFileSync } from 'node:fs';
+import { readFileSync, mkdtempSync, writeFileSync } from 'node:fs';
+import { execFileSync } from 'node:child_process';
+import { tmpdir } from 'node:os';
+import { join } from 'node:path';
+import { fileURLToPath } from 'node:url';
 
 /**
  * Contrats de design & responsive : l'app est mobile-first (APK Android + web mobile).
@@ -325,5 +329,76 @@ describe('Design — stabilité verticale et cibles tactiles (audit UX P0-P2)', 
 
   it('contraste AA : libellés de section de la loge assombris', () => {
     expect(css).toContain('color: #7a4d12;'); // .lodge-section
+  });
+});
+
+describe('Plein écran edge-to-edge (barre système + caméra)', () => {
+  it('coquille en hauteur dynamique pleine écran : html/body 100% puis 100dvh', () => {
+    const m = css.match(/html, body \{([^}]*)\}/);
+    expect(m).not.toBeNull();
+    expect(m![1]).toContain('height: 100%;');
+    expect(m![1]).toContain('height: 100dvh;');
+  });
+
+  it('HUD : marge haute = safe-area-inset-top (barre système + encoche caméra), côtés safe-area', () => {
+    const m = css.match(/#hud \{[^}]*padding:\s*([^;]+);/);
+    expect(m).not.toBeNull();
+    expect(m![1]).toContain('max(0.45rem, env(safe-area-inset-top))');
+    expect(m![1]).toContain('env(safe-area-inset-left)');
+    expect(m![1]).toContain('env(safe-area-inset-right)');
+  });
+
+  it('lobby du bas : marges safe-area bottom et côtés', () => {
+    const m = css.match(/#lobby \{[^}]*padding:\s*([^;]+);/);
+    expect(m).not.toBeNull();
+    expect(m![1]).toContain('max(0.65rem, env(safe-area-inset-bottom))');
+    expect(m![1]).toContain('env(safe-area-inset-left)');
+    expect(m![1]).toContain('env(safe-area-inset-right)');
+  });
+
+  it('textes flottants sous le HUD même avec encoche : top décalé du safe-area-inset-top', () => {
+    const m = css.match(/\.float-text \{[^}]*top:\s*([^;]+);/);
+    expect(m).not.toBeNull();
+    expect(m![1]).toContain('env(safe-area-inset-top)');
+  });
+
+  it('capacitor.config.ts : fond Android = couleur nuit du jeu', () => {
+    const cap = readFileSync(new URL('../capacitor.config.ts', import.meta.url), 'utf8');
+    expect(cap).toContain('android: {');
+    expect(cap).toContain("backgroundColor: '#0d1b3e'");
+  });
+
+  it('CI : le projet Android généré est rendu edge-to-edge juste après cap sync', () => {
+    const wf = readFileSync(new URL('../.github/workflows/web.yml', import.meta.url), 'utf8');
+    expect(wf).toContain('npx cap sync android');
+    expect(wf).toContain('node tools/android-edge-to-edge.mjs');
+    expect(wf.indexOf('npx cap sync android')).toBeLessThan(wf.indexOf('node tools/android-edge-to-edge.mjs'));
+  });
+
+  it('tools/android-edge-to-edge.mjs : barres système transparentes + cutout shortEdges + fond nuit, idempotent', () => {
+    const script = fileURLToPath(new URL('../tools/android-edge-to-edge.mjs', import.meta.url));
+    const dir = mkdtempSync(join(tmpdir(), 'edge2edge-'));
+    const target = join(dir, 'styles.xml');
+    writeFileSync(target, [
+      '<?xml version="1.0" encoding="utf-8"?>',
+      '<resources>',
+      '    <style name="AppTheme.NoActionBar" parent="Theme.AppCompat.Light.NoActionBar">',
+      '        <item name="android:background">@null</item>',
+      '    </style>',
+      '</resources>'
+    ].join('\n'));
+    execFileSync(process.execPath, [script, target]);
+    const once = readFileSync(target, 'utf8');
+    for (const item of [
+      '<item name="android:windowBackground">#0d1b3e</item>',
+      '<item name="android:windowDrawsSystemBarBackgrounds">true</item>',
+      '<item name="android:statusBarColor">@android:color/transparent</item>',
+      '<item name="android:navigationBarColor">@android:color/transparent</item>',
+      '<item name="android:windowLayoutInDisplayCutoutMode">shortEdges</item>'
+    ]) {
+      expect(once).toContain(item);
+    }
+    execFileSync(process.execPath, [script, target]);
+    expect(readFileSync(target, 'utf8')).toBe(once);
   });
 });

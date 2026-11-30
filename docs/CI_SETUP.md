@@ -40,7 +40,7 @@ permissions:
 | 6 | Tests | `npm test` → `vitest run` (logique pure, ex. `GameRules`) — **échec = build stoppé** |
 | 7 | Build web | `npm run build` → `tsc --noEmit && vite build` → `dist/` statique (~quelques centaines de Ko, three tree-shaken) |
 | 8 | Artifact `dist-web` | `actions/upload-artifact@v4` sur `dist/` |
-| 9 | Projet Android | `npx cap add android` + `npx cap sync android` + `sdk.dir=$ANDROID_HOME` dans `android/local.properties` |
+| 9 | Projet Android | `npx cap add android` + `npx cap sync android` + `node tools/android-edge-to-edge.mjs` (patch idempotent du thème généré : barres système transparentes + cutout `shortEdges`, pour un rendu plein écran edge-to-edge ; les marges haut = safe-area sont gérées en CSS) + `sdk.dir=$ANDROID_HOME` dans `android/local.properties` |
 | 10 | APK debug versionné | bloc `android { defaultConfig { versionCode/versionName depuis APK_VERSION_CODE/APK_VERSION_NAME } }` ajouté à `app/build.gradle`, puis `APK_VERSION_CODE=$BUILD_NUM APK_VERSION_NAME=$BUILD_NUM ./gradlew assembleDebug` avec `BUILD_NUM = github.run_number` → **version de l'APK = n° de build**, `android/app/build/outputs/apk/debug/app-debug.apk` (debug key auto, keystore release **jamais commité**) |
 | 11 | Artifact `concierge-apk` | `actions/upload-artifact@v4`, rétention 30 jours |
 | 12 | Livrables `releases/` | copie de l'APK vers `releases/apk/concierge-<build>.apk` + suppression de l'ancien `releases/concierge-latest.apk`, **rétention : seuls les 5 derniers numéros de build sont gardés** (`sort -n` + `head -n -5` puis `git rm`), `releases/bundle.zip` (le `dist/` zippé), `releases/version.json` (`version` = sha court, `build` = n° de build, `sha`, `builtAt`, `bundleUrl`, `apkUrl` vers raw.githubusercontent.com) |
