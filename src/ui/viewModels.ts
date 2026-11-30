@@ -6,6 +6,7 @@ import type { DayPhase } from '../core/TimeSystem';
 export interface UICallbacks {
   onChoice: (p: PendingQuest, c: QuestChoice) => void;
   onInvestigate: (p: PendingQuest) => void;
+  onCancelInvestigation: () => void;
   onDismissSheet: () => void;
   onSuspect: (idx: number) => void;
   onClue: (idx: number, text: string) => void;

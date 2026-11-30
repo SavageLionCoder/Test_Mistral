@@ -22,9 +22,6 @@ export class LodgeView {
 
   init(cb: UICallbacks): void {
     this.cb = cb;
-    (this.el['btn-agenda-close'] as HTMLButtonElement).onclick = () => cb.onLodgeClose();
-    (this.el['btn-phone-close'] as HTMLButtonElement).onclick = () => cb.onLodgeClose();
-    (this.el['btn-council-close'] as HTMLButtonElement).onclick = () => cb.onLodgeClose();
     (this.el['btn-lodge-close'] as HTMLButtonElement).onclick = () => cb.onLodgeClose();
     this.el['lodge-backdrop'].onclick = () => cb.onLodgeClose();
     for (const b of Array.from(this.el['lodge-tabs'].querySelectorAll('.ltab'))) {
@@ -49,7 +46,9 @@ export class LodgeView {
       this.el[pane].classList.add('hidden');
     }
     for (const b of Array.from(this.el['lodge-tabs'].querySelectorAll('.ltab'))) {
-      b.classList.toggle('active', (b as HTMLElement).dataset.tab === tab);
+      const on = (b as HTMLElement).dataset.tab === tab;
+      b.classList.toggle('active', on);
+      b.setAttribute('aria-pressed', String(on));
     }
     if (tab === 'agenda') {
       this.el['agenda'].classList.remove('hidden');

@@ -115,6 +115,7 @@ async function init(): Promise<void> {
   ui.init({
     onChoice: (p, c) => questSystem.resolveChoice(p, c),
     onInvestigate: (p) => questSystem.startInvestigation(p),
+    onCancelInvestigation: () => investigation.cancel(),
     onDismissSheet: () => questSystem.dismissSheet(),
     onSuspect: (i) => investigation.resolve(i),
     onClue: (i, text) => {
@@ -354,6 +355,36 @@ async function init(): Promise<void> {
     onContinue: () => start(false),
     onNewGame: () => start(true),
     onSettings: () => ui.showSettings(false)
+  });
+
+  window.addEventListener('keydown', (e) => {
+    if (e.key === 'Escape') {
+      if (ui.isSettingsOpen()) ui.hideSettings();
+      else if (ui.isPauseMenuOpen()) {
+        gm.setPaused(false);
+        ui.hidePauseMenu();
+        ui.refreshPause(gm);
+      } else if (ui.isInvestigationOpen()) investigation.cancel();
+      else if (ui.isLodgeOpen()) {
+        councilSystem.endMeeting();
+        ui.hideLodge();
+        gm.setPaused(false);
+        ui.refreshPause(gm);
+      } else if (ui.isSheetOpen()) questSystem.dismissSheet();
+      return;
+    }
+    if (e.code !== 'Space' || !started || gm.gameOver) return;
+    if (ui.isSheetOpen() || ui.isLodgeOpen() || ui.isInvestigationOpen() || ui.isSettingsOpen()) return;
+    e.preventDefault();
+    if (gm.paused) {
+      gm.setPaused(false);
+      ui.hidePauseMenu();
+      ui.refreshPause(gm);
+    } else {
+      gm.setPaused(true);
+      ui.showPauseMenu();
+      ui.refreshPause(gm);
+    }
   });
 
   function start(newGame: boolean): void {

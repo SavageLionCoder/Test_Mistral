@@ -57,6 +57,16 @@ describe('GameManager (état de la partie)', () => {
     expect(Number(localStorage.getItem('leconcierge_best'))).toBe(gm.day);
   });
 
+  it('game over : la sauvegarde est supprimée et jamais réécrite (pas de Continuer sur une partie morte)', () => {
+    gm.save();
+    expect(localStorage.getItem('leconcierge_save')).not.toBeNull();
+    gm.applyDeltas(0, -50);
+    expect(gm.gameOver).toBe(true);
+    expect(localStorage.getItem('leconcierge_save')).toBeNull();
+    gm.save();
+    expect(localStorage.getItem('leconcierge_save')).toBeNull();
+  });
+
   it('confiance des voisins bornée à [-2, 3] et émet evolution', () => {
     const e = vi.fn();
     gm.on('evolution', e);
