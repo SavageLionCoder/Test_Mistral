@@ -185,6 +185,7 @@ images IA : même nom de fichier. Voir [SPRITES.md](SPRITES.md).
 19. ✅ Conseil tous les 4 jours (PR #27).
 20. ✅ Moral 🫠 / amitié ❤️ des voisins, exclusion à 0, absents masqués en 3D (PR #28, 437 tests).
 21. ✅ HUD réorganisé : pause/vitesse en bas, ENQUÊTER dans la loge, pilule PA avec les jauges (PR #29, 441 tests).
+22. ✅ 20 résidents (pool de 12), affinités, 36 quêtes perso du pool (PR #30, 447 tests).
 13. ✅ Absences prises en compte partout (vacances/travail bloquent les quêtes sur tous les chemins de spawn, quêtes retirées au départ d'un voisin), coût de réponse 0-2 PA selon la valence (quêtes + accusations), anti-répétition : 1 quête/jour max, arcs uniques, max 2 quêtes d'arc/jour (340 tests).
 
 Sprints UI/UX livrés : **P0** lisibilité/décisions (impacts pré-affichés, flèches de tendance),
@@ -369,3 +370,10 @@ L'historique git conserve les commits précédents si besoin de revenir en arri�
   (`#cta-bar` en `space-between`, 🧹 CONCIERGE centré) ; bouton ENQUÊTER 🔍 retiré du HUD et intégré à la loge
   (onglet 🕵️ Indices, `#btn-lodge-investigate` + badge) ; pilule ⚡ PA déplacée dans la ligne des jauges
   (`.hud-gauges`, après `g-upkeep`). Tutoriel et contrats responsive mis à jour. **441 tests.**
+
+- **PR #30 — 20 résidents possibles, affinités et quêtes du pool** : 8 résidents de base + **12 dans le pool**
+  (`residents_pool.json`, +8 nouveaux personnages : Paul le pompier, Inès l'infirmière, M. Leroy, Hugo le
+  boulanger, Sofia la violoniste, Amandine la fleuriste, Bruno le coach, M. Van den Berg), chacun avec lore,
+  métier, ton, horaire, âge, richesse et **affinités** [-3,3] alimentant `GameRules.baseAffinity` et les alliances
+  (qui pèsent sur les votes du conseil). **36 quêtes personnalisées** du pool (`pool_quests_a/b.json`, 3 par
+  résident), spawn à l'arrivée du résident. Contrat imposé par `tests/PoolContent.test.ts`. **447 tests.**
