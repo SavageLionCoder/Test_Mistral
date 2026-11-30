@@ -99,6 +99,7 @@
 .delta { font-size: 0.78rem; font-weight: 800; padding: 0.12rem 0.46rem; border-radius: 0.5rem; background: rgba(255, 255, 255, 0.72); }
 .delta.pos { color: #147a3f; }
 .delta.neg { color: #b52121; }
+.delta.pa { color: #8a5a00; background: rgba(255, 205, 80, 0.5); }
 #btn-investigate {
   display: block;
   width: 100%;

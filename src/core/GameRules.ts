@@ -4,6 +4,7 @@ import type {
   ApartmentStatus,
   BuildingTier,
   CouncilProposalData,
+  QuestChoice,
   QuestData,
   ResidentData,
   Schedule,
@@ -137,6 +138,51 @@ export class GameRules {
 
   static cascadeTarget(quests: QuestData[], q: QuestData): QuestData | undefined {
     return q.cascade ? GameRules.questById(quests, q.cascade) : undefined;
+  }
+
+  /** Coût PA d'une réponse (choix de quête / accusation) : 2 si positif pour tous, 1 si mixte, 0 si purement négatif ou neutre. */
+  static choiceApCost(c: Pick<QuestChoice, 'money' | 'reputation'>): number {
+    const pos = (c.money > 0 ? 1 : 0) + (c.reputation > 0 ? 1 : 0);
+    const neg = (c.money < 0 ? 1 : 0) + (c.reputation < 0 ? 1 : 0);
+    if (neg === 0 && pos > 0) return 2;
+    if (pos > 0 && neg > 0) return 1;
+    return 0;
+  }
+
+  /** La quête a-t-elle déjà été sortie aujourd'hui ? */
+  static questSpawnedOnDay(spawnedOn: Record<string, number>, questId: string, day: number): boolean {
+    return spawnedOn[questId] === day;
+  }
+
+  /** L'arc a-t-il déjà été lancé ? (les arcs sont uniques) */
+  static chainStarted(chain: string | undefined, arcsStarted: string[]): boolean {
+    return !!chain && arcsStarted.includes(chain);
+  }
+
+  /** Nombre de quêtes de l'arc déjà sorties aujourd'hui. */
+  static arcSpawnsToday(chain: string | undefined, arcToday: Record<string, number>): number {
+    return chain ? arcToday[chain] ?? 0 : 0;
+  }
+
+  /** Quête du pool éligible aujourd'hui : pas déjà sortie, arc pas encore lancé, quota d'arc non atteint. */
+  static canSpawnPoolQuest(
+    q: Pick<QuestData, 'id' | 'chain'>,
+    ctx: { day: number; spawnedOn: Record<string, number>; arcsStarted: string[]; arcToday: Record<string, number>; maxArcPerDay: number }
+  ): boolean {
+    if (GameRules.questSpawnedOnDay(ctx.spawnedOn, q.id, ctx.day)) return false;
+    if (GameRules.chainStarted(q.chain, ctx.arcsStarted)) return false;
+    if (GameRules.arcSpawnsToday(q.chain, ctx.arcToday) >= ctx.maxArcPerDay) return false;
+    return true;
+  }
+
+  /** Suite d'arc (follow-up) éligible aujourd'hui : pas déjà sortie, quota d'arc non atteint (l'arc est déjà lancé). */
+  static canSpawnFollowup(
+    q: Pick<QuestData, 'id' | 'chain'>,
+    ctx: { day: number; spawnedOn: Record<string, number>; arcToday: Record<string, number>; maxArcPerDay: number }
+  ): boolean {
+    if (GameRules.questSpawnedOnDay(ctx.spawnedOn, q.id, ctx.day)) return false;
+    if (GameRules.arcSpawnsToday(q.chain, ctx.arcToday) >= ctx.maxArcPerDay) return false;
+    return true;
   }
 
   // ----- V1 : occupancy -----

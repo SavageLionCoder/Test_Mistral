@@ -181,4 +181,7 @@ export interface SaveData {
   alliances?: Record<string, number>;
   specialists?: SpecialistSave[];
   freeSkillUsedDay?: number;
+  questSpawnedOn?: Record<string, number>;
+  arcsStarted?: string[];
+  arcToday?: Record<string, number>;
 }

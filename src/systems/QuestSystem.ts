@@ -41,13 +41,28 @@ export class QuestSystem {
     const gm = GameManager.instance;
     if (gm.paused || gm.gameOver) return;
     this.phase = phase;
-    if (this.followups.length && this.queue.length < CONFIG.maxQueue) {
-      this.spawn(this.followups.shift()!);
+    while (this.followups.length && this.queue.length < CONFIG.maxQueue) {
+      const f = this.followups[0];
+      if (this.awayForDays(f.residentId) || !this.canSpawnFollowup(f)) {
+        this.followups.shift();
+        this.followupsNextDay.push({ questId: f.id, residentId: f.residentId });
+        continue;
+      }
+      if (!GameRules.questAllowedInPhase(f, phase) || this.blocksSpawnNow(f.residentId, f.urgence ?? 1)) break;
+      if (!this.spawn(f)) break;
+      this.followups.shift();
     }
     for (let i = this.phaseQueue.length - 1; i >= 0; i--) {
       const f = this.phaseQueue[i];
       if (this.queue.length >= CONFIG.maxQueue) break;
       if (!GameRules.questAllowedInPhase(f.q, phase)) continue;
+      const resId = f.residentId ?? f.q.residentId;
+      if (this.awayForDays(resId) || !this.canSpawnFollowup(f.q)) {
+        this.phaseQueue.splice(i, 1);
+        this.followupsNextDay.push({ questId: f.q.id, apartmentIndex: f.apt?.index, residentId: resId });
+        continue;
+      }
+      if (this.blocksSpawnNow(resId, f.q.urgence ?? 1)) continue;
       this.phaseQueue.splice(i, 1);
       if (f.apt) {
         if (!f.apt.activeQuest) this.spawnAt(f.q, f.apt);
@@ -64,29 +79,71 @@ export class QuestSystem {
 
   /** Appelé au changement de jour : cascades et quêtes reportées. */
   onNewDay(): void {
-    for (const f of this.followupsNextDay) {
+    const list = this.followupsNextDay;
+    this.followupsNextDay = [];
+    for (const f of list) {
       const q = specialQuest(f.questId, f.residentId) ?? GameManager.instance.questById(f.questId);
       if (!q) continue;
-      if (f.apartmentIndex !== undefined) {
-        const apt = this.building.apartments[f.apartmentIndex];
-        if (apt && !apt.activeQuest) this.spawnAt(q, apt);
-      } else {
-        this.spawn(q);
-      }
+      this.scheduleNextDay(q, f.apartmentIndex, f.residentId);
     }
-    this.followupsNextDay = [];
   }
 
-  /** Le résident est-il disponible pour une quête maintenant ? */
-  private residentAvailable(residentId: string, urgence: number): boolean {
-    const gm = GameManager.instance;
+  /** Programme une quête différée : spawn si éligible, sinon repli phase (phaseQueue) ou lendemain (absence/quota arc). */
+  private scheduleNextDay(q: QuestData, apartmentIndex?: number, residentId?: string): void {
+    const resId = residentId ?? q.residentId;
+    const apt = apartmentIndex !== undefined ? this.building.apartments[apartmentIndex] : undefined;
+    if (this.awayForDays(resId) || !this.canSpawnFollowup(q)) {
+      this.followupsNextDay.push({ questId: q.id, apartmentIndex, residentId: resId });
+      return;
+    }
+    if (!GameRules.questAllowedInPhase(q, this.phase)) {
+      this.phaseQueue.push({ q, apt, residentId: resId });
+      return;
+    }
+    if (this.blocksSpawnNow(resId, q.urgence ?? 1)) {
+      this.followupsNextDay.push({ questId: q.id, apartmentIndex, residentId: resId });
+      return;
+    }
+    if (apt) {
+      if (!apt.activeQuest) this.spawnAt(q, apt);
+    } else {
+      this.spawn(q);
+    }
+  }
+
+  /** Le voisin est absent pour plusieurs jours (vacances / vacance) ? */
+  private awayForDays(residentId: string): boolean {
     const apt = this.building.apartmentOfResident(residentId);
     if (!apt) return false;
-    const status = gm.getApartmentStatus(apt.index);
-    if (status === 'vacant') return false;
-    if (status === 'work') return urgence >= 3;
-    if (status === 'vacation') return false;
-    return true;
+    const status = GameManager.instance.getApartmentStatus(apt.index);
+    return status === 'vacant' || status === 'vacation';
+  }
+
+  /** Le voisin bloque-t-il une quête maintenant (absent, ou au travail sans urgence) ? Sans appartement connu : non (repli). */
+  private blocksSpawnNow(residentId: string, urgence: number): boolean {
+    const apt = this.building.apartmentOfResident(residentId);
+    if (!apt) return false;
+    const status = GameManager.instance.getApartmentStatus(apt.index);
+    if (status === 'vacant' || status === 'vacation') return true;
+    if (status === 'work') return urgence < 3;
+    return false;
+  }
+
+  /** Le résident est-il disponible pour une quête du tirage aléatoire maintenant ? */
+  private residentAvailable(residentId: string, urgence: number): boolean {
+    if (!this.building.apartmentOfResident(residentId)) return false;
+    return !this.blocksSpawnNow(residentId, urgence);
+  }
+
+  /** Suite d'arc éligible aujourd'hui (pas déjà sortie le même jour, quota d'arc non atteint). */
+  private canSpawnFollowup(q: QuestData): boolean {
+    const gm = GameManager.instance;
+    return GameRules.canSpawnFollowup(q, {
+      day: gm.day,
+      spawnedOn: gm.questSpawnedOn,
+      arcToday: gm.arcToday,
+      maxArcPerDay: CONFIG.maxArcQuestsPerDay
+    });
   }
 
   private trySpawn(): void {
@@ -94,28 +151,53 @@ export class QuestSystem {
     const pool = gm.poolQuests.length ? gm.poolQuests : gm.quests;
     if (!pool.length) return;
     const candidates = pool.filter(
-      (q) => GameRules.questAllowedInPhase(q, this.phase) && this.residentAvailable(q.residentId, q.urgence ?? 1)
+      (q) =>
+        GameRules.questAllowedInPhase(q, this.phase) &&
+        this.residentAvailable(q.residentId, q.urgence ?? 1) &&
+        GameRules.canSpawnPoolQuest(q, {
+          day: gm.day,
+          spawnedOn: gm.questSpawnedOn,
+          arcsStarted: gm.arcsStarted,
+          arcToday: gm.arcToday,
+          maxArcPerDay: CONFIG.maxArcQuestsPerDay
+        })
     );
     if (!candidates.length) return;
     this.spawn(candidates[Math.floor(Math.random() * candidates.length)]);
   }
 
-  private spawn(q: QuestData): void {
-    const gm = GameManager.instance;
-    if (this.queue.length >= CONFIG.maxQueue) return;
+  private spawn(q: QuestData): boolean {
+    if (this.queue.length >= CONFIG.maxQueue) return false;
     let apt = this.building.apartmentOfResident(q.residentId);
-    if (!apt || apt.activeQuest) apt = this.building.firstFree();
-    if (!apt) return;
-    this.spawnAt(q, apt);
-    void gm;
+    if (!apt || apt.activeQuest || this.blocksSpawnNow(q.residentId, q.urgence ?? 1)) apt = this.firstFreePresent();
+    if (!apt) return false;
+    return this.spawnAt(q, apt);
+  }
+
+  /** Premier appartement libre chez un voisin présent : jamais un appartement vacant ou en vacances. */
+  private firstFreePresent(): Apartment | null {
+    const gm = GameManager.instance;
+    for (const a of this.building.apartments) {
+      if (a.activeQuest || !a.resident) continue;
+      const status = gm.getApartmentStatus(a.index);
+      if (status === 'vacant' || status === 'vacation') continue;
+      return a;
+    }
+    return null;
   }
 
   /** Spawn forcé sur un appartement précis (quêtes spéciales : cascades, vacances, communs...). */
-  spawnAt(q: QuestData, apt: Apartment): void {
+  spawnAt(q: QuestData, apt: Apartment): boolean {
     const gm = GameManager.instance;
-    if (this.queue.length >= CONFIG.maxQueue) return;
-    if (apt.activeQuest) return;
+    if (this.queue.length >= CONFIG.maxQueue) return false;
+    if (apt.activeQuest) return false;
+    if (GameRules.questSpawnedOnDay(gm.questSpawnedOn, q.id, gm.day)) return false;
     void apt.setQuest(q);
+    gm.questSpawnedOn[q.id] = gm.day;
+    if (q.chain) {
+      if (!gm.arcsStarted.includes(q.chain)) gm.arcsStarted.push(q.chain);
+      gm.arcToday[q.chain] = (gm.arcToday[q.chain] ?? 0) + 1;
+    }
     const pending: PendingQuest = { data: q, apartment: apt, cardEl: null, bubbleEl: null };
     const who = apt.resident?.name ?? '?';
     const resId = apt.resident?.id ?? q.residentId;
@@ -128,6 +210,7 @@ export class QuestSystem {
       this.onFirstQuest?.();
     }
     this.onQueueChanged?.();
+    return true;
   }
 
   /** Spawn d'une quête spéciale générée côté code ; différée à sa phase si `when` ne correspond pas. */
@@ -167,9 +250,18 @@ export class QuestSystem {
     return cost;
   }
 
+  /** Coût PA de la réponse choisie (0-2 selon la valence), bonus bricolage inclus. */
+  choiceCostFor(q: QuestData, c: QuestChoice): number {
+    const gm = GameManager.instance;
+    let cost = GameRules.choiceApCost(c);
+    if ((q.xpTrack ?? 'bricolage') === 'bricolage' && gm.skillLevel('bricolage') >= 2) cost = Math.max(0, cost - 1);
+    if ((q.xpTrack ?? 'bricolage') === 'bricolage' && gm.skillLevel('bricolage') >= 3 && gm.useFreeSkillToday()) cost = 0;
+    return cost;
+  }
+
   resolveChoice(p: PendingQuest, c: QuestChoice): void {
     const gm = GameManager.instance;
-    const cost = this.apCostFor(p.data);
+    const cost = this.choiceCostFor(p.data, c);
     if (!gm.spendAp(cost)) {
       callBridge('toast', `Pas assez de points d'action (${cost} PA requis, ${gm.actionPoints} restants) : reporter ou laisser échelonner.`);
       sfx.error();

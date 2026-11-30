@@ -224,6 +224,40 @@ describe('QuestSystem (coût PA avec skills, postpone, investigation)', () => {
     expect(uiBridgeMock.toast).toHaveBeenCalledWith(expect.stringContaining("Pas assez de points d'action"));
   });
 
+  it('resolveChoice dépense le coût de la réponse : 2 PA si positif pour tous, 1 si mixte, 0 si négatif', () => {
+    gm.quests = [
+      quest('q1', { choices: [{ label: '++', money: 4, reputation: 3, result: 'ok' }] }),
+      quest('q2', { choices: [{ label: '+-', money: 4, reputation: -2, result: 'mix' }] }),
+      quest('q3', { choices: [{ label: '--', money: -4, reputation: -2, result: 'ko' }] })
+    ];
+    gm.poolQuests = gm.quests;
+    qs.update(2);
+    qs.resolveChoice(qs.queue[0], qs.queue[0].data.choices[0]); // q1 : +4/+3 -> 2 PA
+    expect(gm.actionPoints).toBe(CONFIG.actionPointsPerDay - 2);
+    qs.update(CONFIG.questInterval);
+    qs.resolveChoice(qs.queue[0], qs.queue[0].data.choices[0]); // q2 : +4/-2 -> 1 PA
+    expect(gm.actionPoints).toBe(CONFIG.actionPointsPerDay - 3);
+    qs.update(CONFIG.questInterval);
+    qs.resolveChoice(qs.queue[0], qs.queue[0].data.choices[0]); // q3 : -4/-2 -> 0 PA
+    expect(gm.actionPoints).toBe(CONFIG.actionPointsPerDay - 3);
+  });
+
+  it('choiceCostFor : bonus bricolage sur le coût de réponse (niv 2 -> -1 PA min 0, niv 3 -> gratuit 1x/jour)', () => {
+    gm.quests = [
+      quest('q1', { choices: [{ label: '++', money: 4, reputation: 3, result: 'ok' }] }),
+      quest('q2', { choices: [{ label: '++', money: 4, reputation: 3, result: 'ok' }] })
+    ];
+    gm.poolQuests = gm.quests;
+    gm.addXp('bricolage', 12); // niv 2
+    qs.update(2);
+    qs.resolveChoice(qs.queue[0], qs.queue[0].data.choices[0]); // 2 - 1 = 1 PA
+    expect(gm.actionPoints).toBe(CONFIG.actionPointsPerDay - 1);
+    gm.addXp('bricolage', 8); // niv 3
+    qs.update(CONFIG.questInterval);
+    qs.resolveChoice(qs.queue[0], qs.queue[0].data.choices[0]); // gratuit (compétence gratuite du jour)
+    expect(gm.actionPoints).toBe(CONFIG.actionPointsPerDay - 1);
+  });
+
   it('escalate avec cascade : la fuite se propage en dessous (followup lendemain) + mediation niv 2 adoucit', () => {
     gm.quests = [quest('q1', { cascade: 'fuite_propagee' })];
     gm.poolQuests = gm.quests;

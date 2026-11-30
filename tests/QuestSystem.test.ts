@@ -70,8 +70,13 @@ beforeEach(() => {
   stubLocalStorage();
   gm = new GameManager();
   gm.paused = false;
-  apts = ['r1', 'r2', 'r3', 'r4', 'r5', 'r6', 'r7', 'r8'].map(makeApt);
+  apts = ['r1', 'r2', 'r3', 'r4', 'r5', 'r6', 'r7', 'r8'].map((id, i) => {
+    const a = makeApt(id);
+    a.index = i;
+    return a;
+  });
   const building = {
+    apartments: apts,
     apartmentOfResident: (id: string) => apts.find((a) => a.resident.id === id) ?? null,
     firstFree: () => apts.find((a) => !a.activeQuest) ?? null
   } as unknown as Building;
@@ -101,6 +106,8 @@ describe('QuestSystem (spawn des quêtes)', () => {
   });
 
   it('émet onFirstQuest une seule fois et onQueueChanged à chaque spawn', () => {
+    gm.quests = [quest('q1'), quest('q2'), quest('q3')];
+    gm.poolQuests = gm.quests;
     const first = vi.fn();
     const changed = vi.fn();
     qs.onFirstQuest = first;
@@ -114,6 +121,8 @@ describe('QuestSystem (spawn des quêtes)', () => {
 
   it('file plafonnée à maxQueue (5) : les spawns au-delà sont ignorés', () => {
     expect(CONFIG.maxQueue).toBe(5);
+    gm.quests = ['q1', 'q2', 'q3', 'q4', 'q5', 'q6'].map((id) => quest(id));
+    gm.poolQuests = gm.quests;
     for (let i = 0; i < 10; i++) qs.update(CONFIG.questInterval);
     expect(qs.queue.length).toBe(CONFIG.maxQueue);
   });
@@ -176,5 +185,125 @@ describe('QuestSystem (résolution et escalade)', () => {
     expect(qs.queue.length).toBe(0);
     expect(apts[0].activeQuest).toBeNull();
     expect(apts[0].residentObj.setMood).toHaveBeenCalledWith('angry');
+  });
+});
+
+describe('QuestSystem (anti-répétition : 1 quête/jour, arc unique, max 2 quêtes d\'arc/jour)', () => {
+  it('une même quête ne spawn pas deux fois le même jour (tirage + spawn forcé bloqués)', () => {
+    gm.quests = [quest('q1'), quest('q2'), quest('q3'), quest('q4')];
+    gm.poolQuests = gm.quests;
+    for (let i = 0; i < 6; i++) qs.update(CONFIG.questInterval);
+    const ids = qs.queue.map((p) => p.data.id);
+    expect(ids.length).toBe(4);
+    expect(new Set(ids).size).toBe(ids.length);
+    expect(qs.spawnAt(quest('q1'), apts[7])).toBe(false); // q1 déjà sortie aujourd'hui
+    expect(qs.queue.length).toBe(4);
+    expect(gm.questSpawnedOn['q1']).toBe(gm.day);
+  });
+
+  it('le lendemain, la même quête redevient éligible (reset au changement de jour)', () => {
+    gm.quests = [quest('q1')];
+    gm.poolQuests = gm.quests;
+    qs.update(2);
+    expect(qs.queue.map((p) => p.data.id)).toEqual(['q1']);
+    qs.update(CONFIG.questInterval);
+    expect(qs.queue.length).toBe(1); // aucun candidat : q1 déjà sortie aujourd'hui
+    qs.resolveChoice(qs.queue[0], qs.queue[0].data.choices[0]);
+    gm.nextDay();
+    expect(gm.questSpawnedOn).toEqual({});
+    qs.update(CONFIG.questInterval);
+    expect(qs.queue.map((p) => p.data.id)).toEqual(['q1']); // q1 peut re-spawner le lendemain
+  });
+
+  it('arc unique : la partie 1 d\'un arc déjà lancé n\'est plus tirée au sort', () => {
+    gm.quests = [quest('a_p1', { chain: 'arcA', part: 1, parts: 5 }), quest('b1'), quest('b2')];
+    gm.poolQuests = gm.quests;
+    gm.arcsStarted.push('arcA');
+    qs.update(2);
+    qs.update(CONFIG.questInterval);
+    qs.update(CONFIG.questInterval);
+    expect(qs.queue.map((p) => p.data.id)).toEqual(['b1', 'b2']);
+  });
+
+  it('spawn d\'une partie d\'arc : l\'arc est marqué lancé et compté pour aujourd\'hui', () => {
+    gm.quests = [quest('a_p1', { chain: 'arcA', part: 1, parts: 5, next: 'a_p2' }), quest('a_p2', { chain: 'arcA', part: 2, parts: 5 })];
+    gm.poolQuests = [gm.quests[0]];
+    qs.update(2);
+    expect(gm.arcsStarted).toEqual(['arcA']);
+    expect(gm.arcToday).toEqual({ arcA: 1 });
+  });
+
+  it('max 2 quêtes d\'un même arc par jour : la 3e suite est reportée au lendemain', () => {
+    gm.quests = [
+      quest('a_p1', { chain: 'arcA', part: 1, parts: 3, next: 'a_p2' }),
+      quest('a_p2', { chain: 'arcA', part: 2, parts: 3, next: 'a_p3' }),
+      quest('a_p3', { chain: 'arcA', part: 3, parts: 3 })
+    ];
+    gm.poolQuests = [gm.quests[0]];
+    qs.update(2); // a_p1 (arcA: 1/2)
+    const p1 = qs.queue[0];
+    qs.resolveChoice(p1, p1.data.choices[0]); // -> followup a_p2
+    qs.update(0.1); // a_p2 (arcA: 2/2)
+    expect(qs.queue.map((p) => p.data.id)).toEqual(['a_p2']);
+    const p2 = qs.queue[0];
+    qs.resolveChoice(p2, p2.data.choices[0]); // -> followup a_p3
+    qs.update(0.1); // quota atteint : a_p3 reportée au lendemain
+    expect(qs.queue.length).toBe(0);
+    gm.nextDay();
+    qs.onNewDay();
+    expect(qs.queue[0]?.data.id).toBe('a_p3');
+    expect(gm.arcToday).toEqual({ arcA: 1 });
+  });
+
+  it('suite d\'arc reportée au lendemain tant que le voisin est en vacances, puis spawnée à son retour', () => {
+    gm.quests = [
+      quest('a_p1', { chain: 'arcA', part: 1, parts: 2, next: 'a_p2' }),
+      quest('a_p2', { chain: 'arcA', part: 2, parts: 2 })
+    ];
+    gm.poolQuests = [gm.quests[0]];
+    qs.update(2);
+    const p1 = qs.queue[0];
+    gm.setApartmentStatus(0, 'vacation', 3); // r1 part en vacances
+    qs.resolveChoice(p1, p1.data.choices[0]); // -> followup a_p2
+    qs.update(0.1);
+    expect(qs.queue.length).toBe(0); // pas spawnée : voisin absent
+    gm.nextDay();
+    qs.onNewDay();
+    expect(qs.queue.length).toBe(0); // toujours en vacances : re-reportée
+    gm.setApartmentStatus(0, 'present');
+    gm.nextDay();
+    qs.onNewDay();
+    expect(qs.queue[0]?.data.id).toBe('a_p2');
+  });
+
+  it('repli de spawn : jamais sur un appartement vacant ou en vacances', () => {
+    gm.quests = [quest('q1'), quest('q2')];
+    gm.poolQuests = gm.quests;
+    for (let i = 1; i < apts.length; i++) gm.setApartmentStatus(i, i === 2 ? 'vacation' : 'vacant', 3);
+    qs.update(2); // q1 -> apts[0]
+    qs.update(CONFIG.questInterval); // q2 : apts[0] occupé, repli interdit sur vacant/vacances
+    expect(qs.queue.length).toBe(1);
+    gm.setApartmentStatus(1, 'present'); // r2 revient
+    qs.update(CONFIG.questInterval);
+    expect(qs.queue.length).toBe(2);
+    expect(qs.queue[1].apartment).toBe(apts[1]);
+  });
+
+  it('tirage aléatoire : en vacances jamais candidat ; au travail, seules les urgences 3 passent', () => {
+    gm.quests = [
+      quest('q1'), // r1
+      quest('q2', { residentId: 'r2', urgence: 1 }), // r2 présent
+      quest('q3', { residentId: 'r3', urgence: 1 }), // r3 au travail
+      quest('q4', { residentId: 'r3', urgence: 3 }) // r3 au travail, mais urgence 3
+    ];
+    gm.poolQuests = gm.quests;
+    gm.setApartmentStatus(0, 'vacation', 3); // r1 en vacances
+    gm.setApartmentStatus(2, 'work'); // r3 au travail
+    qs.update(2); // random = 0 -> premier éligible : q2
+    expect(qs.queue[0].data.id).toBe('q2');
+    qs.update(CONFIG.questInterval); // puis q4 (urgence 3 chez r3)
+    expect(qs.queue[1].data.id).toBe('q4');
+    qs.update(CONFIG.questInterval); // plus rien : q1 (vacances) et q3 (travail, urgence 1) exclus
+    expect(qs.queue.length).toBe(2);
   });
 });
