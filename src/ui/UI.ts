@@ -78,7 +78,7 @@ export class UI {
       'btn-admin-pause',
       'admin-backdrop', 'admin', 'btn-admin-close', 'admin-tabs', 'adm-meta', 'adm-gauges', 'adm-quests', 'adm-council', 'adm-characters', 'adm-misc',
       'pane-immeuble', 'pane-clues', 'im-apts', 'im-areas', 'im-skills', 'im-day', 'im-maint', 'cl-list', 'cl-empty', 'cl-count', 'btn-reveal-clue',
-      'sh-meta', 'btn-postpone', 'sh-plan-actions', 'btn-plan', 'btn-selfdone',
+      'sh-meta', 'btn-postpone', 'sh-plan-actions', 'btn-plan', 'btn-selfdone', 'btn-refuse',
       'btn-admin-pause',
       'admin-backdrop', 'admin', 'btn-admin-close', 'admin-tabs', 'adm-meta', 'adm-gauges', 'adm-quests', 'adm-council', 'adm-misc', 'adm-planning',
       'toast'

@@ -54,9 +54,24 @@ export class PlanningView {
     const head = document.createElement('div');
     head.className = 'ag-grid-row ag-grid-head';
     head.appendChild(this.cellEl('div', 'ag-grid-corner', ''));
+    const pickHours = this.pick ? GameRules.questHours(this.pick.data) : 0;
     for (const d of days) {
-      const c = this.cellEl('div', 'ag-grid-day' + (d.isToday ? ' today' : ''), 'J' + d.day + (d.isToday ? ' · aujourd’hui' : d.day === gm.day + 1 ? ' · demain' : ''));
-      c.dataset.day = String(d.day);
+      const dayFits = !!this.pick && d.day >= gm.day && d.slots.some((sl) => sl.remaining >= pickHours);
+      const label = 'J' + d.day + (d.isToday ? ' · aujourd’hui' : d.day === gm.day + 1 ? ' · demain' : '');
+      let c: HTMLElement;
+      if (dayFits) {
+        const b = document.createElement('button');
+        b.type = 'button';
+        b.className = 'ag-grid-day pickable';
+        b.textContent = label;
+        b.dataset.day = String(d.day);
+        b.title = 'Planifier « ' + this.pick!.data.title + ' » le J' + d.day + ' (' + pickHours + 'h, premier créneau disponible)';
+        b.onclick = () => this.getCb().onSchedulePick(d.day);
+        c = b;
+      } else {
+        c = this.cellEl('div', 'ag-grid-day' + (d.isToday ? ' today' : '') + (this.pick ? ' disabled' : ''), label);
+        c.dataset.day = String(d.day);
+      }
       for (const s of d.specialists) {
         const chip = document.createElement('span');
         chip.className = 'ag-spec-chip';
@@ -93,33 +108,15 @@ export class PlanningView {
 
   private renderCell(day: number, cell: PlanningSlotCellView | undefined): HTMLElement {
     const gm = GameManager.instance;
-    const cb = this.getCb();
     const slotId = cell?.id ?? CONFIG.planningSlots[0].id;
     const capacity = cell?.capacity ?? GameRules.slotCapacity(slotId);
     const used = cell?.used ?? 0;
     const remaining = cell?.remaining ?? capacity - used;
     const entries = cell?.entries ?? [];
-    const picking = this.pick;
-    const pickHours = picking ? GameRules.questHours(picking.data) : 0;
-    const fits = day >= gm.day && remaining >= pickHours;
-
-    let el: HTMLElement;
-    if (picking && fits) {
-      const b = document.createElement('button');
-      b.type = 'button';
-      b.className = 'ag-grid-cell pickable';
-      b.dataset.day = String(day);
-      b.dataset.slot = slotId;
-      b.title = 'Réserver ' + GameRules.slotDef(slotId).label + ' J' + day + ' (' + pickHours + 'h)';
-      b.onclick = () => cb.onSchedulePick(day, slotId);
-      el = b;
-    } else {
-      const d = document.createElement('div');
-      d.className = 'ag-grid-cell' + (cell?.current ? ' current' : '') + (picking ? ' disabled' : '') + (remaining <= 0 && !cell?.current ? ' full' : '');
-      d.dataset.day = String(day);
-      d.dataset.slot = slotId;
-      el = d;
-    }
+    const el = document.createElement('div');
+    el.className = 'ag-grid-cell' + (cell?.current ? ' current' : '') + (this.pick ? ' disabled' : '') + (remaining <= 0 && !cell?.current ? ' full' : '');
+    el.dataset.day = String(day);
+    el.dataset.slot = slotId;
     const hours = document.createElement('div');
     hours.className = 'ag-cell-hours' + (remaining < 0 ? ' over' : '');
     hours.textContent = used + '/' + capacity + 'h';

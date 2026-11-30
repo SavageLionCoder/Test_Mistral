@@ -639,10 +639,11 @@ export class GameRules {
     return Math.max(0, day - receivedDay);
   }
 
-  /** Bonus de réputation après délai : -repDecayPerDay par jour de retard, plancher 0 (les malus ne s'adoucissent pas). */
-  static reputationAfterDelay(rep: number, daysDelayed: number, perDay: number = CONFIG.repDecayPerDay): number {
+  /** Bonus de réputation après délai : bonus de vitesse +3 (jour même) / +2 (J+1) / +1 (J+2) / 0 ensuite, ajouté aux bonus positifs (les malus ne changent pas). */
+  static reputationAfterDelay(rep: number, daysDelayed: number, bonusByDelay: number[] = CONFIG.speedBonusByDelay): number {
     if (rep <= 0) return rep;
-    return Math.max(0, rep - daysDelayed * perDay);
+    const bonus = daysDelayed < bonusByDelay.length ? bonusByDelay[daysDelayed] : 0;
+    return rep + Math.max(0, bonus);
   }
 
   /** Satisfaction réduite quand on fait soi-même une tâche d'artisan (fraction du bonus conservée). */

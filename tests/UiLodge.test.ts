@@ -55,6 +55,7 @@ function makeCallbacks(): UICallbacks {
     onSchedulePick: vi.fn(),
     onUnschedule: vi.fn(),
     onSelfDone: vi.fn(),
+    onRefuse: vi.fn(),
     onAdmin: vi.fn(),
     onAdminClose: vi.fn()
   };
@@ -244,13 +245,13 @@ describe('LodgeView (loge du concierge)', () => {
     ui.beginSchedulePick(it1.quest);
     expect(q('ag-pick-hint').classList.contains('hidden')).toBe(false);
     expect(q('ag-pick-hint').textContent).toContain('q1');
-    const cell = q('ag-planning').querySelector('.ag-grid-cell.pickable[data-day="1"][data-slot="matin"]') as HTMLElement;
-    expect(cell).toBeTruthy();
-    cell.click();
-    expect(cb.onSchedulePick).toHaveBeenCalledWith(1, 'matin');
+    const day = q('ag-planning').querySelector('.ag-grid-day.pickable[data-day="1"]') as HTMLElement;
+    expect(day).toBeTruthy();
+    day.click();
+    expect(cb.onSchedulePick).toHaveBeenCalledWith(1); // jour seul, créneau auto
     ui.clearSchedulePick();
     expect(q('ag-pick-hint').classList.contains('hidden')).toBe(true);
-    expect(q('ag-planning').querySelectorAll('.ag-grid-cell.pickable').length).toBe(0);
+    expect(q('ag-planning').querySelectorAll('.ag-grid-day.pickable').length).toBe(0);
   });
 
   it('agenda : créneau plein non cliquable en mode pick ; chip cliquable -> onLodgeOpen, ✕ -> onUnschedule ; retard affiché', () => {
@@ -258,9 +259,15 @@ describe('LodgeView (loge du concierge)', () => {
     const full = entryView({ hours: 4 });
     const late = entryView({ questId: 'fuite', day: 1, slot: 'soir', slotLabel: 'Soir', hours: 2, receivedDay: 1, daysDelayed: 0 });
     ui.showAgenda({ day: 1, phase: 'day', progress: 0, planning: planningWith(2, [full, late]), overdue: [entryView({ questId: 'old', title: 'Vieux truc', day: 0, slot: 'soir', slotLabel: 'Soir', daysDelayed: 2 })] }, [itF]);
-    ui.beginSchedulePick(itF.quest); // q1 fait 1h (ap 1) : matin plein (4/4), aprem OK
-    expect(q('ag-planning').querySelector('.ag-grid-cell.pickable[data-day="1"][data-slot="matin"]')).toBeNull();
-    expect(q('ag-planning').querySelector('.ag-grid-cell.pickable[data-day="1"][data-slot="aprem"]')).toBeTruthy();
+    ui.beginSchedulePick(itF.quest); // 1h : tant qu'un créneau du J1 tient, le jour J1 est cliquable
+    expect(q('ag-planning').querySelector('.ag-grid-day.pickable[data-day="1"]')).toBeTruthy();
+    ui.clearSchedulePick();
+    // tous les créneaux du J1 pleins => J1 non cliquable, J2 oui
+    const fullPlanning = planningWith(2, [entryView({ hours: 4 }), entryView({ questId: 'f2', slot: 'aprem', slotLabel: 'Après-midi', hours: 4 }), entryView({ questId: 'f3', slot: 'soir', slotLabel: 'Soir', hours: 2 })]);
+    ui.showAgenda({ day: 1, phase: 'day', progress: 0, planning: fullPlanning, overdue: [entryView({ questId: 'old', title: 'Vieux truc', day: 0, slot: 'soir', slotLabel: 'Soir', daysDelayed: 2 })] }, [itF]);
+    ui.beginSchedulePick(itF.quest);
+    expect(q('ag-planning').querySelector('.ag-grid-day.pickable[data-day="1"]')).toBeNull();
+    expect(q('ag-planning').querySelector('.ag-grid-day.pickable[data-day="2"]')).toBeTruthy();
     ui.clearSchedulePick();
     expect(q('ag-planning').textContent).toContain('En retard (1)');
     expect(q('ag-planning').textContent).toContain('Vieux truc');

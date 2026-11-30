@@ -44,12 +44,16 @@ export const CONFIG = {
   planningDays: 4,
   /** Créneaux de l'emploi du temps (agenda façon Outlook) : matin 4h, après-midi 4h, soir 2h. */
   planningSlots: [
-    { id: 'matin', label: 'Matin', icon: '🌅', startHour: 8, hours: 4 },
-    { id: 'aprem', label: 'Après-midi', icon: '🌇', startHour: 14, hours: 4 },
-    { id: 'soir', label: 'Soir', icon: '🌙', startHour: 20, hours: 2 }
+    { id: 'matin', label: 'Matin', icon: '🌅', startHour: 7, hours: 4 },
+    { id: 'aprem', label: 'Après-midi', icon: '🌇', startHour: 13, hours: 4 },
+    { id: 'soir', label: 'Soir', icon: '🌙', startHour: 19, hours: 2 }
   ] as PlanningSlotDef[],
-  /** Perte de bonus de réputation par jour de retard sur une quête planifiée. */
-  repDecayPerDay: 2,
+  /** Bonus de vitesse ajouté au bonus ⭑ positif d'une quête selon le retard : +3 jour même, +2 à J+1, +1 à J+2, 0 ensuite. */
+  speedBonusByDelay: [3, 2, 1],
+  /** Malus de réputation si le joueur refuse une quête. */
+  refuseMalus: 5,
+  /** Malus de réputation si le joueur annule un créneau déjà planifié (la quête retirée pénalise). */
+  unscheduleMalus: 3,
   /** Fraction du bonus de réputation conservée quand on fait soi-même une tâche d'artisan. */
   selfDoneSatisfactionFactor: 0.5,
   commonDecayPerDay: 2,

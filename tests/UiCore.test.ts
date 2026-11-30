@@ -54,6 +54,7 @@ function makeCallbacks(): UICallbacks {
     onSchedulePick: vi.fn(),
     onUnschedule: vi.fn(),
     onSelfDone: vi.fn(),
+    onRefuse: vi.fn(),
     onAdmin: vi.fn(),
     onAdminClose: vi.fn()
   };
@@ -253,22 +254,18 @@ describe('UI (fiche quête via SheetView)', () => {
     expect(cb.onPostpone).toHaveBeenCalledWith(p);
   });
 
-  it('showSheet : chaque choix affiche son coût PA (0-2) et est désactivé si PA insuffisants', () => {
-    const p = pending(quest('q1')); // choix A +5/+2 -> 2 PA, choix B -3/-1 -> 0 PA
+  it('showSheet : les choix n’affichent plus de coût PA (heures dans le planning à la place, ⏱ en meta)', () => {
+    const p = pending(quest('q1'));
     ui.showSheet(p, 'Lucas');
-    expect(q('sh-meta').textContent).toContain('0-2 PA');
-    let btns = q('sh-choices').children;
-    expect(btns[0].textContent).toContain('2 PA');
-    expect(btns[1].textContent).toContain('0 PA');
-    expect((btns[0] as HTMLButtonElement).disabled).toBe(false);
-    gm.actionPoints = 1;
+    expect(q('sh-meta').textContent).toContain('⏱ 1h');
+    expect(q('sh-choices').children[0].textContent).not.toContain('PA');
+    expect((q('sh-choices').children[0] as HTMLButtonElement).disabled).toBe(false);
+    gm.actionPoints = 0;
     ui.showSheet(p, 'Lucas');
-    btns = q('sh-choices').children;
-    expect((btns[0] as HTMLButtonElement).disabled).toBe(true); // 2 PA requis, 1 dispo
-    expect((btns[1] as HTMLButtonElement).disabled).toBe(false); // 0 PA
+    expect((q('sh-choices').children[0] as HTMLButtonElement).disabled).toBe(false); // plus de désactivation par PA
     const pm = pending(quest('myst', { mystery: true, caseId: 'c1', ap: 3 }));
     ui.showSheet(pm, 'Lucas');
-    expect(q('sh-meta').textContent).toContain('3 PA');
+    expect(q('sh-meta').textContent).toContain('3 PA'); // l'enquête coûte encore des PA
   });
 
   it('showSheet quête mystère : pas de choix, bouton enquêter visible ; hideSheet ferme', () => {

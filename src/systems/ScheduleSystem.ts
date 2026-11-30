@@ -48,34 +48,33 @@ export class ScheduleSystem {
     return gm.questById(questId) ?? gm.poolResidentQuests.find((q) => q.id === questId) ?? specialQuest(questId);
   }
 
+  /** Cr\u00e9neau courant \u00e0 l'heure de jeu actuelle (null la nuit, hors cr\u00e9neaux). */
+  nowSlot(): PlanningSlotId | null {
+    return GameRules.slotOfHour(this.nowHour);
+  }
+
   /**
-   * \u00ab Traiter maintenant \u00bb : r\u00e9serve `hours` dans le premier cr\u00e9neau disponible \u00e0 partir
-   * du cr\u00e9neau courant (d\u00e9borde sur les suivants, puis les jours suivants). Retourne
-   * null pour une action de 0h (aucun cr\u00e9neau consomm\u00e9).
+   * \u00ab Traiter maintenant \u00bb : r\u00e9serve `hours` dans le cr\u00e9neau courant UNIQUEMENT.
+   * Retourne null la nuit (hors cr\u00e9neaux) ou si le cr\u00e9neau courant est plein :
+   * il faut alors planifier la qu\u00eate dans un autre cr\u00e9neau / jour.
    */
-  placeNow(questId: string): { day: number; slot: PlanningSlotId; overflow: boolean } | null {
+  placeNow(questId: string): { day: number; slot: PlanningSlotId } | null {
     const gm = GameManager.instance;
     const q = this.questDataOf(questId);
     if (!q) return null;
     const hours = GameRules.questHours(q);
     if (hours <= 0) return null;
+    const slot = this.nowSlot();
+    if (!slot) return null;
+    if (!GameRules.canFitSlot(gm.schedule, this.nowDay, slot, hours)) return null;
     const pending = this.quests.queue.find((p) => p.data.id === questId);
-    const receivedDay = pending?.receivedDay ?? gm.day;
-    const fromSlot = GameRules.slotOfHour(this.nowHour);
-    const found = GameRules.findSlotFor(gm.schedule, this.nowDay, fromSlot, hours, CONFIG.planningDays);
-    if (found) {
-      gm.schedule.push({ questId, day: found.day, slot: found.slot, hours, receivedDay });
-      gm.emit('schedule');
-      return { ...found, overflow: false };
-    }
-    const slot = fromSlot ?? CONFIG.planningSlots[0].id;
-    gm.schedule.push({ questId, day: this.nowDay, slot, hours, receivedDay });
+    gm.schedule.push({ questId, day: this.nowDay, slot, hours, receivedDay: pending?.receivedDay ?? gm.day });
     gm.emit('schedule');
-    return { day: this.nowDay, slot, overflow: true };
+    return { day: this.nowDay, slot };
   }
 
   /** Planifie une qu\u00eate de la file dans (day, slot) : le cr\u00e9neau doit avoir assez d'heures restantes. */
-  plan(questId: string, day: number, slotId: PlanningSlotId): boolean {
+  plan(questId: string, day: number, slotId?: PlanningSlotId): boolean {
     const gm = GameManager.instance;
     const pending = this.quests.queue.find((p) => p.data.id === questId);
     if (!pending) {
@@ -92,6 +91,15 @@ export class ScheduleSystem {
       return false;
     }
     const hours = GameRules.questHours(pending.data);
+    if (!slotId) {
+      const fit = CONFIG.planningSlots.find((sl) => GameRules.canFitSlot(gm.schedule, day, sl.id, hours));
+      if (!fit) {
+        callBridge('toast', 'Aucun cr\u00e9neau disponible le J' + day + ' pour \u00ab ' + pending.data.title + ' \u00bb (' + hours + 'h requis) : choisissez un autre jour, annulez un cr\u00e9neau pris (malus) ou refusez la qu\u00eate (malus).');
+        sfx.error();
+        return false;
+      }
+      slotId = fit.id;
+    }
     if (!GameRules.canFitSlot(gm.schedule, day, slotId, hours)) {
       callBridge('toast', 'Cr\u00e9neau plein : il reste ' + GameRules.slotRemaining(gm.schedule, day, slotId) + 'h sur ' + GameRules.slotCapacity(slotId) + 'h (' + GameRules.slotDef(slotId).label + ' J' + day + ').');
       sfx.error();
@@ -113,7 +121,9 @@ export class ScheduleSystem {
     const before = gm.schedule.length;
     gm.schedule = gm.schedule.filter((e) => e.questId !== questId);
     if (gm.schedule.length === before) return false;
-    callBridge('toast', 'Planification annul\u00e9e : la qu\u00eate revient dans la file.');
+    gm.applyDeltas(0, -CONFIG.unscheduleMalus);
+    callBridge('floatText', '-' + CONFIG.unscheduleMalus + ' \u2b51', 'neg');
+    callBridge('toast', 'Planification annul\u00e9e (\u2212' + CONFIG.unscheduleMalus + ' \u2b51) : la qu\u00eate revient dans la file.');
     sfx.tap();
     gm.emit('schedule');
     gm.save();

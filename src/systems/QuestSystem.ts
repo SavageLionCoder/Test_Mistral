@@ -295,26 +295,25 @@ export class QuestSystem {
       sfx.error();
       return;
     }
-    const cost = this.choiceCostFor(p.data, c);
-    if (!gm.spendAp(cost)) {
-      callBridge('toast', `Pas assez de points d'action (${cost} PA requis, ${gm.actionPoints} restants) : reporter ou laisser \u00e9chelonner.`);
-      sfx.error();
-      return;
-    }
-    if (!opts.skipHours) {
-      const placed = this.scheduler?.placeNow(p.data.id) ?? null;
-      if (placed?.overflow) {
-        const s = GameRules.slotDef(placed.slot);
-        callBridge('toast', '\u23f1 Cr\u00e9neaux pleins : \u00ab ' + p.data.title + ' \u00bb d\u00e9borde sur ' + s.label + ' J' + placed.day + ' (' + GameRules.questHours(p.data) + 'h).');
+    const hours = GameRules.questHours(p.data);
+    if (!opts.skipHours && hours > 0 && this.scheduler) {
+      const placed = this.scheduler.placeNow(p.data.id);
+      if (!placed) {
+        const slot = this.scheduler.nowSlot();
+        callBridge(
+          'toast',
+          slot
+            ? '\u23f1 Le cr\u00e9neau \u00ab ' + GameRules.slotDef(slot).label + ' \u00bb est plein (' + GameRules.slotRemaining(gm.schedule, gm.day, slot) + 'h restantes) : planifiez \u00ab ' + p.data.title + ' \u00bb dans un autre cr\u00e9neau.'
+            : '\ud83c\udf19 Hors cr\u00e9neaux (nuit) : \u00ab ' + p.data.title + ' \u00bb (' + hours + 'h) ne peut se faire que dans un cr\u00e9neau \u2014 planifiez-la dans les jours suivants.'
+        );
+        sfx.error();
+        return;
       }
     }
-    let eff = c;
-    if (opts.selfDone || (opts.daysDelayed ?? 0) > 0) {
-      let rep = c.reputation;
-      if (opts.selfDone) rep = GameRules.selfDoneReputation(rep);
-      rep = GameRules.reputationAfterDelay(rep, opts.daysDelayed ?? 0);
-      eff = { ...c, reputation: rep };
-    }
+    let rep = c.reputation;
+    if (opts.selfDone) rep = GameRules.selfDoneReputation(rep);
+    rep = GameRules.reputationAfterDelay(rep, opts.daysDelayed ?? 0);
+    const eff = { ...c, reputation: rep };
     let money = eff.money;
     if (money < 0 && (p.data.xpTrack ?? 'bricolage') === 'bricolage' && gm.skillLevel('bricolage') >= 1) money += 1;
     gm.applyDeltas(money, eff.reputation);
@@ -349,7 +348,7 @@ export class QuestSystem {
   }
 
   /** Planifie la qu\u00eate dans un cr\u00e9neau de l'agenda (d\u00e9l\u00e9gu\u00e9 au ScheduleSystem) ; la fiche se ferme, la qu\u00eate reste en file. */
-  plan(p: PendingQuest, day: number, slotId: PlanningSlotId): boolean {
+  plan(p: PendingQuest, day: number, slotId?: PlanningSlotId): boolean {
     if (!this.scheduler) return false;
     const ok = this.scheduler.plan(p.data.id, day, slotId);
     if (ok) {
@@ -365,6 +364,25 @@ export class QuestSystem {
     const best = GameRules.bestChoice(p.data.choices);
     callBridge('toast', '\ud83d\udd27 \u00ab ' + p.data.title + ' \u00bb fait par vous-m\u00eame : ' + hours + 'h dans l\u2019emploi du temps, satisfaction r\u00e9duite (bonus \u2b51 \u00d7' + CONFIG.selfDoneSatisfactionFactor + ').');
     this.resolveChoice(p, best, { selfDone: true });
+  }
+
+  /** Refuse la qu\u00eate (malus de r\u00e9putation imm\u00e9diat) : la qu\u00eate quitte la file. */
+  refuse(p: PendingQuest): void {
+    const gm = GameManager.instance;
+    gm.applyDeltas(0, -CONFIG.refuseMalus);
+    const resId = p.apartment?.resident?.id;
+    if (resId) {
+      if (!GameRules.pardonneEscalade(gm.getTrust(resId))) gm.adjustTrust(resId, -1);
+      gm.adjustMorale(resId, CONFIG.moraleEscalate);
+    }
+    sfx.error();
+    haptic([40, 40]);
+    callBridge('floatText', '-' + CONFIG.refuseMalus + ' \u2b51', 'neg');
+    p.apartment?.residentObj?.setMood('angry');
+    callBridge('toast', 'Qu\u00eate refus\u00e9e : le voisin est m\u00e9content. (\u2212' + CONFIG.refuseMalus + ' \u2b51)');
+    callBridge('hideSheet');
+    this.onQuestResolved?.(p, null);
+    this.finish(p);
   }
 
 

@@ -179,7 +179,7 @@ describe('QuestSystem (résolution et escalade)', () => {
     const p = qs.queue[0];
     qs.resolveChoice(p, p.data.choices[0]);
     expect(gm.money).toBe(CONFIG.startMoney + 5);
-    expect(gm.reputation).toBe(CONFIG.startReputation + 5);
+    expect(gm.reputation).toBe(CONFIG.startReputation + 5 + CONFIG.speedBonusByDelay[0]); // +5 choix, +3 vitesse jour même
     expect(gm.questsResolved).toBe(1);
     expect(gm.getTrust('r1')).toBe(1);
     expect(qs.queue.length).toBe(0);
