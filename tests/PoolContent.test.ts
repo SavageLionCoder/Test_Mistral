@@ -103,6 +103,14 @@ describe('20 résidents possibles (8 base + 12 pool)', () => {
     // paul déclare leon: -1 ; profil : même étage (+1), âges proches (+1), même richesse (+1)
     expect(a).toBe(2);
   });
+
+  it('chacun des 20 résidents (8 base + 12 pool) dispose de ses sprites Art Déco (personnage, portrait, intérieur dédié)', () => {
+    for (const r of allResidents) {
+      expect(sprite('resident_' + r.id), 'resident_' + r.id).toBe(true);
+      expect(sprite('portrait_' + r.id), 'portrait_' + r.id).toBe(true);
+      expect(sprite('room_' + r.id), 'room_' + r.id).toBe(true);
+    }
+  });
 });
 
 describe('pool_quests_a/b.json : quêtes personnelles des 12 résidents du pool', () => {

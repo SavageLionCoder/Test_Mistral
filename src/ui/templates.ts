@@ -19,7 +19,7 @@ export const ROOT_HTML = `<div id="bubbles-layer"></div>
         <div id="cta-bar">
           <button class="hbtn cta-side" id="btn-pause" aria-label="Pause" title="Pause" aria-pressed="false">\u23f8</button>
           <button id="btn-concierge" class="investigate-cta concierge-cta" aria-label="Concierge" title="Concierge : agenda, t\u00e9l\u00e9phone, conseil, immeuble, indices">
-            <span class="cta-icon">\ud83e\uddf9</span>
+            <span class="cta-icon" aria-hidden="true"><svg class="deco-ico deco-key" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><polygon points="12,2 16,6 12,10 8,6"/><circle cx="12" cy="6" r="1.4" fill="currentColor"/><line x1="12" y1="10" x2="12" y2="22"/><line x1="12" y1="16" x2="16" y2="16"/><line x1="12" y1="19.5" x2="15" y2="19.5"/></svg></span>
             <span class="cta-text">CONCIERGE</span>
             <span id="concierge-badge" class="cta-badge hidden">!</span>
           </button>
@@ -67,11 +67,11 @@ export const ROOT_HTML = `<div id="bubbles-layer"></div>
         <div class="sheet-handle"></div>
         <button id="btn-lodge-close" class="sheet-close" aria-label="Fermer">✕</button>
         <div id="lodge-tabs">
-          <button class="ltab" data-tab="agenda" aria-label="Agenda" title="Agenda">📅</button>
-          <button class="ltab" data-tab="phone" aria-label="Standard" title="Standard">📞</button>
-          <button class="ltab" data-tab="council" aria-label="Conseil syndical" title="Conseil syndical">🏛</button>
-          <button class="ltab" data-tab="immeuble" aria-label="Immeuble" title="Immeuble">🏠</button>
-          <button class="ltab" data-tab="clues" aria-label="Indices" title="Indices">🔍</button>
+          <button class="ltab" data-tab="agenda" aria-label="Agenda" title="Agenda"><svg class="deco-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="3" y="5" width="18" height="16" rx="1"/><line x1="3" y1="10" x2="21" y2="10"/><line x1="8" y1="3" x2="8" y2="7"/><line x1="16" y1="3" x2="16" y2="7"/><polygon points="12,13 15,16 12,19 9,16"/></svg></button>
+          <button class="ltab" data-tab="phone" aria-label="Standard" title="Standard"><svg class="deco-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M5,11 C5,7 8,5 12,5 C16,5 19,7 19,11"/><path d="M3,11 L8,11 L8,14 L3,14 Z"/><path d="M16,11 L21,11 L21,14 L16,14 Z"/><path d="M7,19 L17,19 L15,12 L9,12 Z"/><circle cx="12" cy="15.5" r="1.4"/></svg></button>
+          <button class="ltab" data-tab="council" aria-label="Conseil syndical" title="Conseil syndical"><svg class="deco-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><polygon points="12,3 21,8 3,8"/><line x1="6" y1="8" x2="6" y2="18"/><line x1="12" y1="8" x2="12" y2="18"/><line x1="18" y1="8" x2="18" y2="18"/><line x1="3" y1="18" x2="21" y2="18"/><line x1="2" y1="21" x2="22" y2="21"/></svg></button>
+          <button class="ltab" data-tab="immeuble" aria-label="Immeuble" title="Immeuble"><svg class="deco-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><polygon points="12,2 15,5 15,8 19,8 19,21 5,21 5,8 9,8 9,5"/><line x1="9" y1="12" x2="11" y2="12"/><line x1="13" y1="12" x2="15" y2="12"/><line x1="9" y1="16" x2="11" y2="16"/><line x1="13" y1="16" x2="15" y2="16"/><rect x="10.5" y="18" width="3" height="3"/></svg></button>
+          <button class="ltab" data-tab="clues" aria-label="Indices" title="Indices"><svg class="deco-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="10.5" cy="10.5" r="6"/><polygon points="10.5,7.5 12.5,10.5 10.5,13.5 8.5,10.5"/><line x1="15" y1="15" x2="21" y2="21"/></svg></button>
         </div>
       <div id="agenda" class="lodge-pane hidden">
         <div class="lodge-head">

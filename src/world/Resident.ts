@@ -19,10 +19,10 @@ function makeEmojiSprite(emoji: string, bg: string): THREE.Sprite {
   ctx.fillStyle = bg;
   ctx.fill();
   ctx.lineWidth = 5;
-  ctx.strokeStyle = '#ffffff';
+  ctx.strokeStyle = '#ebd083';
   ctx.stroke();
   ctx.font = 'bold 46px sans-serif';
-  ctx.fillStyle = '#ffffff';
+  ctx.fillStyle = '#fbf6e9';
   ctx.textAlign = 'center';
   ctx.textBaseline = 'middle';
   ctx.fillText(emoji, 48, 52);
@@ -76,14 +76,14 @@ export class Resident {
       depthWrite: false
     });
 
-    const isCouple = this.data.id === 'couple1a';
-    const w = isCouple ? 0.78 : 0.62;
-    const h = isCouple ? 0.88 : 0.78;
+    const isCouple = this.data.id === 'couple1a' || this.data.id === 'martin';
+    const w = isCouple ? 0.80 : 0.64;
+    const h = isCouple ? 0.90 : 0.82;
 
     // Soft grounded shadow oval right under feet
     const shadow = new THREE.Mesh(
       new THREE.CircleGeometry(w * 0.34, 18),
-      new THREE.MeshBasicMaterial({ color: 0x1a120a, transparent: true, opacity: 0.32, depthWrite: false })
+      new THREE.MeshBasicMaterial({ color: 0x120d08, transparent: true, opacity: 0.36, depthWrite: false })
     );
     shadow.scale.set(1.25, 0.36, 1);
     shadow.position.set(0, 0.03, -0.02);
@@ -93,7 +93,7 @@ export class Resident {
     this.auraMesh = new THREE.Mesh(
       new THREE.PlaneGeometry(w * 1.45, h * 1.25),
       new THREE.MeshBasicMaterial({
-        map: makeGlowTexture(255, 214, 102),
+        map: makeGlowTexture(235, 200, 110),
         transparent: true,
         opacity: 0,
         blending: THREE.AdditiveBlending,
@@ -110,8 +110,8 @@ export class Resident {
     this.bodyGroup.add(mesh);
     this.group.add(this.bodyGroup);
 
-    // Trust evolution star badge (visible at trust >= 2)
-    this.trustStar = makeEmojiSprite('★', '#f59e0b');
+    // Trust evolution Art Deco brass star badge (visible at trust >= 2)
+    this.trustStar = makeEmojiSprite('★', '#9e7629');
     this.trustStar.scale.set(0.22, 0.22, 1);
     this.trustStar.position.set(w * 0.42, h * 0.92, 0.05);
     this.trustStar.visible = false;

@@ -8,6 +8,12 @@ export const ROOM_H = 1.24;
 export const ROOM_D = 0.56;
 
 const ROOM_VARIANT_COUNT = 8;
+/** Tous les 20 résidents (8 de base + 12 du pool) disposent d'un intérieur dédié room_<id>.png. */
+export const RESIDENT_ROOM_IDS = new Set([
+  'mme_dubois', 'lucas', 'martin', 'karim', 'mamie', 'couple1a', 'celeste', 'leon',
+  'nina', 'roger', 'sarah_jeune', 'enzo', 'paul', 'ines',
+  'leroy', 'hugo', 'sofia', 'amandine', 'bruno', 'vandenberg'
+]);
 // Slight horizontal offset per room so each character stands naturally in open floor space
 const RESIDENT_X_OFFSETS = [0.08, -0.02, 0.0, 0.08, 0.02, 0.0, -0.06, 0.08];
 
@@ -92,23 +98,28 @@ export class Apartment {
     this.group.position.copy(pos);
   }
 
+  private roomAssetName(res: ResidentData | null): string {
+    if (res && RESIDENT_ROOM_IDS.has(res.id)) return 'room_' + res.id;
+    return 'room_' + (this.index % ROOM_VARIANT_COUNT);
+  }
+
   async init(): Promise<void> {
     const g = this.group;
 
-    // 1. Cozy illustrated room interior backdrop
+    // 1. Art Deco illustrated room interior backdrop (bespoke per resident when available)
     const roomIdx = this.index % ROOM_VARIANT_COUNT;
-    const roomTex = await ArtLoader.texture('room_' + roomIdx);
+    const roomTex = await ArtLoader.texture(this.roomAssetName(this.resident));
     this.backMat = new THREE.MeshBasicMaterial({ map: roomTex, color: new THREE.Color(0xffffff) });
     const backPlane = new THREE.Mesh(new THREE.PlaneGeometry(ROOM_W, ROOM_H), this.backMat);
     backPlane.position.set(0, 0, -ROOM_D * 0.5);
     backPlane.renderOrder = 1;
     g.add(backPlane);
 
-    // 2. Subtle warm lamp glow overlay inside room (modulated by evolution & trust)
+    // 2. Subtle warm brass-lamp glow overlay inside room (modulated by evolution & trust)
     this.warmOverlayMat = new THREE.MeshBasicMaterial({
-      map: makeSoftGlowTex(255, 200, 95),
+      map: makeSoftGlowTex(255, 206, 110),
       transparent: true,
-      opacity: 0.24,
+      opacity: 0.22,
       blending: THREE.AdditiveBlending,
       depthWrite: false
     });
@@ -117,10 +128,10 @@ export class Apartment {
     warmGlow.renderOrder = 2;
     g.add(warmGlow);
 
-    // 3. Recessed architectural interior cutaway walls (gives 3D dollhouse depth!)
-    const sideMat = new THREE.MeshLambertMaterial({ color: 0x354b70 });
-    const ceilMat = new THREE.MeshLambertMaterial({ color: 0x2a3d5e });
-    const floorMat = new THREE.MeshLambertMaterial({ color: 0x5c3e26 });
+    // 3. Recessed Art Deco interior cutaway walls (dark emerald-bronze & warm walnut)
+    const sideMat = new THREE.MeshLambertMaterial({ color: 0x22302d });
+    const ceilMat = new THREE.MeshLambertMaterial({ color: 0x192321 });
+    const floorMat = new THREE.MeshLambertMaterial({ color: 0x4d311c });
 
     const leftInner = new THREE.Mesh(new THREE.BoxGeometry(0.06, ROOM_H, ROOM_D), sideMat);
     leftInner.position.set(-ROOM_W / 2 - 0.02, 0, 0);
@@ -247,6 +258,18 @@ export class Apartment {
   /** Installe/retire le résident 3D (emménagement d'un nouvel étage débloqué ou arrivée du pool). */
   async setResident(resident: ResidentData | null): Promise<void> {
     this.resident = resident;
+    if (this.backMat) {
+      try {
+        this.backMat.map = await ArtLoader.texture(this.roomAssetName(resident));
+        this.backMat.needsUpdate = true;
+      } catch {
+        // Fallback silencieux si texture indisponible
+      }
+    }
+    if (this.residentObj && (!resident || this.residentObj.data.id !== resident.id)) {
+      this.group.remove(this.residentObj.group);
+      this.residentObj = null;
+    }
     if (resident && !this.residentObj) {
       this.residentObj = new Resident(resident);
       await this.residentObj.init();
@@ -255,9 +278,6 @@ export class Apartment {
       this.residentObj.group.position.set(xOff, 0, 0.02);
       this.residentObj.setBaseY(-ROOM_H / 2 + 0.05);
       this.group.add(this.residentObj.group);
-    } else if (!resident && this.residentObj) {
-      this.group.remove(this.residentObj.group);
-      this.residentObj = null;
     }
     this.applyLighting();
   }

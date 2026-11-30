@@ -171,7 +171,7 @@ describe('quests/ (162 quêtes, 10 parties) et sprites', () => {
     }
   });
 
-  it('sprites du décor présents : 3 panoramas, façade, logo, hall, 8 salles', () => {
+  it('sprites du décor présents : 3 panoramas, façade, logo, hall, 8 salles, vacant et 5 niveaux d’évolution', () => {
     const names = [
       'background_day',
       'background_dusk',
@@ -180,7 +180,9 @@ describe('quests/ (162 quêtes, 10 parties) et sprites', () => {
       'logo',
       'lobby_ground',
       'lobby_stair',
-      ...Array.from({ length: 8 }, (_, i) => 'room_' + i)
+      'room_vacant',
+      ...Array.from({ length: 8 }, (_, i) => 'room_' + i),
+      ...[1, 2, 3, 4, 5].flatMap((l) => [`lobby_lvl${l}`, `facade_lvl${l}`, `crown_lvl${l}`, `badge_lvl${l}`])
     ];
     for (const n of names) expect(sprite(n), n).toBe(true);
   });
