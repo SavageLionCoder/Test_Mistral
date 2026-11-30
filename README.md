@@ -211,3 +211,4 @@ releases/               apk/concierge-<build>.apk (5 derniers, buildés par la C
 - [docs/LIVE_UPDATE.md](docs/LIVE_UPDATE.md) — mise à jour auto de l'app (bundle web + APK) depuis `releases/`
 - [docs/SPRITES.md](docs/SPRITES.md) — les 38 textures et comment les remplacer / étendre l'immeuble
 - [docs/QUESTS.md](docs/QUESTS.md) — schéma des quêtes `public/data/quests/` (champ par champ, enums, arcs, mystères, liens croisés, checklists) + test de contrat `tests/QuestSchema.test.ts`
+- [docs/NIVEAUX_IMMEUBLE.md](docs/NIVEAUX_IMMEUBLE.md) — niveaux de l’immeuble (1..5) : propreté max 20→100, déblocage des étages (40=1er, 60=2e, 80=3e), appartements inoccupés en noir, passage de niveau = réputation + améliorations du conseil syndical

@@ -165,6 +165,36 @@ describe('Apartment', () => {
     expect((apt as any).warmOverlayMat.opacity).toBeGreaterThan(0);
   });
 
+  it('setVacantVisual / setLocked : appartement inoccupé ou étage verrouillé rendu noir', async () => {
+    const apt = new Apartment(0, residentData('r1', 0), new THREE.Vector3(), 0, 0);
+    await apt.init();
+    const back = (apt as any).backMat as THREE.MeshBasicMaterial;
+    const warm = (apt as any).warmOverlayMat as THREE.MeshBasicMaterial;
+    apt.setVacantVisual(true);
+    expect(back.color.r + back.color.g + back.color.b).toBeLessThan(0.2);
+    expect(warm.opacity).toBe(0);
+    apt.setVacantVisual(false);
+    apt.setCycleLighting(0); // jour : room allumée
+    expect(back.color.r + back.color.g + back.color.b).toBeGreaterThan(0.2);
+    apt.setLocked(true);
+    expect(back.color.r + back.color.g + back.color.b).toBeLessThan(0.2);
+    apt.setLocked(false);
+    expect(back.color.r + back.color.g + back.color.b).toBeGreaterThan(0.2);
+  });
+
+  it('setResident : installe/retire le sprite 3D du résident (emménagement d’étage)', async () => {
+    const apt = new Apartment(2, null, new THREE.Vector3(), 0, 1);
+    await apt.init();
+    expect(apt.residentObj).toBeNull();
+    await apt.setResident(residentData('r9', 2));
+    expect(apt.resident?.id).toBe('r9');
+    expect(apt.residentObj).not.toBeNull();
+    expect(apt.group.children.includes(apt.residentObj!.group)).toBe(true);
+    await apt.setResident(null);
+    expect(apt.resident).toBeNull();
+    expect(apt.residentObj).toBeNull();
+  });
+
   it('setResidentPresent : masque/affiche le résident 3D (absent = travail/vacances/vacant)', async () => {
     const apt = new Apartment(0, residentData('r1', 0), new THREE.Vector3(), 0, 0);
     await apt.init();
@@ -215,6 +245,16 @@ describe('Building', () => {
     expect((b as any).tier3Group.visible).toBe(true);
     b.setTier(0);
     expect((b as any).tier2Group.visible).toBe(false);
+  });
+
+  it('setLevel : verrouille visuellement les étages non débloqués (niveau 1 => étage 1 noir/verrouillé)', async () => {
+    const b = await makeBuilding(); // 2 colonnes x 2 étages
+    b.setLevel(1);
+    expect((b.apartments[0] as any).locked).toBe(false); // RDC
+    expect((b.apartments[2] as any).locked).toBe(true); // étage 1 verrouillé
+    b.setLevel(2); // propreté max 40 => 1er étage débloqué
+    expect((b.apartments[2] as any).locked).toBe(false);
+    expect((b.apartments[3] as any).locked).toBe(false);
   });
 
   it('applyEvolution : délègue trust/tier aux appartements ; setCycleLighting + animate parcourent tout', async () => {

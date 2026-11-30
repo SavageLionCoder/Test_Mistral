@@ -181,6 +181,13 @@ export class LodgeView {
       vm.improvements,
       'Améliorations réalisées'
     );
+    const gm = GameManager.instance;
+    if (gm.buildingLevel < CONFIG.buildingMaxLevel) {
+      const req = GameRules.levelRequirement(gm.buildingLevel + 1);
+      this.el['cs-improvements-title'].textContent +=
+        ' \u2014 niveau ' + (gm.buildingLevel + 1) + ' : ' + vm.improvements.length + '/' + req.improvements +
+        ' améliorations, réputation ≥ ' + req.reputation + ' (actuelle ' + gm.reputation + ')';
+    }
   }
 
   private buildCouncilRow(p: CouncilProposalData, money: number): HTMLElement {
@@ -267,7 +274,25 @@ export class LodgeView {
 
   private renderImmeuble(vm: ImmeubleView): void {
     this.el['im-day'].textContent = 'J' + GameManager.instance.day;
-    const statusIcon: Record<ApartmentStatus, string> = { present: '🏠', work: '💼', vacation: '🏖️', vacant: '🚪' };
+    this.el['im-level'].textContent =
+      '🏢 Niveau ' + vm.level + ' \u00b7 ' + vm.levelName +
+      ' \u2014 \u00e9tages ouverts : ' + vm.floorsUnlocked + '/' + vm.floorsTotal;
+    const cleanPct = vm.cleanMax > 0 ? Math.round((vm.clean / vm.cleanMax) * 100) : 0;
+    const cleanFill = this.el['im-clean-fill'] as HTMLElement;
+    cleanFill.style.width = Math.max(4, cleanPct) + '%';
+    cleanFill.classList.toggle('low', GameRules.isInsalubrious(vm.clean) || GameRules.cleanWarning(vm.clean, vm.level));
+    this.el['im-clean-label'].textContent =
+      '🧹 Propret\u00e9 : ' + vm.clean + ' / ' + vm.cleanMax + (GameRules.isInsalubrious(vm.clean) ? ' \u2014 INSALUBRE !' : '');
+    if (vm.nextLevel) {
+      const n = vm.nextLevel;
+      this.el['im-next'].textContent =
+        'Niveau ' + n.level + ' : r\u00e9putation ' + n.haveReputation + '/' + n.reputation +
+        ' \u00b7 am\u00e9liorations vot\u00e9es ' + n.haveImprovements + '/' + n.improvements +
+        (n.canUp ? ' \u2014 conditions r\u00e9unies !' : '');
+    } else {
+      this.el['im-next'].textContent = 'Niveau max atteint (' + vm.levelName + ').';
+    }
+    const statusIcon: Record<ApartmentStatus, string> = { present: '🏠', work: '💼', vacation: '🏖️', vacant: '🚪', locked: '🔒' };
     const apts = this.el['im-apts'];
     apts.innerHTML = '';
     for (const a of vm.apartments) {

@@ -229,6 +229,19 @@ button.contract-card:hover { background: rgba(255, 209, 102, 0.32); }
   padding: 0.1rem 0.2rem 0.35rem;
 }
 
+.im-level {
+  font-weight: 800;
+  font-size: 0.86rem;
+  padding: 0 0.2rem 0.3rem;
+}
+
+.im-clean-bar {
+  height: 8px;
+  margin: 0 0.2rem 0.3rem;
+}
+
+.im-apt.locked { opacity: 0.55; }
+
 .skill-row { padding: 0.3rem 0.2rem; border-bottom: 1px solid rgba(27, 36, 56, 0.08); }
 .skill-head { font-weight: 900; font-size: 0.85rem; }
 .skill-label { font-size: 0.75rem; color: var(--ink-muted); }

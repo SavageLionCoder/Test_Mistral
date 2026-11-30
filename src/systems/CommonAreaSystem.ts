@@ -17,6 +17,8 @@ import type { MaintenanceTaskData } from '../core/types';
  * appeler une société de nettoyage via le Standard (coûteux).
  */
 export class CommonAreaSystem {
+  /** Hook : restaure la propreté de l'immeuble (niveau) après une ronde / un entretien fait soi-même. */
+  cleanBonus: ((n: number) => void) | null = null;
   private tasks: MaintenanceTaskData[] = [];
 
   constructor(private quests: QuestSystem) {}
@@ -77,8 +79,9 @@ export class CommonAreaSystem {
     }
     gm.applyDeltas(-CONFIG.roundCostMoney, 0);
     gm.commonAreas[areaId] = GameRules.clamp(gm.commonAreas[areaId] + CONFIG.roundRestore);
+    this.cleanBonus?.(CONFIG.cleanPerRound);
     callBridge('floatText', '-' + CONFIG.roundCostMoney + ' 💰', 'neg');
-    callBridge('toast', 'Ronde effectuée : condition +' + CONFIG.roundRestore + '.');
+    callBridge('toast', 'Ronde effectuée : condition +' + CONFIG.roundRestore + ', propreté +' + CONFIG.cleanPerRound + '.');
     sfx.tap();
     haptic(10);
     gm.emit('common');
@@ -97,7 +100,8 @@ export class CommonAreaSystem {
         if (gm.commonAreas[id] !== undefined) gm.commonAreas[id] = GameRules.clamp(gm.commonAreas[id] + t.restore);
       }
       gm.addXp('bricolage', t.xp);
-      callBridge('toast', t.icon + ' ' + t.name + ' : +' + t.restore + ' 🧹' + (t.allAreas ? ' partout' : '') + '.');
+      this.cleanBonus?.(CONFIG.cleanPerMaintenance);
+      callBridge('toast', t.icon + ' ' + t.name + ' : +' + t.restore + ' 🧹' + (t.allAreas ? ' partout' : '') + ', propreté +' + CONFIG.cleanPerMaintenance + '.');
       sfx.success();
     } else {
       this.applyMissPenalty(targets);

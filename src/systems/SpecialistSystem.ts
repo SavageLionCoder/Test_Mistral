@@ -21,6 +21,9 @@ const KIND_TRACK: Record<SpecialistKind, XpTrack> = {
  * la quête liée si elle est toujours en attente, sinon la plus urgente de son domaine.
  */
 export class SpecialistSystem {
+  /** Hook : restaure la propreté de l'immeuble quand une société de nettoyage passe. */
+  cleanBonus: ((n: number) => void) | null = null;
+
   constructor(private quests: QuestSystem) {}
 
   call(kind: SpecialistKind, tier: SpecialistTier = 'standard', questId?: string): boolean {
@@ -65,7 +68,8 @@ export class SpecialistSystem {
         for (const id of Object.keys(gm.commonAreas)) {
           gm.commonAreas[id] = GameRules.clamp(gm.commonAreas[id] + CONFIG.cleaningCompanyRestore);
         }
-        callBridge('toast', '🏢 Société de nettoyage passée : +' + CONFIG.cleaningCompanyRestore + ' 🧹 partout dans l’immeuble.');
+        this.cleanBonus?.(CONFIG.cleanPerCleaning);
+        callBridge('toast', '🏢 Société de nettoyage passée : +' + CONFIG.cleaningCompanyRestore + ' 🧹 partout, propreté +' + CONFIG.cleanPerCleaning + '.');
         gm.emit('common');
         sfx.win();
         continue;

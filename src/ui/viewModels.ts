@@ -1,6 +1,7 @@
 import type { Settings } from '../core/GameConfig';
 import type { ApartmentStatus, ContractData, QuestChoice, SpecialistKind, SpecialistSave, SpecialistTier, XpTrack } from '../core/types';
 import type { PendingQuest } from '../systems/QuestSystem';
+import type { NextLevelInfo } from '../systems/BuildingLevelSystem';
 import type { DayPhase } from '../core/TimeSystem';
 
 export interface UICallbacks {
@@ -82,6 +83,13 @@ export interface ImmeubleView {
   skills: SkillView[];
   maintenanceDone: number;
   maintenanceMax: number;
+  level: number;
+  levelName: string;
+  clean: number;
+  cleanMax: number;
+  floorsUnlocked: number;
+  floorsTotal: number;
+  nextLevel: NextLevelInfo | null;
 }
 
 export interface PlanningDayView {

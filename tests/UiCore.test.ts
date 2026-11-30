@@ -3,6 +3,7 @@ import { describe, it, expect, beforeEach, afterEach, vi } from 'vitest';
 import * as THREE from 'three';
 import { UI } from '../src/ui/UI';
 import { GameManager } from '../src/core/GameManager';
+import { GameRules } from '../src/core/GameRules';
 import { CONFIG } from '../src/core/GameConfig';
 import { CameraController } from '../src/utils/CameraController';
 import { TIER_NAMES, GAUGE_ICONS } from '../src/ui/ux';
@@ -138,7 +139,7 @@ describe('UI.build/init + HUD', () => {
     expect((q('g-money').querySelector('.label') as HTMLElement).textContent).toBe(GAUGE_ICONS['g-money'] + ' 80');
     expect((q('g-money').querySelector('.fill') as HTMLElement).style.width).not.toBe('');
     expect(q('g-rep').classList.contains('critical')).toBe(true); // réputation basse
-    expect(q('tier-badge').textContent).toBe(TIER_NAMES[gm.getBuildingTier()]);
+    expect(q('tier-badge').textContent).toBe('Niv. ' + gm.buildingLevel + ' \u00b7 ' + GameRules.levelName(gm.buildingLevel));
   });
 
   it('refreshGauges : jauge d’entretien g-upkeep = moyenne des parties communes, critique si basse', () => {

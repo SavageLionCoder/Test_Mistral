@@ -119,6 +119,8 @@ function snap(over: Partial<AdminSnapshot> = {}): AdminSnapshot {
     liked: { r1: 55, r2: 0 },
     maintenanceDoneToday: 1,
     freeSkillUsedDay: 0,
+    buildingLevel: 2,
+    cleanliness: 30,
     paused: true,
     best: 5,
     speed: 1,

@@ -72,7 +72,8 @@ export class UI {
       'phone', 'ph-count', 'ph-items', 'ph-empty', 'ph-spec', 'ph-spec-tiers', 'ph-quests', 'ph-quests-title', 'ph-spec-pending', 'btn-loan',
       'council', 'cs-pill', 'cs-next', 'cs-hint', 'cs-proposals-title', 'cs-proposals',
       'cs-proposals-empty', 'cs-rules-title', 'cs-rules', 'cs-improvements-title', 'cs-improvements',
-      'pane-immeuble', 'pane-clues', 'im-apts', 'im-areas', 'im-skills', 'im-day', 'im-maint', 'cl-list', 'cl-empty', 'cl-count', 'btn-reveal-clue',
+      'pane-immeuble', 'pane-clues', 'im-apts', 'im-areas', 'im-skills', 'im-day', 'im-maint', 'im-level', 'im-clean-fill', 'im-clean-label', 'im-next',
+      'cl-list', 'cl-empty', 'cl-count', 'btn-reveal-clue',
       'sh-meta', 'btn-postpone',
       'btn-admin-pause',
       'admin-backdrop', 'admin', 'btn-admin-close', 'admin-tabs', 'adm-meta', 'adm-gauges', 'adm-quests', 'adm-council', 'adm-misc',
@@ -184,7 +185,8 @@ export class UI {
 
   setTier(tier: BuildingTier): void {
     const b = this.el['tier-badge'];
-    b.textContent = TIER_NAMES[tier];
+    const gm = GameManager.instance;
+    b.textContent = 'Niv. ' + gm.buildingLevel + ' \u00b7 ' + GameRules.levelName(gm.buildingLevel);
     b.className = 'tier-' + tier;
   }
 

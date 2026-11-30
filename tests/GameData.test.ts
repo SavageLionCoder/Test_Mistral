@@ -68,10 +68,10 @@ describe('cases.json (2 mystères d’enquête)', () => {
   });
 });
 
-describe('council.json (8 propositions du conseil syndical)', () => {
-  it('4 améliorations + 4 règles, ids uniques, champs valides, règle apaisante et revenu présents', () => {
-    expect(council.length).toBe(8);
-    expect(council.filter((p) => p.kind === 'improvement').length).toBe(4);
+describe('council.json (10 propositions du conseil syndical)', () => {
+  it('6 améliorations + 4 règles, ids uniques, champs valides, règle apaisante, revenu et cleanPerDay présents', () => {
+    expect(council.length).toBe(10);
+    expect(council.filter((p) => p.kind === 'improvement').length).toBe(6);
     expect(council.filter((p) => p.kind === 'rule').length).toBe(4);
     const ids = council.map((p) => p.id);
     expect(new Set(ids).size).toBe(ids.length);
@@ -86,6 +86,11 @@ describe('council.json (8 propositions du conseil syndical)', () => {
     }
     expect(council.some((p) => p.calm)).toBe(true);
     expect(council.some((p) => p.moneyPerDay > 0)).toBe(true);
+    // au moins une amélioration qui restaure la propreté de l'immeuble chaque jour
+    expect(council.some((p) => (p.cleanPerDay ?? 0) > 0)).toBe(true);
+    for (const p of council) {
+      if (p.cleanPerDay !== undefined) expect(Number.isFinite(p.cleanPerDay)).toBe(true);
+    }
   });
 });
 
