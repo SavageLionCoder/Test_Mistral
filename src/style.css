@@ -90,7 +90,7 @@ button { position: relative; overflow: hidden; font-family: inherit; }
   flex: 1 1 0;
   min-width: 4.1rem;
   max-width: 8.6rem;
-  height: 1.75rem;
+  height: 2.75rem;
   background: rgba(8, 14, 34, 0.72);
   border: 1px solid rgba(255, 255, 255, 0.14);
   border-radius: 999px;
@@ -145,7 +145,7 @@ button { position: relative; overflow: hidden; font-family: inherit; }
   display: flex;
   align-items: center;
   gap: 0.35rem;
-  height: 2.15rem;
+  height: 2.75rem;
   padding: 0 0.6rem;
   border-radius: 999px;
   background: rgba(16, 28, 62, 0.82);
