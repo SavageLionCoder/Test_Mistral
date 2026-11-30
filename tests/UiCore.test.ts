@@ -154,6 +154,15 @@ describe('UI.build/init + HUD', () => {
     expect((q('g-upkeep').querySelector('.label') as HTMLElement).textContent).toBe(GAUGE_ICONS['g-upkeep'] + ' 5');
   });
 
+  it('frise du HUD : 3 repères horaires 6h / Midi / 18h à 0 / 25 / 50 % dans #day-progress', () => {
+    const marks = Array.from(q('day-progress').querySelectorAll('.tl-mark')) as HTMLElement[];
+    expect(marks.length).toBe(3);
+    expect(marks.map((m) => m.style.left)).toEqual(['0%', '25%', '50%']);
+    expect(marks.map((m) => m.dataset.hour)).toEqual(['6', '12', '18']);
+    expect(marks.map((m) => (m.querySelector('.tl-label') as HTMLElement).textContent)).toEqual(['6h', 'Midi', '18h']);
+    expect(marks.every((m) => m.querySelector('.tl-tick') !== null)).toBe(true);
+  });
+
   it('setDay / setDayProgress / refreshPause / refreshSpeed / refreshMysteries / setHudVisible / setEmpty', () => {
     ui.setDay(3, 'day');
     expect(q('day').textContent).toContain('J3');

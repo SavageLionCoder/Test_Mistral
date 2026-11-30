@@ -82,3 +82,33 @@ describe('TimeSystem.update (boucle de temps, jour de 180 s)', () => {
     expect(ts2.raining).toBe(false);
   });
 });
+
+describe('TimeSystem — correspondance heure / cycle jour-nuit (frise 6h / midi / 18h)', () => {
+  it('la journée démarre à 6h (aube, p=0) : hourAt et progressAtHour sont inverses', () => {
+    expect(TimeSystem.DAY_START_HOUR).toBe(6);
+    expect(TimeSystem.hourAt(0)).toBe(6);
+    expect(TimeSystem.hourAt(0.25)).toBe(12);
+    expect(TimeSystem.hourAt(0.5)).toBe(18);
+    expect(TimeSystem.hourAt(0.75)).toBe(0);
+    expect(TimeSystem.hourAt(1)).toBe(6);
+    expect(TimeSystem.hourAt(-0.25)).toBe(0);
+    expect(TimeSystem.progressAtHour(6)).toBe(0);
+    expect(TimeSystem.progressAtHour(12)).toBe(0.25);
+    expect(TimeSystem.progressAtHour(18)).toBe(0.5);
+    expect(TimeSystem.progressAtHour(0)).toBe(0.75);
+    for (let h = 0; h < 24; h++) {
+      expect(TimeSystem.hourAt(TimeSystem.progressAtHour(h))).toBeCloseTo(h, 9);
+    }
+  });
+
+  it('cohérent avec le cycle jour/nuit : 6h = aube, midi = plein jour, 18h = début du crépuscule, minuit = nuit pleine', () => {
+    expect(TimeSystem.computeCycleWeights(TimeSystem.progressAtHour(6)).phase).toBe('dawn');
+    const midi = TimeSystem.computeCycleWeights(TimeSystem.progressAtHour(12));
+    expect(midi.phase).toBe('day');
+    expect(midi.day).toBe(1);
+    expect(TimeSystem.computeCycleWeights(TimeSystem.progressAtHour(18) + 1e-9).dusk).toBeGreaterThan(0);
+    const minuit = TimeSystem.computeCycleWeights(TimeSystem.progressAtHour(0));
+    expect(minuit.phase).toBe('night');
+    expect(minuit.night).toBe(1);
+  });
+});

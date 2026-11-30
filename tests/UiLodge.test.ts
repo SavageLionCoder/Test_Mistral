@@ -116,6 +116,15 @@ describe('LodgeView (loge du concierge)', () => {
     expect(cb.onLodgeOpen).toHaveBeenCalledWith(it1.quest);
   });
 
+  it('frise de l’agenda : repères 6h / Midi / 18h à 0 / 25 / 50 % sous la barre .ag-progress', () => {
+    const marks = Array.from(q('ag-marks').querySelectorAll('.tl-mark')) as HTMLElement[];
+    expect(marks.length).toBe(3);
+    expect(marks.map((m) => m.style.left)).toEqual(['0%', '25%', '50%']);
+    expect(marks.map((m) => m.dataset.hour)).toEqual(['6', '12', '18']);
+    expect(marks.map((m) => (m.querySelector('.tl-label') as HTMLElement).textContent)).toEqual(['6h', 'Midi', '18h']);
+    expect(q('ag-marks').parentElement!.classList.contains('ag-timeline')).toBe(true);
+  });
+
   it('switchTab : un seul panneau visible à la fois ; phone affiche appels + spécialistes + crédit', () => {
     ui.showAgenda({ day: 1, phase: 'day', progress: 0, planning: [] }, [item('q1')]);
     ui.switchTab('phone');

@@ -1,4 +1,5 @@
 import { GameRules } from '../core/GameRules';
+import { TimeSystem } from '../core/TimeSystem';
 import type { DayPhase } from '../core/TimeSystem';
 import type { BuildingTier, CouncilProposalKind, QuestData } from '../core/types';
 
@@ -91,6 +92,19 @@ export function isGaugeCritical(v: number): boolean {
 export function dayProgressWidth(p: number): number {
   return Math.max(0, Math.min(100, p * 100));
 }
+
+export interface TimelineMark {
+  hour: number;
+  progress: number;
+  label: string;
+}
+
+/** Repères de la frise chronologique, calés sur le cycle jour/nuit : 6h (aube), midi (plein jour), 18h (crépuscule). */
+export const DAY_TIMELINE_MARKS: TimelineMark[] = [6, 12, 18].map((hour) => ({
+  hour,
+  progress: TimeSystem.progressAtHour(hour),
+  label: hour === 12 ? 'Midi' : hour + 'h'
+}));
 
 /** Médaille de fin de partie selon les jours tenus. */
 export function medalFor(days: number): string {

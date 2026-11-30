@@ -73,7 +73,10 @@ export const ROOT_HTML = `<div id="bubbles-layer"></div>
           <h2>📅 Agenda</h2>
           <span class="lodge-pill" id="ag-day">🌙 J1</span>
         </div>
-        <div class="ag-progress"><div class="ag-progress-fill" id="ag-progress-fill"></div></div>
+        <div class="ag-timeline">
+          <div class="ag-progress"><div class="ag-progress-fill" id="ag-progress-fill"></div></div>
+          <div class="ag-marks" id="ag-marks" aria-hidden="true"></div>
+        </div>
         <div class="lodge-section">Contrat de la semaine (syndic)</div>
         <div id="ag-contract"></div>
         <div class="lodge-section">Rondes de la loge</div>

@@ -6,6 +6,7 @@ import {
   BUBBLE_MIN_Y,
   BUBBLE_PORTRAIT_MAX_WIDTH,
   COUNCIL_KIND_META,
+  DAY_TIMELINE_MARKS,
   GAUGE_ICONS,
   PHASE_META,
   PHASE_ORDER,
@@ -129,6 +130,12 @@ describe('UX — journée : phases et barre de progression', () => {
     expect(dayProgressWidth(1)).toBe(100);
     expect(dayProgressWidth(-0.2)).toBe(0);
     expect(dayProgressWidth(1.4)).toBe(100);
+  });
+
+  it('frise de la journée : repères 6h / Midi / 18h calés sur le cycle (0 / 25 / 50 %)', () => {
+    expect(DAY_TIMELINE_MARKS.map((m) => m.hour)).toEqual([6, 12, 18]);
+    expect(DAY_TIMELINE_MARKS.map((m) => m.label)).toEqual(['6h', 'Midi', '18h']);
+    expect(DAY_TIMELINE_MARKS.map((m) => m.progress)).toEqual([0, 0.25, 0.5]);
   });
 });
 
