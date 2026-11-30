@@ -244,6 +244,35 @@ describe('AdminView (panneau admin)', () => {
     expect(txt).toContain('Tâches d’entretien (1)');
   });
 
+  it('onglet personnages : fiches avec habite l’immeuble oui/non et toutes les infos relatives', () => {
+    ui.showAdmin(AdminStats.build(snap(), data));
+    ui.switchAdminTab('characters');
+    expect(q('adm-characters').classList.contains('hidden')).toBe(false);
+    expect(q('adm-gauges').classList.contains('hidden')).toBe(true);
+    const txt = q('adm-characters').textContent!;
+    expect(txt).toContain('Personnages (3)');
+    expect(txt).toContain('2 habitent l’immeuble');
+    expect(txt).toContain('1 hors de l’immeuble');
+    expect(txt).toContain('habite l’immeuble · 0A');
+    expect(txt).toContain('habite l’immeuble · 0B');
+    expect(txt).toContain('n’habite pas l’immeuble (pool)');
+    expect(txt).toContain('Mme Dubois');
+    expect(txt).toContain('Nina');
+    expect(txt).toContain('en vacances'); // statut de l’appartement 1 (r2)
+    expect(txt).toContain('2 j restant(s)');
+    expect(txt).toContain('Quêtes liées (1)');
+    expect(txt).toContain('Partie 2/5 · Colis volé');
+    expect(txt).toContain('📥 en file');
+    expect(txt).toContain('détesté'); // r2 aimé = 0
+    expect(txt).toContain('exclusion au prochain conseil');
+    expect(txt).toContain('porte « LED »'); // proposition portée par r1
+    expect(txt).toContain('suspect dans c1');
+    const cards = q('adm-characters').querySelectorAll('.adm-char');
+    expect(cards.length).toBe(3);
+    expect((cards[2] as HTMLElement).classList.contains('pool')).toBe(true);
+    expect((cards[0] as HTMLElement).classList.contains('pool')).toBe(false);
+  });
+
   it('fermeture : bouton ✕ et backdrop appellent onAdminClose ; hideAdmin referme', () => {
     ui.showAdmin(AdminStats.build(snap(), data));
     (q('btn-admin-close') as HTMLButtonElement).click();

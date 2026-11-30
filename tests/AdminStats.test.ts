@@ -426,3 +426,74 @@ describe('AdminStats — éléments ajoutés (morale/amitié, pool, file détail
     expect(vm.meta.paused).toBe(true);
   });
 });
+
+describe('AdminStats — visualisateur de personnages', () => {
+  it('characterRows : une fiche par personnage (résidents + pool, sans doublon), habite l’immeuble oui/non', () => {
+    const rows = AdminStats.characterRows(makeSnap(), makeData());
+    expect(rows.length).toBe(3); // r1, r2, nina (pool)
+    const r1 = rows.find((c) => c.id === 'r1')!;
+    expect(r1.livesInBuilding).toBe(true);
+    expect(r1.apartment).toBe('0A');
+    expect(r1.status).toBe('present');
+    expect(r1.daysLeft).toBeNull();
+    expect(r1.trust).toBe(2);
+    expect(r1.trustLabel).toBe('Très satisfait');
+    expect(r1.morale).toBe(80);
+    expect(r1.liked).toBe(55);
+    const r2 = rows.find((c) => c.id === 'r2')!;
+    expect(r2.livesInBuilding).toBe(true);
+    expect(r2.apartment).toBe('0B');
+    expect(r2.status).toBe('vacation');
+    expect(r2.daysLeft).toBe(2);
+    expect(r2.liked).toBe(0);
+    expect(r2.likedLabel).toBe('Détesté');
+    const nina = rows.find((c) => c.id === 'nina')!;
+    expect(nina.livesInBuilding).toBe(false);
+    expect(nina.apartment).toBe('pool');
+    expect(nina.status).toBeNull();
+    expect(nina.daysLeft).toBeNull();
+  });
+
+  it('characterRows : infos relatives — quêtes (perso + implique), alliances, sponsor, suspect, affinités', () => {
+    const rows = AdminStats.characterRows(makeSnap(), makeData());
+    const r1 = rows.find((c) => c.id === 'r1')!;
+    // q1 perso (sortie aujourd’hui J7) + q2 d’un autre voisin qui l’implique
+    expect(r1.quests.length).toBe(2);
+    const q1 = r1.quests.find((q) => q.id === 'q1')!;
+    expect(q1.own).toBe(true);
+    expect(q1.spawnedToday).toBe(true);
+    const q2 = r1.quests.find((q) => q.id === 'q2')!;
+    expect(q2.own).toBe(false);
+    expect(q2.mystery).toBe(true);
+    expect(q2.inQueue).toBe(true);
+    expect(q2.arcStarted).toBe(true); // arc1 lancé
+    expect(q2.when).toBe('nuit');
+    expect(r1.alliances).toEqual([{ with: 'Lucas', value: 2 }]);
+    expect(r1.sponsored).toEqual([{ id: 'p2', title: 'LED' }]);
+    expect(r1.suspectIn).toEqual(['c1']);
+    const r2 = rows.find((c) => c.id === 'r2')!;
+    expect(r2.quests.length).toBe(1);
+    expect(r2.quests[0].own).toBe(true);
+    expect(r2.quests[0].title).toBe('Partie 2/5 · Colis volé');
+    expect(r2.suspectIn).toEqual(['c1']);
+    const nina = rows.find((c) => c.id === 'nina')!;
+    expect(nina.quests.length).toBe(1);
+    expect(nina.quests[0].id).toBe('nina_v1');
+    expect(nina.quests[0].own).toBe(true);
+    expect(nina.alliances).toEqual([]);
+    expect(nina.sponsored).toEqual([]);
+    // profil : âge/richesse/rythme/ton + affinités résolues en noms
+    const data = makeData();
+    const r1b = AdminStats.characterRows(makeSnap(), data)[0];
+    expect(r1b.age).toBe(68);
+    expect(r1b.wealth).toBe('mid');
+    expect(r1b.schedule).toBe('home');
+    expect(r1b.tone).toBe('normal');
+  });
+
+  it('build : expose characters dans le view model', () => {
+    const vm = AdminStats.build(makeSnap(), makeData());
+    expect(vm.characters.length).toBe(3);
+    expect(vm.characters.filter((c) => c.livesInBuilding).length).toBe(2);
+  });
+});
