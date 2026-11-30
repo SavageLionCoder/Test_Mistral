@@ -28,7 +28,8 @@ export class QuestSystem {
   onQueueChanged: (() => void) | null = null;
   onFirstQuest: (() => void) | null = null;
   onQuestResolved: ((p: PendingQuest, c: QuestChoice | null) => void) | null = null;
-  private timer = Math.max(0, CONFIG.questInterval - 2);
+  private timer = 0;
+  private nextDelay = CONFIG.questInterval;
   private firstSpawned = false;
   private followups: QuestData[] = [];
   private followupsNextDay: ScheduledFollowup[] = [];
@@ -71,14 +72,17 @@ export class QuestSystem {
       }
     }
     this.timer += dt;
-    if (this.timer >= GameRules.questIntervalForPhase(phase)) {
+    if (this.timer >= this.nextDelay) {
       this.timer = 0;
+      this.nextDelay = GameRules.questNextDelay(phase);
       this.trySpawn();
     }
   }
 
   /** Appelé au changement de jour : cascades et quêtes reportées. */
   onNewDay(): void {
+    this.timer = 0;
+    this.nextDelay = GameRules.questNextDelay(this.phase);
     const list = this.followupsNextDay;
     this.followupsNextDay = [];
     for (const f of list) {

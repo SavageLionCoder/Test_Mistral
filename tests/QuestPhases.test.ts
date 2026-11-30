@@ -20,6 +20,26 @@ describe('rythme des quêtes selon la phase du jour', () => {
     expect(CONFIG.nightQuestIntervalMultiplier).toBeGreaterThan(1);
   });
 
+  it('questNextDelay : délai tiré entre 50 % et 150 % du créneau "réparti sur la journée" (doublé la nuit)', () => {
+    const daySlot = Math.max(CONFIG.questInterval, CONFIG.dayDuration / CONFIG.maxQueue);
+    expect(daySlot).toBeGreaterThan(CONFIG.questInterval); // le créneau étale au-delà de l'intervalle de base
+    expect(GameRules.questNextDelay('day', 0)).toBe(daySlot * 0.5);
+    expect(GameRules.questNextDelay('day', 1)).toBe(daySlot * 1.5);
+    expect(GameRules.questNextDelay('dawn', 0)).toBe(daySlot * 0.5);
+    expect(GameRules.questNextDelay('dusk', 1)).toBe(daySlot * 1.5);
+    const nightSlot = Math.max(
+      CONFIG.questInterval * CONFIG.nightQuestIntervalMultiplier,
+      (CONFIG.dayDuration / CONFIG.maxQueue) * CONFIG.nightQuestIntervalMultiplier
+    );
+    expect(GameRules.questNextDelay('night', 0)).toBe(nightSlot * 0.5);
+    expect(GameRules.questNextDelay('night', 1)).toBe(nightSlot * 1.5);
+    for (let i = 0; i < 50; i++) {
+      const d = GameRules.questNextDelay('day');
+      expect(d).toBeGreaterThanOrEqual(daySlot * 0.5);
+      expect(d).toBeLessThanOrEqual(daySlot * 1.5);
+    }
+  });
+
   it('questAllowedInPhase : sans tag = toujours, day = aube/jour, night = crépuscule/nuit', () => {
     for (const p of PHASES) {
       expect(GameRules.questAllowedInPhase({}, p)).toBe(true);
