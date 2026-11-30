@@ -80,7 +80,10 @@ Chaque choix : `{ "label": string, "money": number, "reputation": number, "resul
 
 - Pool de spawn : quêtes sans `chain`, ou `part === 1` ; max 1 spawn par quête et par jour
   (`questSpawnedOn`), arcs uniques (`arcsStarted`), max 2 quêtes d'arc par jour.
-- File d'attente max 5 ; une nouvelle quête toutes les ~18 s (intervalle doublé la nuit).
+- File d'attente max 5 ; les apparitions sont **réparties sur toute la journée** : le délai
+  jusqu'au prochain spawn est tiré au hasard entre 50 % et 150 % d'un créneau
+  `dayDuration / maxQueue` (36 s, doublé la nuit), réinitialisé à chaque changement de jour —
+  plus de rafale de quêtes dès la première minute (`GameRules.questNextDelay`).
 - `when` filtre la phase ; un résident absent (travail / vacances / vacant) ne génère pas
   de quête (sauf urgences et quêtes de vacances).
 - Si une quête est ignorée trop longtemps, elle s'échelonne (−5 réputation, humeur

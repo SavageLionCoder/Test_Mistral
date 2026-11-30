@@ -113,6 +113,17 @@ export class GameRules {
     return phase === 'night' ? base * nightMult : base;
   }
 
+  /** Délai jusqu'à la prochaine tentative de spawn : tiré au hasard entre 50 % et 150 % du
+   *  créneau « réparti sur la journée » (durée du jour / taille max de la file, doublé la nuit),
+   *  pour étaler les apparitions de quêtes sur toute la journée au lieu du début de journée. */
+  static questNextDelay(phase: DayPhase, rand = Math.random()): number {
+    const slot = Math.max(
+      GameRules.questIntervalForPhase(phase),
+      (CONFIG.dayDuration / CONFIG.maxQueue) * (phase === 'night' ? CONFIG.nightQuestIntervalMultiplier : 1)
+    );
+    return slot * (0.5 + rand);
+  }
+
   /** Quête taguée `when` : ne sort que dans sa phase (day = aube/jour, night = crépuscule/nuit). */
   static questAllowedInPhase(q: Pick<QuestData, 'when'>, phase: DayPhase): boolean {
     if (!q.when) return true;

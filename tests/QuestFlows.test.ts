@@ -107,7 +107,7 @@ describe('QuestSystem (file de phase, follow-ups, ouverture de fiche)', () => {
   it('update : enchaîne la quête suivante (next) via la file followups', () => {
     gm.quests = [quest('q1', { next: 'q2' }), quest('q2')];
     gm.poolQuests = [gm.quests[0]];
-    qs.update(2);
+    qs.update(CONFIG.questInterval);
     const p = qs.queue[0];
     qs.resolveChoice(p, p.data.choices[0]);
     qs.update(0.1); // rejoue la followup q2
@@ -118,7 +118,7 @@ describe('QuestSystem (file de phase, follow-ups, ouverture de fiche)', () => {
   it('onNewDay : rejoue les cascades programmées (followupsNextDay)', () => {
     gm.quests = [quest('q1', { cascade: 'fuite_propagee' })];
     gm.poolQuests = [gm.quests[0]];
-    qs.update(2);
+    qs.update(CONFIG.questInterval);
     qs.escalate(apts[0]); // cascade => followupsNextDay
     qs.onNewDay();
     expect(qs.queue.length).toBe(1);
@@ -126,7 +126,7 @@ describe('QuestSystem (file de phase, follow-ups, ouverture de fiche)', () => {
   });
 
   it('open : met en pause et affiche la fiche ; open(null) ne fait rien ; dismissSheet rend la main', () => {
-    qs.update(2);
+    qs.update(CONFIG.questInterval);
     const p = qs.queue[0];
     qs.open(p);
     expect(gm.paused).toBe(true);
@@ -139,7 +139,7 @@ describe('QuestSystem (file de phase, follow-ups, ouverture de fiche)', () => {
   });
 
   it('openFromApartment : ouvre la quête de l’appartement, ou rien', () => {
-    qs.update(2);
+    qs.update(CONFIG.questInterval);
     qs.openFromApartment(apts[0]);
     expect(uiBridgeMock.showSheet).toHaveBeenCalledTimes(1);
     qs.dismissSheet();
@@ -168,7 +168,7 @@ describe('QuestSystem (coût PA avec skills, postpone, investigation)', () => {
 
   it('resolveChoice sans assez de PA => toast + erreur, quête conservée', () => {
     gm.actionPoints = 0;
-    qs.update(2);
+    qs.update(CONFIG.questInterval);
     const p = qs.queue[0];
     qs.resolveChoice(p, p.data.choices[0]);
     expect(qs.queue.length).toBe(1);
@@ -177,7 +177,7 @@ describe('QuestSystem (coût PA avec skills, postpone, investigation)', () => {
   });
 
   it('postpone : voisin non fiable => refus ; fiable => reportée (criticality 0.4, fiche fermée)', () => {
-    qs.update(2);
+    qs.update(CONFIG.questInterval);
     const p = qs.queue[0];
     qs.postpone(p);
     expect(p.postponed).toBeUndefined();
@@ -192,7 +192,7 @@ describe('QuestSystem (coût PA avec skills, postpone, investigation)', () => {
 
   it('postpone : skill mediation niv 3 permet de reporter sans confiance', () => {
     gm.addXp('mediation', 20); // niv 3
-    qs.update(2);
+    qs.update(CONFIG.questInterval);
     const p = qs.queue[0];
     qs.postpone(p);
     expect(p.postponed).toBe(true);
@@ -201,7 +201,7 @@ describe('QuestSystem (coût PA avec skills, postpone, investigation)', () => {
   it('startInvestigation : dépense les PA, ferme la fiche, émet l’événement', () => {
     gm.quests = [quest('q1', { mystery: true, caseId: 'c' })];
     gm.poolQuests = gm.quests;
-    qs.update(2);
+    qs.update(CONFIG.questInterval);
     const p = qs.queue[0];
     const events: unknown[] = [];
     gm.on('startInvestigation', (x) => events.push(x));
@@ -215,7 +215,7 @@ describe('QuestSystem (coût PA avec skills, postpone, investigation)', () => {
     gm.actionPoints = 0;
     gm.quests = [quest('q1', { mystery: true, caseId: 'c' })];
     gm.poolQuests = gm.quests;
-    qs.update(2);
+    qs.update(CONFIG.questInterval);
     const p = qs.queue[0];
     const events: unknown[] = [];
     gm.on('startInvestigation', (x) => events.push(x));
@@ -231,7 +231,7 @@ describe('QuestSystem (coût PA avec skills, postpone, investigation)', () => {
       quest('q3', { choices: [{ label: '--', money: -4, reputation: -2, result: 'ko' }] })
     ];
     gm.poolQuests = gm.quests;
-    qs.update(2);
+    qs.update(CONFIG.questInterval);
     qs.resolveChoice(qs.queue[0], qs.queue[0].data.choices[0]); // q1 : +4/+3 -> 2 PA
     expect(gm.actionPoints).toBe(CONFIG.actionPointsPerDay - 2);
     qs.update(CONFIG.questInterval);
@@ -249,7 +249,7 @@ describe('QuestSystem (coût PA avec skills, postpone, investigation)', () => {
     ];
     gm.poolQuests = gm.quests;
     gm.addXp('bricolage', 12); // niv 2
-    qs.update(2);
+    qs.update(CONFIG.questInterval);
     qs.resolveChoice(qs.queue[0], qs.queue[0].data.choices[0]); // 2 - 1 = 1 PA
     expect(gm.actionPoints).toBe(CONFIG.actionPointsPerDay - 1);
     gm.addXp('bricolage', 8); // niv 3
@@ -262,7 +262,7 @@ describe('QuestSystem (coût PA avec skills, postpone, investigation)', () => {
     gm.quests = [quest('q1', { cascade: 'fuite_propagee' })];
     gm.poolQuests = gm.quests;
     gm.addXp('mediation', 12); // niv 2 => -5 + 2 = -3
-    qs.update(2);
+    qs.update(CONFIG.questInterval);
     qs.escalate(apts[0]);
     expect(gm.reputation).toBe(CONFIG.startReputation - 3);
     expect(uiBridgeMock.toast).toHaveBeenCalledWith(expect.stringContaining('propagée en dessous'));
@@ -340,7 +340,7 @@ describe('QuestSystem (moral du voisin)', () => {
       quest('q2', { choices: [{ label: '--', money: -4, reputation: -2, result: 'ko' }] })
     ];
     gm.poolQuests = gm.quests;
-    qs.update(2);
+    qs.update(CONFIG.questInterval);
     qs.resolveChoice(qs.queue[0], qs.queue[0].data.choices[0]);
     expect(gm.getMorale('r1')).toBe(CONFIG.gaugeStart + CONFIG.moraleQuestGood);
     qs.update(CONFIG.questInterval);
@@ -351,7 +351,7 @@ describe('QuestSystem (moral du voisin)', () => {
   it('escalate (quête ignorée) : le moral du voisin chute', () => {
     gm.quests = [quest('q1')];
     gm.poolQuests = gm.quests;
-    qs.update(2);
+    qs.update(CONFIG.questInterval);
     qs.escalate(apts[0]);
     expect(gm.getMorale('r1')).toBe(CONFIG.gaugeStart + CONFIG.moraleEscalate);
   });
