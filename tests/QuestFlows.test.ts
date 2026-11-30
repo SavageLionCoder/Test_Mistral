@@ -166,14 +166,14 @@ describe('QuestSystem (coût PA avec skills, postpone, investigation)', () => {
     expect(qs.apCostFor(quest('q1', { ap: 3, xpTrack: 'mediation' }))).toBe(3);
   });
 
-  it('resolveChoice sans assez de PA => toast + erreur, quête conservée', () => {
+  it('resolveChoice ne coûte plus de PA pour les quêtes (les heures du planning remplacent les PA)', () => {
     gm.actionPoints = 0;
     qs.update(CONFIG.questInterval);
     const p = qs.queue[0];
     qs.resolveChoice(p, p.data.choices[0]);
-    expect(qs.queue.length).toBe(1);
-    expect(gm.questsResolved).toBe(0);
-    expect(uiBridgeMock.toast).toHaveBeenCalledWith(expect.stringContaining("Pas assez de points d'action"));
+    expect(qs.queue.length).toBe(0);
+    expect(gm.questsResolved).toBe(1);
+    expect(gm.actionPoints).toBe(0); // aucun PA dépensé
   });
 
   it('postpone : voisin non fiable => refus ; fiable => reportée (criticality 0.4, fiche fermée)', () => {
@@ -224,7 +224,7 @@ describe('QuestSystem (coût PA avec skills, postpone, investigation)', () => {
     expect(uiBridgeMock.toast).toHaveBeenCalledWith(expect.stringContaining("Pas assez de points d'action"));
   });
 
-  it('resolveChoice dépense le coût de la réponse : 2 PA si positif pour tous, 1 si mixte, 0 si négatif', () => {
+  it('resolveChoice : 0 PA dépensé quelle que soit la valence du choix (positif/mixte/négatif)', () => {
     gm.quests = [
       quest('q1', { choices: [{ label: '++', money: 4, reputation: 3, result: 'ok' }] }),
       quest('q2', { choices: [{ label: '+-', money: 4, reputation: -2, result: 'mix' }] }),
@@ -232,30 +232,22 @@ describe('QuestSystem (coût PA avec skills, postpone, investigation)', () => {
     ];
     gm.poolQuests = gm.quests;
     qs.update(CONFIG.questInterval);
-    qs.resolveChoice(qs.queue[0], qs.queue[0].data.choices[0]); // q1 : +4/+3 -> 2 PA
-    expect(gm.actionPoints).toBe(CONFIG.actionPointsPerDay - 2);
+    qs.resolveChoice(qs.queue[0], qs.queue[0].data.choices[0]);
+    expect(gm.actionPoints).toBe(CONFIG.actionPointsPerDay);
     qs.update(CONFIG.questInterval);
-    qs.resolveChoice(qs.queue[0], qs.queue[0].data.choices[0]); // q2 : +4/-2 -> 1 PA
-    expect(gm.actionPoints).toBe(CONFIG.actionPointsPerDay - 3);
+    qs.resolveChoice(qs.queue[0], qs.queue[0].data.choices[0]);
+    expect(gm.actionPoints).toBe(CONFIG.actionPointsPerDay);
     qs.update(CONFIG.questInterval);
-    qs.resolveChoice(qs.queue[0], qs.queue[0].data.choices[0]); // q3 : -4/-2 -> 0 PA
-    expect(gm.actionPoints).toBe(CONFIG.actionPointsPerDay - 3);
+    qs.resolveChoice(qs.queue[0], qs.queue[0].data.choices[0]);
+    expect(gm.actionPoints).toBe(CONFIG.actionPointsPerDay);
   });
 
-  it('choiceCostFor : bonus bricolage sur le coût de réponse (niv 2 -> -1 PA min 0, niv 3 -> gratuit 1x/jour)', () => {
-    gm.quests = [
-      quest('q1', { choices: [{ label: '++', money: 4, reputation: 3, result: 'ok' }] }),
-      quest('q2', { choices: [{ label: '++', money: 4, reputation: 3, result: 'ok' }] })
-    ];
-    gm.poolQuests = gm.quests;
+  it('choiceCostFor : bonus bricolage conservé (niv 2 -> -1 PA min 0, niv 3 -> gratuit 1x/jour) — plus appliqué aux quêtes (heures à la place)', () => {
+    const c = { label: '++', money: 4, reputation: 3, result: 'ok' };
     gm.addXp('bricolage', 12); // niv 2
-    qs.update(CONFIG.questInterval);
-    qs.resolveChoice(qs.queue[0], qs.queue[0].data.choices[0]); // 2 - 1 = 1 PA
-    expect(gm.actionPoints).toBe(CONFIG.actionPointsPerDay - 1);
+    expect(qs.choiceCostFor(quest('q1'), c)).toBe(1);
     gm.addXp('bricolage', 8); // niv 3
-    qs.update(CONFIG.questInterval);
-    qs.resolveChoice(qs.queue[0], qs.queue[0].data.choices[0]); // gratuit (compétence gratuite du jour)
-    expect(gm.actionPoints).toBe(CONFIG.actionPointsPerDay - 1);
+    expect(qs.choiceCostFor(quest('q2'), c)).toBe(0); // compétence gratuite du jour
   });
 
   it('escalate avec cascade : la fuite se propage en dessous (followup lendemain) + mediation niv 2 adoucit', () => {

@@ -221,9 +221,9 @@ async function init(): Promise<void> {
       openLodge('agenda');
       ui.beginSchedulePick(p);
     },
-    onSchedulePick: (day, slot) => {
+    onSchedulePick: (day) => {
       if (!pickTarget) return;
-      if (questSystem.plan(pickTarget, day, slot)) {
+      if (questSystem.plan(pickTarget, day)) {
         pickTarget = null;
         ui.clearSchedulePick();
         ui.setPlanning(planningView());
@@ -238,6 +238,7 @@ async function init(): Promise<void> {
       refreshConciergeBadge();
     },
     onSelfDone: (p) => questSystem.resolveSelfDone(p),
+    onRefuse: (p) => questSystem.refuse(p),
     onAdmin: () => openAdmin(true),
     onAdminClose: () => closeAdmin()
   });

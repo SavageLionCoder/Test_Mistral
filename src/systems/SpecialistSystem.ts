@@ -5,14 +5,7 @@ import { callBridge } from '../ui/UiBridge';
 import { QuestSystem } from './QuestSystem';
 import type { PendingQuest } from './QuestSystem';
 import { sfx, haptic } from '../audio';
-import type { SpecialistKind, SpecialistSave, SpecialistTier, XpTrack } from '../core/types';
-
-const KIND_TRACK: Record<SpecialistKind, XpTrack> = {
-  plombier: 'bricolage',
-  serrurier: 'bricolage',
-  detective: 'enquete',
-  nettoyage: 'bricolage'
-};
+import type { SpecialistKind, SpecialistSave, SpecialistTier } from '../core/types';
 
 /**
  * Appeler un spécialiste depuis le téléphone : payant, le prix fixe le délai
@@ -76,29 +69,30 @@ export class SpecialistSystem {
     gm.save();
   }
 
-  /** Intervention : quête liée d'abord (enquête si mystère), sinon la plus urgente du domaine. */
+  /** Intervention : résout TOUTES les quêtes en attente de ce type d'artisan (et libère leurs créneaux planifiés). */
   private intervene(s: SpecialistSave): void {
+    const gm = GameManager.instance;
     const meta = SPECIALIST_KIND_META[s.kind];
-    const track = KIND_TRACK[s.kind];
-    let target: PendingQuest | undefined;
-    if (s.questId) target = this.quests.queue.find((p) => p.data.id === s.questId);
-    if (target?.data.mystery) {
-      callBridge('toast', meta.icon + ' ' + meta.label + ' lance l’enquête « ' + target.data.title + ' ».');
-      this.quests.startInvestigation(target);
+    const linked = s.questId ? this.quests.queue.find((p) => p.data.id === s.questId) : undefined;
+    if (linked?.data.mystery) {
+      callBridge('toast', meta.icon + ' ' + meta.label + ' lance l’enquête « ' + linked.data.title + ' ».');
+      this.quests.startInvestigation(linked);
       return;
     }
-    if (!target) {
-      const candidates = this.quests.queue
-        .filter((p) => (p.data.xpTrack ?? 'bricolage') === track && !p.data.mystery)
-        .sort((a, b) => (b.data.urgence ?? 1) - (a.data.urgence ?? 1));
-      target = candidates[0];
+    const targets = this.quests.queue.filter((p) => p.data.specialist === s.kind && !p.data.mystery);
+    if (!targets.length) {
+      callBridge('toast', meta.icon + ' ' + meta.label + ' est passé… aucune doléance de son domaine à traiter.');
+      return;
     }
-    if (target) {
-      const best = [...target.data.choices].sort((a, b) => b.reputation + b.money - (a.reputation + a.money))[0];
-      callBridge('toast', meta.icon + ' ' + meta.label + ' est passé : « ' + target.data.title + ' » réglé (' + best.label + ').');
-      this.quests.resolveChoice(target, best);
-    } else {
-      callBridge('toast', meta.icon + ' ' + meta.label + ' est passé... aucune doléance à traiter.');
+    for (const t of targets) {
+      const best = GameRules.bestChoice(t.data.choices);
+      const delayed = GameRules.daysDelayed(t.receivedDay ?? gm.day, s.arrivalDay);
+      callBridge(
+        'toast',
+        meta.icon + ' ' + meta.label + ' a réglé « ' + t.data.title + ' » (' + best.label + ')' +
+          (delayed > 0 ? ' — retard ' + delayed + ' j' : '') + '. Créneaux libérés.'
+      );
+      this.quests.resolveChoice(t, best, { daysDelayed: delayed, skipHours: true });
     }
   }
 }

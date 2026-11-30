@@ -29,6 +29,9 @@ export class SheetView {
     (this.el['btn-selfdone'] as HTMLButtonElement).onclick = () => {
       if (this.currentPending) this.cb.onSelfDone(this.currentPending);
     };
+    (this.el['btn-refuse'] as HTMLButtonElement).onclick = () => {
+      if (this.currentPending) this.cb.onRefuse(this.currentPending);
+    };
     (this.el['btn-sheet-close'] as HTMLButtonElement).onclick = () => cb.onDismissSheet();
     this.el['sheet-backdrop'].onclick = () => cb.onDismissSheet();
   }
@@ -63,13 +66,13 @@ export class SheetView {
     const questCost = GameRules.questApCost(q);
     const status = p.apartment ? gm.getApartmentStatus(p.apartment.index) : 'present';
     const statusLabel: Record<string, string> = { present: 'présent', work: 'au travail', vacation: 'en vacances', vacant: 'à louer' };
+    const hours = GameRules.questHours(q);
     this.el['sh-meta'].textContent =
-      '🔥'.repeat(urg) +
+      '\ud83d\udd25'.repeat(urg) +
       ' urgence ' +
       urg +
-      ' · ' +
-      (q.mystery ? '⚡ ' + questCost + ' PA (enquête)' : 'réponse ⚡ 0-2 PA') +
-      ' \u00b7 \u23f1 ' + GameRules.questHours(q) + 'h' +
+      ' \u00b7 ' +
+      (q.mystery ? '\u26a1 ' + questCost + ' PA (enqu\u00eate)' : '\u23f1 ' + hours + 'h dans l\u2019emploi du temps') +
       ' \u00b7 voisin ' +
       (statusLabel[status] ?? status);
     const postponeBtn = this.el['btn-postpone'] as HTMLButtonElement;
@@ -85,10 +88,9 @@ export class SheetView {
           : 'Reporter la quête au lendemain (la confiance du voisin le permet)'
         : 'Impossible sans la confiance du voisin (≥ 1 ★) — ou Médiateur niv. 3';
 
-    const hours = GameRules.questHours(q);
     const planBtn = this.el['btn-plan'] as HTMLButtonElement;
     planBtn.textContent = '\ud83d\udcc5 Planifier dans l\u2019agenda (' + hours + 'h)\u2026';
-    planBtn.title = 'Placer la qu\u00eate dans un cr\u00e9neau d\u2019un des prochains jours : le bonus de r\u00e9putation fond avec le retard (-' + CONFIG.repDecayPerDay + ' \u2b51/jour).';
+    planBtn.title = 'Placer la qu\u00eate le J choisi (premier cr\u00e9neau disponible) : bonus de vitesse \u2b50 +3 le jour m\u00eame, +2 \u00e0 J+1, +1 \u00e0 J+2, 0 ensuite.';
     const selfBtn = this.el['btn-selfdone'] as HTMLButtonElement;
     const canSelf = !!q.specialist && !q.mystery;
     selfBtn.classList.toggle('hidden', !canSelf);
@@ -114,13 +116,6 @@ export class SheetView {
       deltas.className = 'delta-line';
       deltas.appendChild(deltaSpan(c.money, '💰', false));
       deltas.appendChild(deltaSpan(c.reputation, '⭐', false));
-      const paCost = GameRules.choiceApCost(c);
-      const pa = document.createElement('span');
-      pa.className = 'delta pa';
-      pa.textContent = '⚡ ' + paCost + ' PA';
-      deltas.appendChild(pa);
-      b.disabled = paCost > gm.actionPoints;
-      if (b.disabled) b.title = "Pas assez de points d'action pour cette réponse.";
       b.append(label, deltas);
       b.onclick = () => this.cb.onChoice(p, c);
       choicesEl.appendChild(b);

@@ -57,6 +57,7 @@ export const ROOT_HTML = `<div id="bubbles-layer"></div>
         <div id="sh-plan-actions">
           <button id="btn-plan" class="postpone-btn">📅 Planifier dans l’agenda…</button>
           <button id="btn-selfdone" class="postpone-btn hidden">🔧 Le faire moi-même</button>
+          <button id="btn-refuse" class="postpone-btn refuse">❌ Refuser la quête</button>
         </div>
         <button id="btn-postpone" class="postpone-btn hidden">📅 Reporter à demain</button>
         <button id="btn-investigate" class="hidden">🔍 Lancer l'enquête</button>
@@ -88,7 +89,7 @@ export const ROOT_HTML = `<div id="bubbles-layer"></div>
         <div class="lodge-section" id="ag-items-title">Rendez-vous (0)</div>
         <div id="ag-items"></div>
         <div id="ag-empty" class="lodge-empty hidden">Aucun rendez-vous en attente.</div>
-        <div class="lodge-section">Emploi du temps (Matin 8h–12h · Après-midi 14h–18h · Soir 20h–22h)</div>
+        <div class="lodge-section">Emploi du temps (Matin 7h–11h · Après-midi 13h–17h · Soir 19h–21h)</div>
         <div id="ag-pick-hint" class="ag-pick-hint hidden"></div>
         <div id="ag-planning"></div>
         <div class="lodge-section">Interventions prévues (spécialistes)</div>

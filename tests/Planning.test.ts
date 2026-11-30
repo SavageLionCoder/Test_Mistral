@@ -86,24 +86,24 @@ describe('GameRules — planning (créneaux, durées, décroissance)', () => {
     expect(GameRules.questHours(quest('a', { ap: 1, urgence: 1, xpTrack: 'mediation' }))).toBe(0);
   });
 
-  it('slotOfHour : matin 8h-12h, aprem 14h-18h, soir 20h-22h, null hors créneaux', () => {
-    expect(GameRules.slotOfHour(7.9)).toBeNull();
-    expect(GameRules.slotOfHour(8)).toBe('matin');
-    expect(GameRules.slotOfHour(11.99)).toBe('matin');
-    expect(GameRules.slotOfHour(12)).toBeNull();
-    expect(GameRules.slotOfHour(14)).toBe('aprem');
-    expect(GameRules.slotOfHour(17.99)).toBe('aprem');
-    expect(GameRules.slotOfHour(18)).toBeNull();
-    expect(GameRules.slotOfHour(20)).toBe('soir');
-    expect(GameRules.slotOfHour(21.99)).toBe('soir');
-    expect(GameRules.slotOfHour(22)).toBeNull();
+  it('slotOfHour : matin 7h-11h, aprem 13h-17h, soir 19h-21h, null hors créneaux', () => {
+    expect(GameRules.slotOfHour(6.9)).toBeNull();
+    expect(GameRules.slotOfHour(7)).toBe('matin');
+    expect(GameRules.slotOfHour(10.99)).toBe('matin');
+    expect(GameRules.slotOfHour(11)).toBeNull();
+    expect(GameRules.slotOfHour(13)).toBe('aprem');
+    expect(GameRules.slotOfHour(16.99)).toBe('aprem');
+    expect(GameRules.slotOfHour(17)).toBeNull();
+    expect(GameRules.slotOfHour(19)).toBe('soir');
+    expect(GameRules.slotOfHour(20.99)).toBe('soir');
+    expect(GameRules.slotOfHour(21)).toBeNull();
     expect(GameRules.slotOfHour(3)).toBeNull();
   });
 
   it('currentSlotId : via la progression de journée (heure de jeu)', () => {
-    expect(GameRules.currentSlotId(TimeSystem.progressAtHour(8))).toBe('matin');
-    expect(GameRules.currentSlotId(TimeSystem.progressAtHour(15))).toBe('aprem');
-    expect(GameRules.currentSlotId(TimeSystem.progressAtHour(21))).toBe('soir');
+    expect(GameRules.currentSlotId(TimeSystem.progressAtHour(7))).toBe('matin');
+    expect(GameRules.currentSlotId(TimeSystem.progressAtHour(14))).toBe('aprem');
+    expect(GameRules.currentSlotId(TimeSystem.progressAtHour(20))).toBe('soir');
     expect(GameRules.currentSlotId(TimeSystem.progressAtHour(2))).toBeNull();
   });
 
@@ -129,12 +129,14 @@ describe('GameRules — planning (créneaux, durées, décroissance)', () => {
     expect(GameRules.findSlotFor([], 3, null, 2, 4)).toEqual({ day: 3, slot: 'matin' });
   });
 
-  it('décroissance du bonus : -repDecayPerDay par jour de retard, plancher 0, malus inchangé', () => {
+  it('bonus de vitesse selon le retard : +3 jour même, +2 J+1, +1 J+2, 0 ensuite (malus inchangés)', () => {
     expect(GameRules.daysDelayed(1, 3)).toBe(2);
     expect(GameRules.daysDelayed(3, 1)).toBe(0);
-    expect(GameRules.reputationAfterDelay(5, 0)).toBe(5);
-    expect(GameRules.reputationAfterDelay(5, 1)).toBe(5 - CONFIG.repDecayPerDay);
-    expect(GameRules.reputationAfterDelay(5, 10)).toBe(0);
+    expect(GameRules.reputationAfterDelay(5, 0)).toBe(8); // 5 + 3
+    expect(GameRules.reputationAfterDelay(5, 1)).toBe(7); // 5 + 2
+    expect(GameRules.reputationAfterDelay(5, 2)).toBe(6); // 5 + 1
+    expect(GameRules.reputationAfterDelay(5, 3)).toBe(5); // bonus 0
+    expect(GameRules.reputationAfterDelay(5, 10)).toBe(5);
     expect(GameRules.reputationAfterDelay(-8, 4)).toBe(-8);
   });
 
@@ -215,50 +217,48 @@ describe('ScheduleSystem — planifier / placer / exécuter', () => {
     expect(qs.queue.length).toBe(1);
   });
 
-  it('plan : refuse hors file, doublon, hors horizon, créneau plein', () => {
-    expect(sched.plan('q1', 2, 'matin')).toBe(false);
+  it('plan : jour seul => premier créneau du jour qui tient (auto) ; refus hors file/doublon/horizon/jour plein', () => {
+    expect(sched.plan('q1', 2)).toBe(false);
     spawnNow('q1');
-    expect(sched.plan('q1', 2, 'matin')).toBe(true);
-    expect(sched.plan('q1', 3, 'soir')).toBe(false);
-    expect(sched.plan('q1', gm.day + CONFIG.planningDays + 1, 'matin')).toBe(false);
+    expect(sched.plan('q1', 2)).toBe(true);
+    expect(sched.entryFor('q1')!.slot).toBe('matin');
+    expect(sched.plan('q1', 3)).toBe(false);
+    expect(sched.plan('q1', gm.day + CONFIG.planningDays + 1)).toBe(false);
     gm.schedule.push(entry('filler', 2, 'matin', 4));
     spawnNow('q2', 1);
-    expect(sched.plan('q2', 2, 'matin')).toBe(false);
-    expect(sched.plan('q2', 2, 'aprem')).toBe(true);
+    expect(sched.plan('q2', 2)).toBe(true);
+    expect(sched.entryFor('q2')!.slot).toBe('aprem');
+    gm.schedule = [entry('a', 3, 'matin', 4), entry('b', 3, 'aprem', 4), entry('c', 3, 'soir', 2)];
+    spawnNow('q3', 2);
+    expect(sched.plan('q3', 3)).toBe(false);
   });
 
   it('placeNow : réserve dans le créneau courant (matin à 9h), 0h ne réserve rien', () => {
     spawnNow('q1');
     sched.setNow(1, 9);
-    expect(sched.placeNow('q1')).toEqual({ day: 1, slot: 'matin', overflow: false });
+    expect(sched.placeNow('q1')).toEqual({ day: 1, slot: 'matin' });
     expect(GameRules.hoursUsedInSlot(gm.schedule, 1, 'matin')).toBe(1);
     gm.schedule = [];
-    spawnNow('q2');
     gm.quests.push(quest('q0', { ap: 1, urgence: 1, xpTrack: 'mediation' }));
     qs.spawnAt(gm.questById('q0')!, apts[1]);
     expect(sched.placeNow('q0')).toBeNull();
     expect(gm.schedule.length).toBe(0);
   });
 
-  it('placeNow : déborde sur le créneau suivant si le courant est plein, puis le jour suivant', () => {
+  it('placeNow : créneau courant plein => null (planifier ailleurs), pas de débordement', () => {
     spawnNow('q2'); // urgence 3 => 4h
     sched.setNow(1, 9);
     gm.schedule.push(entry('x', 1, 'matin', 4));
-    expect(sched.placeNow('q2')).toEqual({ day: 1, slot: 'aprem', overflow: false });
-    gm.schedule = [entry('a', 1, 'matin', 4), entry('b', 1, 'aprem', 4), entry('c', 1, 'soir', 2)];
-    expect(sched.placeNow('q2')).toEqual({ day: 2, slot: 'matin', overflow: false });
+    expect(sched.placeNow('q2')).toBeNull();
+    expect(gm.schedule.length).toBe(1);
   });
 
-  it('placeNow : hors créneaux (nuit) => premier créneau du jour ; tout plein => overflow sur le créneau courant', () => {
+  it('placeNow : la nuit (hors créneaux) => null, aucune réservation (planification obligatoire)', () => {
     spawnNow('q1');
     sched.setNow(1, 3);
-    expect(sched.placeNow('q1')).toEqual({ day: 1, slot: 'matin', overflow: false });
-    gm.schedule = [];
-    for (let d = 1; d <= 1 + CONFIG.planningDays; d++) {
-      for (const s of CONFIG.planningSlots) gm.schedule.push(entry('f' + d + s.id, d, s.id, s.hours));
-    }
-    sched.setNow(1, 21);
-    expect(sched.placeNow('q1')).toEqual({ day: 1, slot: 'soir', overflow: true });
+    expect(sched.nowSlot()).toBeNull();
+    expect(sched.placeNow('q1')).toBeNull();
+    expect(gm.schedule.length).toBe(0);
   });
 
   it('resolveChoice « maintenant » consomme des heures via placeNow (sauf skipHours)', () => {
@@ -283,7 +283,7 @@ describe('ScheduleSystem — planifier / placer / exécuter', () => {
     gm.day = 2;
     const rep0 = gm.reputation;
     sched.onSlotReached(2, 'matin');
-    expect(gm.reputation).toBe(rep0 + (5 - CONFIG.repDecayPerDay));
+    expect(gm.reputation).toBe(rep0 + 5 + CONFIG.speedBonusByDelay[1]);
     expect(qs.queue.length).toBe(0);
     expect(gm.schedule.length).toBe(0);
     expect(gm.questsResolved).toBe(1);
@@ -301,7 +301,7 @@ describe('ScheduleSystem — planifier / placer / exécuter', () => {
     spawnNow('q1');
     const p = qs.queue[0];
     qs.resolveChoice(p, p.data.choices[0], { daysDelayed: 3, skipHours: true });
-    expect(gm.reputation).toBe(50 + Math.max(0, 5 - 3 * CONFIG.repDecayPerDay));
+    expect(gm.reputation).toBe(50 + 5);
   });
 
   it('resolveSelfDone : meilleur choix avec satisfaction réduite (x0.5) et heures consommées', () => {
@@ -312,15 +312,17 @@ describe('ScheduleSystem — planifier / placer / exécuter', () => {
     const p = qs.queue[0];
     qs.resolveSelfDone(p);
     expect(spy).toHaveBeenCalledWith('plomb');
-    expect(gm.reputation).toBe(50 + Math.floor(6 * CONFIG.selfDoneSatisfactionFactor));
+    expect(gm.reputation).toBe(50 + Math.floor(6 * CONFIG.selfDoneSatisfactionFactor) + CONFIG.speedBonusByDelay[0]);
     expect(qs.queue.length).toBe(0);
   });
 
-  it('unschedule : retire la quête du planning', () => {
+  it('unschedule : retire la quête du planning avec malus de réputation', () => {
     spawnNow('q1');
-    sched.plan('q1', 2, 'matin');
+    sched.plan('q1', 2);
+    const rep0 = gm.reputation;
     expect(sched.unschedule('q1')).toBe(true);
     expect(gm.schedule.length).toBe(0);
+    expect(gm.reputation).toBe(rep0 - CONFIG.unscheduleMalus);
     expect(sched.unschedule('q1')).toBe(false);
   });
 
@@ -344,4 +346,49 @@ describe('ScheduleSystem — planifier / placer / exécuter', () => {
     gm.load();
     expect(gm.schedule).toEqual([e]);
   });
+
+  it('resolveChoice la nuit (hors créneaux) avec une action > 0h => bloquée ; 0h => instantané', () => {
+    spawnNow('q1');
+    sched.setNow(1, 3);
+    const p = qs.queue[0];
+    qs.resolveChoice(p, p.data.choices[0]);
+    expect(qs.queue.length).toBe(1);
+    expect(gm.questsResolved).toBe(0);
+    expect(uiBridgeMock.toast).toHaveBeenCalledWith(expect.stringContaining('nuit'));
+    gm.quests.push(quest('q0', { ap: 1, urgence: 1, xpTrack: 'mediation' }));
+    qs.spawnAt(gm.questById('q0')!, apts[1]);
+    const p0 = qs.queue.find((x) => x.data.id === 'q0')!;
+    qs.resolveChoice(p0, p0.data.choices[0]);
+    expect(gm.questsResolved).toBe(1);
+  });
+
+  it('resolveChoice « maintenant » avec créneau courant plein => bloquée, planifiez', () => {
+    spawnNow('q2');
+    sched.setNow(1, 9);
+    gm.schedule.push(entry('f', 1, 'matin', 4));
+    const p = qs.queue[0];
+    qs.resolveChoice(p, p.data.choices[0]);
+    expect(qs.queue.length).toBe(1);
+    expect(gm.questsResolved).toBe(0);
+    expect(uiBridgeMock.toast).toHaveBeenCalledWith(expect.stringContaining('plein'));
+  });
+
+  it('resolveChoice ne coûte plus de PA pour les quêtes (les heures remplacent les PA)', () => {
+    spawnNow('q1');
+    sched.setNow(1, 9);
+    const ap0 = gm.actionPoints;
+    qs.resolveChoice(qs.queue[0], qs.queue[0].data.choices[0]);
+    expect(gm.questsResolved).toBe(1);
+    expect(gm.actionPoints).toBe(ap0);
+  });
+
+  it('refuse : malus immédiat, quête retirée de la file', () => {
+    spawnNow('q1');
+    const rep0 = gm.reputation;
+    qs.refuse(qs.queue[0]);
+    expect(qs.queue.length).toBe(0);
+    expect(gm.reputation).toBe(rep0 - CONFIG.refuseMalus);
+    expect(uiBridgeMock.toast).toHaveBeenCalledWith(expect.stringContaining('refusée'));
+  });
+
 });

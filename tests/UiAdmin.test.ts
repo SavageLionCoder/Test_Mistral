@@ -62,6 +62,7 @@ function makeCallbacks(): UICallbacks {
     onSchedulePick: vi.fn(),
     onUnschedule: vi.fn(),
     onSelfDone: vi.fn(),
+    onRefuse: vi.fn(),
     onAdmin: vi.fn(),
     onAdminClose: vi.fn()
   };

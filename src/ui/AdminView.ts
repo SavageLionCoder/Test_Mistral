@@ -292,7 +292,7 @@ export class AdminView {
     const p = vm.planning;
     pane.appendChild(this.section(
       'Emploi du temps — ' + p.slots.map((s) => s.icon + ' ' + s.label + ' ' + s.startHour + 'h–' + (s.startHour + s.hours) + 'h (' + s.hours + 'h)').join(' · ') +
-      ' · bonus ⭑ du meilleur choix après −' + CONFIG.repDecayPerDay + ' ⭑/jour de retard'
+      ' · bonus de vitesse ⭑ +3 (jour même) / +2 (J+1) / +1 (J+2) / 0 ensuite selon le retard'
     ));
     if (p.overdue.length) {
       const warn = document.createElement('div');

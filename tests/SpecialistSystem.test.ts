@@ -82,7 +82,7 @@ describe('SpecialistSystem.call — paliers (le prix fixe le délai)', () => {
   });
 
   it('urgence : -30 argent, délai 0 => intervention immédiate dans la journée, rien de planifié', () => {
-    (quests as any).queue = [pending(quest('fuite', 'bricolage', 3, [{ label: 'A', money: 5, reputation: 5, result: 'a' }]))];
+    (quests as any).queue = [pending(quest('fuite', 'bricolage', 3, [{ label: 'A', money: 5, reputation: 5, result: 'a' }], { specialist: 'plombier' }))];
     expect(spec.call('plombier', 'urgence')).toBe(true);
     expect(gm.money).toBe(CONFIG.startMoney - CONFIG.specialistTiers.urgence.cost);
     expect(gm.specialists).toEqual([]);
@@ -106,39 +106,42 @@ describe('SpecialistSystem.call — paliers (le prix fixe le délai)', () => {
 });
 
 describe('SpecialistSystem.onNewDay (intervention)', () => {
-  it('spécialiste arrivé : résout la quête la plus urgente de son domaine avec le meilleur choix', () => {
-    const qLow = quest('q-low', 'bricolage', 1, [{ label: 'A', money: 1, reputation: 1, result: 'a' }]);
+  it('spécialiste arrivé : résout TOUTES les quêtes de son type (et libère leurs créneaux), meilleur choix chacune', () => {
+    const qLow = quest('q-low', 'bricolage', 1, [{ label: 'A', money: 1, reputation: 1, result: 'a' }], { specialist: 'plombier' });
     const qHigh = quest('q-high', 'bricolage', 3, [
       { label: 'Mauvais', money: 1, reputation: 1, result: 'm' },
       { label: 'Meilleur', money: 5, reputation: 4, result: 'b' }
-    ]);
-    const qOther = quest('q-other', 'enquete', 3, [{ label: 'X', money: 9, reputation: 9, result: 'x' }]);
+    ], { specialist: 'plombier' });
+    const qOther = quest('q-other', 'enquete', 3, [{ label: 'X', money: 9, reputation: 9, result: 'x' }], { specialist: 'serrurier' });
     (quests as any).queue = [pending(qLow), pending(qOther), pending(qHigh)];
     spec.call('plombier'); // arrivalDay = day + 1
     gm.nextDay();
     spec.onNewDay();
-    expect(quests.resolveChoice).toHaveBeenCalledWith((quests as any).queue[2], qHigh.choices[1]);
+    expect(quests.resolveChoice).toHaveBeenCalledTimes(2); // qLow + qHigh, pas qOther (autre type)
+    expect(quests.resolveChoice).toHaveBeenCalledWith((quests as any).queue[0], qLow.choices[0], expect.objectContaining({ skipHours: true }));
+    expect(quests.resolveChoice).toHaveBeenCalledWith((quests as any).queue[2], qHigh.choices[1], expect.objectContaining({ daysDelayed: 0, skipHours: true }));
     expect(gm.specialists).toEqual([]);
-    expect(uiBridgeMock.toast).toHaveBeenCalledWith(expect.stringContaining('est passé'));
+    expect(uiBridgeMock.toast).toHaveBeenCalledWith(expect.stringContaining('a réglé'));
   });
 
-  it('appel lié : le spécialiste traite la quête liée même si une autre est plus urgente', () => {
-    const qLinked = quest('fuite', 'bricolage', 1, [{ label: 'L', money: 1, reputation: 1, result: 'l' }]);
-    const qUrgent = quest('q-urgent', 'bricolage', 3, [{ label: 'U', money: 9, reputation: 9, result: 'u' }]);
+  it('appel lié à une quête d’un autre type : seules les quêtes du type du spécialiste sont résolues', () => {
+    const qLinked = quest('fuite', 'bricolage', 1, [{ label: 'L', money: 1, reputation: 1, result: 'l' }], { specialist: 'plombier' });
+    const qUrgent = quest('q-urgent', 'bricolage', 3, [{ label: 'U', money: 9, reputation: 9, result: 'u' }], { specialist: 'serrurier' });
     (quests as any).queue = [pending(qLinked), pending(qUrgent)];
     spec.call('plombier', 'standard', 'fuite');
     gm.nextDay();
     spec.onNewDay();
-    expect(quests.resolveChoice).toHaveBeenCalledWith((quests as any).queue[0], qLinked.choices[0]);
+    expect(quests.resolveChoice).toHaveBeenCalledTimes(1);
+    expect(quests.resolveChoice).toHaveBeenCalledWith((quests as any).queue[0], qLinked.choices[0], expect.anything());
   });
 
-  it('quête liée disparue de la file => repli sur la plus urgente du domaine', () => {
-    const qUrgent = quest('q-urgent', 'bricolage', 3, [{ label: 'U', money: 9, reputation: 9, result: 'u' }]);
+  it('quête liée disparue de la file => repli sur les quêtes du domaine du spécialiste', () => {
+    const qUrgent = quest('q-urgent', 'bricolage', 3, [{ label: 'U', money: 9, reputation: 9, result: 'u' }], { specialist: 'plombier' });
     (quests as any).queue = [pending(qUrgent)];
     spec.call('plombier', 'standard', 'fuite_absente');
     gm.nextDay();
     spec.onNewDay();
-    expect(quests.resolveChoice).toHaveBeenCalledWith((quests as any).queue[0], qUrgent.choices[0]);
+    expect(quests.resolveChoice).toHaveBeenCalledWith((quests as any).queue[0], qUrgent.choices[0], expect.anything());
   });
 
   it('quête liée mystère => le détective lance l’enquête au lieu de résoudre directement', () => {

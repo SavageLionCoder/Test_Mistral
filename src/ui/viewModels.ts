@@ -30,9 +30,10 @@ export interface UICallbacks {
   onAdmin: () => void;
   onAdminClose: () => void;
   onPlan: (p: PendingQuest) => void;
-  onSchedulePick: (day: number, slot: PlanningSlotId) => void;
+  onSchedulePick: (day: number) => void;
   onUnschedule: (questId: string) => void;
   onSelfDone: (p: PendingQuest) => void;
+  onRefuse: (p: PendingQuest) => void;
 }
 
 export type AdminTab = 'gauges' | 'quests' | 'council' | 'misc' | 'planning';
