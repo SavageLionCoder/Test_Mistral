@@ -10,13 +10,12 @@ on:
   push:
     branches: [main]
     paths-ignore: ['docs/**', '*.md', 'tools/**', 'public/sprites/**']
-  pull_request:
-    paths-ignore: ['docs/**', '*.md', 'tools/**', 'public/sprites/**']
   workflow_dispatch:
 ```
 
 Un changement purement documentaire (ce fichier, le README, les sprites, les outils) ne lance **pas** la CI.
-Sur une PR, `paths-ignore` s'applique aussi : seules les PR qui touchent au code déclenchent un run.
+La CI ne tourne **pas sur les PR** : elle ne se lance que sur `main` (au merge d'une PR) ou manuellement,
+ce qui économise les minutes de runner du repo privé.
 
 ## Permissions
 
@@ -52,8 +51,8 @@ Notes sur l'étape 13 :
 
 - `continue-on-error: true` : si le `rebase` échoue (deux runs parallèles veulent commiter le même APK binaire), le build reste vert et l'APK reste disponible en artifact `concierge-apk`.
 - Le `[skip ci]` dans le message évite une boucle infinie (le push de l'APK ne redéclenche pas la CI).
-- Le `fetch` + `rebase` avant le push évite les rejets quand plusieurs PR buildent en parallèle.
-- Sur une PR, l'APK est pushé sur la **branche head de la PR** (`github.head_ref`), pas sur `main`.
+- Le `fetch` + `rebase` avant le push évite les rejets quand plusieurs runs parallèles poussent sur la même branche.
+- La CI ne tournant plus sur les PR, les livrables sont toujours pushés sur `main` (`github.ref_name`).
 - Si l'APK est identique au précédent, le commit est vide (`|| echo "Rien à commiter"`) et aucun push n'a lieu.
 - `*.apk` est dans `.gitignore`, avec une exception `!releases/apk/*.apk` pour autoriser les APK versionnés committés par la CI (rétention 5 derniers gérée par le workflow).
 

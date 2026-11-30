@@ -155,12 +155,12 @@ Déploiement = un push sur `main`. Détails & hébergement (repo privé) : [docs
 Workflow : [`.github/workflows/web.yml`](.github/workflows/web.yml) — détail complet dans
 [docs/CI_SETUP.md](docs/CI_SETUP.md).
 
-- **Déclencheurs** : push sur `main`, pull request, ou manuel (`workflow_dispatch`) — en ignorant les
-  changements purement doc (`docs/**`, `*.md`, `tools/**`, `public/sprites/**`).
+- **Déclencheurs** : push sur `main` (au merge d'une PR), ou manuel (`workflow_dispatch`) — **pas de CI
+  sur les PR** — en ignorant les changements purement doc (`docs/**`, `*.md`, `tools/**`, `public/sprites/**`).
 - **Étapes** : Node 20 → Java 17 → SDK Android → `npm install` → `npm test` (Vitest) →
   `npm run build` → artifact `dist-web` → `npx cap add/sync android` → `./gradlew assembleDebug` →
   artifact `concierge-apk` → APK versionné `releases/apk/concierge-<build>.apk` (rétention : 5 derniers
-  builds, version = n° de build) et **commit + push automatique sur la branche** (avec `fetch` +
+  builds, version = n° de build) et **commit + push automatique sur `main`** (avec `fetch` +
   `rebase` pour éviter les rejets, message
   `chore: livrables auto (APK build <n> + live-update) <sha> [skip ci]`).
 - **Aucun secret requis** (plus de licence Unity depuis le passage à Three.js) ; le workflow a

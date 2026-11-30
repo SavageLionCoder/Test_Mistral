@@ -1,11 +1,9 @@
 name: Web CI + APK (commit dans releases/)
 
-# Repo privé : minutes décomptées -> build sur main / PR / manuel uniquement.
+# Repo privé : minutes décomptées -> build sur main (merge) / manuel uniquement, jamais sur les PR.
 on:
   push:
     branches: [main]
-    paths-ignore: ['docs/**', '*.md', 'tools/**', 'public/sprites/**']
-  pull_request:
     paths-ignore: ['docs/**', '*.md', 'tools/**', 'public/sprites/**']
   workflow_dispatch:
 
@@ -121,7 +119,7 @@ jobs:
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "github-actions[bot]@users.noreply.github.com"
-          BRANCH="${{ github.head_ref || github.ref_name }}"
+          BRANCH="${{ github.ref_name }}"
           git add -A releases/
           git commit -m "chore: livrables auto (APK build ${BUILD_NUM} + live-update) ${{ github.sha }} [skip ci]" || echo "Rien à commiter (identique)"
           git fetch origin "$BRANCH"
