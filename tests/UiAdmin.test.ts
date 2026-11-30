@@ -179,19 +179,19 @@ describe('AdminView (panneau admin)', () => {
   });
 
   it('onglet conseil : résumé de la réunion + propositions avec état adopté', () => {
-    ui.showAdmin(AdminStats.build(snap(), data));
+    ui.showAdmin(AdminStats.build(snap({ day: 8 }), data));
     ui.switchAdminTab('council');
     const summary = q('adm-council').querySelector('.adm-council-summary') as HTMLElement;
-    expect(summary.classList.contains('due')).toBe(true); // J7, dernière réunion J0
-    expect(summary.textContent).toContain('EN ATTENTE (J7)');
+    expect(summary.classList.contains('due')).toBe(true); // J8 (jour de conseil), dernière réunion J0
+    expect(summary.textContent).toContain('EN ATTENTE (J8)');
     expect(summary.textContent).toContain('réunions tenues : 1');
     expect(summary.textContent).toContain('62 %'); // chance de vote
     // hors réunion : prochaine réunion affichée
-    ui.showAdmin(AdminStats.build(snap({ council: { lastMeetingDay: 7, owned: ['p1'], meetingsHeld: 1 } }), data));
+    ui.showAdmin(AdminStats.build(snap({ day: 8, council: { lastMeetingDay: 8, owned: ['p1'], meetingsHeld: 1 } }), data));
     ui.switchAdminTab('council');
     const summary2 = q('adm-council').querySelector('.adm-council-summary') as HTMLElement;
     expect(summary2.classList.contains('due')).toBe(false);
-    expect(summary2.textContent).toContain('Prochaine réunion : J14');
+    expect(summary2.textContent).toContain('Prochaine réunion : J12');
     const rows = q('adm-council').querySelectorAll('.adm-row.council');
     expect(rows.length).toBe(2);
     const p1 = rows[0] as HTMLElement;
