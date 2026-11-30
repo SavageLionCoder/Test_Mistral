@@ -169,7 +169,7 @@ describe('CouncilSystem (conseil syndical)', () => {
 
 describe('CouncilSystem (exclusion à 0 d’amitié + sponsor)', () => {
   it('view : un voisin aimé à 0 apparaît en proposition d’exclusion automatique', () => {
-    gm.day = 7;
+    gm.day = 8;
     gm.adjustLiked('r1', -100);
     const v = cs.view();
     expect(v.meetingActive).toBe(true);
@@ -181,18 +181,18 @@ describe('CouncilSystem (exclusion à 0 d’amitié + sponsor)', () => {
 
   it('propose exclusion acceptée : onExclude appelé avec le voisin, réunion close', () => {
     vi.spyOn(Math, 'random').mockReturnValue(0); // vote < chance => accepté
-    gm.day = 7;
+    gm.day = 8;
     gm.adjustLiked('r1', -100);
     const onExclude = vi.fn();
     cs.onExclude = onExclude;
     cs.propose('exclusion_r1');
     expect(onExclude).toHaveBeenCalledWith('r1');
-    expect(gm.council.lastMeetingDay).toBe(7);
+    expect(gm.council.lastMeetingDay).toBe(8);
   });
 
   it('propose exclusion rejetée : -2 réputation et jauge "aimé" remontée à exclusionRejectedLiked', () => {
     vi.spyOn(Math, 'random').mockReturnValue(0.99); // vote défavorable
-    gm.day = 7;
+    gm.day = 8;
     gm.adjustLiked('r1', -100);
     cs.propose('exclusion_r1');
     expect(gm.reputation).toBe(48);
@@ -201,7 +201,7 @@ describe('CouncilSystem (exclusion à 0 d’amitié + sponsor)', () => {
   });
 
   it('propose avec sponsor : vote accepté => aimé +, rejeté => aimé -', () => {
-    gm.day = 7;
+    gm.day = 8;
     gm.councilProposals = [{ ...proposals[0], id: 'sp1', sponsor: 'r1' }];
     vi.spyOn(Math, 'random').mockReturnValue(0);
     cs.propose('sp1');
