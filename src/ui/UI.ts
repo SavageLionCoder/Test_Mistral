@@ -10,6 +10,8 @@ import { SheetView } from './SheetView';
 import { LodgeView } from './LodgeView';
 import { InvestigationView } from './InvestigationView';
 import { OverlaysView } from './OverlaysView';
+import { AdminView } from './AdminView';
+import type { AdminViewModel } from '../core/AdminStats';
 import {
   BUBBLE_FALLBACK_SIZE,
   BUBBLE_MIN_Y,
@@ -30,9 +32,9 @@ import {
 import type { BuildingTier, CaseData, CouncilView, QuestData } from '../core/types';
 import type { PendingQuest } from '../systems/QuestSystem';
 import type { DayPhase } from '../core/TimeSystem';
-import type { AgendaView, ContractView, ImmeubleView, LodgeItem, LodgeTab, PlanningDayView, UICallbacks } from './viewModels';
+import type { AdminTab, AgendaView, ContractView, ImmeubleView, LodgeItem, LodgeTab, PlanningDayView, UICallbacks } from './viewModels';
 
-export type { AgendaView, AptView, AreaView, ContractView, ImmeubleView, LodgeItem, LodgeTab, PlanningDayView, SkillView, UICallbacks } from './viewModels';
+export type { AdminTab, AgendaView, AptView, AreaView, ContractView, ImmeubleView, LodgeItem, LodgeTab, PlanningDayView, SkillView, UICallbacks } from './viewModels';
 
 export class UI {
   static instance: UI;
@@ -45,6 +47,7 @@ export class UI {
   private lodge!: LodgeView;
   private investigation!: InvestigationView;
   private overlays!: OverlaysView;
+  private admin!: AdminView;
 
   constructor() {
     UI.instance = this;
@@ -69,6 +72,8 @@ export class UI {
       'cs-proposals-empty', 'cs-rules-title', 'cs-rules', 'cs-improvements-title', 'cs-improvements',
       'pane-immeuble', 'pane-clues', 'im-apts', 'im-areas', 'im-skills', 'im-day', 'im-maint', 'cl-list', 'cl-empty', 'cl-count', 'btn-reveal-clue',
       'sh-meta', 'btn-postpone',
+      'btn-admin-pause',
+      'admin-backdrop', 'admin', 'btn-admin-close', 'admin-tabs', 'adm-meta', 'adm-gauges', 'adm-quests', 'adm-council', 'adm-misc',
       'toast'
     ]) {
       this.el[id] = root.querySelector('#' + id) as HTMLElement;
@@ -79,6 +84,7 @@ export class UI {
     this.lodge = new LodgeView(this.el);
     this.investigation = new InvestigationView(this.el);
     this.overlays = new OverlaysView(this.el);
+    this.admin = new AdminView(this.el);
     const bridge: UiBridgeApi = {
       spawnCard: (q, who, onClick) => this.spawnCard(q, who, onClick),
       spawnBubble: (q, who, rid, onClick) => this.spawnBubble(q, who, rid, onClick),
@@ -124,6 +130,7 @@ export class UI {
     this.lodge.init(cb);
     this.investigation.init(cb);
     this.overlays.init(cb);
+    this.admin.init(cb);
   }
 
   refreshGauges(gm: GameManager): void {
@@ -446,5 +453,23 @@ export class UI {
 
   isSettingsOpen(): boolean {
     return !this.el['settings'].classList.contains('hidden');
+  }
+
+  // ----- panneau admin -----
+
+  showAdmin(vm: AdminViewModel): void {
+    this.admin.show(vm);
+  }
+
+  hideAdmin(): void {
+    this.admin.hide();
+  }
+
+  isAdminOpen(): boolean {
+    return this.admin.isOpen();
+  }
+
+  switchAdminTab(tab: AdminTab): void {
+    this.admin.switchTab(tab);
   }
 }

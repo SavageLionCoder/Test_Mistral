@@ -50,7 +50,9 @@ function makeCallbacks(): UICallbacks {
     onCouncilPropose: vi.fn(),
     onLodgeClose: vi.fn(),
     onLodgeOpen: vi.fn(),
-    onCancelInvestigation: vi.fn()
+    onCancelInvestigation: vi.fn(),
+    onAdmin: vi.fn(),
+    onAdminClose: vi.fn()
   };
 }
 
@@ -300,7 +302,7 @@ describe('TitleScreen', () => {
     expect(tsRoot.querySelector('#title')).not.toBeNull();
     expect(tsRoot.querySelector('#btn-continue')).not.toBeNull();
     expect(tsRoot.textContent).toContain('Record : 7 j');
-    const cb = { onContinue: vi.fn(), onNewGame: vi.fn(), onSettings: vi.fn() };
+    const cb = { onContinue: vi.fn(), onNewGame: vi.fn(), onSettings: vi.fn(), onAdmin: vi.fn() };
     ts.init(cb);
     (tsRoot.querySelector('#btn-continue') as HTMLElement).click();
     expect(cb.onContinue).toHaveBeenCalledTimes(1);
@@ -312,6 +314,8 @@ describe('TitleScreen', () => {
     expect(cb.onNewGame).toHaveBeenCalledTimes(1);
     (tsRoot.querySelector('#btn-tsettings') as HTMLElement).click();
     expect(cb.onSettings).toHaveBeenCalledTimes(1);
+    (tsRoot.querySelector('#btn-tadmin') as HTMLElement).click();
+    expect(cb.onAdmin).toHaveBeenCalledTimes(1);
     ts.hide();
     expect(tsRoot.querySelector('#title')).toBeNull();
     tsRoot.remove();
