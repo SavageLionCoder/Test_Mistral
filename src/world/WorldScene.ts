@@ -19,12 +19,12 @@ export class WorldScene {
   readonly cam: CameraController;
   readonly clock = new THREE.Clock();
 
-  private readonly skyColor = new THREE.Color(0x0d1b3e);
+  private readonly skyColor = new THREE.Color(0x071617);
   private readonly cDaySky = new THREE.Color(0x2f80ed);
-  private readonly cDuskSky = new THREE.Color(0x3a2f6e);
-  private readonly cNightSky = new THREE.Color(0x0d1b3e);
-  private readonly ambLight = new THREE.AmbientLight(0xdce8ff, 0.92);
-  private readonly dirLight = new THREE.DirectionalLight(0xffe8b8, 1.15);
+  private readonly cDuskSky = new THREE.Color(0x362430);
+  private readonly cNightSky = new THREE.Color(0x071617);
+  private readonly ambLight = new THREE.AmbientLight(0xeef0dc, 0.92);
+  private readonly dirLight = new THREE.DirectionalLight(0xffe5ae, 1.15);
   private bgMats: { day: THREE.MeshBasicMaterial; dusk: THREE.MeshBasicMaterial; night: THREE.MeshBasicMaterial } | null = null;
   private bgMeshes: { day: THREE.Mesh; dusk: THREE.Mesh; night: THREE.Mesh } | null = null;
   private readonly starGroup = new THREE.Group();
@@ -50,7 +50,7 @@ export class WorldScene {
       const mat = new THREE.SpriteMaterial({
         map: starTex,
         transparent: true,
-        opacity: 0.7,
+        opacity: 0.72,
         blending: THREE.AdditiveBlending,
         depthWrite: false
       });
@@ -70,15 +70,15 @@ export class WorldScene {
     c.height = 64;
     const ctx = c.getContext('2d')!;
     const grad = ctx.createRadialGradient(32, 32, 0.5, 32, 32, 26);
-    grad.addColorStop(0, 'rgba(255,253,235,1)');
-    grad.addColorStop(0.22, 'rgba(255,240,185,0.65)');
-    grad.addColorStop(0.55, 'rgba(180,215,255,0.18)');
-    grad.addColorStop(1, 'rgba(180,215,255,0)');
+    grad.addColorStop(0, 'rgba(255,248,214,1)');
+    grad.addColorStop(0.25, 'rgba(235,205,128,0.62)');
+    grad.addColorStop(0.55, 'rgba(200,162,75,0.18)');
+    grad.addColorStop(1, 'rgba(200,162,75,0)');
     ctx.fillStyle = grad;
     ctx.fillRect(0, 0, 64, 64);
 
-    // Delicate tapered 4-point diamond star glint
-    ctx.fillStyle = 'rgba(255,255,248,0.92)';
+    // Crisp 4-point gilded Art Deco diamond star glint
+    ctx.fillStyle = 'rgba(252,240,196,0.95)';
     ctx.beginPath();
     ctx.moveTo(32, 6);
     ctx.quadraticCurveTo(33.5, 30.5, 58, 32);

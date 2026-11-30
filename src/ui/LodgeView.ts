@@ -292,9 +292,17 @@ export class LodgeView {
 
   private renderImmeuble(vm: ImmeubleView): void {
     this.el['im-day'].textContent = 'J' + GameManager.instance.day;
-    this.el['im-level'].textContent =
+    const levelEl = this.el['im-level'];
+    levelEl.innerHTML = '';
+    const badge = document.createElement('img');
+    badge.className = 'im-level-badge';
+    badge.src = ArtLoader.base() + 'sprites/badge_lvl' + GameRules.clampLevel(vm.level) + '.png';
+    badge.alt = '';
+    const lvlTxt = document.createElement('span');
+    lvlTxt.textContent =
       '\ud83c\udfe2 Niveau ' + vm.level + ' \u00b7 ' + vm.levelName +
       ' \u2014 \u00e9tages ouverts : ' + vm.floorsUnlocked + '/' + vm.floorsTotal;
+    levelEl.append(badge, lvlTxt);
     const cleanPct = vm.cleanMax > 0 ? Math.round((vm.clean / vm.cleanMax) * 100) : 0;
     const cleanFill = this.el['im-clean-fill'] as HTMLElement;
     cleanFill.style.width = Math.max(4, cleanPct) + '%';

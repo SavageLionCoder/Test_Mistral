@@ -195,6 +195,21 @@ describe('Apartment', () => {
     expect(apt.residentObj).toBeNull();
   });
 
+  it('setResident : charge l’intérieur dédié room_<id> pour tous les résidents connus (base & pool)', async () => {
+    const { ArtLoader } = await import('../src/utils/ArtLoader');
+    const spy = vi.mocked(ArtLoader.texture);
+    spy.mockClear();
+    const apt = new Apartment(2, null, new THREE.Vector3(), 0, 1);
+    await apt.init();
+    expect(spy).toHaveBeenCalledWith('room_2');
+    await apt.setResident(residentData('lucas', 2));
+    expect(spy).toHaveBeenCalledWith('room_lucas');
+    expect(spy).toHaveBeenCalledWith('resident_lucas');
+    await apt.setResident(residentData('sofia', 2));
+    expect(spy).toHaveBeenCalledWith('room_sofia');
+    expect(spy).toHaveBeenCalledWith('resident_sofia');
+  });
+
   it('setResidentPresent : masque/affiche le résident 3D (absent = travail/vacances/vacant)', async () => {
     const apt = new Apartment(0, residentData('r1', 0), new THREE.Vector3(), 0, 0);
     await apt.init();
@@ -247,14 +262,25 @@ describe('Building', () => {
     expect((b as any).tier2Group.visible).toBe(false);
   });
 
-  it('setLevel : verrouille visuellement les étages non débloqués (niveau 1 => étage 1 noir/verrouillé)', async () => {
+  it('setLevel : verrouille les étages non débloqués et bascule les assets d’évolution 1..5 (hall + fronton)', async () => {
+    const { ArtLoader } = await import('../src/utils/ArtLoader');
+    const spy = vi.mocked(ArtLoader.texture);
+    spy.mockClear();
     const b = await makeBuilding(); // 2 colonnes x 2 étages
+    for (const l of [1, 2, 3, 4, 5]) {
+      expect(spy).toHaveBeenCalledWith(`lobby_lvl${l}`);
+      expect(spy).toHaveBeenCalledWith(`crown_lvl${l}`);
+    }
     b.setLevel(1);
     expect((b.apartments[0] as any).locked).toBe(false); // RDC
     expect((b.apartments[2] as any).locked).toBe(true); // étage 1 verrouillé
+    expect((b as any).evolution.level).toBe(1);
     b.setLevel(2); // propreté max 40 => 1er étage débloqué
     expect((b.apartments[2] as any).locked).toBe(false);
     expect((b.apartments[3] as any).locked).toBe(false);
+    b.setLevel(5);
+    expect((b as any).evolution.level).toBe(5);
+    expect((b as any).tier3Group.visible).toBe(true);
   });
 
   it('applyEvolution : délègue trust/tier aux appartements ; setCycleLighting + animate parcourent tout', async () => {
