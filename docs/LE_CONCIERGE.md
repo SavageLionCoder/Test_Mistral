@@ -173,6 +173,7 @@ images IA : même nom de fichier. Voir [SPRITES.md](SPRITES.md).
    régression « enchaînement des arcs » de la PR #12 détectée par les tests et corrigée (voir `docs/REGRESSIONS.md`).
 9. ✅ Rythme des quêtes à 18 s + tags jour/nuit (PR #16).
 10. ✅ Audit coding rules : tailles < 700 l., zéro cycle, Three.js hors ui/systems/main (PR #17).
+11. ✅ Couverture ≥ 80 % par partie de src/ — 313 tests, `npm run test:coverage` (PR #18).
 
 Sprints UI/UX livrés : **P0** lisibilité/décisions (impacts pré-affichés, flèches de tendance),
 **P1** feedback (sfx / haptique / animations / humeurs PNJ / enquête guidée), **P2** écrans (titre,
@@ -285,3 +286,10 @@ L'historique git conserve les commits précédents si besoin de revenir en arri�
   `utils/ScreenProject.ts` et `world/WorldScene.ts`) ; étapes du tutoriel en JSON (`tutorial.json`) + drapeaux
   `SaveSystem.getFlag/setFlag` ; `console.log`, `CONFIG.isFullVersion` et `any` supprimés. Nouveau test
   `tests/FileSize.test.ts` qui épingle la règle des 700 lignes. **18 fichiers / 175 tests**.
+- **PR #18 — couverture de tests ≥ 80 % par partie** : audit dans `docs/COVERAGE_AUDIT.md` (28,2 % global
+  avant) puis **175 → 313 tests** (+15 fichiers, 33 au total) couvrant systems (postpone/cascade/coûts PA),
+  leurre d'enquête, gaps core, `utils/`, `world/` (jsdom + Three.js headless), `ui/` (vues en jsdom), `audio.ts`,
+  `initLiveUpdate`. Résultat : 98,4 % statements / 94,5 % fonctions sur `src/` hors `main.ts` ; chaque partie
+  (core, systems, ui, utils, world, racine) ≥ 80 % sur statements/lignes/fonctions/branches, vérifié par
+  `npm run test:coverage` (`tools/check-coverage.mjs`, exit 1 si seuil non atteint ; devDeps
+  `@vitest/coverage-v8` + `jsdom`, `main.ts` exclu du périmètre). Code mort nettoyé (imports/exports inutilisés).

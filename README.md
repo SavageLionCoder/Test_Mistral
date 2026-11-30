@@ -92,7 +92,8 @@ npm run dev        # serveur Vite avec hot reload -> http://localhost:5173
 Autres commandes utiles :
 
 ```bash
-npm test           # tests Vitest — 16 fichiers / 170 tests (règles, systèmes, UI/UX, responsive, sauvegarde, données JSON)
+npm test           # tests Vitest — 33 fichiers / 313 tests (règles, systèmes, UI/UX, responsive, sauvegarde, données JSON, world, utils)
+npm run test:coverage  # vitest + coverage v8 : seuil 80 % par partie de src/ (exit 1 si non atteint, voir docs/COVERAGE_AUDIT.md)
 npm run typecheck  # tsc --noEmit
 npm run build      # typecheck + build Vite -> dist/ (site statique)
 npm run preview    # sert le dist/ localement
