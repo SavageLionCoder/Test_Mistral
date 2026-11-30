@@ -320,6 +320,7 @@ describe('AdminView — nouveaux éléments (morale/amitié, pool, file détaill
     const meta = q('adm-meta').textContent!;
     expect(meta).toContain('Journée'); // phase 'day'
     expect(meta).toContain('50 %'); // dayProgress 0.5
+    expect(meta).toContain('18h00'); // horloge 24h : p=0.5 -> 18h (TimeSystem.hourAt)
     expect(meta).toContain('⏸'); // paused
   });
 

@@ -430,3 +430,9 @@ L'historique git conserve les commits précédents si besoin de revenir en arri�
   `.github/workflows/web.yml` (chaque PR coûtait 2–5 min de runner facturées sur le repo privé et pushait
   l'APK sur la branche de la PR) ; les livrables auto-commités le sont désormais toujours sur `main`
   (`github.ref_name`). Docs mises à jour (README, `docs/CI_SETUP.md`, `docs/CODING_RULES.md`). **503 tests.**
+
+- **Vue admin à jour des nouveaux éléments (hors PR, commit direct sur `main`)** : audit de l'overlay admin —
+  onglet 👤 Personnages (PR #37) et jauges niveau de l'immeuble + propreté X/max (PR #39) déjà présents ;
+  ajout de l'**horloge 24h** (🕐 HHhMM via `clockText(dayProgress)`, PR #38) dans la ligne meta `#adm-meta`
+  à côté de la phase et du % de journée (`AdminView.show`). Test `UiAdmin.test.ts` complété (p=0.5 → 18h00).
+  Docs alignées (README, `docs/UI_UX.md` : 5 onglets). **503 tests.**

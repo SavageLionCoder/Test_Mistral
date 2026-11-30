@@ -1,5 +1,5 @@
 import { SPECIALIST_KIND_META, SPECIALIST_TIER_META } from '../core/GameConfig';
-import { COUNCIL_KIND_META, PHASE_META, TIER_NAMES, trustPill } from './ux';
+import { clockText, COUNCIL_KIND_META, PHASE_META, TIER_NAMES, trustPill } from './ux';
 import { deltaSpan, tagSpan } from './domHelpers';
 import type {
   AdminCharacterRow,
@@ -59,7 +59,7 @@ export class AdminView {
 
   show(vm: AdminViewModel): void {
     this.vm = vm;
-    const phaseTxt = vm.meta.phase ? PHASE_META[vm.meta.phase].icon + ' ' + PHASE_META[vm.meta.phase].label + ' ' + Math.round(vm.meta.dayProgress * 100) + ' %' : '';
+    const phaseTxt = vm.meta.phase ? PHASE_META[vm.meta.phase].icon + ' ' + PHASE_META[vm.meta.phase].label + ' · 🕐 ' + clockText(vm.meta.dayProgress) + ' · ' + Math.round(vm.meta.dayProgress * 100) + ' %' : '';
     this.el['adm-meta'].textContent =
       '🏢 ' + vm.meta.buildingName + ' · J' + vm.meta.day + ' · 🏆 ' + vm.meta.best + ' j' +
       (vm.meta.speed > 1 ? ' · ×' + vm.meta.speed : '') + (vm.meta.paused ? ' · ⏸' : '') +

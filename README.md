@@ -53,7 +53,7 @@ Stack : **Three.js (WebGL) + Vite + TypeScript** ; APK Android via **Capacitor**
   améliorations votées listées dans la loge et persistées dans la sauvegarde.
 - 🛠️ **Interface admin** (bouton **🛠️ Admin** du menu titre et du menu pause) : panneau à onglets
   **Jauges** (argent, réputation, entretien de l’immeuble, entretien traité aujourd’hui X/2,
-  moral moyen, amitié moyenne, PA, jour + phase, palier, escalade, crédit, record…),
+  moral moyen, amitié moyenne, PA, jour + phase + 🕐 heure 24h, palier, niveau de l’immeuble, propreté X/max, escalade, crédit, record…),
   **Quêtes** (file d’attente détaillée en tête — ordre, criticité, report, urgence — puis le
   catalogue complet avec métadonnées et état : en file, sortie aujourd’hui, arc lancé, mystère…,
   et les **quêtes du pool** des résidents arrivants), **Conseil** (intervalle J+4, réunion en
