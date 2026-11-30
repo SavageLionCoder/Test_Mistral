@@ -120,5 +120,7 @@ export class OccupancySystem {
     callBridge('toast', '\ud83c\udfe0 ' + resident.name + ' emménage dans l\u2019appartement ' + this.building.labelOf(apt) + ' !');
     sfx.win();
     this.quests.spawnSpecial('visite_appartement', apt, resident.id);
+    const personal = gm.poolResidentQuests.filter((q) => q.residentId === resident.id);
+    if (personal.length) this.quests.spawnQuest(personal[Math.floor(Math.random() * personal.length)]);
   }
 }

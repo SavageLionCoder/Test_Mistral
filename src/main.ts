@@ -53,7 +53,7 @@ async function init(): Promise<void> {
   await world.loadBackground();
 
   const gm = new GameManager();
-  const [residents, caseList, buildingData, councilList, contractList, skillList, poolList, questIndex, tutorialSteps, maintenanceList] =
+  const [residents, caseList, buildingData, councilList, contractList, skillList, poolList, questIndex, tutorialSteps, maintenanceList, poolQuestListA, poolQuestListB] =
     await Promise.all([
       ArtLoader.data<ResidentData[]>('residents.json'),
       ArtLoader.data<CaseData[]>('cases.json'),
@@ -64,12 +64,15 @@ async function init(): Promise<void> {
       ArtLoader.data<ResidentData[]>('residents_pool.json'),
       ArtLoader.data<string[]>('quests/index.json'),
       ArtLoader.data<TutorialStepData[]>('tutorial.json'),
-      ArtLoader.data<MaintenanceTaskData[]>('maintenance.json')
+      ArtLoader.data<MaintenanceTaskData[]>('maintenance.json'),
+      ArtLoader.data<QuestData[]>('pool_quests_a.json'),
+      ArtLoader.data<QuestData[]>('pool_quests_b.json')
     ]);
   const questList = (await Promise.all(questIndex.map((f) => ArtLoader.data<QuestData[]>('quests/' + f)))).flat();
   gm.residents = residents;
   gm.quests = questList;
   gm.poolQuests = GameRules.poolQuests(questList);
+  gm.poolResidentQuests = [...poolQuestListA, ...poolQuestListB];
   gm.cases = caseList;
   gm.building = buildingData;
   gm.councilProposals = councilList;

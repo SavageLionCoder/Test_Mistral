@@ -18,6 +18,13 @@ public/data/quests/
 
 - `main.ts` charge `index.json` puis chaque `part-*.json`, et **aplatit** le tout en une
   seule liste (`gm.quests`, 162 quêtes). L'ordre des fichiers n'a pas d'importance métier.
+- `public/data/pool_quests_a.json` / `pool_quests_b.json` (hors `quests/` : ni dans `index.json`
+  ni dans `building.json`)
+  contiennent les **quêtes personnelles des 12 résidents du pool** (`residents_pool.json`, 20
+  résidents possibles au total avec les 8 de base) : `residentId` = id d'un résident du pool.
+  `main.ts` les charge dans `gm.poolResidentQuests` ; `QuestSystem.trySpawn` les inclut dans le
+  tirage dès que le résident est arrivé dans l'immeuble, et `OccupancySystem` en tire une à
+  l'emménagement.
 - **Une quête = un objet JSON autonome** : tout ce qui sert à la faire apparaître et la
   résoudre est dans l'objet lui-même ou référencé par un `id` stable (résident, cas,
   tâche d'entretien, quête suivante…). Aucun texte d'affichage n'est en dur dans le code.

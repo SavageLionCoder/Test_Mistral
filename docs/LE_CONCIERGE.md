@@ -89,7 +89,7 @@ Boucle complète : **chargement** → **écran titre** → **tutoriel** (1re par
 package.json  vite.config.ts  tsconfig.json  index.html  capacitor.config.ts
 public/sprites/*.png          (38 textures : 3 panoramas, façade, logo, hall/paliers, 8 rooms,
                                8 résidents, 8 portraits, 7 marqueurs)
-public/data/*.json            (contenu : residents ×8 avec lore, quests/ ×162 en part-*.json, cases ×2, council ×8, contracts, skills, maintenance ×10, residents_pool, tutorial, building 2×4)
+public/data/*.json            (contenu : residents ×8 avec lore, quests/ ×162 en part-*.json, cases ×2, council ×8, contracts, skills, maintenance ×10, residents_pool ×12 (20 résidents possibles) + pool_quests_a/b ×36, tutorial, building 2×4)
 src/main.ts                   (bootstrap : chargement, scène, boucle, écrans titre/tutoriel, live update)
 src/audio.ts                  (sfx WebAudio + haptique)
 src/updater.ts                (live update self-hosted v6)
