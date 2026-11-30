@@ -5,7 +5,7 @@ import { UI } from '../src/ui/UI';
 import { GameManager } from '../src/core/GameManager';
 import { CONFIG } from '../src/core/GameConfig';
 import { CameraController } from '../src/utils/CameraController';
-import { TIER_NAMES, GAUGE_ICONS } from '../src/ui/ux';
+import { GAUGE_ICONS } from '../src/ui/ux';
 import type { UICallbacks } from '../src/ui/viewModels';
 import type { PendingQuest } from '../src/systems/QuestSystem';
 import type { CaseData, QuestData } from '../src/core/types';
@@ -131,14 +131,13 @@ describe('UI.build/init + HUD', () => {
     expect(q('pane-clues').contains(q('btn-lodge-investigate'))).toBe(true);
   });
 
-  it('refreshGauges : jauges remplies + libellés + badge de palier', () => {
+  it('refreshGauges : jauges remplies + libellés', () => {
     gm.money = 80;
     gm.reputation = 10;
     ui.refreshGauges(gm);
     expect((q('g-money').querySelector('.label') as HTMLElement).textContent).toBe(GAUGE_ICONS['g-money'] + ' 80');
     expect((q('g-money').querySelector('.fill') as HTMLElement).style.width).not.toBe('');
     expect(q('g-rep').classList.contains('critical')).toBe(true); // réputation basse
-    expect(q('tier-badge').textContent).toBe(TIER_NAMES[gm.getBuildingTier()]);
   });
 
   it('refreshGauges : jauge d’entretien g-upkeep = moyenne des parties communes, critique si basse', () => {
@@ -163,9 +162,13 @@ describe('UI.build/init + HUD', () => {
     expect(marks.every((m) => m.querySelector('.tl-tick') !== null)).toBe(true);
   });
 
-  it('setDay / setDayProgress / refreshPause / refreshSpeed / refreshMysteries / setHudVisible / setEmpty', () => {
-    ui.setDay(3, 'day');
-    expect(q('day').textContent).toContain('J3');
+  it('setClock / setDayProgress / refreshPause / refreshSpeed / refreshMysteries / setHudVisible / setEmpty', () => {
+    ui.setClock(0.25, 'day');
+    expect(q('clock').textContent).toBe('\u2600\ufe0f 12h00');
+    ui.setClock(0.8, 'night');
+    expect(q('clock').textContent).toBe('\ud83c\udf19 01h12');
+    expect(q('day')).toBeNull();
+    expect(q('tier-badge')).toBeNull();
     ui.setDayProgress(0.5, 'dusk');
     expect((q('day-progress-fill') as HTMLElement).style.width).toBe('50%');
     expect(q('day-progress-fill').className).toBe('phase-dusk');

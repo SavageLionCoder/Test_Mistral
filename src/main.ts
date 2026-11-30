@@ -390,12 +390,10 @@ async function init(): Promise<void> {
   const syncEvolution = () => {
     const tier = gm.getBuildingTier();
     building.applyEvolution(tier, (id) => gm.getTrust(id));
-    ui.setTier(tier);
   };
 
   gm.on('startInvestigation', (p) => investigation.begin(p as PendingQuest));
   gm.on('gauges', () => ui.refreshGauges(gm));
-  gm.on('day', () => ui.setDay(gm.day, time.cycleWeights.phase));
   gm.on('evolution', syncEvolution);
   gm.on('residents', refreshImmeubleIfOpen);
   gm.on('moraleZero', (id) => occupancy.onMoraleZero(id as string));
@@ -489,7 +487,7 @@ async function init(): Promise<void> {
     gm.setPaused(false);
     syncEvolution();
     ui.refreshGauges(gm);
-    ui.setDay(gm.day, time.cycleWeights.phase);
+    ui.setClock(time.progress, time.cycleWeights.phase);
     ui.refreshPause(gm);
     ui.refreshSpeed(gm);
     ui.refreshMysteries(0);
@@ -504,8 +502,6 @@ async function init(): Promise<void> {
     ui.setEmpty(true);
     if (!Tutorial.isDone()) tutorial.start();
   }
-
-  let lastPhase = time.cycleWeights.phase;
 
   function animate(): void {
     requestAnimationFrame(animate);
@@ -525,10 +521,7 @@ async function init(): Promise<void> {
     world.updateCycle(w, settings.reducedMotion, elapsed);
     building.setCycleLighting(w.day, w.dusk, w.night);
 
-    if (w.phase !== lastPhase) {
-      lastPhase = w.phase;
-      ui.setDay(gm.day, w.phase);
-    }
+    ui.setClock(time.progress, w.phase);
     ui.setDayProgress(time.progress, w.phase);
 
     ui.updateBubbles(questSystem.queue, world.cam.camera, world.renderer.domElement);

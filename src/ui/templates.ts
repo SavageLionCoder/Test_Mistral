@@ -9,7 +9,7 @@ export const ROOT_HTML = `<div id="bubbles-layer"></div>
           <div id="ap-pill" title="Points d’action restants aujourd’hui">⚡ <span id="ap-val">12</span></div>
         </div>
         <div class="hud-meta">
-          <div id="day-pill"><span id="day">🌙 J1</span><span id="tier-badge">Niv. 1</span></div>
+          <div id="day-pill" title="Heure de l’immeuble"><span id="clock">🌙 06h00</span></div>
         </div>
         <div id="day-progress" aria-hidden="true"><div id="day-progress-fill"></div></div>
       </div>
