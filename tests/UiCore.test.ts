@@ -1,0 +1,327 @@
+// @vitest-environment jsdom
+import { describe, it, expect, beforeEach, afterEach, vi } from 'vitest';
+import * as THREE from 'three';
+import { UI } from '../src/ui/UI';
+import { GameManager } from '../src/core/GameManager';
+import { CameraController } from '../src/utils/CameraController';
+import { TIER_NAMES, GAUGE_ICONS } from '../src/ui/ux';
+import type { UICallbacks } from '../src/ui/viewModels';
+import type { PendingQuest } from '../src/systems/QuestSystem';
+import type { CaseData, QuestData } from '../src/core/types';
+
+function memStorage(): Storage {
+  const m = new Map<string, string>();
+  return {
+    getItem: (k: string) => (m.has(k) ? (m.get(k) as string) : null),
+    setItem: (k: string, v: string) => void m.set(k, String(v)),
+    removeItem: (k: string) => void m.delete(k),
+    clear: () => m.clear(),
+    key: (i: number) => [...m.keys()][i] ?? null,
+    get length() {
+      return m.size;
+    }
+  } as Storage;
+}
+
+function makeCallbacks(): UICallbacks {
+  return {
+    onChoice: vi.fn(),
+    onInvestigate: vi.fn(),
+    onDismissSheet: vi.fn(),
+    onSuspect: vi.fn(),
+    onClue: vi.fn(),
+    onSpeed: vi.fn(),
+    onMagnifier: vi.fn(),
+    onRestart: vi.fn(),
+    onQuitToTitle: vi.fn(),
+    onResume: vi.fn(),
+    onPauseMenuOpen: vi.fn(),
+    onSettingsChanged: vi.fn(),
+    onConcierge: vi.fn(),
+    onPostpone: vi.fn(),
+    onContractChoose: vi.fn(),
+    onRound: vi.fn(),
+    onCallSpecialist: vi.fn(),
+    onTakeLoan: vi.fn(),
+    onRevealClue: vi.fn(),
+    onCouncilPropose: vi.fn(),
+    onLodgeClose: vi.fn(),
+    onLodgeOpen: vi.fn()
+  };
+}
+
+const quest = (id: string, extra: Partial<QuestData> = {}): QuestData => ({
+  id,
+  title: 'Quête ' + id,
+  description: 'desc ' + id,
+  residentId: 'r1',
+  mystery: false,
+  caseId: '',
+  choices: [
+    { label: 'Choix A', money: 5, reputation: 2, result: 'ok A' },
+    { label: 'Choix B', money: -3, reputation: -1, result: 'ko B' }
+  ],
+  ...extra
+});
+
+const pending = (data: QuestData, withApt = true): PendingQuest => ({
+  data,
+  apartment: withApt
+    ? ({ index: 0, resident: { id: 'r1', name: 'Lucas', color: '#ff0000', lore: 'Lore', tone: 'comique' } } as any)
+    : null,
+  cardEl: null,
+  bubbleEl: null
+});
+
+let gm: GameManager;
+let ui: UI;
+let cb: UICallbacks;
+let root: HTMLElement;
+
+const q = (id: string) => root.querySelector('#' + id) as HTMLElement;
+
+beforeEach(() => {
+  vi.stubGlobal('localStorage', memStorage());
+  vi.stubGlobal('matchMedia', () => ({ matches: false }));
+  gm = new GameManager();
+  root = document.createElement('div');
+  document.body.appendChild(root);
+  ui = new UI();
+  ui.build(root);
+  cb = makeCallbacks();
+  ui.init(cb);
+});
+afterEach(() => {
+  root.remove();
+  vi.unstubAllGlobals();
+  vi.restoreAllMocks();
+});
+
+describe('UI.build/init + HUD', () => {
+  it('build : enregistre le pont uiBridge (callBridge fonctionne)', async () => {
+    const { callBridge } = await import('../src/ui/UiBridge');
+    callBridge('toast', 'hello');
+    expect(q('toast').textContent).toBe('hello');
+  });
+
+  it('init : boutons HUD appellent les callbacks', () => {
+    (q('btn-pause') as HTMLButtonElement).click();
+    expect(cb.onPauseMenuOpen).toHaveBeenCalledTimes(1);
+    expect(q('pausemenu').classList.contains('hidden')).toBe(false);
+    (q('btn-speed') as HTMLButtonElement).click();
+    expect(cb.onSpeed).toHaveBeenCalledTimes(1);
+    (q('btn-magnifier') as HTMLButtonElement).click();
+    expect(cb.onMagnifier).toHaveBeenCalledTimes(1);
+    (q('btn-concierge') as HTMLButtonElement).click();
+    expect(cb.onConcierge).toHaveBeenCalledWith('agenda');
+  });
+
+  it('refreshGauges : jauges remplies + libellés + badge de palier', () => {
+    gm.money = 80;
+    gm.reputation = 10;
+    ui.refreshGauges(gm);
+    expect((q('g-money').querySelector('.label') as HTMLElement).textContent).toBe(GAUGE_ICONS['g-money'] + ' 80');
+    expect((q('g-money').querySelector('.fill') as HTMLElement).style.width).not.toBe('');
+    expect(q('g-rep').classList.contains('critical')).toBe(true); // réputation basse
+    expect(q('tier-badge').textContent).toBe(TIER_NAMES[gm.getBuildingTier()]);
+  });
+
+  it('setDay / setDayProgress / refreshPause / refreshSpeed / refreshMysteries / setHudVisible / setEmpty', () => {
+    ui.setDay(3, 'day');
+    expect(q('day').textContent).toContain('J3');
+    ui.setDayProgress(0.5, 'dusk');
+    expect((q('day-progress-fill') as HTMLElement).style.width).toBe('50%');
+    expect(q('day-progress-fill').className).toBe('phase-dusk');
+    ui.refreshPause(gm);
+    expect(q('btn-pause').textContent).toBe('⏸');
+    gm.paused = true;
+    ui.refreshPause(gm);
+    expect(q('btn-pause').textContent).toBe('▶');
+    gm.speed = 3;
+    ui.refreshSpeed(gm);
+    expect(q('btn-speed').textContent).toBe('×3');
+    expect(q('btn-speed').classList.contains('active')).toBe(true);
+    ui.refreshMysteries(2);
+    expect(q('cta-badge').textContent).toBe('2');
+    expect(q('cta-badge').classList.contains('hidden')).toBe(false);
+    ui.refreshMysteries(0);
+    expect(q('cta-badge').classList.contains('hidden')).toBe(true);
+    ui.setHudVisible(false);
+    expect(q('hud').classList.contains('hidden')).toBe(true);
+    ui.setEmpty(true);
+    expect(q('empty-state').classList.contains('hidden')).toBe(false);
+  });
+});
+
+describe('UI (cartes et bulles de quêtes)', () => {
+  it('spawnCard : carte dans la file, classe mystère, clic => onClick ; removeCard => classe out', () => {
+    const onClick = vi.fn();
+    const card = ui.spawnCard(quest('q1', { mystery: true }), 'Lucas', onClick);
+    expect(q('queue').contains(card)).toBe(true);
+    expect(card.className).toContain('is-mystery');
+    card.click();
+    expect(onClick).toHaveBeenCalledTimes(1);
+    ui.removeCard(card);
+    expect(card.classList.contains('out')).toBe(true);
+  });
+
+  it('spawnBubble + updateBubbles : position translate3d, badge compte à rebours, urgent si criticité > 0.65', () => {
+    const bubble = ui.spawnBubble(quest('q1'), 'Lucas', 'r1', () => {});
+    expect(q('bubbles-layer').contains(bubble)).toBe(true);
+    expect(bubble.querySelector('.qb-badge')!.textContent).toBe('!');
+    const apt: any = { column: 0, criticality: 0.9, getBubbleAnchorWorld: () => new THREE.Vector3(0, 0.35, 0) };
+    const p: PendingQuest = { data: quest('q1'), apartment: apt, cardEl: null, bubbleEl: bubble };
+    const cam = new CameraController(1.6);
+    ui.updateBubbles([p], cam.camera, root);
+    expect(bubble.style.transform).toContain('translate3d(');
+    expect(bubble.classList.contains('urgent')).toBe(true);
+    expect(bubble.querySelector('.qb-badge')!.textContent).toBe('3'); // ceil(0.1 * 25)
+    ui.removeBubble(bubble);
+    expect(bubble.classList.contains('out')).toBe(true);
+  });
+
+  it('updateBubbles ignore les entrées sans bulle ni appartement', () => {
+    const cam = new CameraController(1.6);
+    expect(() => ui.updateBubbles([{ data: quest('q1'), apartment: null, cardEl: null, bubbleEl: null }], cam.camera, root)).not.toThrow();
+  });
+});
+
+describe('UI (fiche quête via SheetView)', () => {
+  it('showSheet : portrait, confiance, urgence/PA, choix cliquables, bouton postpone', () => {
+    const p = pending(quest('q1'));
+    ui.showSheet(p, 'Lucas');
+    expect(q('sheet').classList.contains('hidden')).toBe(false);
+    expect(q('sh-name').textContent).toBe('Lucas');
+    expect(q('sh-title').textContent).toContain('Quête q1');
+    expect(q('sh-choices').children.length).toBe(2);
+    expect(q('btn-investigate').classList.contains('hidden')).toBe(true); // pas un mystère
+    expect((q('btn-postpone') as HTMLButtonElement).disabled).toBe(true); // confiance 0 < 1
+    (q('sh-choices').children[0] as HTMLElement).click();
+    expect(cb.onChoice).toHaveBeenCalledWith(p, p.data.choices[0]);
+    gm.adjustTrust('r1', 1);
+    ui.showSheet(p, 'Lucas');
+    expect((q('btn-postpone') as HTMLButtonElement).disabled).toBe(false);
+    (q('btn-postpone') as HTMLButtonElement).click();
+    expect(cb.onPostpone).toHaveBeenCalledWith(p);
+  });
+
+  it('showSheet quête mystère : pas de choix, bouton enquêter visible ; hideSheet ferme', () => {
+    const p = pending(quest('myst', { mystery: true, caseId: 'c1' }));
+    ui.showSheet(p, 'Lucas');
+    expect(q('sh-choices').children.length).toBe(0);
+    expect(q('btn-investigate').classList.contains('hidden')).toBe(false);
+    (q('btn-investigate') as HTMLButtonElement).click();
+    expect(cb.onInvestigate).toHaveBeenCalledWith(p);
+    ui.hideSheet();
+    expect(q('sheet').classList.contains('hidden')).toBe(true);
+    expect(q('sheet-backdrop').classList.contains('hidden')).toBe(true);
+  });
+
+  it('fermeture fiche : bouton close et backdrop => onDismissSheet', () => {
+    ui.showSheet(pending(quest('q1')), 'Lucas');
+    (q('btn-sheet-close') as HTMLButtonElement).click();
+    expect(cb.onDismissSheet).toHaveBeenCalledTimes(1);
+    q('sheet-backdrop').click();
+    expect(cb.onDismissSheet).toHaveBeenCalledTimes(2);
+  });
+});
+
+describe('UI (overlays : toast, floatText, flash, game over, pause, réglages)', () => {
+  it('toast / floatText / flash', () => {
+    ui.toast('Bonjour');
+    expect(q('toast').textContent).toBe('Bonjour');
+    expect(q('toast').classList.contains('hidden')).toBe(false);
+    ui.floatText('+5 💰', 'pos');
+    const f = q('float-layer').lastElementChild as HTMLElement;
+    expect(f.className).toBe('float-text pos');
+    expect(f.textContent).toBe('+5 💰');
+    ui.flash('#ff0000');
+    expect(q('flash').style.background).toBe('rgb(255, 0, 0)');
+    expect(q('flash').classList.contains('go')).toBe(true);
+  });
+
+  it('showGameOver : panneau + médaille + record', () => {
+    gm.day = 7;
+    ui.showGameOver(gm);
+    expect(q('gameover').classList.contains('hidden')).toBe(false);
+    expect(q('over-medal').textContent).toBeTruthy();
+    expect(q('over-best').textContent).toContain('Nouveau record');
+    (q('btn-restart') as HTMLButtonElement).click();
+    expect(cb.onRestart).toHaveBeenCalledTimes(1);
+    (q('btn-title') as HTMLButtonElement).click();
+    expect(cb.onQuitToTitle).toHaveBeenCalledTimes(1);
+  });
+
+  it('pause menu + réglages : ouverture/fermeture, changement de réglage notifié, ligne mise à jour APK', () => {
+    ui.showPauseMenu();
+    expect(q('pausemenu').classList.contains('hidden')).toBe(false);
+    (q('btn-resume') as HTMLButtonElement).click();
+    expect(cb.onResume).toHaveBeenCalledTimes(1);
+    (q('btn-quit') as HTMLButtonElement).click();
+    expect(cb.onQuitToTitle).toHaveBeenCalledTimes(1);
+    localStorage.setItem('leconcierge.apkUpdate', JSON.stringify({ build: 32, apkUrl: 'releases/apk/concierge-32.apk' }));
+    ui.showSettings(true); // depuis la pause : ferme le menu pause
+    expect(q('pausemenu').classList.contains('hidden')).toBe(true);
+    expect(q('settings').classList.contains('hidden')).toBe(false);
+    expect(q('set-update').classList.contains('hidden')).toBe(false); // APK dispo => ligne visible
+    expect((q('set-update').querySelector('a') as HTMLAnchorElement).href).toContain('concierge-32.apk');
+    (q('set-sfx') as HTMLInputElement).checked = false;
+    q('set-sfx').dispatchEvent(new window.Event('change'));
+    expect(cb.onSettingsChanged).toHaveBeenCalledWith(expect.objectContaining({ sfx: false }));
+    ui.hideSettings(); // depuis la pause => rouvre le menu pause
+    expect(q('settings').classList.contains('hidden')).toBe(true);
+    expect(q('pausemenu').classList.contains('hidden')).toBe(false);
+    ui.showSettings(false); // hors pause
+    (q('btn-settings-close') as HTMLButtonElement).click();
+    expect(q('settings').classList.contains('hidden')).toBe(true);
+    expect(q('pausemenu').classList.contains('hidden')).toBe(false); // inchangé hors pause
+    ui.hidePauseMenu();
+    expect(q('pausemenu').classList.contains('hidden')).toBe(true);
+  });
+});
+
+describe('UI (vue enquête)', () => {
+  const caseData: CaseData = {
+    id: 'c1',
+    questId: 'myst',
+    briefing: 'Briefing de l’affaire',
+    clues: ['c1', 'c2'],
+    suspects: ['s0', 's1'],
+    correct: 0,
+    success: 'ok',
+    fail: 'ko',
+    money: 5,
+    reputation: 5
+  };
+
+  it('showInvestigation : briefing, indices, suspects désactivés tant qu’aucun indice lu', () => {
+    const p = pending(quest('myst', { mystery: true, caseId: 'c1' }));
+    ui.showInvestigation(p, caseData, ['s0', 's1']);
+    expect(q('investigation').classList.contains('hidden')).toBe(false);
+    expect(q('inv-briefing').textContent).toBe('Briefing de l’affaire');
+    expect(q('inv-clues').children.length).toBe(2);
+    expect(q('inv-suspects').children.length).toBe(2);
+    expect((q('inv-suspects').children[0] as HTMLButtonElement).disabled).toBe(true);
+    expect(q('inv-note').classList.contains('hidden')).toBe(false);
+    (q('inv-clues').children[0] as HTMLElement).click();
+    expect(cb.onClue).toHaveBeenCalledWith(0, expect.stringContaining('Indice 1'));
+    ui.markClueRead(0);
+    expect(q('inv-count').textContent).toBe('Indices : 1/2');
+    expect((q('inv-suspects').children[0] as HTMLButtonElement).disabled).toBe(false); // débloqués
+    ui.markClueRead(0); // déjà lu => pas de double compte
+    expect(q('inv-count').textContent).toBe('Indices : 1/2');
+    (q('inv-suspects').children[1] as HTMLElement).click();
+    expect(cb.onSuspect).toHaveBeenCalledWith(1);
+    ui.showClue('Détail indice');
+    expect(q('inv-info').textContent).toBe('Détail indice');
+    ui.setSuspectsEnabled(false);
+    expect((q('inv-suspects').children[0] as HTMLButtonElement).disabled).toBe(true);
+    ui.hideInvestigation();
+    expect(q('investigation').classList.contains('hidden')).toBe(true);
+  });
+
+  it('showInvestigation sans cas : briefing par défaut', () => {
+    ui.showInvestigation(pending(quest('myst')), null);
+    expect(q('inv-briefing').textContent).toBe('Affaire classée sans preuves.');
+  });
+});

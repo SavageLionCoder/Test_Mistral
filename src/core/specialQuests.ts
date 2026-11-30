@@ -19,7 +19,7 @@ function base(id: string, title: string, description: string, residentId: string
 }
 
 /** Fuite qui s'est propagée à l'appartement du dessous (cascade de la quête "fuite"). */
-export function fuitePropagee(residentId: string): QuestData {
+function fuitePropagee(residentId: string): QuestData {
   const q = base(
     'fuite_propagee',
     'Fuite propagée !',
@@ -38,7 +38,7 @@ export function fuitePropagee(residentId: string): QuestData {
 }
 
 /** Un résident hostile (confiance <= -1) retient son loyer. */
-export function loyerImpaye(residentId: string): QuestData {
+function loyerImpaye(residentId: string): QuestData {
   const q = base(
     'loyer_impaye',
     'Loyer impayé',
@@ -58,7 +58,7 @@ export function loyerImpaye(residentId: string): QuestData {
 }
 
 /** Quête de vacances : les plantes de quelqu'un parti en vacances. */
-export function arroserPlantes(residentId: string): QuestData {
+function arroserPlantes(residentId: string): QuestData {
   const q = base(
     'arroser_plantes',
     'Plantes en vacances',
@@ -78,7 +78,7 @@ export function arroserPlantes(residentId: string): QuestData {
 }
 
 /** Quête de vacances : le courrier s'entasse dans la boîte. */
-export function recupererCourrier(residentId: string): QuestData {
+function recupererCourrier(residentId: string): QuestData {
   const q = base(
     'recuperer_courrier',
     'Courrier qui s\u2019entasse',
@@ -98,7 +98,7 @@ export function recupererCourrier(residentId: string): QuestData {
 }
 
 /** Cambriolage pendant les vacances : alimente le mystère global (indice). */
-export function cambriolage(residentId: string): QuestData {
+function cambriolage(residentId: string): QuestData {
   const q = base(
     'cambriolage',
     'Cambriolage !',
@@ -118,7 +118,7 @@ export function cambriolage(residentId: string): QuestData {
 }
 
 /** État des lieux demandé par le syndic dans les parties communes. */
-export function etatDesLieux(): QuestData {
+function etatDesLieux(): QuestData {
   const q = base(
     'etat_des_lieux',
     'État des lieux des communs',
@@ -138,7 +138,7 @@ export function etatDesLieux(): QuestData {
 }
 
 /** Visite d'un appartement vacant pour le louer. */
-export function visiteAppartement(): QuestData {
+function visiteAppartement(): QuestData {
   const q = base(
     'visite_appartement',
     'Visite d\u2019appartement',
@@ -157,7 +157,7 @@ export function visiteAppartement(): QuestData {
   return q;
 }
 
-export const SPECIAL_QUEST_FACTORIES: Record<string, (residentId: string) => QuestData> = {
+const SPECIAL_QUEST_FACTORIES: Record<string, (residentId: string) => QuestData> = {
   fuite_propagee: fuitePropagee,
   loyer_impaye: loyerImpaye,
   arroser_plantes: arroserPlantes,

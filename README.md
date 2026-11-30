@@ -182,6 +182,7 @@ releases/               apk/concierge-<build>.apk (5 derniers, buildés par la C
 - [docs/CODING_RULES.md](docs/CODING_RULES.md) — règles de codage : max 700 lignes par fichier, architecture modulaire (`core` pur → `systems`/`ui`), données en JSON, conventions TS, tests, CI
 - [docs/REGRESSIONS.md](docs/REGRESSIONS.md) — journal des régressions graves détectées par les tests (format, sévérité, entrées)
 - [docs/UI_UX.md](docs/UI_UX.md) — inventaire des fonctionnalités UI/UX et leur couverture de tests (PR #15)
+- [docs/COVERAGE_AUDIT.md](docs/COVERAGE_AUDIT.md) — audit de la couverture de code (Vitest v8) : 28,2 % global, `core/` à 93,5 %, zones à 0 % et recommandations
 - [docs/CI_SETUP.md](docs/CI_SETUP.md) — détail du workflow CI (étapes, artifacts, APK auto versionné)
 - [docs/LIVE_UPDATE.md](docs/LIVE_UPDATE.md) — mise à jour auto de l'app (bundle web + APK) depuis `releases/`
 - [docs/SPRITES.md](docs/SPRITES.md) — les 38 textures et comment les remplacer / étendre l'immeuble

@@ -1,0 +1,168 @@
+import { describe, it, expect, beforeEach, afterEach, vi } from 'vitest';
+import { GameManager } from '../src/core/GameManager';
+import { CONFIG } from '../src/core/GameConfig';
+import { OccupancySystem } from '../src/systems/OccupancySystem';
+import type { Building } from '../src/world/Building';
+import type { QuestSystem } from '../src/systems/QuestSystem';
+import type { ResidentData } from '../src/core/types';
+
+const uiBridgeMock = vi.hoisted(() => ({
+  spawnCard: vi.fn(() => null),
+  spawnBubble: vi.fn(() => null),
+  removeCard: vi.fn(),
+  removeBubble: vi.fn(),
+  showSheet: vi.fn(),
+  hideSheet: vi.fn(),
+  showInvestigation: vi.fn(),
+  hideInvestigation: vi.fn(),
+  toast: vi.fn(),
+  floatText: vi.fn(),
+  flash: vi.fn()
+}));
+vi.mock('../src/ui/UiBridge', () => ({
+  uiBridge: uiBridgeMock,
+  callBridge: (k: keyof typeof uiBridgeMock, ...args: unknown[]) =>
+    (uiBridgeMock[k] as (...a: unknown[]) => unknown)(...args)
+}));
+vi.mock('../src/audio', () => ({
+  sfx: { tap: vi.fn(), newQuest: vi.fn(), clue: vi.fn(), success: vi.fn(), win: vi.fn(), error: vi.fn(), gameover: vi.fn() },
+  haptic: vi.fn(),
+  setSfxEnabled: vi.fn()
+}));
+
+const resident = (id: string, schedule?: ResidentData['schedule']): ResidentData => ({
+  id,
+  name: 'Voisin ' + id,
+  color: '#fff',
+  apartment: 0,
+  schedule
+});
+
+function makeApt(index: number, res: ResidentData | null): any {
+  return { index, resident: res, activeQuest: null };
+}
+
+let gm: GameManager;
+let apts: any[];
+let quests: QuestSystem;
+let occ: OccupancySystem;
+
+beforeEach(() => {
+  const store = new Map<string, string>();
+  vi.stubGlobal('localStorage', {
+    getItem: (k: string) => (store.has(k) ? store.get(k)! : null),
+    setItem: (k: string, v: string) => void store.set(k, String(v)),
+    removeItem: (k: string) => void store.delete(k),
+    clear: () => store.clear()
+  });
+  gm = new GameManager();
+  apts = [makeApt(0, resident('r1', 'day')), makeApt(1, resident('r2', 'home')), makeApt(2, null)];
+  const building = {
+    apartments: apts,
+    labelOf: (apt: any) => 'Apt ' + apt.index
+  } as unknown as Building;
+  quests = { queue: [], spawnSpecial: vi.fn() } as unknown as QuestSystem;
+  occ = new OccupancySystem(building, quests);
+});
+afterEach(() => {
+  vi.unstubAllGlobals();
+  vi.restoreAllMocks();
+});
+
+describe('OccupancySystem.init / updatePhase', () => {
+  it('init : appartements avec résident = present, vide = vacant avec durée aléatoire', () => {
+    vi.spyOn(Math, 'random').mockReturnValue(0); // randDays -> min
+    occ.init();
+    expect(gm.getApartmentStatus(0)).toBe('present');
+    expect(gm.getApartmentStatus(2)).toBe('vacant');
+    expect(gm.apartments['2'].daysLeft).toBe(CONFIG.vacantMinDays);
+  });
+
+  it('init ne réécrase pas les statuts déjà chargés', () => {
+    gm.setApartmentStatus(0, 'vacation', 4);
+    occ.init();
+    expect(gm.getApartmentStatus(0)).toBe('vacation');
+  });
+
+  it('updatePhase : horaire "day" => work le jour, present la nuit ; "home" reste present', () => {
+    occ.updatePhase('day');
+    expect(gm.getApartmentStatus(0)).toBe('work');
+    expect(gm.getApartmentStatus(1)).toBe('present');
+    occ.updatePhase('night');
+    expect(gm.getApartmentStatus(0)).toBe('present');
+  });
+
+  it('updatePhase : ignore vacant/vacation et ne fait rien en pause ou game over', () => {
+    gm.setApartmentStatus(0, 'vacation', 2);
+    occ.updatePhase('day');
+    expect(gm.getApartmentStatus(0)).toBe('vacation');
+    gm.setApartmentStatus(0, 'present');
+    gm.paused = true;
+    occ.updatePhase('day');
+    expect(gm.getApartmentStatus(0)).toBe('present');
+    gm.paused = false;
+    gm.gameOver = true;
+    occ.updatePhase('day');
+    expect(gm.getApartmentStatus(0)).toBe('present');
+  });
+});
+
+describe('OccupancySystem.onNewDay', () => {
+  it('vacant : compte à rebours puis arrivée d’un nouveau résident du pool', () => {
+    vi.spyOn(Math, 'random').mockReturnValue(0);
+    gm.setApartmentStatus(2, 'vacant', 1);
+    occ.setPool([resident('r9')]);
+    occ.onNewDay();
+    expect(gm.getApartmentStatus(2)).toBe('present');
+    expect(apts[2].resident?.id).toBe('r9');
+    expect(gm.residents.some((r) => r.id === 'r9')).toBe(true);
+    expect(quests.spawnSpecial).toHaveBeenCalledWith('visite_appartement', apts[2], 'r9');
+  });
+
+  it('vacant : sans candidat disponible, l’appartement redevient present', () => {
+    vi.spyOn(Math, 'random').mockReturnValue(0);
+    gm.residents = [resident('r9')];
+    gm.setApartmentStatus(2, 'vacant', 1);
+    occ.setPool([resident('r9')]); // déjà utilisé => plus de candidat
+    occ.onNewDay();
+    expect(gm.getApartmentStatus(2)).toBe('present');
+    expect(apts[2].resident).toBeNull();
+  });
+
+  it('vacant : décrémente daysLeft tant que > 0', () => {
+    gm.setApartmentStatus(2, 'vacant', 5);
+    occ.onNewDay();
+    expect(gm.getApartmentStatus(2)).toBe('vacant');
+    expect(gm.apartments['2'].daysLeft).toBe(4);
+  });
+
+  it('vacation : retour de vacances quand daysLeft atteint 0 (+ toast)', () => {
+    gm.setApartmentStatus(0, 'vacation', 1);
+    occ.onNewDay();
+    expect(gm.getApartmentStatus(0)).toBe('present');
+    expect(uiBridgeMock.toast).toHaveBeenCalledWith(expect.stringContaining('rentré de vacances'));
+  });
+
+  it('départ en vacances aléatoire : statut vacation + quêtes spéciales (plantes/courrier, parfois cambriolage)', () => {
+    vi.spyOn(Math, 'random').mockReturnValue(0); // < 0.12 => vacances, < 0.5 => arroser, < 0.25 => cambriolage
+    occ.onNewDay();
+    expect(gm.getApartmentStatus(0)).toBe('vacation');
+    expect(gm.apartments['0'].daysLeft).toBe(CONFIG.vacationMinDays);
+    expect(quests.spawnSpecial).toHaveBeenCalledWith('arroser_plantes', apts[0], 'r1');
+    expect(quests.spawnSpecial).toHaveBeenCalledWith('cambriolage', apts[0], 'r1');
+  });
+
+  it('départ du voisin hostile (confiance <= -2) : appartement vacant à louer', () => {
+    vi.spyOn(Math, 'random').mockReturnValue(0.5); // pas de vacances (0.5 > 0.12)
+    gm.adjustTrust('r1', -2);
+    occ.onNewDay();
+    expect(gm.getApartmentStatus(0)).toBe('vacant');
+    expect(uiBridgeMock.toast).toHaveBeenCalledWith(expect.stringContaining('a quitté l’immeuble'));
+  });
+
+  it('rien en game over', () => {
+    gm.gameOver = true;
+    occ.onNewDay();
+    expect(gm.getApartmentStatus(0)).toBe('present');
+  });
+});
