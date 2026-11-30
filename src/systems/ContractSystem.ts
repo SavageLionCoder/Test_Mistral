@@ -1,4 +1,3 @@
-import { CONFIG } from '../core/GameConfig';
 import { GameManager } from '../core/GameManager';
 import { GameRules } from '../core/GameRules';
 import { callBridge } from '../ui/UiBridge';

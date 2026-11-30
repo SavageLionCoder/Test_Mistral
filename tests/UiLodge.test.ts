@@ -1,0 +1,307 @@
+// @vitest-environment jsdom
+import { describe, it, expect, beforeEach, afterEach, vi } from 'vitest';
+import { UI } from '../src/ui/UI';
+import { GameManager } from '../src/core/GameManager';
+import { TitleScreen } from '../src/ui/TitleScreen';
+import { Tutorial } from '../src/ui/Tutorial';
+import { deltaSpan, tagSpan } from '../src/ui/domHelpers';
+import type { UICallbacks, LodgeItem } from '../src/ui/viewModels';
+import type { PendingQuest } from '../src/systems/QuestSystem';
+import type { CaseData, CouncilProposalData, ContractData, QuestData } from '../src/core/types';
+import tutorialJson from '../public/data/tutorial.json';
+import type { TutorialStepData } from '../src/core/types';
+
+function memStorage(): Storage {
+  const m = new Map<string, string>();
+  return {
+    getItem: (k: string) => (m.has(k) ? (m.get(k) as string) : null),
+    setItem: (k: string, v: string) => void m.set(k, String(v)),
+    removeItem: (k: string) => void m.delete(k),
+    clear: () => m.clear(),
+    key: (i: number) => [...m.keys()][i] ?? null,
+    get length() {
+      return m.size;
+    }
+  } as Storage;
+}
+
+function makeCallbacks(): UICallbacks {
+  return {
+    onChoice: vi.fn(),
+    onInvestigate: vi.fn(),
+    onDismissSheet: vi.fn(),
+    onSuspect: vi.fn(),
+    onClue: vi.fn(),
+    onSpeed: vi.fn(),
+    onMagnifier: vi.fn(),
+    onRestart: vi.fn(),
+    onQuitToTitle: vi.fn(),
+    onResume: vi.fn(),
+    onPauseMenuOpen: vi.fn(),
+    onSettingsChanged: vi.fn(),
+    onConcierge: vi.fn(),
+    onPostpone: vi.fn(),
+    onContractChoose: vi.fn(),
+    onRound: vi.fn(),
+    onCallSpecialist: vi.fn(),
+    onTakeLoan: vi.fn(),
+    onRevealClue: vi.fn(),
+    onCouncilPropose: vi.fn(),
+    onLodgeClose: vi.fn(),
+    onLodgeOpen: vi.fn()
+  };
+}
+
+const quest = (id: string, extra: Partial<QuestData> = {}): QuestData => ({
+  id,
+  title: 'Quête ' + id,
+  description: 'd',
+  residentId: 'r1',
+  mystery: false,
+  caseId: '',
+  choices: [{ label: 'A', money: 1, reputation: 1, result: 'ok' }],
+  ...extra
+});
+
+const item = (id: string): LodgeItem => ({
+  quest: { data: quest(id), apartment: { criticality: 0.2, resident: { id: 'r1' } } as any, cardEl: null, bubbleEl: null },
+  who: 'Lucas',
+  aptLabel: 'A1',
+  mystery: false,
+  urgent: true
+});
+
+let gm: GameManager;
+let ui: UI;
+let cb: UICallbacks;
+let root: HTMLElement;
+
+const q = (id: string) => root.querySelector('#' + id) as HTMLElement;
+
+beforeEach(() => {
+  vi.stubGlobal('localStorage', memStorage());
+  vi.stubGlobal('matchMedia', () => ({ matches: false }));
+  gm = new GameManager();
+  root = document.createElement('div');
+  document.body.appendChild(root);
+  ui = new UI();
+  ui.build(root);
+  cb = makeCallbacks();
+  ui.init(cb);
+});
+afterEach(() => {
+  root.remove();
+  vi.unstubAllGlobals();
+  vi.restoreAllMocks();
+});
+
+describe('LodgeView (loge du concierge)', () => {
+  it('showAgenda : onglet agenda, routines de phase, lignes de rendez-vous cliquables', () => {
+    const it1 = item('q1');
+    ui.showAgenda({ day: 1, phase: 'day', progress: 0.5 }, [it1]);
+    expect(ui.isLodgeOpen()).toBe(true);
+    expect(ui.openTab).toBe('agenda');
+    expect(q('lodge').classList.contains('hidden')).toBe(false);
+    expect(q('agenda').classList.contains('hidden')).toBe(false);
+    expect(q('ag-items').children.length).toBe(1);
+    expect(q('ag-empty').classList.contains('hidden')).toBe(true);
+    expect(q('ag-day').textContent).toContain('J1');
+    expect((q('ag-progress-fill') as HTMLElement).style.width).toBe('50%');
+    expect(q('ag-routines').children.length).toBeGreaterThan(3);
+    (q('ag-items').children[0] as HTMLElement).click();
+    expect(cb.onLodgeOpen).toHaveBeenCalledWith(it1.quest);
+  });
+
+  it('switchTab : un seul panneau visible à la fois ; phone affiche appels + spécialistes + crédit', () => {
+    ui.showAgenda({ day: 1, phase: 'day', progress: 0 }, [item('q1')]);
+    ui.switchTab('phone');
+    expect(q('phone').classList.contains('hidden')).toBe(false);
+    expect(q('agenda').classList.contains('hidden')).toBe(true);
+    expect(q('ph-count').textContent).toContain('1 appel');
+    expect(q('ph-items').children.length).toBe(1);
+    (q('ph-items').children[0] as HTMLElement).click();
+    expect(cb.onLodgeOpen).toHaveBeenCalledTimes(1);
+    gm.specialists = [{ kind: 'plombier', arrivalDay: 3 }];
+    ui.switchTab('phone'); // re-render avec spécialistes en attente
+    expect(q('ph-spec-pending').children.length).toBe(1);
+    expect((q('btn-loan') as HTMLButtonElement).disabled).toBe(false);
+    (q('btn-loan') as HTMLButtonElement).click();
+    expect(cb.onTakeLoan).toHaveBeenCalledTimes(1);
+    gm.loan = { remaining: 9, perDay: 3 };
+    ui.switchTab('phone');
+    expect((q('btn-loan') as HTMLButtonElement).disabled).toBe(true);
+    expect(q('btn-loan').textContent).toContain('Crédit en cours');
+    const specBtn = root.querySelector('.ph-spec-btn[data-kind="detective"]') as HTMLButtonElement;
+    specBtn.click();
+    expect(cb.onCallSpecialist).toHaveBeenCalledWith('detective');
+  });
+
+  it('onglet conseil : réunion du jour, propositions cliquables, désactivées si fonds insuffisants', () => {
+    const p1: CouncilProposalData = {
+      id: 'p1', kind: 'rule', title: 'Règle calme', description: 'd', cost: 10, reputation: 2,
+      moneyPerDay: 0, calm: true, trustAll: 1, accepted: 'a', rejected: 'r'
+    };
+    ui.showCouncil({ day: 7, nextMeetingDay: 14, meetingActive: true, money: 50, proposals: [p1], rules: [p1], improvements: [] });
+    expect(q('council').classList.contains('hidden')).toBe(false);
+    expect(q('cs-pill').textContent).toContain('J7');
+    expect(q('cs-proposals').children.length).toBe(1);
+    expect(q('cs-rules').children.length).toBe(1);
+    const row = q('cs-proposals').children[0] as HTMLButtonElement;
+    expect(row.disabled).toBe(false);
+    row.click();
+    expect(cb.onCouncilPropose).toHaveBeenCalledWith('p1');
+    ui.showCouncil({ day: 8, nextMeetingDay: 14, meetingActive: false, money: 5, proposals: [], rules: [], improvements: [] });
+    expect(q('cs-pill').textContent).toContain('J14');
+    expect(q('cs-proposals-empty').classList.contains('hidden')).toBe(true);
+  });
+
+  it('onglet immeuble : appartements, parties communes (ronde), compétences', () => {
+    ui.showImmeuble({
+      apartments: [{ label: 'A1', name: 'Lucas', status: 'vacant', trust: -1, hasQuest: true }],
+      areas: [{ id: 'hall', name: 'Hall', condition: 20 }],
+      skills: [{ id: 'bricolage', name: 'Bricolage', icon: '🔨', level: 1, xp: 5, nextXp: 12, nextLabel: 'Niv 2' }]
+    });
+    expect(q('pane-immeuble').classList.contains('hidden')).toBe(false);
+    expect(q('im-day').textContent).toBe('J1');
+    expect(q('im-apts').children.length).toBe(1);
+    expect((q('im-apts').children[0] as HTMLElement).textContent).toContain('A1');
+    expect(q('im-areas').children.length).toBe(1);
+    const fill = q('im-areas').querySelector('.qb-bar-fill') as HTMLElement;
+    expect(fill.classList.contains('low')).toBe(true); // condition 20 < 30
+    (q('im-areas').querySelector('.round-btn') as HTMLButtonElement).click();
+    expect(cb.onRound).toHaveBeenCalledWith('hall');
+    expect((q('im-skills').children[0] as HTMLElement).textContent).toContain('niv. 1');
+  });
+
+  it('contrats : offres cliquables, contrat actif avec progression, état vide', () => {
+    const c1: ContractData = {
+      id: 'c1', title: 'Contrat c1', description: 'd', target: { type: 'quests', value: 2 },
+      rewardMoney: 10, rewardReputation: 5, failReputation: -3
+    };
+    ui.showAgenda({ day: 1, phase: 'day', progress: 0 }, []);
+    ui.setContract({ offered: [c1], active: null });
+    expect(q('ag-contract').children.length).toBe(1);
+    (q('ag-contract').children[0] as HTMLElement).click();
+    expect(cb.onContractChoose).toHaveBeenCalledWith('c1');
+    ui.setContract({ offered: [], active: { def: c1, progress: 1 } });
+    expect(q('ag-contract').querySelector('.contract-progress')!.textContent).toBe('Progression : 1 / 2');
+    ui.setContract({ offered: [], active: null });
+    expect(q('ag-contract').textContent).toContain('Aucun contrat');
+  });
+
+  it('onglet indices : liste des indices + bouton révéler si autorisé ; fermeture loge', () => {
+    ui.setClues(['Indice A'], true);
+    ui.switchTab('clues');
+    expect(q('pane-clues').classList.contains('hidden')).toBe(false);
+    expect(q('cl-count').textContent).toBe('1');
+    expect(q('cl-list').children.length).toBe(1);
+    expect(q('cl-empty').classList.contains('hidden')).toBe(true);
+    expect(q('btn-reveal-clue').classList.contains('hidden')).toBe(false);
+    (q('btn-reveal-clue') as HTMLButtonElement).click();
+    expect(cb.onRevealClue).toHaveBeenCalledTimes(1);
+    ui.setClues([], false);
+    ui.switchTab('clues');
+    expect(q('cl-empty').classList.contains('hidden')).toBe(false);
+    (q('btn-lodge-close') as HTMLButtonElement).click();
+    expect(cb.onLodgeClose).toHaveBeenCalledTimes(1);
+    ui.hideLodge();
+    expect(ui.isLodgeOpen()).toBe(false);
+    expect(q('lodge').classList.contains('hidden')).toBe(true);
+  });
+
+  it('onglets : clic sur un .ltab change de panneau ; badges concierge + PA', () => {
+    ui.showLodge('agenda');
+    const tabs = root.querySelectorAll('.ltab');
+    expect(tabs.length).toBe(5);
+    (root.querySelector('.ltab[data-tab="immeuble"]') as HTMLButtonElement).click();
+    expect(ui.openTab).toBe('immeuble');
+    expect(q('pane-immeuble').classList.contains('hidden')).toBe(false);
+    ui.refreshConciergeBadge(true);
+    expect(q('concierge-badge').classList.contains('hidden')).toBe(false);
+    ui.refreshAp(gm);
+    expect(q('ap-val').textContent).toBe(String(gm.actionPoints));
+    expect(q('ap-pill').classList.contains('critical')).toBe(false);
+    gm.actionPoints = 2;
+    ui.refreshAp(gm);
+    expect(q('ap-pill').classList.contains('critical')).toBe(true);
+  });
+});
+
+describe('TitleScreen', () => {
+  it('build + init : boutons selon hasSave, callbacks, hide retire le DOM', () => {
+    const tsRoot = document.createElement('div');
+    document.body.appendChild(tsRoot);
+    const ts = new TitleScreen();
+    ts.build(tsRoot, { hasSave: true, best: 7, buildingName: 'Les Lilas' });
+    expect(tsRoot.querySelector('#title')).not.toBeNull();
+    expect(tsRoot.querySelector('#btn-continue')).not.toBeNull();
+    expect(tsRoot.textContent).toContain('Record : 7 j');
+    const cb = { onContinue: vi.fn(), onNewGame: vi.fn(), onSettings: vi.fn() };
+    ts.init(cb);
+    (tsRoot.querySelector('#btn-continue') as HTMLElement).click();
+    expect(cb.onContinue).toHaveBeenCalledTimes(1);
+    (tsRoot.querySelector('#btn-newgame') as HTMLElement).click();
+    expect(cb.onNewGame).toHaveBeenCalledTimes(1);
+    (tsRoot.querySelector('#btn-tsettings') as HTMLElement).click();
+    expect(cb.onSettings).toHaveBeenCalledTimes(1);
+    ts.hide();
+    expect(tsRoot.querySelector('#title')).toBeNull();
+    tsRoot.remove();
+  });
+
+  it('sans sauvegarde : pas de bouton Continuer', () => {
+    const tsRoot = document.createElement('div');
+    document.body.appendChild(tsRoot);
+    new TitleScreen().build(tsRoot, { hasSave: false, best: 0, buildingName: 'Les Lilas' });
+    expect(tsRoot.querySelector('#btn-continue')).toBeNull();
+    expect(tsRoot.querySelector('#btn-newgame')).not.toBeNull();
+    tsRoot.remove();
+  });
+});
+
+describe('Tutorial', () => {
+  const STEPS = tutorialJson as TutorialStepData[];
+
+  it('parcours complet des étapes jusqu’à « Compris ! » qui marque le tuto comme fait', () => {
+    expect(Tutorial.isDone()).toBe(false);
+    const tutoRoot = document.createElement('div');
+    document.body.appendChild(tutoRoot);
+    const t = new Tutorial(tutoRoot, STEPS);
+    t.start();
+    const el = tutoRoot.querySelector('#tutorial') as HTMLElement;
+    const title = () => (tutoRoot.querySelector('#tuto-title') as HTMLElement).textContent;
+    expect(el.classList.contains('hidden')).toBe(false);
+    expect(title()).toBe(STEPS[0].title);
+    // navigation via les événements du jeu
+    t.onSheetOpened(); // étape 0 -> 1
+    expect(title()).toBe(STEPS[1].title);
+    t.onMysteryQueued(); // étape <= 1 -> 2
+    expect(title()).toBe(STEPS[2].title);
+    // clics jusqu’au bout
+    for (let i = 0; i < STEPS.length; i++) {
+      (tutoRoot.querySelector('#tuto-next') as HTMLButtonElement).click();
+    }
+    expect(Tutorial.isDone()).toBe(true);
+    expect(el.classList.contains('hidden')).toBe(true);
+    t.onFirstQuest(); // tuto terminé => ignoré
+    expect(el.classList.contains('hidden')).toBe(true);
+    // start() ne réaffiche rien une fois terminé
+    const t3 = new Tutorial(tutoRoot, STEPS);
+    t3.start();
+    expect(el.classList.contains('hidden')).toBe(true);
+    t3.hide();
+    tutoRoot.remove();
+  });
+});
+
+describe('domHelpers', () => {
+  it('deltaSpan : delta coloré si v != 0, span vide sinon ; tagSpan : tag positif', () => {
+    const d = deltaSpan(5, '💰', false);
+    expect(d.className).toContain('delta');
+    expect(d.textContent).toContain('5');
+    expect(deltaSpan(0, '💰', false).textContent).toBe('');
+    const t = tagSpan('+1 confiance');
+    expect(t.className).toBe('delta pos');
+    expect(t.textContent).toBe('+1 confiance');
+  });
+});

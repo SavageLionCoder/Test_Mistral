@@ -1,0 +1,239 @@
+// @vitest-environment jsdom
+import { describe, it, expect, beforeEach, afterEach, vi } from 'vitest';
+
+vi.mock('three', async (importOriginal) => {
+  const actual = await importOriginal<typeof import('three')>();
+  // Renderer WebGL factice : pas de contexte GL dans jsdom
+  class FakeWebGLRenderer {
+    domElement = document.createElement('canvas');
+    outputColorSpace = '';
+    setPixelRatio = vi.fn();
+    setSize = vi.fn();
+    render = vi.fn();
+  }
+  return { ...actual, WebGLRenderer: FakeWebGLRenderer };
+});
+
+vi.mock('../src/utils/ArtLoader', async () => {
+  const THREE = await import('three');
+  return {
+    ArtLoader: {
+      base: () => './',
+      texture: vi.fn(async () => new THREE.Texture()),
+      data: vi.fn(async () => ({}))
+    }
+  };
+});
+
+import * as THREE from 'three';
+import { Resident, setWorldReducedMotion } from '../src/world/Resident';
+import { Apartment, ROOM_W, ROOM_H } from '../src/world/Apartment';
+import { Building } from '../src/world/Building';
+import { WorldScene } from '../src/world/WorldScene';
+import type { BuildingData, QuestData, ResidentData } from '../src/core/types';
+
+beforeEach(() => {
+  // jsdom ne fournit pas de contexte 2d : proxy absorbant pour les CanvasTexture
+  const ctx2d = new Proxy(
+    {},
+    {
+      get: (_t, p) => {
+        if (p === 'createRadialGradient' || p === 'createLinearGradient') return () => ({ addColorStop: () => {} });
+        return () => {};
+      },
+      set: () => true
+    }
+  );
+  vi.spyOn(HTMLCanvasElement.prototype, 'getContext').mockReturnValue(ctx2d as unknown as CanvasRenderingContext2D);
+});
+
+afterEach(() => {
+  vi.restoreAllMocks();
+  setWorldReducedMotion(false);
+});
+
+const residentData = (id: string, apartment: number): ResidentData => ({
+  id,
+  name: 'Voisin ' + id,
+  color: '#ff0000',
+  apartment
+});
+
+const questData = (id: string): QuestData => ({
+  id,
+  title: id,
+  description: 'd',
+  residentId: 'r1',
+  mystery: false,
+  caseId: '',
+  choices: []
+});
+
+describe('Resident (visuel 3D headless)', () => {
+  it('init : construit ombre, aura, sprite, étoile de confiance', async () => {
+    const r = new Resident(residentData('r1', 0));
+    await r.init();
+    expect(r.group.children.length).toBeGreaterThanOrEqual(4);
+  });
+
+  it('setTrust : aura/étoile visibles à partir de 2, teinte selon confiance', async () => {
+    const r = new Resident(residentData('r1', 0));
+    await r.init();
+    r.setTrust(3);
+    const aura = (r as any).auraMesh as THREE.Mesh;
+    const star = (r as any).trustStar as THREE.Sprite;
+    expect((aura.material as THREE.MeshBasicMaterial).opacity).toBe(0.55);
+    expect(star.visible).toBe(true);
+    r.setTrust(0);
+    expect((aura.material as THREE.MeshBasicMaterial).opacity).toBe(0);
+    expect(star.visible).toBe(false);
+  });
+
+  it('setMood happy/angry : sprite de réaction + impulsion, expiré par update', async () => {
+    const r = new Resident(residentData('r1', 0));
+    await r.init();
+    const before = r.group.children.length;
+    r.setMood('happy');
+    expect(r.group.children.length).toBe(before + 1);
+    r.update(0.1, 0.016);
+    r.update(10, 5); // fait expirer reactionTimer
+    expect(r.group.children.length).toBe(before);
+    r.setMood('angry');
+    expect(r.group.children.length).toBe(before + 1);
+  });
+
+  it('setBaseY + update : positionne le groupe ; reducedMotion fige l’animation', async () => {
+    const r = new Resident(residentData('r1', 0));
+    await r.init();
+    r.setBaseY(1.5);
+    expect(r.group.position.y).toBe(1.5);
+    r.update(1, 0.016);
+    expect(r.group.position.y).toBe(1.5);
+    setWorldReducedMotion(true);
+    r.setMood('happy'); // impulsion de saut
+    r.update(2, 0.016);
+    const body = (r as any).bodyGroup as THREE.Group;
+    expect(body.position.x).toBe(0);
+    expect(body.rotation.z).toBe(0);
+  });
+});
+
+describe('Apartment', () => {
+  it('init + getBubbleAnchorWorld : ancre à gauche (colonne 0) ou à droite', async () => {
+    const left = new Apartment(0, residentData('r1', 0), new THREE.Vector3(0, 0, 0), 0, 0);
+    await left.init();
+    const w = left.getBubbleAnchorWorld();
+    expect(w.x).toBeLessThan(0); // colonne 0 => outDir -1
+    expect(w.y).toBeCloseTo(ROOM_H * 0.18, 5);
+    const right = new Apartment(1, null, new THREE.Vector3(2, 0, 0), 1, 0);
+    await right.init();
+    expect(right.getBubbleAnchorWorld().x).toBeGreaterThan(0);
+  });
+
+  it('setQuest : affiche le marqueur (couleur selon mystère), setQuest(null) le masque', async () => {
+    const apt = new Apartment(0, residentData('r1', 0), new THREE.Vector3(), 0, 0);
+    await apt.init();
+    await apt.setQuest(questData('q1'));
+    expect(apt.activeQuest?.id).toBe('q1');
+    expect(apt.marker.visible).toBe(true);
+    await apt.setQuest({ ...questData('q2'), mystery: true });
+    expect((apt as any).questRimMat.color.getHex()).toBe(0xff9f1c);
+    await apt.setQuest(null);
+    expect(apt.activeQuest).toBeNull();
+    expect(apt.marker.visible).toBe(false);
+  });
+
+  it('tickCriticality : monte à 1 (25 s), teinte rouge au-delà de 0.7 ; animate fait pulser le marqueur', async () => {
+    const apt = new Apartment(0, residentData('r1', 0), new THREE.Vector3(), 0, 0);
+    await apt.init();
+    apt.tickCriticality(30);
+    expect(apt.criticality).toBe(0); // pas de quête active => inchangé
+    await apt.setQuest(questData('q1'));
+    apt.tickCriticality(30);
+    expect(apt.criticality).toBe(1);
+    expect((apt as any).questRimMat.color.getHex()).toBe(0xff5252);
+    apt.animate(1, 0.016);
+    expect((apt as any).questRimMat.opacity).toBeGreaterThan(0.3);
+  });
+
+  it('setEvolution / setCycleLighting : applique l’éclairage (backMat existe après init)', async () => {
+    const apt = new Apartment(0, residentData('r1', 0), new THREE.Vector3(), 0, 0);
+    await apt.init();
+    apt.setEvolution(3, 2);
+    apt.setCycleLighting(1); // nuit
+    expect((apt as any).backMat).toBeDefined();
+    expect((apt as any).warmOverlayMat.opacity).toBeGreaterThan(0);
+  });
+});
+
+describe('Building', () => {
+  const data: BuildingData = {
+    id: 'b1',
+    name: 'Les Lilas',
+    columns: 2,
+    floors: 2,
+    residents: ['r1', 'r2'],
+    quests: [],
+    cases: [],
+    commonAreas: [{ id: 'hall', name: 'Hall', condition: 60 }]
+  };
+
+  async function makeBuilding(): Promise<Building> {
+    const b = new Building();
+    await b.build(data, [residentData('r1', 0), residentData('r2', 3)]);
+    return b;
+  }
+
+  it('build : 2 colonnes x 2 étages = 4 appartements, résidents assignés', async () => {
+    const b = await makeBuilding();
+    expect(b.apartments.length).toBe(4);
+    expect(b.apartmentOfResident('r1')?.index).toBe(0);
+    expect(b.apartmentOfResident('r2')?.index).toBe(3);
+    expect(b.apartmentOfResident('inconnu')).toBeNull();
+    expect(b.labelOf(b.apartments[0])).toBeTruthy();
+    expect(b.hitboxes().length).toBe(4);
+    expect(b.firstFree()).toBe(b.apartments[0]);
+  });
+
+  it('setTier : couleurs + groupes d’évolution visibles selon le palier', async () => {
+    const b = await makeBuilding();
+    b.setTier(3);
+    expect((b as any).tier3Group.visible).toBe(true);
+    b.setTier(0);
+    expect((b as any).tier2Group.visible).toBe(false);
+  });
+
+  it('applyEvolution : délègue trust/tier aux appartements ; setCycleLighting + animate parcourent tout', async () => {
+    const b = await makeBuilding();
+    b.applyEvolution(2, (id) => (id === 'r1' ? 2 : 0));
+    expect((b.apartments[0] as any).trust).toBe(2);
+    b.setCycleLighting(1, 0, 0);
+    b.setCycleLighting(0, 0, 1);
+    expect(() => b.animate(1, 0.016)).not.toThrow();
+    b.setTier(3);
+    expect(() => b.animate(2, 0.016)).not.toThrow(); // branche fairyBulbs (tier 3)
+  });
+});
+
+describe('WorldScene (scène 3D headless, renderer mocké)', () => {
+  it('constructeur + loadBackground + fitBackground + resize + updateCycle + render', async () => {
+    const app = document.createElement('div');
+    const ws = new WorldScene(app);
+    expect(app.contains(ws.renderer.domElement)).toBe(true);
+    expect(ws.scene.children.length).toBeGreaterThan(0);
+    await ws.loadBackground();
+    ws.fitBackground();
+    const scale = (ws as any).bgMeshes.day.scale;
+    expect(scale.x).toBeGreaterThan(0);
+    ws.resize();
+    expect(ws.renderer.setSize).toHaveBeenCalled();
+    ws.updateCycle({ day: 1, dusk: 0, night: 0 }, false, 1);
+    expect((ws.scene.background as THREE.Color).getHex()).toBe(new THREE.Color(0x2f80ed).getHex());
+    ws.updateCycle({ day: 0, dusk: 0, night: 1 }, true, 2);
+    expect((ws as any).starGroup.visible).toBe(true);
+    ws.updateCycle({ day: 1, dusk: 0, night: 0 }, false, 3);
+    expect((ws as any).starGroup.visible).toBe(false); // jour => étoiles cachées
+    ws.render();
+    expect(ws.renderer.render).toHaveBeenCalledWith(ws.scene, ws.cam.camera);
+  });
+});

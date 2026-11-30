@@ -112,7 +112,7 @@ export const BUBBLE_MIN_GAP = { portrait: 58, landscape: 66 } as const;
 export const BUBBLE_FALLBACK_SIZE = { portraitW: 148, landscapeW: 178, h: 52 } as const;
 export const BUBBLE_MIN_Y = 74;
 export const BUBBLE_BOTTOM_MARGIN = { portrait: 146, landscape: 126 } as const;
-export const BUBBLE_EDGE = { portrait: 8, landscapeMin: 12, landscapeOffset: 14 } as const;
+const BUBBLE_EDGE = { portrait: 8, landscapeMin: 12, landscapeOffset: 14 } as const;
 
 /** La scène passe en layout portrait sous 680 px de large. */
 export function isPortraitWidth(w: number): boolean {

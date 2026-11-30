@@ -4,7 +4,6 @@ import { GameRules } from '../core/GameRules';
 import { COUNCIL_KIND_META, PHASE_META, PHASE_ORDER } from './ux';
 import { deltaSpan, tagSpan } from './domHelpers';
 import type { ApartmentStatus, CouncilProposalData, CouncilView, SpecialistKind } from '../core/types';
-import type { PendingQuest } from '../systems/QuestSystem';
 import type { DayPhase } from '../core/TimeSystem';
 import type { AgendaView, ContractView, ImmeubleView, LodgeItem, LodgeTab, UICallbacks } from './viewModels';
 

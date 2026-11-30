@@ -10,7 +10,7 @@ import { LiveUpdate } from '@capawesome/capacitor-live-update';
  * -> voir docs/LIVE_UPDATE.md (hébergement public / relais Worker / hébergeur privé).
  * NE JAMAIS embarquer de token GitHub dans l'app (extractible de l'APK).
  */
-export const UPDATE_MANIFEST_URL =
+const UPDATE_MANIFEST_URL =
   'https://raw.githubusercontent.com/SavageLionCoder/Test_Mistral/main/releases/version.json';
 
 export interface UpdateManifest {
