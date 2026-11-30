@@ -179,6 +179,7 @@ images IA : même nom de fichier. Voir [SPRITES.md](SPRITES.md).
 14. ✅ Spécialistes par paliers (prix = délai), quêtes liées, planning 4 jours (PR #22, 354 tests).
 15. ✅ UI concierge icon-only, audit emojis, HUD uniforme (PR #20).
 16. ✅ Entretien de l'immeuble en quêtes — jauge 🧹, max 2/jour, reportables, société de nettoyage (PR #23, 381 tests).
+17. ✅ Audit contenu : arc hors thème `lucas_arc1` supprimé — 162 quêtes (PR #24).
 13. ✅ Absences prises en compte partout (vacances/travail bloquent les quêtes sur tous les chemins de spawn, quêtes retirées au départ d'un voisin), coût de réponse 0-2 PA selon la valence (quêtes + accusations), anti-répétition : 1 quête/jour max, arcs uniques, max 2 quêtes d'arc/jour (340 tests).
 
 Sprints UI/UX livrés : **P0** lisibilité/décisions (impacts pré-affichés, flèches de tendance),
@@ -333,3 +334,8 @@ L'historique git conserve les commits précédents si besoin de revenir en arri�
   Standard (`SpecialistKind 'nettoyage'`, -`CONFIG.cleaningCompanyCost` 💰, arrivée 1-4 j, +`CONFIG.cleaningCompanyRestore` 🧹 partout
   à l'arrivée). Faire une tâche rapporte de l'XP **bricolage**. Tests : `tests/MaintenanceRules.test.ts` + ajouts dans `QuestFlows`,
   `CommonAreaSystem`, `SpecialistSystem`, `GameData`, `UiCore`, `UiLodge` — **34 fichiers / 346 tests.**
+
+- **PR #24 — nettoyage de contenu hors thème** : audit de tout le contenu quêtes/enquêtes ; seul l'arc
+  `lucas_arc1` (5 parties, action à la fac/en amphi, hors rôle de concierge) est supprimé : **167 → 162 quêtes**
+  (`part-03.json`, `building.json`, tests `GameData`/`QuestData` — « au moins 1 arc de 5 parties par résident »
+  au lieu de 2), docs synchronisées. 381/381 tests OK.
