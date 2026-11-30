@@ -257,7 +257,7 @@ L'historique git conserve les commits précédents si besoin de revenir en arri�
   vacances 3-5 j, vacance 3-10 j puis nouveau voisin depuis `residents_pool.json`), contrats du syndic (`ContractSystem`,
   `contracts.json` : 3 proposés / 1 choisi tous les 7 jours). V2 : économie (`EconomySystem` : charges, loyers selon confiance,
   crédit), alliances dynamiques (`AllianceSystem` + `GameRules.biggestBloc` → bonus de vote au conseil), spécialistes par
-  téléphone (`SpecialistSystem`, arrivée 1-4 j). V3 : mystère global (`clues` persistants, `accusationSuccessChance`, faux
+  téléphone (`SpecialistSystem`, paliers éco/standard/urgence : le prix fixe le délai — urgence = dans la journée —, interventions planifiées visibles dans l’agenda sur les 4 prochains jours, appels liables à une quête via le champ `specialist`). V3 : mystère global (`clues` persistants, `accusationSuccessChance`, faux
   témoignages si réputation < 30), compétences 3×3 passives (`skills.json`, XP par `xpTrack`), parties communes
   (`CommonAreaSystem` + rondes). Sauvegarde `v: 2` avec migration. Tests : `tests/ProgressionRules.test.ts` (43 tests au total).
 - **PR #13 — règles de codage** : nouveau `docs/CODING_RULES.md` (max 700 lignes/fichier, architecture

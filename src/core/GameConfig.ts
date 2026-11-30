@@ -1,3 +1,5 @@
+import type { SpecialistKind, SpecialistTier } from './types';
+
 export const CONFIG = {
   dayDuration: 180,
   questInterval: 18,
@@ -20,9 +22,12 @@ export const CONFIG = {
   vacantMinDays: 3,
   vacantMaxDays: 10,
   hostileMoveOutTrust: -2,
-  specialistCost: 12,
-  specialistMinDelay: 1,
-  specialistMaxDelay: 4,
+  specialistTiers: {
+    eco: { cost: 6, minDelay: 3, maxDelay: 4 },
+    standard: { cost: 12, minDelay: 1, maxDelay: 2 },
+    urgence: { cost: 30, minDelay: 0, maxDelay: 0 }
+  },
+  planningDays: 4,
   commonDecayPerDay: 2,
   commonWarnThreshold: 30,
   roundCostAp: 2,
@@ -31,6 +36,18 @@ export const CONFIG = {
   inspectionChance: 0.25,
   liesReputationBelow: 30,
   skillXpThresholds: [5, 12, 20]
+};
+
+export const SPECIALIST_KIND_META: Record<SpecialistKind, { label: string; icon: string }> = {
+  plombier: { label: 'Plombier', icon: '\ud83d\udd27' },
+  serrurier: { label: 'Serrurier', icon: '\ud83d\udddd\ufe0f' },
+  detective: { label: 'Détective privé', icon: '\ud83d\udd75\ufe0f' }
+};
+
+export const SPECIALIST_TIER_META: Record<SpecialistTier, { label: string; icon: string; hint: string }> = {
+  eco: { label: 'Éco', icon: '\ud83d\udc22', hint: 'J+3 à J+4' },
+  standard: { label: 'Standard', icon: '\ud83d\uddf0', hint: 'J+1 à J+2' },
+  urgence: { label: 'Urgence', icon: '\ud83d\udea8', hint: "aujourd'hui" }
 };
 
 export type TextSize = 'S' | 'M' | 'L';

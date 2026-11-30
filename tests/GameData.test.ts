@@ -97,6 +97,17 @@ describe('quests/ (167 quêtes, 10 parties) et sprites', () => {
     }
   });
 
+  it('champ specialist valide : quêtes à marker fuite -> plombier, mystères -> detective', () => {
+    const kinds = ['plombier', 'serrurier', 'detective'];
+    for (const q of quests) {
+      if (q.specialist) expect(kinds, q.id).toContain(q.specialist);
+      if (q.marker === 'fuite') expect(q.specialist, q.id).toBe('plombier');
+      if (q.mystery) expect(q.specialist, q.id).toBe('detective');
+    }
+    expect(quests.filter((q) => q.specialist === 'plombier').length).toBeGreaterThanOrEqual(10);
+    expect(quests.filter((q) => q.specialist === 'detective').length).toBe(2);
+  });
+
   it('chaque quête a un sprite de marqueur existant', () => {
     for (const q of quests) {
       expect(sprite('marker_' + (q.marker ?? q.id)), 'marker_' + (q.marker ?? q.id)).toBe(true);

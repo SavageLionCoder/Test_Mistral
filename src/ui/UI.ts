@@ -29,9 +29,9 @@ import {
 import type { BuildingTier, CaseData, CouncilView, QuestData } from '../core/types';
 import type { PendingQuest } from '../systems/QuestSystem';
 import type { DayPhase } from '../core/TimeSystem';
-import type { AgendaView, ContractView, ImmeubleView, LodgeItem, LodgeTab, UICallbacks } from './viewModels';
+import type { AgendaView, ContractView, ImmeubleView, LodgeItem, LodgeTab, PlanningDayView, UICallbacks } from './viewModels';
 
-export type { AgendaView, AptView, AreaView, ContractView, ImmeubleView, LodgeItem, LodgeTab, SkillView, UICallbacks } from './viewModels';
+export type { AgendaView, AptView, AreaView, ContractView, ImmeubleView, LodgeItem, LodgeTab, PlanningDayView, SkillView, UICallbacks } from './viewModels';
 
 export class UI {
   static instance: UI;
@@ -62,8 +62,8 @@ export class UI {
       'pause-backdrop', 'pausemenu', 'btn-resume', 'btn-settings-pause', 'btn-quit',
       'settings', 'set-sfx', 'set-haptics', 'set-textsize', 'set-motion', 'set-update', 'btn-settings-close',
       'ap-pill', 'ap-val', 'btn-concierge', 'concierge-badge', 'lodge-backdrop', 'lodge', 'btn-lodge-close', 'lodge-tabs',
-      'agenda', 'ag-day', 'ag-progress-fill', 'ag-routines', 'ag-items', 'ag-items-title', 'ag-empty', 'ag-contract',
-      'phone', 'ph-count', 'ph-items', 'ph-empty', 'ph-spec-pending', 'btn-loan',
+      'agenda', 'ag-day', 'ag-progress-fill', 'ag-routines', 'ag-items', 'ag-items-title', 'ag-empty', 'ag-contract', 'ag-planning',
+      'phone', 'ph-count', 'ph-items', 'ph-empty', 'ph-spec', 'ph-spec-tiers', 'ph-quests', 'ph-quests-title', 'ph-spec-pending', 'btn-loan',
       'council', 'cs-pill', 'cs-next', 'cs-hint', 'cs-proposals-title', 'cs-proposals',
       'cs-proposals-empty', 'cs-rules-title', 'cs-rules', 'cs-improvements-title', 'cs-improvements',
       'pane-immeuble', 'pane-clues', 'im-apts', 'im-areas', 'im-skills', 'im-day', 'cl-list', 'cl-empty', 'cl-count', 'btn-reveal-clue',
@@ -339,6 +339,10 @@ export class UI {
 
   setClues(clues: string[], canReveal: boolean): void {
     this.lodge.setClues(clues, canReveal);
+  }
+
+  setPlanning(planning: PlanningDayView[]): void {
+    this.lodge.setPlanning(planning);
   }
 
   hideLodge(): void {

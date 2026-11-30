@@ -29,16 +29,17 @@ vi.mock('../src/audio', () => ({
   setSfxEnabled: vi.fn()
 }));
 
-const quest = (id: string, xpTrack: QuestData['xpTrack'], urgence: number, choices: QuestData['choices']): QuestData => ({
+const quest = (id: string, xpTrack: QuestData['xpTrack'], urgence: number, choices: QuestData['choices'], extra: Partial<QuestData> = {}): QuestData => ({
   id,
-  title: id,
+  title: 'Quête ' + id,
   description: 'd',
   residentId: 'r1',
   mystery: false,
   caseId: '',
   xpTrack,
   urgence: urgence as QuestData['urgence'],
-  choices
+  choices,
+  ...extra
 });
 
 const pending = (data: QuestData): PendingQuest => ({ data, apartment: null, cardEl: null, bubbleEl: null });
@@ -56,28 +57,50 @@ beforeEach(() => {
     clear: () => store.clear()
   });
   gm = new GameManager();
-  quests = { queue: [], resolveChoice: vi.fn(), spawnSpecial: vi.fn() } as unknown as QuestSystem;
+  quests = { queue: [], resolveChoice: vi.fn(), spawnSpecial: vi.fn(), startInvestigation: vi.fn() } as unknown as QuestSystem;
   spec = new SpecialistSystem(quests);
-  vi.spyOn(Math, 'random').mockReturnValue(0); // délai = min = 1 jour
+  vi.spyOn(Math, 'random').mockReturnValue(0); // délai = min du palier
 });
 afterEach(() => {
   vi.unstubAllGlobals();
   vi.restoreAllMocks();
 });
 
-describe('SpecialistSystem.call', () => {
-  it('appel payant : -12 argent, spécialiste planifié au lendemain', () => {
+describe('SpecialistSystem.call — paliers (le prix fixe le délai)', () => {
+  it('standard : -12 argent, intervention planifiée au lendemain (J+1)', () => {
     expect(spec.call('plombier')).toBe(true);
-    expect(gm.money).toBe(CONFIG.startMoney - CONFIG.specialistCost);
-    expect(gm.specialists).toEqual([{ kind: 'plombier', arrivalDay: gm.day + 1 }]);
-    expect(uiBridgeMock.toast).toHaveBeenCalledWith(expect.stringContaining('Plombier appelé'));
+    expect(gm.money).toBe(CONFIG.startMoney - CONFIG.specialistTiers.standard.cost);
+    expect(gm.specialists).toEqual([{ kind: 'plombier', arrivalDay: gm.day + 1, tier: 'standard' }]);
+    expect(uiBridgeMock.toast).toHaveBeenCalledWith(expect.stringContaining('intervention J'));
   });
 
-  it('fonds insuffisants => false + toast, aucun spécialiste', () => {
-    gm.money = CONFIG.specialistCost - 1;
-    expect(spec.call('detective')).toBe(false);
+  it('éco : -6 argent, délai J+3 (random=0) et palier enregistré', () => {
+    expect(spec.call('serrurier', 'eco')).toBe(true);
+    expect(gm.money).toBe(CONFIG.startMoney - CONFIG.specialistTiers.eco.cost);
+    expect(gm.specialists).toEqual([{ kind: 'serrurier', arrivalDay: gm.day + 3, tier: 'eco' }]);
+  });
+
+  it('urgence : -30 argent, délai 0 => intervention immédiate dans la journée, rien de planifié', () => {
+    (quests as any).queue = [pending(quest('fuite', 'bricolage', 3, [{ label: 'A', money: 5, reputation: 5, result: 'a' }]))];
+    expect(spec.call('plombier', 'urgence')).toBe(true);
+    expect(gm.money).toBe(CONFIG.startMoney - CONFIG.specialistTiers.urgence.cost);
+    expect(gm.specialists).toEqual([]);
+    expect(quests.resolveChoice).toHaveBeenCalledTimes(1);
+    expect(uiBridgeMock.toast).toHaveBeenCalledWith(expect.stringContaining('aujourd'));
+  });
+
+  it('appel lié à une quête : questId enregistré dans l’intervention planifiée', () => {
+    expect(spec.call('plombier', 'standard', 'fuite')).toBe(true);
+    expect(gm.specialists[0].questId).toBe('fuite');
+  });
+
+  it('fonds insuffisants selon le coût du palier => false + toast, aucun spécialiste', () => {
+    gm.money = CONFIG.specialistTiers.urgence.cost - 1;
+    expect(spec.call('detective', 'urgence')).toBe(false);
     expect(gm.specialists).toEqual([]);
     expect(uiBridgeMock.toast).toHaveBeenCalledWith(expect.stringContaining('Fonds insuffisants'));
+    gm.money = CONFIG.specialistTiers.eco.cost - 1;
+    expect(spec.call('detective', 'eco')).toBe(false);
   });
 });
 
@@ -98,6 +121,35 @@ describe('SpecialistSystem.onNewDay (intervention)', () => {
     expect(uiBridgeMock.toast).toHaveBeenCalledWith(expect.stringContaining('est passé'));
   });
 
+  it('appel lié : le spécialiste traite la quête liée même si une autre est plus urgente', () => {
+    const qLinked = quest('fuite', 'bricolage', 1, [{ label: 'L', money: 1, reputation: 1, result: 'l' }]);
+    const qUrgent = quest('q-urgent', 'bricolage', 3, [{ label: 'U', money: 9, reputation: 9, result: 'u' }]);
+    (quests as any).queue = [pending(qLinked), pending(qUrgent)];
+    spec.call('plombier', 'standard', 'fuite');
+    gm.nextDay();
+    spec.onNewDay();
+    expect(quests.resolveChoice).toHaveBeenCalledWith((quests as any).queue[0], qLinked.choices[0]);
+  });
+
+  it('quête liée disparue de la file => repli sur la plus urgente du domaine', () => {
+    const qUrgent = quest('q-urgent', 'bricolage', 3, [{ label: 'U', money: 9, reputation: 9, result: 'u' }]);
+    (quests as any).queue = [pending(qUrgent)];
+    spec.call('plombier', 'standard', 'fuite_absente');
+    gm.nextDay();
+    spec.onNewDay();
+    expect(quests.resolveChoice).toHaveBeenCalledWith((quests as any).queue[0], qUrgent.choices[0]);
+  });
+
+  it('quête liée mystère => le détective lance l’enquête au lieu de résoudre directement', () => {
+    const qMyst = quest('colis', 'enquete', 3, [{ label: 'Enquêter', money: 0, reputation: 0, result: 'x' }], { mystery: true, caseId: 'colis_vole' });
+    (quests as any).queue = [pending(qMyst)];
+    spec.call('detective', 'standard', 'colis');
+    gm.nextDay();
+    spec.onNewDay();
+    expect(quests.startInvestigation).toHaveBeenCalledWith((quests as any).queue[0]);
+    expect(quests.resolveChoice).not.toHaveBeenCalled();
+  });
+
   it('spécialiste arrivé sans doléance de son domaine => toast « aucune doléance »', () => {
     (quests as any).queue = [pending(quest('q-enq', 'enquete', 3, [{ label: 'X', money: 1, reputation: 1, result: 'x' }]))];
     spec.call('plombier');
@@ -108,8 +160,8 @@ describe('SpecialistSystem.onNewDay (intervention)', () => {
   });
 
   it('spécialiste pas encore arrivé => rien ; game over => rien', () => {
-    vi.spyOn(Math, 'random').mockReturnValue(0.99); // délai = max = 4 jours
-    spec.call('serrurier');
+    vi.spyOn(Math, 'random').mockReturnValue(0.99); // délai = max du palier
+    spec.call('serrurier', 'eco'); // J+4
     gm.nextDay();
     spec.onNewDay();
     expect(gm.specialists.length).toBe(1);
@@ -117,5 +169,20 @@ describe('SpecialistSystem.onNewDay (intervention)', () => {
     gm.gameOver = true;
     spec.onNewDay();
     expect(quests.resolveChoice).not.toHaveBeenCalled();
+  });
+});
+
+describe('SpecialistSystem.planning', () => {
+  it('retourne les CONFIG.planningDays prochains jours (J+1..J+4) avec les interventions au bon jour', () => {
+    gm.specialists = [
+      { kind: 'plombier', arrivalDay: gm.day + 1, tier: 'standard', questId: 'fuite' },
+      { kind: 'serrurier', arrivalDay: gm.day + 4, tier: 'eco' }
+    ];
+    const p = spec.planning();
+    expect(p.map((d) => d.day)).toEqual([gm.day + 1, gm.day + 2, gm.day + 3, gm.day + 4]);
+    expect(p[0].items[0].kind).toBe('plombier');
+    expect(p[0].items[0].questId).toBe('fuite');
+    expect(p[1].items).toEqual([]);
+    expect(p[3].items[0].kind).toBe('serrurier');
   });
 });

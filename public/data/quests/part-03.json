@@ -539,6 +539,7 @@
     "mystery": false,
     "caseId": "",
     "marker": "fuite",
+    "specialist": "plombier",
     "involves": "mamie",
     "choices": [
       {

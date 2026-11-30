@@ -77,6 +77,8 @@ export const ROOT_HTML = `<div id="bubbles-layer"></div>
         <div class="lodge-section" id="ag-items-title">Rendez-vous (0)</div>
         <div id="ag-items"></div>
         <div id="ag-empty" class="lodge-empty hidden">✨ Aucun rendez-vous en attente.</div>
+        <div class="lodge-section">Planning des interventions (4 prochains jours)</div>
+        <div id="ag-planning"></div>
       </div>
       <div id="phone" class="lodge-pane hidden">
         <div class="lodge-head">
@@ -86,12 +88,16 @@ export const ROOT_HTML = `<div id="bubbles-layer"></div>
         <div class="lodge-section">Appels en attente</div>
         <div id="ph-items"></div>
         <div id="ph-empty" class="lodge-empty hidden">🔇 Aucun appel pour l'instant.</div>
-        <div class="lodge-section">Appeler un spécialiste (-12 💰, arrivée dans 1-4 jours)</div>
+        <div class="lodge-section">Appeler un sp\u00e9cialiste \u2014 le prix fixe le d\u00e9lai</div>
+        <div id="ph-spec-tiers"></div>
         <div id="ph-spec">
           <button class="ph-spec-btn" data-kind="plombier">🔧 Plombier</button>
           <button class="ph-spec-btn" data-kind="serrurier">🗝 Serrurier</button>
-          <button class="ph-spec-btn" data-kind="detective">🔍 Détective privé</button>
+          <button class="ph-spec-btn" data-kind="detective">🕵 D\u00e9tective priv\u00e9</button>
         </div>
+        <div class="lodge-section" id="ph-quests-title">Dolences \u00e0 confier \u00e0 un sp\u00e9cialiste (0)</div>
+        <div id="ph-quests"></div>
+        <div class="lodge-section">Interventions pr\u00e9vues</div>
         <div id="ph-spec-pending"></div>
         <div class="lodge-section">Crédit bancaire</div>
         <div id="ph-loan"><button id="btn-loan" class="ph-spec-btn">💳 Emprunter 30 💰 (remboursé 3/jour)</button></div>

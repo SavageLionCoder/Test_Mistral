@@ -2,6 +2,7 @@
 import { describe, it, expect, beforeEach, afterEach, vi } from 'vitest';
 import { UI } from '../src/ui/UI';
 import { GameManager } from '../src/core/GameManager';
+import { CONFIG } from '../src/core/GameConfig';
 import { TitleScreen } from '../src/ui/TitleScreen';
 import { Tutorial } from '../src/ui/Tutorial';
 import { deltaSpan, tagSpan } from '../src/ui/domHelpers';
@@ -64,8 +65,8 @@ const quest = (id: string, extra: Partial<QuestData> = {}): QuestData => ({
   ...extra
 });
 
-const item = (id: string): LodgeItem => ({
-  quest: { data: quest(id), apartment: { criticality: 0.2, resident: { id: 'r1' } } as any, cardEl: null, bubbleEl: null },
+const item = (id: string, extra: Partial<QuestData> = {}): LodgeItem => ({
+  quest: { data: quest(id, extra), apartment: { criticality: 0.2, resident: { id: 'r1' } } as any, cardEl: null, bubbleEl: null },
   who: 'Lucas',
   aptLabel: 'A1',
   mystery: false,
@@ -99,7 +100,7 @@ afterEach(() => {
 describe('LodgeView (loge du concierge)', () => {
   it('showAgenda : onglet agenda, routines de phase, lignes de rendez-vous cliquables', () => {
     const it1 = item('q1');
-    ui.showAgenda({ day: 1, phase: 'day', progress: 0.5 }, [it1]);
+    ui.showAgenda({ day: 1, phase: 'day', progress: 0.5, planning: [] }, [it1]);
     expect(ui.isLodgeOpen()).toBe(true);
     expect(ui.openTab).toBe('agenda');
     expect(q('lodge').classList.contains('hidden')).toBe(false);
@@ -114,7 +115,7 @@ describe('LodgeView (loge du concierge)', () => {
   });
 
   it('switchTab : un seul panneau visible à la fois ; phone affiche appels + spécialistes + crédit', () => {
-    ui.showAgenda({ day: 1, phase: 'day', progress: 0 }, [item('q1')]);
+    ui.showAgenda({ day: 1, phase: 'day', progress: 0, planning: [] }, [item('q1')]);
     ui.switchTab('phone');
     expect(q('phone').classList.contains('hidden')).toBe(false);
     expect(q('agenda').classList.contains('hidden')).toBe(true);
@@ -134,7 +135,59 @@ describe('LodgeView (loge du concierge)', () => {
     expect(q('btn-loan').textContent).toContain('Crédit en cours');
     const specBtn = root.querySelector('.ph-spec-btn[data-kind="detective"]') as HTMLButtonElement;
     specBtn.click();
-    expect(cb.onCallSpecialist).toHaveBeenCalledWith('detective');
+    expect(cb.onCallSpecialist).toHaveBeenCalledWith('detective', 'standard');
+  });
+
+  it('phone : paliers d’appel (prix = délai), bouton au coût du palier choisi, appel lié à une quête', () => {
+    ui.showAgenda({ day: 1, phase: 'day', progress: 0, planning: [] }, [item('fuite', { specialist: 'plombier', title: 'Fuite d’eau' })]);
+    ui.switchTab('phone');
+    const tiers = root.querySelectorAll('.ph-tier-btn');
+    expect(tiers.length).toBe(3);
+    expect((root.querySelector('.ph-tier-btn[data-tier="standard"]') as HTMLElement).classList.contains('active')).toBe(true);
+    const plom = root.querySelector('.ph-spec-btn[data-kind="plombier"]') as HTMLButtonElement;
+    expect(plom.textContent).toContain('-' + CONFIG.specialistTiers.standard.cost);
+    (root.querySelector('.ph-tier-btn[data-tier="eco"]') as HTMLButtonElement).click();
+    expect((root.querySelector('.ph-tier-btn[data-tier="eco"]') as HTMLElement).classList.contains('active')).toBe(true);
+    expect(plom.textContent).toContain('-' + CONFIG.specialistTiers.eco.cost);
+    plom.click();
+    expect(cb.onCallSpecialist).toHaveBeenCalledWith('plombier', 'eco');
+    expect(q('ph-quests-title').textContent).toContain('(1)');
+    expect(q('ph-quests').children.length).toBe(1);
+    expect((q('ph-quests').children[0] as HTMLElement).textContent).toContain('Fuite d’eau');
+    (q('ph-quests').querySelector('.ph-quest-call') as HTMLButtonElement).click();
+    expect(cb.onCallSpecialist).toHaveBeenCalledWith('plombier', 'eco', 'fuite');
+  });
+
+  it('phone : palier urgence désactivé si fonds insuffisants', () => {
+    gm.money = CONFIG.specialistTiers.urgence.cost - 1;
+    ui.showPhone([item('q1')]);
+    const urg = root.querySelector('.ph-tier-btn[data-tier="urgence"]') as HTMLButtonElement;
+    expect(urg.disabled).toBe(true);
+    const plom = root.querySelector('.ph-spec-btn[data-kind="plombier"]') as HTMLButtonElement;
+    plom.click(); // palier standard encore abordable
+    expect(cb.onCallSpecialist).toHaveBeenCalledWith('plombier', 'standard');
+  });
+
+  it('agenda : planning des interventions sur les 4 prochains jours + refresh via setPlanning', () => {
+    gm.quests = [quest('fuite')];
+    const planning = [
+      { day: 2, items: [{ kind: 'plombier' as const, arrivalDay: 2, tier: 'urgence' as const, questId: 'fuite' }] },
+      { day: 3, items: [] },
+      { day: 4, items: [] },
+      { day: 5, items: [{ kind: 'serrurier' as const, arrivalDay: 5, tier: 'eco' as const }] }
+    ];
+    ui.showAgenda({ day: 1, phase: 'day', progress: 0, planning }, []);
+    expect(q('ag-planning').children.length).toBe(4);
+    const d1 = q('ag-planning').children[0] as HTMLElement;
+    expect(d1.textContent).toContain('J2');
+    expect(d1.textContent).toContain('demain');
+    const chip = d1.querySelector('.ag-plan-item') as HTMLElement;
+    expect(chip.textContent).toContain('Plombier');
+    expect(chip.textContent).toContain('Quête fuite');
+    expect((q('ag-planning').children[1] as HTMLElement).textContent).toContain('\u2014');
+    expect((q('ag-planning').children[3] as HTMLElement).textContent).toContain('Serrurier');
+    ui.setPlanning(planning.map((d) => ({ ...d, items: [] })));
+    expect(q('ag-planning').children[0].querySelectorAll('.ag-plan-item').length).toBe(0);
   });
 
   it('onglet conseil : réunion du jour, propositions cliquables, désactivées si fonds insuffisants', () => {
@@ -179,7 +232,7 @@ describe('LodgeView (loge du concierge)', () => {
       id: 'c1', title: 'Contrat c1', description: 'd', target: { type: 'quests', value: 2 },
       rewardMoney: 10, rewardReputation: 5, failReputation: -3
     };
-    ui.showAgenda({ day: 1, phase: 'day', progress: 0 }, []);
+    ui.showAgenda({ day: 1, phase: 'day', progress: 0, planning: [] }, []);
     ui.setContract({ offered: [c1], active: null });
     expect(q('ag-contract').children.length).toBe(1);
     (q('ag-contract').children[0] as HTMLElement).click();

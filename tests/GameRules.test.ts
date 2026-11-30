@@ -1,7 +1,12 @@
-import { describe, it, expect } from 'vitest';
+import { describe, it, expect, afterEach, vi } from 'vitest';
 import { GameRules } from '../src/core/GameRules';
 import { TimeSystem } from '../src/core/TimeSystem';
-import type { QuestData } from '../src/core/types';
+import { CONFIG } from '../src/core/GameConfig';
+import type { QuestData, SpecialistSave } from '../src/core/types';
+
+afterEach(() => {
+  vi.restoreAllMocks();
+});
 
 describe('GameRules', () => {
   it('clamp limite à [0, 100]', () => {
@@ -78,6 +83,41 @@ describe('TimeSystem cycle jour/nuit', () => {
     expect(night.night).toBe(1);
     expect(night.day).toBe(0);
     expect(night.phase).toBe('night');
+  });
+});
+
+describe('Règles des spécialistes (prix = délai, planning)', () => {
+  it('specialistTierCost lit le palier dans CONFIG', () => {
+    expect(GameRules.specialistTierCost('eco')).toBe(CONFIG.specialistTiers.eco.cost);
+    expect(GameRules.specialistTierCost('standard')).toBe(CONFIG.specialistTiers.standard.cost);
+    expect(GameRules.specialistTierCost('urgence')).toBe(CONFIG.specialistTiers.urgence.cost);
+    expect(GameRules.specialistTierCost('urgence')).toBeGreaterThan(GameRules.specialistTierCost('standard'));
+    expect(GameRules.specialistTierCost('standard')).toBeGreaterThan(GameRules.specialistTierCost('eco'));
+  });
+
+  it('specialistDelay : urgence = 0 (dans la journée), standard/eco bornés par leur plage', () => {
+    expect(GameRules.specialistDelay('urgence')).toBe(0);
+    vi.spyOn(Math, 'random').mockReturnValue(0);
+    expect(GameRules.specialistDelay('standard')).toBe(1);
+    expect(GameRules.specialistDelay('eco')).toBe(3);
+    vi.spyOn(Math, 'random').mockReturnValue(0.999);
+    expect(GameRules.specialistDelay('standard')).toBe(2);
+    expect(GameRules.specialistDelay('eco')).toBe(4);
+  });
+
+  it('specialistPlanning : horizon jours J+1..J+horizon, interventions au bon jour', () => {
+    const specs: SpecialistSave[] = [
+      { kind: 'plombier', arrivalDay: 2, tier: 'standard', questId: 'fuite' },
+      { kind: 'serrurier', arrivalDay: 5, tier: 'eco' },
+      { kind: 'detective', arrivalDay: 5, tier: 'standard' }
+    ];
+    const p = GameRules.specialistPlanning(specs, 1, CONFIG.planningDays);
+    expect(p.map((d) => d.day)).toEqual([2, 3, 4, 5]);
+    expect(p[0].items).toEqual([specs[0]]);
+    expect(p[1].items).toEqual([]);
+    expect(p[2].items).toEqual([]);
+    expect(p[3].items).toEqual([specs[1], specs[2]]);
+    expect(GameRules.specialistPlanning([], 7, 4).every((d) => d.items.length === 0)).toBe(true);
   });
 });
 

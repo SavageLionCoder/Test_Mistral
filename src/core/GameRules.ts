@@ -7,6 +7,8 @@ import type {
   QuestData,
   ResidentData,
   Schedule,
+  SpecialistSave,
+  SpecialistTier,
   XpTrack
 } from './types';
 
@@ -149,6 +151,31 @@ export class GameRules {
 
   static randDays(min: number, max: number): number {
     return min + Math.floor(Math.random() * (max - min + 1));
+  }
+
+  // ----- Spécialistes : le prix payé fixe le délai d'intervention -----
+
+  static specialistTierCost(tier: SpecialistTier): number {
+    return CONFIG.specialistTiers[tier].cost;
+  }
+
+  /** Délai en jours avant l'intervention : 0 = dans la journée (urgence). */
+  static specialistDelay(tier: SpecialistTier): number {
+    const t = CONFIG.specialistTiers[tier];
+    return t.minDelay === t.maxDelay ? t.minDelay : GameRules.randDays(t.minDelay, t.maxDelay);
+  }
+
+  /** Planning des interventions sur les `horizon` prochains jours (J+1..J+horizon). */
+  static specialistPlanning(
+    specialists: SpecialistSave[],
+    currentDay: number,
+    horizon: number
+  ): { day: number; items: SpecialistSave[] }[] {
+    const days: { day: number; items: SpecialistSave[] }[] = [];
+    for (let d = currentDay + 1; d <= currentDay + horizon; d++) {
+      days.push({ day: d, items: specialists.filter((s) => s.arrivalDay === d) });
+    }
+    return days;
   }
 
   // ----- V1 : contrats -----

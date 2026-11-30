@@ -45,6 +45,7 @@ export interface QuestData {
   when?: QuestWhen;
   cascade?: string;
   xpTrack?: XpTrack;
+  specialist?: SpecialistKind;
   choices: QuestChoice[];
 }
 
@@ -141,9 +142,13 @@ export interface ContractSave {
 
 export type SpecialistKind = 'plombier' | 'serrurier' | 'detective';
 
+export type SpecialistTier = 'eco' | 'standard' | 'urgence';
+
 export interface SpecialistSave {
   kind: SpecialistKind;
   arrivalDay: number;
+  tier?: SpecialistTier;
+  questId?: string;
 }
 
 export interface SkillLevelData {

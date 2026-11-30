@@ -29,6 +29,7 @@ function fuitePropagee(residentId: string): QuestData {
     3,
     'bricolage'
   );
+  q.specialist = 'plombier';
   q.choices = [
     { label: 'Appeler un plombier en urgence', money: -15, reputation: 8, result: 'Plombier arrivé en 10 min : dégâts limités. (-15 argent, +8 réputation)' },
     { label: 'Colmater à la va-vite', money: -4, reputation: 4, result: 'Ça tient pour l\u2019instant... (-4 argent, +4 réputation)' },
@@ -109,6 +110,7 @@ function cambriolage(residentId: string): QuestData {
     'enquete',
     'night'
   );
+  q.specialist = 'serrurier';
   q.choices = [
     { label: 'Appeler la police', money: -5, reputation: 6, result: 'Constat dressé, une piste est ouverte. (-5 argent, +6 réputation)' },
     { label: 'Changer la serrure vous-même', money: -6, reputation: 3, result: 'Serrure neuve posée. (-6 argent, +3 réputation)' },
