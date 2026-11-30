@@ -88,8 +88,8 @@ describe('quests/ : organisation modulaire des fichiers', () => {
 });
 
 describe('quests/ : schéma strict de chaque quête (docs/QUESTS.md)', () => {
-  it('167 quêtes, ids uniques en minuscules (kebab/snake), aucun champ inconnu', () => {
-    expect(quests.length).toBe(167);
+  it('162 quêtes, ids uniques en minuscules (kebab/snake), aucun champ inconnu', () => {
+    expect(quests.length).toBe(162);
     expect(new Set(quests.map((q) => q.id)).size).toBe(quests.length);
     for (const q of quests) expectQuestShape(q, q.id);
   });

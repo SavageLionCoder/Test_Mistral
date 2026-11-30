@@ -17,7 +17,7 @@ public/data/quests/
 ```
 
 - `main.ts` charge `index.json` puis chaque `part-*.json`, et **aplatit** le tout en une
-  seule liste (`gm.quests`, 167 quêtes). L'ordre des fichiers n'a pas d'importance métier.
+  seule liste (`gm.quests`, 162 quêtes). L'ordre des fichiers n'a pas d'importance métier.
 - **Une quête = un objet JSON autonome** : tout ce qui sert à la faire apparaître et la
   résoudre est dans l'objet lui-même ou référencé par un `id` stable (résident, cas,
   tâche d'entretien, quête suivante…). Aucun texte d'affichage n'est en dur dans le code.
