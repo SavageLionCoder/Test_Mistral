@@ -101,6 +101,7 @@ src/ui/      TitleScreen, Tutorial, ux.ts, templates.ts, viewModels.ts, domHelpe
 src/utils/   CameraController (ortho), ArtLoader (TextureLoader), RaycastInput
 tests/       Vitest sur la logique pure (GameRules)
 tools/gen_sprites.py          (sprites pixel art d'origine, sous-ensemble ; Python stdlib)
+tools/android-edge-to-edge.mjs  (patch edge-to-edge du thème Android généré, appliqué par la CI après `cap sync`)
 docs/
 ```
 

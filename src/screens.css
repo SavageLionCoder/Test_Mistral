@@ -155,7 +155,7 @@
 #float-layer { position: fixed; inset: 0; z-index: 66; pointer-events: none; }
 .float-text {
   position: absolute;
-  top: 4.8rem;
+  top: calc(4.8rem + env(safe-area-inset-top));
   transform: translateX(-50%);
   font-size: 1.22rem;
   font-weight: 900;
