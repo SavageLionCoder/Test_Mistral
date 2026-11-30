@@ -196,6 +196,10 @@ images IA : même nom de fichier. Voir [SPRITES.md](SPRITES.md).
 30. ✅ Niveaux de l'immeuble 1..5 : propreté max 20→100, étages débloqués (rép. 40/60/80), appartements verrouillés en noir, passage = réputation + améliorations du conseil (PR #39, 503 tests).
 31. ✅ CI : le workflow ne tourne plus que sur `main` (merge) + manuel — plus de build APK par PR (PR #40).
 32. ✅ Agenda façon Outlook — créneaux Matin 4h / Aprèm 4h / Soir 2h (10h/jour), « maintenant » vs « planifier », décroissance du bonus en retard, artisan soi-même vs spécialiste + onglet admin 📅 Planning (PR #41, 532 tests).
+33. ✅ Travaux du conseil à impact visuel 3D — 12 travaux (escalier/lumières/toit/isolation × niveaux 1..3), sprites dédiés, appliqués via `BuildingWorks.applyWorks` (PR #42, 543 tests).
+34. ✅ Lifesim — simulateur de vie des résidents et de l'immeuble : repos/carrère/avertissements/infestation/fréquentation, sécurité, bruit, cambriolages, label taudis→prestige (PR #43, 584 tests).
+35. ✅ Ajustements planning issus des 20 questions : créneaux 7h/13h/19h, bonus vitesse +3/+2/+1/0 selon le retard, heures = coût des quêtes, refuser/annuler avec malus, spécialiste = tout le type (PR #44, 593 tests).
+36. ✅ Admin à jour : jauges lifesim (label/sécurité/bruit), tags 🔨 travaux visuels, ligne de vie par personnage ; split AdminView → AdminPlanningView (règle 700 lignes).
 13. ✅ Absences prises en compte partout (vacances/travail bloquent les quêtes sur tous les chemins de spawn, quêtes retirées au départ d'un voisin), coût de réponse 0-2 PA selon la valence (quêtes + accusations), anti-répétition : 1 quête/jour max, arcs uniques, max 2 quêtes d'arc/jour (340 tests).
 
 Sprints UI/UX livrés : **P0** lisibilité/décisions (impacts pré-affichés, flèches de tendance),
@@ -475,3 +479,22 @@ L'historique git conserve les commits précédents si besoin de revenir en arri�
   de réputation** (`reputationAfterDelay`) et « faire soi-même » rapporte plus (`selfDoneReputation`). Nouvel onglet admin
   **📅 Planning** (`AdminPlanning.ts` : grille, retards) + jauge « emploi du temps X/10h ». Doc `docs/PLANNING.md`.
   +29 tests → **532 tests**.
+
+- **PR #42 — travaux du conseil syndical à impact visuel** : `council.json` passe à 18 propositions (4 règles + 12 travaux
+  visuels en 3 niveaux × 4 éléments : escalier, lumières, toit, isolation + 2 améliorations propreté) ; chaque travail a un
+  `work: { element, level, asset }` avec sprite dédié (`public/sprites/{stair,light,roof}_lvl{1,2,3}.png`, générés par
+  `tools/gen_works_sprites.py`) ; `GameRules.workLevels` + `BuildingWorks.applyWorks` appliquent les niveaux adoptés à la
+  scène 3D. Test `GameData.test.ts` ajusté (18 propositions, coûts croissants, assets présents). **543 tests.**
+- **PR #43 — simulateur de vie (lifesim)** : nouveau `LifeSimSystem` + `LifeRules` (pur) — repos/carrère/avertissements/
+  infestation/fréquentation douteuse par résident, sécurité et bruit par appartement, cambriolages de nuit si la sécurité est
+  basse, propagation des infestations, départs au « taudis » ; label de l'immeuble **taudis → délabré → banal → soigné →
+  prestige** selon un score (entretien/sécurité/calme/moral/profil). Persisté dans la save (`life`), affiché dans l'onglet
+  🏠 Immeuble (ligne `im-life`) et les fiches appartement (🐀 🥷 ⚠️). **584 tests.**
+- **PR #44 — ajustements planning (20 questions)** : créneaux décalés à **7h / 13h / 19h** (Matin 7h–11h, Aprèm 13h–17h,
+  Soir 19h–21h), **bonus de vitesse +3/+2/+1/0** selon le retard (remplace la décroissance de réputation
+  `repDecayPerDay` → `speedBonusByDelay`), durée d'une action = **coût en heures de la quête**, **refuser/annuler une quête
+  planifiée avec malus**, spécialiste appelé = **tout le type** concerné. `docs/PLANNING.md` à jour. **593 tests.**
+- **Vue admin à jour des nouveaux éléments (hors PR)** : jauges lifesim **label de l'immeuble / sécurité / bruit moyen**
+  (`AdminStats.gauges` via `snap.life`), tag **🔨 élément niv.X** sur les propositions de travaux visuels (onglet Conseil),
+  ligne de vie par fiche **👤 Personnages** (😴 repos · 💼 carrière · ⚠️ avertissements · 🐀 infesté · 🥷 visites).
+  `AdminView` scindé → `AdminPlanningView.ts` (règle des 700 lignes). 5 nouveaux tests. **589 tests**, puis **593** après PR #44.

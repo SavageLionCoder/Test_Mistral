@@ -53,7 +53,7 @@ Stack : **Three.js (WebGL) + Vite + TypeScript** ; APK Android via **Capacitor**
   améliorations votées listées dans la loge et persistées dans la sauvegarde.
 - 🛠️ **Interface admin** (bouton **🛠️ Admin** du menu titre et du menu pause) : panneau à onglets
   **Jauges** (argent, réputation, entretien de l’immeuble, entretien traité aujourd’hui X/2,
-  moral moyen, amitié moyenne, PA, jour + phase + 🕐 heure 24h, palier, niveau de l’immeuble, propreté X/max, escalade, crédit, record…),
+  moral moyen, amitié moyenne, PA, jour + phase + 🕐 heure 24h, palier, niveau de l’immeuble, propreté X/max, label de l’immeuble (taudis→prestige), sécurité, bruit moyen, emploi du temps X/10h, escalade, crédit, record…),
   **Quêtes** (file d’attente détaillée en tête — ordre, criticité, report, urgence — puis le
   catalogue complet avec métadonnées et état : en file, sortie aujourd’hui, arc lancé, mystère…,
   et les **quêtes du pool** des résidents arrivants), **Conseil** (intervalle J+4, réunion en
@@ -63,7 +63,7 @@ Stack : **Three.js (WebGL) + Vite + TypeScript** ; APK Android via **Capacitor**
   **Autres** (grille des 8 appartements, résidents avec confiance/**moral**/**amitié** + baseline
   sociale + statut, pool de résidents candidats, parties communes, entretien du jour, spécialistes
   prévus, contrat actif avec progression, compétences, cas d’enquête, indices, alliances, crédit,
-  tâches d'entretien), et **👤 Personnages** (fiche par personnage connu — résident installé ou candidat du pool : portrait, lore, métier, ton, moral/amitié, affinités, quêtes liées, sponsor au conseil, habite ou non l'immeuble), et **📅 Planning** (grille J..J+4 × créneaux, heures planifiées, entrées en retard ⏰). Au titre, l'admin affiche l'état de la sauvegarde ; en jeu, l'état live.
+  tâches d'entretien), et **👤 Personnages** (fiche par personnage connu — résident installé ou candidat du pool : portrait, lore, métier, ton, moral/amitié, affinités, quêtes liées, sponsor au conseil, habite ou non l'immeuble), et **📅 Planning** (grille J..J+4 × créneaux, heures planifiées, entrées en retard ⏰). Les propositions du conseil portent un tag **🔨 élément niv.X** pour les travaux visuels, et chaque fiche 👤 Personnages affiche la ligne de vie (😴 repos · 💼 carrière · ⚠️ · 🐀 · 🥷). Au titre, l'admin affiche l'état de la sauvegarde ; en jeu, l'état live.
 - **Mécaniques de profondeur** : **points d'action** (⚡ 12/jour dans le HUD ; chaque quête coût 1-3 PA selon son **urgence** 🔥 ;
   à 0 PA, « Reporter à demain » n'est possible que si le voisin a confiance ≥ 1 ★, sinon la quête échoue avec malus et peut **se propager en
   cascade** le lendemain, ex. fuite vers l'appartement du dessous) ; **économie** (charges 4/jour, loyer 3/jour/appartement
@@ -80,7 +80,7 @@ Stack : **Three.js (WebGL) + Vite + TypeScript** ; APK Android via **Capacitor**
   mais on ne peut en **traiter que 2 par jour** soi-même (compteur X/2 dans l'onglet 🏠 Immeuble) — une tâche ignorée ou expirée
   fait **dégrader** la zone concernée (-15 🧹) et rapporte de l'XP **bricolage** si on la fait soi-même ; la jauge 🧹 du HUD affiche l'état général.
 - **Niveaux de l'immeuble** (1..5) : la **propreté max** passe de 20 à 100 ; les **étages se débloquent** (réputation ≥ 40 = 1er étage, ≥ 60 = 2e, ≥ 80 = 3e) et leurs appartements restent **en noir** tant que le niveau est verrouillé ; le passage de niveau exige réputation + **améliorations votées au conseil syndical** (voir [docs/NIVEAUX_IMMEUBLE.md](docs/NIVEAUX_IMMEUBLE.md)).
-- **📅 Planning (agenda façon Outlook)** : la vue Agenda de la loge est une grille **J..J+4 × créneaux** (🌅 Matin 8h–12h = 4h / 🌇 Après-midi 14h–18h = 4h / 🌙 Soir 20h–22h = 2h, soit **10h/jour**) ; chaque quête a une durée 0–4h (champ `hours` ou dérivée), on la traite « maintenant » (réservation dans le premier créneau dispo, débordant sur les suivants) ou on la **planifie** dans un créneau choisi ; une entrée en retard perd du bonus de réputation ; « faire soi-même » rapporte plus que le spécialiste (voir [docs/PLANNING.md](docs/PLANNING.md)).
+- **📅 Planning (agenda façon Outlook)** : la vue Agenda de la loge est une grille **J..J+4 × créneaux** (🌅 Matin 7h–11h = 4h / 🌇 Après-midi 13h–17h = 4h / 🌙 Soir 19h–21h = 2h, soit **10h/jour**) ; le bonus de vitesse du meilleur choix décroit avec le retard : **+3 (jour même) / +2 (J+1) / +1 (J+2) / 0** ; chaque quête a une durée 0–4h (champ `hours` ou dérivée), on la traite « maintenant » (réservation dans le premier créneau dispo, débordant sur les suivants) ou on la **planifie** dans un créneau choisi ; une entrée en retard perd du bonus de réputation ; « faire soi-même » rapporte plus que le spécialiste (voir [docs/PLANNING.md](docs/PLANNING.md)).
 - **Évolution** : chaque voisin a une confiance (−2 … +3) qui pilote son humeur 3D (heureux / mécontent) ;
   l'immeuble évolue visuellement par **paliers** — Crise → Niv. 1 → Rénové → Prestige — selon réputation,
   jours tenus et quêtes résolues.
@@ -114,7 +114,7 @@ npm run dev        # serveur Vite avec hot reload -> http://localhost:5173
 Autres commandes utiles :
 
 ```bash
-npm test           # tests Vitest — 40 fichiers / 532 tests (règles, systèmes, UI/UX, admin, social, responsive, sauvegarde, données JSON, world, utils)
+npm test           # tests Vitest — 42 fichiers / 593 tests (règles, systèmes, UI/UX, admin, social, responsive, sauvegarde, données JSON, world, utils)
 npm run test:coverage  # vitest + coverage v8 : seuil 80 % par partie de src/ (exit 1 si non atteint, voir docs/COVERAGE_AUDIT.md)
 npm run typecheck  # tsc --noEmit
 npm run build      # typecheck + build Vite -> dist/ (site statique)
