@@ -70,6 +70,7 @@ export class OccupancySystem {
       if (apt.resident && Math.random() < CONFIG.vacationChance) {
         const days = GameRules.randDays(CONFIG.vacationMinDays, CONFIG.vacationMaxDays);
         gm.setApartmentStatus(apt.index, 'vacation', days);
+        this.withdrawPendingQuest(apt, apt.resident.name + ' part en vacances : sa demande en cours est retirée.');
         callBridge('toast', apt.resident.name + ' part en vacances (' + days + ' jours).');
         sfx.newQuest();
         const kind = Math.random() < 0.5 ? 'arroser_plantes' : 'recuperer_courrier';
@@ -84,10 +85,19 @@ export class OccupancySystem {
     gm.save();
   }
 
+  /** Retire la quête en cours d'un voisin qui part (vacances / déménagement). */
+  private withdrawPendingQuest(apt: (typeof this.building.apartments)[number], msg: string): void {
+    const p = this.quests.queue.find((x) => x.apartment === apt);
+    if (!p) return;
+    this.quests.finish(p);
+    callBridge('toast', msg);
+  }
+
   private moveOut(apt: (typeof this.building.apartments)[number]): void {
     const gm = GameManager.instance;
     const name = apt.resident?.name ?? 'Le voisin';
     const days = GameRules.randDays(CONFIG.vacantMinDays, CONFIG.vacantMaxDays);
+    this.withdrawPendingQuest(apt, name + ' a quitté l\u2019immeuble : sa demande en cours est retirée.');
     gm.setApartmentStatus(apt.index, 'vacant', days);
     callBridge('toast', name + ' a quitté l\u2019immeuble ! Appartement à louer (' + days + ' jours).');
     sfx.error();

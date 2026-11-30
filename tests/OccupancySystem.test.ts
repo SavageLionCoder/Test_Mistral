@@ -165,4 +165,27 @@ describe('OccupancySystem.onNewDay', () => {
     occ.onNewDay();
     expect(gm.getApartmentStatus(0)).toBe('present');
   });
+
+  it('départ en vacances avec quête en cours : la quête est retirée (finish) + toast', () => {
+    vi.spyOn(Math, 'random').mockReturnValue(0); // < 0.12 => vacances
+    const pending = { data: { id: 'q1' }, apartment: apts[0] };
+    (quests as any).queue = [pending];
+    (quests as any).finish = vi.fn();
+    occ.onNewDay();
+    expect(gm.getApartmentStatus(0)).toBe('vacation');
+    expect((quests as any).finish).toHaveBeenCalledWith(pending);
+    expect(uiBridgeMock.toast).toHaveBeenCalledWith(expect.stringContaining('demande en cours est retir'));
+  });
+
+  it('déménagement d\'un voisin hostile avec quête en cours : quête retirée + appartement vacant', () => {
+    vi.spyOn(Math, 'random').mockReturnValue(0.5); // pas de vacances
+    gm.adjustTrust('r1', -2);
+    const pending = { data: { id: 'q1' }, apartment: apts[0] };
+    (quests as any).queue = [pending];
+    (quests as any).finish = vi.fn();
+    occ.onNewDay();
+    expect(gm.getApartmentStatus(0)).toBe('vacant');
+    expect((quests as any).finish).toHaveBeenCalledWith(pending);
+    expect(uiBridgeMock.toast).toHaveBeenCalledWith(expect.stringContaining('demande en cours est retir'));
+  });
 });

@@ -53,6 +53,12 @@ export class InvestigationController {
     const rewardMul = gm.skillLevel('enquete') >= 2 ? 1.5 : 1;
     const dm = ok && c ? Math.round(c.money * rewardMul) : -5;
     const dr = ok && c ? Math.round(c.reputation * rewardMul) : -5;
+    const cost = GameRules.choiceApCost({ money: dm, reputation: dr });
+    if (!gm.spendAp(cost)) {
+      callBridge('toast', `Pas assez de points d'action (${cost} PA requis, ${gm.actionPoints} restants) pour accuser.`);
+      sfx.error();
+      return;
+    }
     gm.applyDeltas(dm, dr);
     gm.questsResolved++;
     if (ok) gm.investigationsResolved++;

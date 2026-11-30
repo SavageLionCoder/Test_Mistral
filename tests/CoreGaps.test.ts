@@ -91,6 +91,9 @@ describe('GameManager (skills, alliances, indices, pause/vitesse, jour suivant)'
     gm.setApartmentStatus(3, 'vacant', 4);
     gm.loan = { remaining: 12, perDay: 3 };
     gm.contract.active = { id: 'c1', weekStart: 1, progress: 2 };
+    gm.questSpawnedOn = { q1: 2 };
+    gm.arcsStarted = ['arcA'];
+    gm.arcToday = { arcA: 1 };
     gm.save();
     const gm2 = new GameManager();
     gm2.load();
@@ -102,6 +105,20 @@ describe('GameManager (skills, alliances, indices, pause/vitesse, jour suivant)'
     expect(gm2.getApartmentStatus(3)).toBe('vacant');
     expect(gm2.loan).toEqual({ remaining: 12, perDay: 3 });
     expect(gm2.contract.active).toEqual({ id: 'c1', weekStart: 1, progress: 2 });
+    expect(gm2.questSpawnedOn).toEqual({ q1: 2 });
+    expect(gm2.arcsStarted).toEqual(['arcA']);
+    expect(gm2.arcToday).toEqual({ arcA: 1 });
+  });
+
+  it('nextDay : reset des PA, de questSpawnedOn et arcToday (arcsStarted conservé)', () => {
+    const gm = new GameManager();
+    gm.questSpawnedOn = { q1: 1 };
+    gm.arcToday = { arcA: 2 };
+    gm.arcsStarted = ['arcA'];
+    gm.nextDay();
+    expect(gm.questSpawnedOn).toEqual({});
+    expect(gm.arcToday).toEqual({});
+    expect(gm.arcsStarted).toEqual(['arcA']);
   });
 
   it('load sans sauvegarde => état inchangé', () => {

@@ -58,6 +58,48 @@ describe('V1 : points d\u2019action, urgence, reporter, cascades', () => {
     expect(specialQuest(fuite.cascade!, 'mme_dubois')?.id).toBe('fuite_propagee');
     expect(GameRules.cascadeTarget(quests, fuite)).toBeUndefined();
   });
+
+  it('choiceApCost : 2 si positif pour tous, 1 si mixte, 0 si purement n\u00e9gatif ou neutre', () => {
+    expect(GameRules.choiceApCost({ money: 5, reputation: 3 })).toBe(2);
+    expect(GameRules.choiceApCost({ money: 5, reputation: 0 })).toBe(2);
+    expect(GameRules.choiceApCost({ money: 0, reputation: 4 })).toBe(2);
+    expect(GameRules.choiceApCost({ money: 5, reputation: -2 })).toBe(1);
+    expect(GameRules.choiceApCost({ money: -5, reputation: 2 })).toBe(1);
+    expect(GameRules.choiceApCost({ money: -5, reputation: -2 })).toBe(0);
+    expect(GameRules.choiceApCost({ money: 0, reputation: -2 })).toBe(0);
+    expect(GameRules.choiceApCost({ money: 0, reputation: 0 })).toBe(0);
+  });
+
+  it('questSpawnedOnDay / chainStarted / arcSpawnsToday', () => {
+    expect(GameRules.questSpawnedOnDay({ q1: 3 }, 'q1', 3)).toBe(true);
+    expect(GameRules.questSpawnedOnDay({ q1: 3 }, 'q1', 4)).toBe(false);
+    expect(GameRules.questSpawnedOnDay({}, 'q1', 1)).toBe(false);
+    expect(GameRules.chainStarted('a', ['a'])).toBe(true);
+    expect(GameRules.chainStarted('a', ['b'])).toBe(false);
+    expect(GameRules.chainStarted(undefined, ['a'])).toBe(false);
+    expect(GameRules.arcSpawnsToday('a', { a: 2 })).toBe(2);
+    expect(GameRules.arcSpawnsToday('a', {})).toBe(0);
+    expect(GameRules.arcSpawnsToday(undefined, { a: 2 })).toBe(0);
+  });
+
+  it('canSpawnPoolQuest : anti-doublon du jour, arc unique, quota d\u2019arc/jour', () => {
+    expect(CONFIG.maxArcQuestsPerDay).toBe(2);
+    const ctx = { day: 2, spawnedOn: { q1: 2 }, arcsStarted: ['arcA'], arcToday: { arcA: 1 }, maxArcPerDay: CONFIG.maxArcQuestsPerDay };
+    expect(GameRules.canSpawnPoolQuest({ id: 'q1' }, ctx)).toBe(false); // d\u00e9j\u00e0 sortie aujourd\u2019hui
+    expect(GameRules.canSpawnPoolQuest({ id: 'q2', chain: 'arcA' }, ctx)).toBe(false); // arc d\u00e9j\u00e0 lanc\u00e9
+    expect(GameRules.canSpawnPoolQuest({ id: 'q2', chain: 'arcB' }, ctx)).toBe(true); // arcB libre
+    const full = { ...ctx, arcToday: { arcB: 2 } };
+    expect(GameRules.canSpawnPoolQuest({ id: 'q2', chain: 'arcB' }, full)).toBe(false); // quota arcB atteint
+  });
+
+  it('canSpawnFollowup : la suite d\u2019un arc lanc\u00e9 reste \u00e9ligible tant que le quota du jour n\u2019est pas atteint', () => {
+    const ctx = { day: 2, spawnedOn: { p2: 2 }, arcToday: { arcA: 1 }, maxArcPerDay: CONFIG.maxArcQuestsPerDay };
+    expect(GameRules.canSpawnFollowup({ id: 'p2', chain: 'arcA' }, ctx)).toBe(false); // d\u00e9j\u00e0 sortie aujourd\u2019hui
+    expect(GameRules.canSpawnFollowup({ id: 'p3', chain: 'arcA' }, ctx)).toBe(true); // quota 1 < 2
+    expect(GameRules.canSpawnFollowup({ id: 'p3' }, ctx)).toBe(true); // pas d\u2019arc
+    const full = { ...ctx, arcToday: { arcA: 2 } };
+    expect(GameRules.canSpawnFollowup({ id: 'p3', chain: 'arcA' }, full)).toBe(false); // quota atteint
+  });
 });
 
 describe('V1 : occupancy (horaires, vacances, vacance)', () => {

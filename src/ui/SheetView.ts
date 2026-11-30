@@ -46,11 +46,17 @@ export class SheetView {
 
     this.currentPending = p;
     const urg = q.urgence ?? 1;
-    const cost = GameRules.questApCost(q);
+    const questCost = GameRules.questApCost(q);
     const status = p.apartment ? gm.getApartmentStatus(p.apartment.index) : 'present';
     const statusLabel: Record<string, string> = { present: 'présent', work: 'au travail', vacation: 'en vacances', vacant: 'à louer' };
     this.el['sh-meta'].textContent =
-      '🔥'.repeat(urg) + ' urgence ' + urg + ' · ⚡ ' + cost + ' PA · voisin ' + (statusLabel[status] ?? status);
+      '🔥'.repeat(urg) +
+      ' urgence ' +
+      urg +
+      ' · ' +
+      (q.mystery ? '⚡ ' + questCost + ' PA (enquête)' : 'réponse ⚡ 0-2 PA') +
+      ' · voisin ' +
+      (statusLabel[status] ?? status);
     const postponeBtn = this.el['btn-postpone'] as HTMLButtonElement;
     postponeBtn.classList.remove('hidden');
     const canPostpone = GameRules.canPostpone(trustVal) || gm.skillLevel('mediation') >= 3;
@@ -79,6 +85,13 @@ export class SheetView {
       deltas.className = 'delta-line';
       deltas.appendChild(deltaSpan(c.money, '💰', false));
       deltas.appendChild(deltaSpan(c.reputation, '⭐', false));
+      const paCost = GameRules.choiceApCost(c);
+      const pa = document.createElement('span');
+      pa.className = 'delta pa';
+      pa.textContent = '⚡ ' + paCost + ' PA';
+      deltas.appendChild(pa);
+      b.disabled = paCost > gm.actionPoints;
+      if (b.disabled) b.title = "Pas assez de points d'action pour cette réponse.";
       b.append(label, deltas);
       b.onclick = () => this.cb.onChoice(p, c);
       choicesEl.appendChild(b);

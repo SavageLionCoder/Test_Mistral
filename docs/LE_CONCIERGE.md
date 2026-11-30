@@ -175,6 +175,7 @@ images IA : même nom de fichier. Voir [SPRITES.md](SPRITES.md).
 10. ✅ Audit coding rules : tailles < 700 l., zéro cycle, Three.js hors ui/systems/main (PR #17).
 11. ✅ Couverture ≥ 80 % par partie de src/ — 313 tests, `npm run test:coverage` (PR #18).
 12. ✅ Audit designer UI/UX P0–P2 — stabilité, modales, accessibilité (PR #19, 319 tests).
+13. ✅ Absences prises en compte partout (vacances/travail bloquent les quêtes sur tous les chemins de spawn, quêtes retirées au départ d'un voisin), coût de réponse 0-2 PA selon la valence (quêtes + accusations), anti-répétition : 1 quête/jour max, arcs uniques, max 2 quêtes d'arc/jour (340 tests).
 
 Sprints UI/UX livrés : **P0** lisibilité/décisions (impacts pré-affichés, flèches de tendance),
 **P1** feedback (sfx / haptique / animations / humeurs PNJ / enquête guidée), **P2** écrans (titre,
@@ -301,3 +302,13 @@ L'historique git conserve les commits précédents si besoin de revenir en arri�
   grisée sans mystère, parité carte/bulle urgente), P2 accessibilité (cibles ≥ 44 px, contraste AA, ARIA
   progressbar/status/aria-pressed, Échap ferme l'overlay du dessus, Espace = pause, curseur pointer au survol 3D).
   `docs/UI_UX.md` synchronisé. **33 fichiers / 319 tests.**
+- **Quêtes : absences, coût de réponse, anti-répétition** : les absences (`work`/`vacation`/`vacant`) bloquent désormais
+  les quêtes sur **tous** les chemins de spawn (tirage aléatoire, suites d'arc, file de phase, lendemains) et le repli
+  ne pose plus de quête sur un appartement vacant ou en vacances ; la quête en cours d'un voisin qui part en vacances ou
+  déménage est retirée (`OccupancySystem.withdrawPendingQuest`). **Coût de réponse 0-2 PA** (`GameRules.choiceApCost`) :
+  2 si la réponse est positive pour tous, 1 si mixte, 0 si purement négative — appliqué au choix de quête
+  (`QuestSystem.choiceCostFor`, bonus bricolage conservé) et à l'accusation d'enquête (`InvestigationController.resolve`) ;
+  chaque choix affiche son badge ⚡ PA et est désactivé si PA insuffisants. **Anti-répétition** : une quête ne sort qu'une
+  fois par jour (`gm.questSpawnedOn`, reset à `nextDay`), un arc est unique (`gm.arcsStarted`, persisté) et espacé
+  (`gm.arcToday` + `CONFIG.maxArcQuestsPerDay = 2` : au-delà, la suite est reportée au lendemain). Nouveaux champs
+  optionnels dans la sauvegarde (`questSpawnedOn`/`arcsStarted`/`arcToday`). **33 fichiers / 340 tests.**

@@ -43,6 +43,9 @@ export class GameManager {
   alliances: Record<string, number> = {};
   specialists: SpecialistSave[] = [];
   freeSkillUsedDay = 0;
+  questSpawnedOn: Record<string, number> = {};
+  arcsStarted: string[] = [];
+  arcToday: Record<string, number> = {};
 
   building!: BuildingData;
   residents: ResidentData[] = [];
@@ -165,6 +168,8 @@ export class GameManager {
   nextDay(): void {
     this.day++;
     this.actionPoints = CONFIG.actionPointsPerDay;
+    this.questSpawnedOn = {};
+    this.arcToday = {};
     this.emit('day');
     this.emit('ap');
     this.emit('evolution');
@@ -193,7 +198,10 @@ export class GameManager {
       commonAreas: { ...this.commonAreas },
       alliances: { ...this.alliances },
       specialists: this.specialists.map((s) => ({ ...s })),
-      freeSkillUsedDay: this.freeSkillUsedDay
+      freeSkillUsedDay: this.freeSkillUsedDay,
+      questSpawnedOn: { ...this.questSpawnedOn },
+      arcsStarted: [...this.arcsStarted],
+      arcToday: { ...this.arcToday }
     });
   }
 
@@ -226,6 +234,9 @@ export class GameManager {
     this.alliances = d.alliances ? { ...d.alliances } : {};
     this.specialists = d.specialists ? d.specialists.map((s) => ({ ...s })) : [];
     this.freeSkillUsedDay = d.freeSkillUsedDay ?? 0;
+    this.questSpawnedOn = d.questSpawnedOn ? { ...d.questSpawnedOn } : {};
+    this.arcsStarted = d.arcsStarted ? [...d.arcsStarted] : [];
+    this.arcToday = d.arcToday ? { ...d.arcToday } : {};
     this.emit('gauges');
     this.emit('day');
     this.emit('ap');
