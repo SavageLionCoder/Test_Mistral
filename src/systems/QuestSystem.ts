@@ -130,6 +130,11 @@ export class QuestSystem {
     this.onQueueChanged?.();
   }
 
+  /** Spawn direct d'une quête fournie (ex. tâche d'entretien générée depuis maintenance.json). */
+  spawnQuest(q: QuestData): void {
+    this.spawn(q);
+  }
+
   /** Spawn d'une quête spéciale générée côté code ; différée à sa phase si `when` ne correspond pas. */
   spawnSpecial(id: string, apt?: Apartment, residentId?: string): void {
     const q = specialQuest(id, residentId);
@@ -169,6 +174,15 @@ export class QuestSystem {
 
   resolveChoice(p: PendingQuest, c: QuestChoice): void {
     const gm = GameManager.instance;
+    const isMaintenanceDo = p.data.maintenance !== undefined && c === p.data.choices[0];
+    if (isMaintenanceDo && !GameRules.canDoMaintenance(gm.maintenanceDoneToday)) {
+      callBridge(
+        'toast',
+        'Maximum ' + CONFIG.maintenanceMaxPerDay + ' tâches d\u2019entretien par jour : reportez-la ou appelez une société de nettoyage (Standard).'
+      );
+      sfx.error();
+      return;
+    }
     const cost = this.apCostFor(p.data);
     if (!gm.spendAp(cost)) {
       callBridge('toast', `Pas assez de points d'action (${cost} PA requis, ${gm.actionPoints} restants) : reporter ou laisser échelonner.`);
@@ -179,6 +193,7 @@ export class QuestSystem {
     if (money < 0 && (p.data.xpTrack ?? 'bricolage') === 'bricolage' && gm.skillLevel('bricolage') >= 1) money += 1;
     gm.applyDeltas(money, c.reputation);
     gm.questsResolved++;
+    if (isMaintenanceDo) gm.registerMaintenanceDone();
     if (p.data.xpTrack) gm.addXp(p.data.xpTrack, 1);
 
     const resId = p.apartment?.resident?.id;
@@ -215,7 +230,8 @@ export class QuestSystem {
       callBridge('toast', 'Déjà reportée.');
       return;
     }
-    if (!GameRules.canPostpone(trust) && !freeSkill) {
+    const isMaintenance = p.data.maintenance !== undefined;
+    if (!isMaintenance && !GameRules.canPostpone(trust) && !freeSkill) {
       sfx.error();
       callBridge('toast', 'Ce voisin ne vous fait pas confiance : impossible de reporter. La quête va échelonner.');
       return;
@@ -224,7 +240,7 @@ export class QuestSystem {
     if (p.apartment) p.apartment.criticality = 0.4;
     sfx.tap();
     haptic(10);
-    callBridge('toast', 'Reportée à demain. Le voisin vous fait confiance.');
+    callBridge('toast', isMaintenance ? 'Tâche d\u2019entretien reportée à demain.' : 'Reportée à demain. Le voisin vous fait confiance.');
     callBridge('hideSheet');
     gm.setPaused(false);
     gm.save();

@@ -1,4 +1,4 @@
-import type { QuestData, QuestWhen } from './types';
+import type { MaintenanceTaskData, QuestData, QuestWhen } from './types';
 
 function base(id: string, title: string, description: string, residentId: string, marker: string, urgence: 1 | 2 | 3, xpTrack: 'bricolage' | 'mediation' | 'enquete', when?: QuestWhen): QuestData {
   const q: QuestData = {
@@ -155,6 +155,40 @@ function visiteAppartement(): QuestData {
     { label: 'Être désagréable', money: 0, reputation: -3, result: 'Il repart en courant. (-3 réputation)' }
   ];
   return q;
+}
+
+/**
+ * Tâche d'entretien de l'immeuble proposée comme une quête (file, carte, bulle) :
+ * le syndic (mme_dubois) la signale ; choices[0] = « la faire soi-même » (plafonné à
+ * CONFIG.maintenanceMaxPerDay/jour), choices[1] = ignorer (l'immeuble se dégrade).
+ */
+export function maintenanceQuest(task: MaintenanceTaskData, areaName: string, uid: string): QuestData {
+  return {
+    id: 'maint_' + task.id + '_' + uid,
+    title: task.icon + ' ' + task.name,
+    description: task.description + ' (' + areaName + ')',
+    residentId: 'mme_dubois',
+    mystery: false,
+    caseId: '',
+    marker: 'facture',
+    urgence: 2,
+    ap: task.ap,
+    maintenance: task.id,
+    choices: [
+      {
+        label: 'Faire la tâche moi-même',
+        money: -task.money,
+        reputation: 2,
+        result: task.icon + ' ' + task.name + ' faite : +' + task.restore + ' 🧹 (' + areaName + ').'
+      },
+      {
+        label: 'Ignorer pour l’instant',
+        money: 0,
+        reputation: -3,
+        result: 'Rien n’est fait : l’immeuble se dégrade un peu plus.'
+      }
+    ]
+  };
 }
 
 const SPECIAL_QUEST_FACTORIES: Record<string, (residentId: string) => QuestData> = {

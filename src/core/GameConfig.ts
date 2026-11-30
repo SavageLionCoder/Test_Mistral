@@ -28,7 +28,10 @@ export const CONFIG = {
   roundCostAp: 2,
   roundCostMoney: 3,
   roundRestore: 40,
-  freeTimeRestoreBonus: 10,
+  maintenanceMaxPerDay: 2,
+  maintenanceMissPenalty: 15,
+  cleaningCompanyCost: 30,
+  cleaningCompanyRestore: 40,
   inspectionChance: 0.25,
   liesReputationBelow: 30,
   skillXpThresholds: [5, 12, 20]

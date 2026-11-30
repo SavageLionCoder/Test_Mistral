@@ -41,7 +41,6 @@ function makeCallbacks(): UICallbacks {
     onPostpone: vi.fn(),
     onContractChoose: vi.fn(),
     onRound: vi.fn(),
-    onMaintenance: vi.fn(),
     onCallSpecialist: vi.fn(),
     onTakeLoan: vi.fn(),
     onRevealClue: vi.fn(),

@@ -45,6 +45,8 @@ export interface QuestData {
   when?: QuestWhen;
   cascade?: string;
   xpTrack?: XpTrack;
+  /** id de la tâche d'entretien (maintenance.json) si c'est une tâche d'immeuble ; choices[0] = « la faire soi-même ». */
+  maintenance?: string;
   choices: QuestChoice[];
 }
 
@@ -152,7 +154,7 @@ export interface ContractSave {
   active: { id: string; weekStart: number; progress: number } | null;
 }
 
-export type SpecialistKind = 'plombier' | 'serrurier' | 'detective';
+export type SpecialistKind = 'plombier' | 'serrurier' | 'detective' | 'nettoyage';
 
 export interface SpecialistSave {
   kind: SpecialistKind;
@@ -194,4 +196,6 @@ export interface SaveData {
   alliances?: Record<string, number>;
   specialists?: SpecialistSave[];
   freeSkillUsedDay?: number;
+  maintenanceDay?: number;
+  maintenanceDoneToday?: number;
 }

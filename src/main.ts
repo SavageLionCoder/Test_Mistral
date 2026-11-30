@@ -19,11 +19,11 @@ import { AllianceSystem } from './systems/AllianceSystem';
 import { SpecialistSystem } from './systems/SpecialistSystem';
 import { CommonAreaSystem } from './systems/CommonAreaSystem';
 import { UI } from './ui/UI';
-import type { AptView, AreaView, ContractView, ImmeubleView, LodgeItem, LodgeTab, MaintenanceView, SkillView } from './ui/UI';
+import type { AptView, AreaView, ContractView, ImmeubleView, LodgeItem, LodgeTab, SkillView } from './ui/UI';
 import { TitleScreen } from './ui/TitleScreen';
 import { Tutorial } from './ui/Tutorial';
 import { initLiveUpdate } from './updater';
-import { applySettings, loadSettings, saveSettings } from './core/GameConfig';
+import { applySettings, CONFIG, loadSettings, saveSettings } from './core/GameConfig';
 import type { Settings } from './core/GameConfig';
 import { setSfxEnabled, sfx, haptic } from './audio';
 import type {
@@ -170,9 +170,6 @@ async function init(): Promise<void> {
     onRound: (areaId) => {
       if (commonAreas.doRound(areaId)) ui.showImmeuble(immeubleView());
     },
-    onMaintenance: (taskId) => {
-      if (commonAreas.doTask(taskId, GameRules.hasFreeTime(questSystem.queue.length))) ui.showImmeuble(immeubleView());
-    },
     onCallSpecialist: (kind) => {
       if (specialists.call(kind)) ui.showPhone(lodgeItems());
     },
@@ -274,20 +271,7 @@ async function init(): Promise<void> {
         nextLabel: next ? next.label : null
       };
     });
-    const freeTime = GameRules.hasFreeTime(questSystem.queue.length);
-    const areaName = (id: string): string => gm.building.commonAreas?.find((a) => a.id === id)?.name ?? id;
-    const tasks: MaintenanceView[] = commonAreas.taskList.map((t) => ({
-      id: t.id,
-      icon: t.icon,
-      name: t.name,
-      areaName: t.allAreas ? 'Tout l’immeuble' : areaName(t.areaId),
-      ap: t.ap,
-      money: t.money,
-      restore: GameRules.taskRestore(t.restore, freeTime),
-      canDo: gm.actionPoints >= t.ap && gm.money >= t.money,
-      reason: gm.actionPoints < t.ap ? 'PA insuffisants' : gm.money < t.money ? 'Fonds insuffisants' : undefined
-    }));
-    return { apartments, areas, skills, freeTime, tasks };
+    return { apartments, areas, skills, maintenanceDone: gm.maintenanceDoneToday, maintenanceMax: CONFIG.maintenanceMaxPerDay };
   }
 
   function refreshConciergeBadge(): void {
@@ -313,6 +297,10 @@ async function init(): Promise<void> {
   };
   questSystem.onFirstQuest = () => tutorial.onFirstQuest();
   questSystem.onQuestResolved = (p, c) => {
+    if (p.data.maintenance) {
+      if (c === null) commonAreas.onMaintenanceMissed(p.data.maintenance);
+      else commonAreas.onMaintenanceResolved(p.data.maintenance, c === p.data.choices[0]);
+    }
     alliances.onQuestResolved(p, c);
     contracts.onQuestResolved();
     if (p.data.id === 'cambriolage' && c) {
@@ -346,6 +334,7 @@ async function init(): Promise<void> {
   gm.on('clues', () => ui.setClues(gm.clues, gm.skillLevel('enquete') >= 3));
   gm.on('skills', refreshImmeubleIfOpen);
   gm.on('occupancy', refreshImmeubleIfOpen);
+  gm.on('maintenance', refreshImmeubleIfOpen);
   gm.on('common', () => {
     refreshImmeubleIfOpen();
     ui.refreshGauges(gm);

@@ -32,7 +32,7 @@ import type { PendingQuest } from '../systems/QuestSystem';
 import type { DayPhase } from '../core/TimeSystem';
 import type { AgendaView, ContractView, ImmeubleView, LodgeItem, LodgeTab, UICallbacks } from './viewModels';
 
-export type { AgendaView, AptView, AreaView, ContractView, ImmeubleView, LodgeItem, LodgeTab, MaintenanceView, SkillView, UICallbacks } from './viewModels';
+export type { AgendaView, AptView, AreaView, ContractView, ImmeubleView, LodgeItem, LodgeTab, SkillView, UICallbacks } from './viewModels';
 
 export class UI {
   static instance: UI;
@@ -67,7 +67,7 @@ export class UI {
       'phone', 'ph-count', 'ph-items', 'ph-empty', 'ph-spec-pending', 'btn-loan',
       'council', 'cs-pill', 'cs-next', 'cs-hint', 'cs-proposals-title', 'cs-proposals',
       'cs-proposals-empty', 'cs-rules-title', 'cs-rules', 'cs-improvements-title', 'cs-improvements',
-      'pane-immeuble', 'pane-clues', 'im-apts', 'im-areas', 'im-skills', 'im-day', 'im-freetime', 'im-tasks', 'cl-list', 'cl-empty', 'cl-count', 'btn-reveal-clue',
+      'pane-immeuble', 'pane-clues', 'im-apts', 'im-areas', 'im-skills', 'im-day', 'im-maint', 'cl-list', 'cl-empty', 'cl-count', 'btn-reveal-clue',
       'sh-meta', 'btn-postpone',
       'toast'
     ]) {

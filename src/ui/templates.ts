@@ -87,11 +87,12 @@ export const ROOT_HTML = `<div id="bubbles-layer"></div>
         <div class="lodge-section">Appels en attente</div>
         <div id="ph-items"></div>
         <div id="ph-empty" class="lodge-empty hidden">🔇 Aucun appel pour l'instant.</div>
-        <div class="lodge-section">Appeler un spécialiste (-12 💰, arrivée dans 1-4 jours)</div>
+        <div class="lodge-section">Appeler un spécialiste ou une société (-12 à -30 💰, arrivée dans 1-4 jours)</div>
         <div id="ph-spec">
           <button class="ph-spec-btn" data-kind="plombier">🔧 Plombier</button>
           <button class="ph-spec-btn" data-kind="serrurier">🗝 Serrurier</button>
           <button class="ph-spec-btn" data-kind="detective">🔍 Détective privé</button>
+          <button class="ph-spec-btn" data-kind="nettoyage">🏢 Société de nettoyage (-30 💰, +40 🧹 partout)</button>
         </div>
         <div id="ph-spec-pending"></div>
         <div class="lodge-section">Crédit bancaire</div>
@@ -118,9 +119,8 @@ export const ROOT_HTML = `<div id="bubbles-layer"></div>
         <div id="im-apts"></div>
         <div class="lodge-section">Parties communes (ronde : -2 PA, -3 💰, +40)</div>
         <div id="im-areas"></div>
-        <div class="lodge-section">Entretien de l’immeuble (tâches du concierge en temps libre)</div>
-        <div id="im-freetime" class="im-freetime"></div>
-        <div id="im-tasks"></div>
+        <div class="lodge-section">Entretien de l’immeuble (tâches dans la file, max 2/jour)</div>
+        <div id="im-maint" class="im-maint"></div>
         <div class="lodge-section">Compétences du concierge</div>
         <div id="im-skills"></div>
       </div>

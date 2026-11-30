@@ -301,11 +301,14 @@ L'historique git conserve les commits précédents si besoin de revenir en arri�
   grisée sans mystère, parité carte/bulle urgente), P2 accessibilité (cibles ≥ 44 px, contraste AA, ARIA
   progressbar/status/aria-pressed, Échap ferme l'overlay du dessus, Espace = pause, curseur pointer au survol 3D).
   `docs/UI_UX.md` synchronisé. **33 fichiers / 319 tests.**
-- **Entretien de l'immeuble** (branche `vibe/entretien-immeuble-3f5d9a`) : 3ᵉ jauge HUD 🧹 `g-upkeep` (moyenne des conditions des parties
-  communes via `GameRules.buildingUpkeep`, mise à jour sur l'événement `common`) + section « Entretien de l'immeuble » dans l'onglet 🏠
-  Immeuble du panneau 🧹 Concierge : pastille **temps libre** (`freeTimeLabel`) + 10 tâches d'entretien (`public/data/maintenance.json` :
-  balayage, vitres, porte, plantes, paliers, ampoule, poubelles de cave, nettoyage cave, toit, grand ménage global). Le concierge les
-  fait pendant son **temps libre** (aucune quête en attente → `GameRules.hasFreeTime` → bonus +`CONFIG.freeTimeRestoreBonus` sur la
-  restauration via `GameRules.taskRestore`) ; chaque tâche coûte des PA (et parfois des 💰 pour les fournitures) et rapporte de l'XP
-  **bricolage** (`CommonAreaSystem.doTask`). Tests : `tests/MaintenanceRules.test.ts` + ajouts dans `CommonAreaSystem`, `GameData`,
-  `UiCore`, `UiLodge`, `UX` — **34 fichiers / 332 tests.**
+- **Entretien de l'immeuble** (branche `vibe/entretien-immeuble-3f5d9a`) : 3ᵉ jauge HUD 🧹 `g-upkeep` (moyenne des conditions des
+  parties communes via `GameRules.buildingUpkeep`, mise à jour sur l'événement `common`). Les **tâches d'entretien**
+  (`public/data/maintenance.json` : balayage, vitres, porte, plantes, paliers, ampoule, poubelles de cave, nettoyage cave, toit, grand
+  ménage global) **arrivent chaque jour dans la file comme des quêtes** (`maintenanceQuest` + `QuestSystem.spawnQuest`, une seule en
+  attente) : **reportables au lendemain sans condition** (`QuestSystem.postpone`), mais **max `CONFIG.maintenanceMaxPerDay` = 2
+  traitées soi-même par jour** (`GameRules.canDoMaintenance` + `GameManager.maintenanceDoneToday`, compteur X/2 dans l'onglet 🏠
+  Immeuble) ; une tâche **ignorée ou expirée dégrade** la zone (-`CONFIG.maintenanceMissPenalty` 🧹,
+  `CommonAreaSystem.onMaintenanceResolved/onMaintenanceMissed`). Si le concierge ne suffit pas : **société de nettoyage** via le
+  Standard (`SpecialistKind 'nettoyage'`, -`CONFIG.cleaningCompanyCost` 💰, arrivée 1-4 j, +`CONFIG.cleaningCompanyRestore` 🧹 partout
+  à l'arrivée). Faire une tâche rapporte de l'XP **bricolage**. Tests : `tests/MaintenanceRules.test.ts` + ajouts dans `QuestFlows`,
+  `CommonAreaSystem`, `SpecialistSystem`, `GameData`, `UiCore`, `UiLodge` — **34 fichiers / 346 tests.**

@@ -43,6 +43,8 @@ export class GameManager {
   alliances: Record<string, number> = {};
   specialists: SpecialistSave[] = [];
   freeSkillUsedDay = 0;
+  maintenanceDay = 0;
+  maintenanceDoneToday = 0;
 
   building!: BuildingData;
   residents: ResidentData[] = [];
@@ -165,10 +167,18 @@ export class GameManager {
   nextDay(): void {
     this.day++;
     this.actionPoints = CONFIG.actionPointsPerDay;
+    this.maintenanceDay = this.day;
+    this.maintenanceDoneToday = 0;
     this.emit('day');
     this.emit('ap');
     this.emit('evolution');
     this.save();
+  }
+
+  /** Incrémente le compteur de tâches d'entretien traitées aujourd'hui (plafond CONFIG.maintenanceMaxPerDay). */
+  registerMaintenanceDone(): void {
+    this.maintenanceDoneToday++;
+    this.emit('maintenance');
   }
 
   save(): void {
@@ -193,7 +203,9 @@ export class GameManager {
       commonAreas: { ...this.commonAreas },
       alliances: { ...this.alliances },
       specialists: this.specialists.map((s) => ({ ...s })),
-      freeSkillUsedDay: this.freeSkillUsedDay
+      freeSkillUsedDay: this.freeSkillUsedDay,
+      maintenanceDay: this.maintenanceDay,
+      maintenanceDoneToday: this.maintenanceDoneToday
     });
   }
 
@@ -226,6 +238,8 @@ export class GameManager {
     this.alliances = d.alliances ? { ...d.alliances } : {};
     this.specialists = d.specialists ? d.specialists.map((s) => ({ ...s })) : [];
     this.freeSkillUsedDay = d.freeSkillUsedDay ?? 0;
+    this.maintenanceDay = d.maintenanceDay ?? 0;
+    this.maintenanceDoneToday = this.maintenanceDay === this.day ? d.maintenanceDoneToday ?? 0 : 0;
     this.emit('gauges');
     this.emit('day');
     this.emit('ap');

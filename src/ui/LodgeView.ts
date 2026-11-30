@@ -1,11 +1,11 @@
 import { ArtLoader } from '../utils/ArtLoader';
 import { GameManager } from '../core/GameManager';
 import { GameRules } from '../core/GameRules';
-import { COUNCIL_KIND_META, PHASE_META, PHASE_ORDER, freeTimeLabel } from './ux';
+import { COUNCIL_KIND_META, PHASE_META, PHASE_ORDER } from './ux';
 import { deltaSpan, tagSpan } from './domHelpers';
 import type { ApartmentStatus, CouncilProposalData, CouncilView, SpecialistKind } from '../core/types';
 import type { DayPhase } from '../core/TimeSystem';
-import type { AgendaView, ContractView, ImmeubleView, LodgeItem, LodgeTab, MaintenanceView, UICallbacks } from './viewModels';
+import type { AgendaView, ContractView, ImmeubleView, LodgeItem, LodgeTab, UICallbacks } from './viewModels';
 
 export class LodgeView {
   private cb!: UICallbacks;
@@ -298,12 +298,8 @@ export class LodgeView {
       row.append(name, bar, btn);
       areas.appendChild(row);
     }
-    const ft = this.el['im-freetime'];
-    ft.textContent = freeTimeLabel(vm.freeTime);
-    ft.classList.toggle('free', vm.freeTime);
-    const tasks = this.el['im-tasks'];
-    tasks.innerHTML = '';
-    for (const t of vm.tasks) tasks.appendChild(this.buildTaskRow(t));
+    this.el['im-maint'].textContent =
+      '🧹 Entretien aujourd’hui : ' + vm.maintenanceDone + '/' + vm.maintenanceMax + ' tâches traitées — les autres se reportent ou se délèguent (société de nettoyage, Standard).';
     const skills = this.el['im-skills'];
     skills.innerHTML = '';
     for (const sk of vm.skills) {
@@ -318,37 +314,6 @@ export class LodgeView {
       row.append(head, lbl);
       skills.appendChild(row);
     }
-  }
-
-  private buildTaskRow(t: MaintenanceView): HTMLElement {
-    const btn = document.createElement('button');
-    btn.type = 'button';
-    btn.className = 'task-btn';
-    const ic = document.createElement('span');
-    ic.className = 'task-icon';
-    ic.textContent = t.icon;
-    const info = document.createElement('div');
-    info.className = 'task-info';
-    const name = document.createElement('div');
-    name.className = 'task-name';
-    name.textContent = t.name + ' ';
-    const area = document.createElement('span');
-    area.className = 'task-area';
-    area.textContent = '(' + t.areaName + ')';
-    name.appendChild(area);
-    const cost = document.createElement('div');
-    cost.className = 'task-cost';
-    cost.textContent =
-      '-' + t.ap + ' PA' + (t.money > 0 ? ' · -' + t.money + ' 💰' : '') + ' · +' + t.restore + ' 🧹';
-    info.append(name, cost);
-    const go = document.createElement('span');
-    go.className = 'task-go';
-    go.textContent = 'Faire';
-    btn.append(ic, info, go);
-    btn.disabled = !t.canDo;
-    if (!t.canDo && t.reason) btn.title = t.reason;
-    btn.onclick = () => this.cb.onMaintenance(t.id);
-    return btn;
   }
 
   private renderClues(): void {

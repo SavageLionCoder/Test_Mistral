@@ -4,6 +4,7 @@ import type {
   ApartmentStatus,
   BuildingTier,
   CouncilProposalData,
+  MaintenanceTaskData,
   QuestData,
   ResidentData,
   Schedule,
@@ -295,13 +296,32 @@ export class GameRules {
     return GameRules.clamp(Math.round(avg));
   }
 
-  /** Le concierge a du temps libre quand aucune quête n'est en attente. */
-  static hasFreeTime(queueLength: number): boolean {
-    return queueLength === 0;
+  /** Plafond de tâches d'entretien traitées par le concierge lui-même dans la journée. */
+  static canDoMaintenance(doneToday: number, max = CONFIG.maintenanceMaxPerDay): boolean {
+    return doneToday < max;
   }
 
-  /** Restauration d'une tâche d'entretien : bonus quand le concierge a du temps libre (aucune quête). */
-  static taskRestore(base: number, freeTime: boolean, bonus = CONFIG.freeTimeRestoreBonus): number {
-    return freeTime ? base + bonus : base;
+  /**
+   * Prochaine tâche d'entretien à proposer (en quête) : zones < 100 éligibles, en priorité
+   * celles sous le seuil d'alerte ; tâche globale éligible si au moins une zone < 100.
+   */
+  static pickMaintenanceTask(
+    tasks: MaintenanceTaskData[],
+    areas: Record<string, number>,
+    warn = CONFIG.commonWarnThreshold
+  ): MaintenanceTaskData | undefined {
+    const eligible = tasks.filter((t) => {
+      if (t.allAreas) return Object.values(areas).some((v) => v < 100);
+      const c = areas[t.areaId];
+      return c !== undefined && c < 100;
+    });
+    if (!eligible.length) return undefined;
+    const urgent = eligible.filter((t) => {
+      if (t.allAreas) return Object.values(areas).some((v) => v < warn);
+      const c = areas[t.areaId];
+      return c !== undefined && c < warn;
+    });
+    const pool = urgent.length ? urgent : eligible;
+    return pool[Math.floor(Math.random() * pool.length)];
   }
 }

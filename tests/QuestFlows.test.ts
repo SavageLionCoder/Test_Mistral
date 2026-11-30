@@ -236,3 +236,65 @@ describe('QuestSystem (coût PA avec skills, postpone, investigation)', () => {
     expect(qs.queue[0]?.data.id).toBe('fuite_propagee');
   });
 });
+
+describe('QuestSystem — tâches d’entretien (arrivent comme des quêtes)', () => {
+  const maintQuest = (): QuestData =>
+    quest('maint_balayer_j1', {
+      maintenance: 'balayer',
+      ap: 1,
+      choices: [
+        { label: 'Faire la tâche', money: 0, reputation: 2, result: 'fait' },
+        { label: 'Ignorer', money: 0, reputation: -3, result: 'ignoré' }
+      ]
+    });
+
+  it('spawnQuest : ajoute la quête à la file (carte + bulle)', () => {
+    qs.spawnQuest(maintQuest());
+    expect(qs.queue.length).toBe(1);
+    expect(qs.queue[0].data.maintenance).toBe('balayer');
+    expect(uiBridgeMock.spawnCard).toHaveBeenCalled();
+    expect(uiBridgeMock.spawnBubble).toHaveBeenCalled();
+  });
+
+  it('resolveChoice « faire » : compteur incrémenté, quête résolue, plafond 2/jour atteint au 2e', () => {
+    qs.spawnQuest(maintQuest());
+    const p = qs.queue[0];
+    const resolved: unknown[] = [];
+    qs.onQuestResolved = (pp, c) => resolved.push([pp, c]);
+    qs.resolveChoice(p, p.data.choices[0]);
+    expect(gm.maintenanceDoneToday).toBe(1);
+    expect(qs.queue.length).toBe(0);
+    expect(resolved.length).toBe(1);
+    qs.spawnQuest(maintQuest());
+    qs.resolveChoice(qs.queue[0], qs.queue[0].data.choices[0]);
+    expect(gm.maintenanceDoneToday).toBe(CONFIG.maintenanceMaxPerDay);
+  });
+
+  it('resolveChoice « faire » au-delà du plafond (2/jour) => refus, quête conservée, pas de PA dépensés', () => {
+    gm.maintenanceDoneToday = CONFIG.maintenanceMaxPerDay;
+    qs.spawnQuest(maintQuest());
+    const p = qs.queue[0];
+    const apBefore = gm.actionPoints;
+    qs.resolveChoice(p, p.data.choices[0]);
+    expect(qs.queue.length).toBe(1);
+    expect(gm.actionPoints).toBe(apBefore);
+    expect(gm.maintenanceDoneToday).toBe(CONFIG.maintenanceMaxPerDay);
+    expect(uiBridgeMock.toast).toHaveBeenCalledWith(expect.stringContaining('entretien'));
+  });
+
+  it('resolveChoice « ignorer » : quête résolue sans incrémenter le compteur', () => {
+    qs.spawnQuest(maintQuest());
+    const p = qs.queue[0];
+    qs.resolveChoice(p, p.data.choices[1]);
+    expect(gm.maintenanceDoneToday).toBe(0);
+    expect(qs.queue.length).toBe(0);
+  });
+
+  it('postpone : tâche d’entretien reportable sans confiance du voisin', () => {
+    qs.spawnQuest(maintQuest());
+    const p = qs.queue[0];
+    qs.postpone(p);
+    expect(p.postponed).toBe(true);
+    expect(uiBridgeMock.toast).toHaveBeenCalledWith(expect.stringContaining('demain'));
+  });
+});

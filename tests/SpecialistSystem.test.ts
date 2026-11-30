@@ -119,3 +119,35 @@ describe('SpecialistSystem.onNewDay (intervention)', () => {
     expect(quests.resolveChoice).not.toHaveBeenCalled();
   });
 });
+
+describe('SpecialistSystem — société de nettoyage (via le téléphone, coûteuse)', () => {
+  it('call("nettoyage") : coûte CONFIG.cleaningCompanyCost (> spécialiste classique), planifiée 1-4 j', () => {
+    expect(CONFIG.cleaningCompanyCost).toBeGreaterThan(CONFIG.specialistCost);
+    gm.money = CONFIG.cleaningCompanyCost;
+    expect(spec.call('nettoyage')).toBe(true);
+    expect(gm.money).toBe(0);
+    expect(gm.specialists).toEqual([{ kind: 'nettoyage', arrivalDay: gm.day + 1 }]);
+    expect(uiBridgeMock.toast).toHaveBeenCalledWith(expect.stringContaining('nettoyage'));
+  });
+
+  it('call("nettoyage") avec fonds insuffisants (coût supérieur) => false + toast', () => {
+    gm.money = CONFIG.cleaningCompanyCost - 1;
+    expect(spec.call('nettoyage')).toBe(false);
+    expect(gm.specialists).toEqual([]);
+    expect(uiBridgeMock.toast).toHaveBeenCalledWith(expect.stringContaining('Fonds insuffisants'));
+  });
+
+  it('arrivée de la société de nettoyage : restaure TOUTES les zones (+cleaningCompanyRestore, clamp 100), émet common, ne touche pas aux quêtes', () => {
+    gm.commonAreas = { hall: 70, cave: 95 };
+    spec.call('nettoyage');
+    gm.nextDay();
+    const events: string[] = [];
+    gm.on('common', () => events.push('common'));
+    spec.onNewDay();
+    expect(gm.commonAreas).toEqual({ hall: 100, cave: 100 });
+    expect(events).toEqual(['common']);
+    expect(quests.resolveChoice).not.toHaveBeenCalled();
+    expect(uiBridgeMock.toast).toHaveBeenCalledWith(expect.stringContaining('nettoyage'));
+    expect(gm.specialists).toEqual([]);
+  });
+});
