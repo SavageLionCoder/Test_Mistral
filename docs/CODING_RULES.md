@@ -90,7 +90,8 @@ npm run build      # typecheck + vite build
 - Toute règle métier ajoutée dans `core/` (ou un module pur) vient **avec un test** dans `tests/*.test.ts`,
   ajouté dans la même PR que le code qu'elle couvre.
 - Tout **bugfix** vient avec un **test de non-régression** qui échoue avant le fix et passe après.
-- Aucun merge sans `npm test` + `npm run typecheck` + `npm run build` verts localement **et** en CI.
+- Aucun merge sans `npm test` + `npm run typecheck` + `npm run build` verts localement (la CI ne se
+  lance que sur `main`, après le merge : pas de CI sur les PR).
 - Pas de dépendance ajoutée sans en discuter d'abord (`three` et `@capacitor/*` sont les seules deps runtime).
 - Les **régressions réelles graves détectées par les tests** (échec de test / typecheck / build sur une branche
   auparavant verte, causé par du code — pas une panne d'infra CI) sont **loguées** dans
@@ -100,8 +101,9 @@ npm run build      # typecheck + vite build
 
 - Branches de travail : `vibe/<sujet>-bab000`. Commits courts, à l'impératif, préfixés
   (`feat:`, `fix:`, `docs:`, `chore:`), en français ou en anglais.
-- PRs petites et focalisées. La CI (`web.yml`) tourne sur push `main` et sur PR,
-  **sauf** les changements purement doc (`docs/**`, `*.md`, `tools/**`, `public/sprites/**`).
+- PRs petites et focalisées. La CI (`web.yml`) ne tourne **que** sur push `main` (merge d'une PR) ou en
+  manuel, **sauf** les changements purement doc (`docs/**`, `*.md`, `tools/**`, `public/sprites/**`) :
+  aucune CI sur les PR, donc tests + typecheck + build exigés en local avant tout merge.
 - **Aucun secret commité** : pas de clé, token ou keystore (voir `.gitignore`) ; la CI n'utilise aucun secret.
 - Les livrables auto-commités par la CI (`releases/apk/*`, `releases/bundle.zip`, `releases/version.json`)
   ne sont jamais modifiés à la main.
