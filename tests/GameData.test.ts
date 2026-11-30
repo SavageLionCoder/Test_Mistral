@@ -113,9 +113,9 @@ describe('maintenance.json (tâches d’entretien du concierge)', () => {
   });
 });
 
-describe('quests/ (167 quêtes, 10 parties) et sprites', () => {
-  it('167 quêtes dont 2 mystères avec un choix « Enquêter »', () => {
-    expect(quests.length).toBe(167);
+describe('quests/ (162 quêtes, 10 parties) et sprites', () => {
+  it('162 quêtes dont 2 mystères avec un choix « Enquêter »', () => {
+    expect(quests.length).toBe(162);
     const mysteries = quests.filter((q) => q.mystery);
     expect(mysteries.length).toBe(2);
     for (const q of mysteries) {

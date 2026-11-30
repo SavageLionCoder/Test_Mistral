@@ -66,15 +66,15 @@ describe('quests/ : structure generale', () => {
   });
 });
 
-describe('quests/ : 20 mini-quetes par personnage', () => {
-  it('10 quetes "voisin" (involves = palier ou dessus) et 10 quetes en arc (2 arcs x 5 parties)', () => {
+describe('quests/ : 10 quetes voisin + arcs de 5 parties par personnage', () => {
+  it('10 quetes "voisin" (involves = palier ou dessus) et des arcs de 5 parties', () => {
     for (const r of residents) {
       const mine = quests.filter((q) => q.residentId === r.id);
       const voisin = mine.filter((q) => q.involves);
       const arcs = mine.filter((q) => q.chain);
       expect(voisin.length, `${r.id} voisins`).toBe(10);
-      expect(arcs.length, `${r.id} arcs`).toBe(10);
-      expect(voisin.length + arcs.length, `${r.id} total`).toBe(20);
+      expect(arcs.length, `${r.id} arcs`).toBeGreaterThan(0);
+      expect(arcs.length % 5, `${r.id} arcs`).toBe(0);
       for (const q of voisin) {
         expect(neighborIds(r.apartment), `${q.id} implique un vrai voisin`).toContain(q.involves);
       }
@@ -93,7 +93,7 @@ describe('quests/ : 20 mini-quetes par personnage', () => {
     }
     for (const r of residents) {
       const myChains = [...chains.values()].filter((arr) => arr[0].residentId === r.id);
-      expect(myChains.length, `${r.id} arcs`).toBe(2);
+      expect(myChains.length, `${r.id} arcs`).toBeGreaterThanOrEqual(1);
       for (const arr of myChains) {
         expect(arr.length).toBe(5);
         const sorted = [...arr].sort((a, b) => (a.part ?? 0) - (b.part ?? 0));

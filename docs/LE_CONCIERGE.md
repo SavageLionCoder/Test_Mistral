@@ -28,7 +28,7 @@ résolues en mode **enquête**. Un seul immeuble actif à la fois ; d'autres dé
 | # | Décision | Impact Three.js |
 |---|---|---|
 | 1 | Moteur | **Three.js (dernier r1xx) + Vite + TypeScript** ; APK via Capacitor si besoin |
-| 2 | Scope MVP | 8 appartements (2×4 : RDC + 3 étages, dont 2 atypiques) avec **lore/ton par résident**, **167 quêtes** (10 mini-quêtes par voisin de palier/dessus + 2 arcs de 5 parties suivies par résident), 2 cas d'enquête, 3 jauges (argent, réputation, 🧹 entretien de l'immeuble — la jauge de suspicion a été retirée) + confiance par voisin |
+| 2 | Scope MVP | 8 appartements (2×4 : RDC + 3 étages, dont 2 atypiques) avec **lore/ton par résident**, **162 quêtes** (10 mini-quêtes par voisin de palier/dessus + arcs de 5 parties suivies par résident : 2 arcs, 1 pour Lucas), 2 cas d'enquête, 3 jauges (argent, réputation, 🧹 entretien de l'immeuble — la jauge de suspicion a été retirée) + confiance par voisin |
 | 3 | Visuels | Sprites PNG existants (`public/sprites/`) chargés comme textures sur des planes/`THREE.Sprite` ; look 3D low-poly cartoon (boxes) en complément. Direction artistique de la capture conservée, transposée en 3D |
 | 4 | Rythme | Temps réel + pause auto à l'ouverture d'une carte (boucle `requestAnimationFrame`, `clock` stoppé = pause) |
 | 5 | Enquête MVP | 1 cas complet : zoom caméra (lerp `OrthographicCamera`), 3 indices cliquables via **Raycaster**, 3 suspects |
@@ -89,7 +89,7 @@ Boucle complète : **chargement** → **écran titre** → **tutoriel** (1re par
 package.json  vite.config.ts  tsconfig.json  index.html  capacitor.config.ts
 public/sprites/*.png          (38 textures : 3 panoramas, façade, logo, hall/paliers, 8 rooms,
                                8 résidents, 8 portraits, 7 marqueurs)
-public/data/*.json            (contenu : residents ×8 avec lore, quests/ ×167 en part-*.json, cases ×2, council ×8, contracts, skills, maintenance ×10, residents_pool, tutorial, building 2×4)
+public/data/*.json            (contenu : residents ×8 avec lore, quests/ ×162 en part-*.json, cases ×2, council ×8, contracts, skills, maintenance ×10, residents_pool, tutorial, building 2×4)
 src/main.ts                   (bootstrap : chargement, scène, boucle, écrans titre/tutoriel, live update)
 src/audio.ts                  (sfx WebAudio + haptique)
 src/updater.ts                (live update self-hosted v6)
@@ -161,7 +161,7 @@ images IA : même nom de fichier. Voir [SPRITES.md](SPRITES.md).
    atelier d'inventeur), cycle jour/nuit complet, refonte esthétique façon maquette.
 2. ◐ APK Capacitor : build auto CI versionné par n° de build ✅ ; reste : publication store
    (keystore release local, jamais committé).
-3. ◐ Contenu : 8 appartements / **167 quêtes** (20 mini-quêtes par résident : voisin de palier/dessus + arcs de 5 parties) / 2 cas livrés ; reste : autres immeubles débloquables,
+3. ◐ Contenu : 8 appartements / **162 quêtes** (15 à 20 mini-quêtes par résident : voisin de palier/dessus + arcs de 5 parties) / 2 cas livrés ; reste : autres immeubles débloquables,
    plus de quêtes/cas, mur de liège d'enquête.
 4. ⬜ Paiement one-shot (Stripe/PayPal ou Play Billing), vérification serveur.
 5. ◐ Audio (sfx ✅), tutoriel (✅), localisation FR/EN (⬜).
