@@ -1,8 +1,8 @@
 [
   {
     "id": "celeste_arc2_p4",
-    "title": "Trente secondes de ciel dégagé",
-    "description": "Entre deux nuages, Céleste aperçoit l'éclipse pendant trente secondes. Elle filme tout.",
+    "title": "Créneau d'observation autorisé",
+    "description": "Un créneau « observation du ciel » est créé le samedi matin sur le toit : trépied autorisé, ménage obligatoire après.",
     "residentId": "celeste",
     "mystery": false,
     "caseId": "",
@@ -12,22 +12,22 @@
     "parts": 5,
     "choices": [
       {
-        "label": "La féliciter pour sa ténacité",
+        "label": "Valider le créneau et l'afficher au hall",
         "money": 0,
         "reputation": 5,
-        "result": "Elle est la seule de l'immeuble à l'avoir vue. (+5 réputation)"
+        "result": "Créneau officiel, toit bien tenu. (+5 réputation)"
       },
       {
-        "label": "Demander à voir la vidéo",
-        "money": 0,
-        "reputation": 3,
-        "result": "Elle montre tout, émerveillée. (+3 réputation)"
-      },
-      {
-        "label": "Dire que trente secondes, c'est peu",
+        "label": "Refuser tout créneau",
         "money": 0,
         "reputation": -3,
-        "result": "Céleste vous en veut. (-3 réputation)"
+        "result": "Célestine observe depuis son balcon, tant pis. (-3 réputation)"
+      },
+      {
+        "label": "Laisser sans règles",
+        "money": 0,
+        "reputation": -2,
+        "result": "Le toit sera vite en bazar. (-2 réputation)"
       }
     ],
     "next": "celeste_arc2_p5",
@@ -38,8 +38,8 @@
   },
   {
     "id": "celeste_arc2_p5",
-    "title": "La star du quartier",
-    "description": "Sa vidéo de l'éclipse tourne dans tout le quartier. Céleste passe même à la télé locale.",
+    "title": "Éclipse réussie",
+    "description": "Samedi matin, Célestine observe l'éclipse depuis le toit dans les règles. Le toit est rendu propre.",
     "residentId": "celeste",
     "mystery": false,
     "caseId": "",
@@ -49,22 +49,22 @@
     "parts": 5,
     "choices": [
       {
-        "label": "Organiser une soirée « première » chez elle",
-        "money": -4,
-        "reputation": 6,
-        "result": "Soirée célébrité, tout l'immeuble est invité. (-4 argent, +6 réputation)"
-      },
-      {
-        "label": "Lui acheter un gâteau « éclipse »",
-        "money": -3,
-        "reputation": 5,
-        "result": "Gâteau en forme de lune. (-3 argent, +5 réputation)"
-      },
-      {
-        "label": "La féliciter simplement",
+        "label": "La féliciter",
         "money": 0,
         "reputation": 4,
-        "result": "Elle signe des autographes sur des serviettes. (+4 réputation)"
+        "result": "Elle est aux anges. (+4 réputation)"
+      },
+      {
+        "label": "Officialiser le créneau hebdomadaire au hall",
+        "money": 0,
+        "reputation": 5,
+        "result": "Le toit a son créneau officiel. (+5 réputation)"
+      },
+      {
+        "label": "Rien, c'est réglé",
+        "money": 0,
+        "reputation": 2,
+        "result": "Tout est en ordre. (+2 réputation)"
       }
     ],
     "urgence": 1,
@@ -74,8 +74,8 @@
   },
   {
     "id": "leon_v1",
-    "title": "Céleste se plaint du bruit",
-    "description": "Léo : « Prof. Céleste, ma voisine de palier, dit que mes prototypes font trop de bruit. C'est de la science ! »",
+    "title": "Plainte pour nuisance sonore",
+    "description": "Léo : « Célestine du palier a déposé une plainte pour nuisance sonore à la loge à cause de mes prototypes. »",
     "residentId": "leon",
     "mystery": false,
     "caseId": "",
@@ -83,22 +83,22 @@
     "involves": "celeste",
     "choices": [
       {
-        "label": "Lui promettre des horaires de labo",
+        "label": "Médier un horaire de tranquillité",
         "money": 0,
-        "reputation": 4,
-        "result": "Prototype permis de 9h à 22h. (+4 réputation)"
-      },
-      {
-        "label": "L'inviter à tester un prototype",
-        "money": -2,
         "reputation": 5,
-        "result": "Elle adore le robot ménager. (-2 argent, +5 réputation)"
+        "result": "Essais avant 22h, tout le monde dort. (+5 réputation)"
       },
       {
-        "label": "Faire plus de bruit pour protester",
+        "label": "Déplacer les tests à la cave",
+        "money": -3,
+        "reputation": 4,
+        "result": "La cave insonorise un peu. (-3 argent, +4 réputation)"
+      },
+      {
+        "label": "Continuer comme avant",
         "money": 0,
-        "reputation": -4,
-        "result": "Céleste débranche votre rallonge. (-4 réputation)"
+        "reputation": -5,
+        "result": "Nouvelle plainte au syndic. (-5 réputation)"
       }
     ],
     "urgence": 2,
@@ -107,8 +107,8 @@
   },
   {
     "id": "leon_v2",
-    "title": "Télescope sur mon atelier",
-    "description": "Léo : « Céleste du palier pointe son télescope vers mon atelier et prétend capter des « signaux ». »",
+    "title": "Câbles dans le palier du 3e",
+    "description": "Léo : « Célestine du palier a tiré des câbles électriques à travers le palier du 3e pour alimenter son matériel. On trébuche dessus. »",
     "residentId": "leon",
     "mystery": false,
     "caseId": "",
@@ -116,22 +116,22 @@
     "involves": "celeste",
     "choices": [
       {
-        "label": "Lui montrer l'atelier, portes ouvertes",
+        "label": "Les faire passer en plinthe le long des murs",
+        "money": -4,
+        "reputation": 5,
+        "result": "Palier dégagé et sécurisé. (-4 argent, +5 réputation)"
+      },
+      {
+        "label": "Les signaler pour les faire ranger",
         "money": 0,
         "reputation": 4,
-        "result": "Elle voit : pas d'alien, juste des ressorts. (+4 réputation)"
+        "result": "Câbles relevés. (+4 réputation)"
       },
       {
-        "label": "La laisser observer, ça la distraira",
+        "label": "Enjamber les câbles",
         "money": 0,
-        "reputation": 2,
-        "result": "Elle note quand même « signal » dans son carnet. (+2 réputation)"
-      },
-      {
-        "label": "Cacher les prototypes",
-        "money": 0,
-        "reputation": -2,
-        "result": "Elle observe encore plus. (-2 réputation)"
+        "reputation": -3,
+        "result": "Un jour, quelqu'un tombera. (-3 réputation)"
       }
     ],
     "urgence": 1,
@@ -140,8 +140,8 @@
   },
   {
     "id": "leon_v3",
-    "title": "Échelle empruntée à Céleste",
-    "description": "Léo : « Céleste du palier m'a prêté son échelle pour nettoyer ma fenêtre haute. Je la rends... bientôt. »",
+    "title": "Échelle de la loge empruntée",
+    "description": "Léo : « Célestine du palier a emprunté l'échelle de la loge pour nettoyer sa fenêtre haute... et ne l'a pas rendue. »",
     "residentId": "leon",
     "mystery": false,
     "caseId": "",
@@ -149,22 +149,22 @@
     "involves": "celeste",
     "choices": [
       {
-        "label": "La lui rendre aujourd'hui",
+        "label": "Aller la récupérer avec un mot de la loge",
         "money": 0,
-        "reputation": 3,
-        "result": "Échelle rendue, Céleste sourit. (+3 réputation)"
-      },
-      {
-        "label": "Lui offrir un café en échange",
-        "money": -1,
         "reputation": 4,
-        "result": "Café contre échelle, deal équitable. (-1 argent, +4 réputation)"
+        "result": "Échelle rendue. (+4 réputation)"
       },
       {
-        "label": "La garder encore une semaine",
+        "label": "En racheter une pour la loge",
+        "money": -8,
+        "reputation": 4,
+        "result": "Loge ré-équipée. (-8 argent, +4 réputation)"
+      },
+      {
+        "label": "Laisser filer",
         "money": 0,
         "reputation": -3,
-        "result": "Céleste a besoin de son échelle. (-3 réputation)"
+        "result": "La loge n'a plus d'échelle. (-3 réputation)"
       }
     ],
     "urgence": 1,
@@ -207,8 +207,8 @@
   },
   {
     "id": "leon_v5",
-    "title": "Qui a le meilleur café ?",
-    "description": "Léo : « Céleste du palier m'offre un café... mais mon robot-cafetière en fait un meilleur. »",
+    "title": "Disjoncteur qui saute",
+    "description": "Léo : « La cafetière de Célestine, laissée branchée sur la prise du palier du 3e, a fait sauter le disjoncteur cette nuit. »",
     "residentId": "leon",
     "mystery": false,
     "caseId": "",
@@ -216,22 +216,22 @@
     "involves": "celeste",
     "choices": [
       {
-        "label": "Organiser un duel de cafés",
-        "money": -3,
-        "reputation": 5,
-        "result": "Duel légendaire, le robot gagne. (-3 argent, +5 réputation)"
+        "label": "Faire débrancher la prise du palier",
+        "money": 0,
+        "reputation": 4,
+        "result": "Disjoncteur réarmé, prise libre. (+4 réputation)"
       },
       {
-        "label": "Goûter le sien avec enthousiasme",
-        "money": 0,
-        "reputation": 3,
-        "result": "Son café est bon aussi. (+3 réputation)"
+        "label": "Prévenir le syndic pour un contrôle électrique",
+        "money": -4,
+        "reputation": 4,
+        "result": "Contrôle prévu. (-4 argent, +4 réputation)"
       },
       {
-        "label": "Dire que le robot est meilleur, haut et fort",
+        "label": "Rebrancher et ignorer",
         "money": 0,
-        "reputation": -2,
-        "result": "Céleste est vexée. (-2 réputation)"
+        "reputation": -4,
+        "result": "Ça resaute la nuit prochaine. (-4 réputation)"
       }
     ],
     "urgence": 1,
@@ -273,8 +273,8 @@
   },
   {
     "id": "leon_v7",
-    "title": "Validation scientifique",
-    "description": "Léo : « Céleste du palier pourrait « valider scientifiquement » mon invention. Elle refuse de signer. »",
+    "title": "Détecteur de fumée en panne",
+    "description": "Léo : « Le détecteur de fumée de Célestine, au palier, clignote rouge : la pile est morte. C'est obligatoire dans l'immeuble. »",
     "residentId": "leon",
     "mystery": false,
     "caseId": "",
@@ -282,22 +282,22 @@
     "involves": "celeste",
     "choices": [
       {
-        "label": "Lui faire passer un vrai test en labo",
-        "money": -4,
+        "label": "Fournir une pile neuve de la loge",
+        "money": -2,
         "reputation": 5,
-        "result": "Test concluant, elle signe le certificat. (-4 argent, +5 réputation)"
+        "result": "Détecteur de nouveau opérationnel. (-2 argent, +5 réputation)"
       },
       {
-        "label": "Accepter de ne pas être validé",
+        "label": "Prévenir Célestine de remplacer la pile",
         "money": 0,
-        "reputation": 2,
-        "result": "L'invention marche quand même. (+2 réputation)"
+        "reputation": 4,
+        "result": "Elle s'en occupe. (+4 réputation)"
       },
       {
-        "label": "Publier sans validation",
+        "label": "Ignorer",
         "money": 0,
-        "reputation": -3,
-        "result": "La communauté scientifique ricane. (-3 réputation)"
+        "reputation": -4,
+        "result": "En cas d'incendie, personne n'est alerté. (-4 réputation)"
       }
     ],
     "urgence": 1,
@@ -339,8 +339,8 @@
   },
   {
     "id": "leon_v9",
-    "title": "L'OVNI était un drone",
-    "description": "Léo : « Céleste du palier a vu un « OVNI » au-dessus du toit. C'était mon drone. »",
+    "title": "Drone au-dessus de la cour",
+    "description": "Léo : « Cette nuit, un drone avec une lumière rouge a survolé la cour de l'immeuble. Célestine a cru à un OVNI. »",
     "residentId": "leon",
     "mystery": false,
     "caseId": "",
@@ -348,22 +348,22 @@
     "involves": "celeste",
     "choices": [
       {
-        "label": "Lui avouer et la rassurer",
+        "label": "Faire une ronde dans la cour",
         "money": 0,
         "reputation": 4,
-        "result": "« Un drone », elle est rassurée... un peu déçue. (+4 réputation)"
+        "result": "Rien à signaler, mais la cour est surveillée. (+4 réputation)"
       },
       {
-        "label": "Laisser croire à l'OVNI",
-        "money": 0,
+        "label": "Prévenir le syndic",
+        "money": -1,
         "reputation": 2,
-        "result": "Elle le raconte à tout l'immeuble. (+2 réputation)"
+        "result": "Le syndic note l'incident. (-1 argent, +2 réputation)"
       },
       {
-        "label": "Lui montrer le drone",
+        "label": "Ignorer, c'était juste un drone",
         "money": 0,
-        "reputation": 3,
-        "result": "Elle filme le « vaisseau » avec son télescope. (+3 réputation)"
+        "reputation": -3,
+        "result": "Et si c'était un rôdeur ? (-3 réputation)"
       }
     ],
     "urgence": 1,
@@ -372,8 +372,8 @@
   },
   {
     "id": "leon_v10",
-    "title": "Interdire les expériences après 22h",
-    "description": "Léo : « Céleste du palier veut interdire mes expériences après 22h. Mais c'est la nuit que les idées viennent ! »",
+    "title": "Horaires de tranquillité",
+    "description": "Léo : « Célestine du palier invoque le règlement de l'immeuble contre mes expériences après 22h. Quels sont les vrais horaires ? »",
     "residentId": "leon",
     "mystery": false,
     "caseId": "",
@@ -381,22 +381,22 @@
     "involves": "celeste",
     "choices": [
       {
-        "label": "Trouver un compromis : labo silencieux après 22h",
+        "label": "Consulter le règlement et trancher",
         "money": 0,
         "reputation": 5,
-        "result": "Compromis signé des deux côtés. (+5 réputation)"
+        "result": "Article 9 : tranquillité après 22h, essais discrets autorisés avant. (+5 réputation)"
       },
       {
-        "label": "Tester en cachette après 22h",
+        "label": "Interdire toute expérience après 21h",
         "money": 0,
         "reputation": -3,
-        "result": "Céleste vous surprend. (-3 réputation)"
+        "result": "Léo râle, Célestine aussi. (-3 réputation)"
       },
       {
-        "label": "Arrêter les tests le soir",
+        "label": "Autoriser sans limite d'horaire",
         "money": 0,
-        "reputation": 3,
-        "result": "Journées de labo prolongées. (+3 réputation)"
+        "reputation": -4,
+        "result": "Tout le palier en souffre. (-4 réputation)"
       }
     ],
     "urgence": 1,

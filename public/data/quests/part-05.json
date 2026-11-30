@@ -35,8 +35,8 @@
   },
   {
     "id": "karim_v8",
-    "title": "Soirée du 2B : invité ou pas ?",
-    "description": "Karim : « Le couple du 2B organise une soirée ce samedi. Je ne sais pas si je suis invité... »",
+    "title": "Cartons du 2B dans le palier",
+    "description": "Karim : « Le couple du 2B a laissé ses cartons de déménagement dans le palier du 1er étage. »",
     "residentId": "karim",
     "mystery": false,
     "caseId": "",
@@ -44,22 +44,22 @@
     "involves": "couple1a",
     "choices": [
       {
-        "label": "Y aller même sans invitation",
+        "label": "Leur signaler de tout descendre",
         "money": 0,
-        "reputation": 2,
-        "result": "Accueil mitigé. (+2 réputation)"
+        "reputation": 4,
+        "result": "Le palier est dégagé dans la journée. (+4 réputation)"
       },
       {
-        "label": "Leur demander franchement",
-        "money": 0,
+        "label": "Proposer de les stocker à la cave",
+        "money": -2,
         "reputation": 3,
-        "result": "« Bien sûr ! » Soirée réussie. (+3 réputation)"
+        "result": "Accord du concierge pour la cave commune. (-2 argent, +3 réputation)"
       },
       {
-        "label": "Organiser une soirée concurrente",
-        "money": -5,
-        "reputation": -2,
-        "result": "Deux soirées, ambiance bizarre. (-5 argent, -2 réputation)"
+        "label": "Ignorer",
+        "money": 0,
+        "reputation": -3,
+        "result": "On trébuche dans les cartons. (-3 réputation)"
       }
     ],
     "urgence": 1,
@@ -68,8 +68,8 @@
   },
   {
     "id": "karim_v9",
-    "title": "Garder Rose avec les Martin",
-    "description": "Karim : « Camille Martin, du palier, me redemande de garder Rose samedi soir. »",
+    "title": "Poussette devant la sortie de secours",
+    "description": "Karim : « La poussette des Martin, du palier, est garée juste devant la sortie de secours du RDC. »",
     "residentId": "karim",
     "mystery": false,
     "caseId": "",
@@ -77,22 +77,22 @@
     "involves": "martin",
     "choices": [
       {
-        "label": "Accepter avec un playlist bébé spéciale",
-        "money": -1,
-        "reputation": 5,
-        "result": "Rose adore vos berceuses reggae. (-1 argent, +5 réputation)"
-      },
-      {
-        "label": "Refuser cette fois",
+        "label": "La déplacer avec eux",
         "money": 0,
-        "reputation": -2,
-        "result": "Les Martin comprennent. (-2 réputation)"
+        "reputation": 4,
+        "result": "Sortie de secours dégagée. (+4 réputation)"
       },
       {
-        "label": "Négocier un salaire de garde",
-        "money": 10,
-        "reputation": -2,
-        "result": "Payé, mais les Martin trouvent ça cher. (+10 argent, -2 réputation)"
+        "label": "Rappeler le règlement de sécurité",
+        "money": 0,
+        "reputation": 3,
+        "result": "Ils comprennent. (+3 réputation)"
+      },
+      {
+        "label": "La laisser là",
+        "money": 0,
+        "reputation": -4,
+        "result": "En cas d'évacuation, c'est bloqué. (-4 réputation)"
       }
     ],
     "urgence": 1,
@@ -528,8 +528,8 @@
   },
   {
     "id": "mamie_v2",
-    "title": "Télescope pointé sur chez moi",
-    "description": "Mamie : « La prof du dessus, Céleste, a pointé son télescope droit sur ma fenêtre. Je me sens espionnée ! »",
+    "title": "Chute d'objet du 3e",
+    "description": "Mamie : « Un morceau de télescope est tombé du balcon de Célestine, au 3e, sur le palier du 2e. J'ai failli le prendre sur la tête ! »",
     "residentId": "mamie",
     "mystery": false,
     "caseId": "",
@@ -537,22 +537,22 @@
     "involves": "celeste",
     "choices": [
       {
-        "label": "Monter lui expliquer gentiment",
+        "label": "Monter voir Célestine et sécuriser le balcon",
         "money": 0,
         "reputation": 4,
-        "result": "Elle dévie le télescope vers le ciel. (+4 réputation)"
+        "result": "Le télescope est bien arrimé. (+4 réputation)"
       },
       {
-        "label": "Fermer les rideaux le soir",
-        "money": 0,
-        "reputation": 2,
-        "result": "Elle observe quand même par la fente. (+2 réputation)"
+        "label": "Mettre un panneau « chute d'objets » en dessous",
+        "money": -2,
+        "reputation": 5,
+        "result": "Le palier est protégé. (-2 argent, +5 réputation)"
       },
       {
-        "label": "Lui crier dessus depuis le balcon",
+        "label": "Rien",
         "money": 0,
-        "reputation": -3,
-        "result": "Céleste ne comprend pas le problème. (-3 réputation)"
+        "reputation": -4,
+        "result": "La prochaine chute sera pire. (-4 réputation)"
       }
     ],
     "urgence": 1,

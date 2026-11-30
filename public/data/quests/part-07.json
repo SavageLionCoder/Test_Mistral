@@ -1,8 +1,8 @@
 [
   {
     "id": "couple1a_v3",
-    "title": "Minou entré chez nous",
-    "description": "Le couple du 2B : « Minou, le chat de Mamie du palier, est entré chez nous par la fenêtre entrouverte. »",
+    "title": "Le caddie dans le hall",
+    "description": "Le couple du 2B : « Mamie du palier a laissé son caddie de courses au milieu du hall. »",
     "residentId": "couple1a",
     "mystery": false,
     "caseId": "",
@@ -10,22 +10,22 @@
     "involves": "mamie",
     "choices": [
       {
-        "label": "Le rendre à Mamie avec des friandises",
-        "money": 0,
+        "label": "Lui proposer un coin pour le caddie",
+        "money": -2,
         "reputation": 4,
-        "result": "Mamie et Minou sont réunis. (+4 réputation)"
+        "result": "Caddie rangé, hall dégagé. (-2 argent, +4 réputation)"
       },
       {
-        "label": "Garder Minou une soirée",
+        "label": "Lui le signaler",
         "money": 0,
-        "reputation": 2,
-        "result": "Minou a renversé un verre. (+2 réputation)"
+        "reputation": 3,
+        "result": "Caddie déplacé. (+3 réputation)"
       },
       {
-        "label": "Le laisser dehors",
+        "label": "L'enjamber",
         "money": 0,
-        "reputation": -3,
-        "result": "Mamie cherche Minou toute la soirée. (-3 réputation)"
+        "reputation": -2,
+        "result": "Le hall reste encombré. (-2 réputation)"
       }
     ],
     "urgence": 1,
@@ -67,8 +67,8 @@
   },
   {
     "id": "couple1a_v5",
-    "title": "La recette de la soupe",
-    "description": "Le couple du 2B : « Mamie du palier nous a donné sa soupe... on veut la recette pour la refaire. »",
+    "title": "Sonnette qui sonne en boucle",
+    "description": "Le couple du 2B : « La sonnette de Mamie, au palier, sonne en boucle depuis cette nuit. Quelqu'un a bloqué le bouton. »",
     "residentId": "couple1a",
     "mystery": false,
     "caseId": "",
@@ -76,22 +76,22 @@
     "involves": "mamie",
     "choices": [
       {
-        "label": "Organiser un atelier soupe avec Mamie",
-        "money": -3,
-        "reputation": 6,
-        "result": "Atelier soupe du dimanche, tout le monde adore. (-3 argent, +6 réputation)"
+        "label": "Aller débloquer le bouton",
+        "money": 0,
+        "reputation": 4,
+        "result": "Sonnette réparée en deux minutes. (+4 réputation)"
       },
       {
-        "label": "Lui voler la recette discrètement",
-        "money": 0,
-        "reputation": -2,
-        "result": "Mamie le sait, elle rit. (-2 réputation)"
+        "label": "Appeler un électricien",
+        "money": -6,
+        "reputation": 3,
+        "result": "Intervention facturée à l'immeuble. (-6 argent, +3 réputation)"
       },
       {
-        "label": "Acheter une soupe industrielle",
+        "label": "Ignorer, ça s'arrêtera tout seul",
         "money": 0,
-        "reputation": -1,
-        "result": "Rien ne vaut celle de Mamie. (-1 réputation)"
+        "reputation": -3,
+        "result": "Ça sonne encore le lendemain. (-3 réputation)"
       }
     ],
     "urgence": 1,
@@ -133,8 +133,8 @@
   },
   {
     "id": "couple1a_v7",
-    "title": "Chaussettes tricotées",
-    "description": "Le couple du 2B : « Mamie du palier nous a tricoté des chaussettes. Nous ne savons pas comment refuser... »",
+    "title": "Linge dans la cage d'escalier",
+    "description": "Le couple du 2B : « Mamie du palier fait sécher son linge dans la cage d'escalier. Ce n'est pas autorisé dans les parties communes. »",
     "residentId": "couple1a",
     "mystery": false,
     "caseId": "",
@@ -142,22 +142,22 @@
     "involves": "mamie",
     "choices": [
       {
-        "label": "Les porter avec fierté",
-        "money": 0,
-        "reputation": 5,
-        "result": "Mamie est aux anges, tout le monde les admire. (+5 réputation)"
-      },
-      {
-        "label": "Les remercier chaleureusement",
+        "label": "Lui rappeler le règlement",
         "money": 0,
         "reputation": 4,
-        "result": "Mamie offre la prochaine paire. (+4 réputation)"
+        "result": "Le linge retourne dans son appartement. (+4 réputation)"
       },
       {
-        "label": "Les cacher au fond du tiroir",
+        "label": "Lui installer un étendoir dans la cour",
+        "money": -4,
+        "reputation": 5,
+        "result": "Séchage autorisé et aéré. (-4 argent, +5 réputation)"
+      },
+      {
+        "label": "Rien",
         "money": 0,
-        "reputation": -2,
-        "result": "Mamie le sait. (-2 réputation)"
+        "reputation": -3,
+        "result": "La cage d'escalier sent le linge mouillé. (-3 réputation)"
       }
     ],
     "urgence": 1,
@@ -199,8 +199,8 @@
   },
   {
     "id": "couple1a_v9",
-    "title": "Surveiller Minou",
-    "description": "Le couple du 2B : « Mamie du palier nous demande de surveiller Minou quand elle sort faire ses courses. »",
+    "title": "Minou à la porte de la loge",
+    "description": "Le couple du 2B : « Minou, le chat de Mamie, a gratté la porte de la loge toute la nuit. Il veut entrer. »",
     "residentId": "couple1a",
     "mystery": false,
     "caseId": "",
@@ -208,22 +208,22 @@
     "involves": "mamie",
     "choices": [
       {
-        "label": "Accepter volontiers",
+        "label": "Prévenir Mamie de fermer sa fenêtre la nuit",
         "money": 0,
-        "reputation": 5,
-        "result": "Minou ronronne sur le canapé du 2B. (+5 réputation)"
+        "reputation": 4,
+        "result": "Minou ne rode plus dans le hall. (+4 réputation)"
       },
       {
-        "label": "Refuser poliment",
-        "money": 0,
-        "reputation": -2,
-        "result": "Mamie trouve une autre solution. (-2 réputation)"
+        "label": "Installer un griffoir près de la loge",
+        "money": -5,
+        "reputation": 4,
+        "result": "Minou griffe le griffoir, pas la porte. (-5 argent, +4 réputation)"
       },
       {
-        "label": "Faire payer la garde de chat",
-        "money": 5,
+        "label": "Chasser Minou",
+        "money": 0,
         "reputation": -2,
-        "result": "Mamie paie en râlant. (+5 argent, -2 réputation)"
+        "result": "Il revient dès qu'on a le dos tourné. (-2 réputation)"
       }
     ],
     "urgence": 1,

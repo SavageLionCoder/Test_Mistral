@@ -360,8 +360,8 @@
   },
   {
     "id": "lucas_v3",
-    "title": "Mot « SILENCE » sur sa porte",
-    "description": "Lucas : « Mme Dubois a collé un mot « SILENCE ! » sur ma porte. En majuscules. Souligné trois fois. »",
+    "title": "Mot « SILENCE ! » sur la loge",
+    "description": "Lucas : « Mme Dubois a collé un mot « SILENCE ! » sur la porte de la loge. En majuscules. Souligné trois fois. »",
     "residentId": "lucas",
     "mystery": false,
     "caseId": "",
@@ -369,22 +369,22 @@
     "involves": "mme_dubois",
     "choices": [
       {
-        "label": "Lui répondre par un mot gentil",
+        "label": "Lui rappeler que la loge est un local commun",
         "money": 0,
         "reputation": 4,
-        "result": "Elle répond « MERCI ». Le mot disparaît. (+4 réputation)"
+        "result": "Elle enlève le mot, un peu vexée. (+4 réputation)"
       },
       {
-        "label": "L'enlever discrètement",
+        "label": "Coller un mot « BONJOUR ! » en réponse",
         "money": 0,
-        "reputation": -2,
-        "result": "Elle le recolle le lendemain. (-2 réputation)"
+        "reputation": 2,
+        "result": "Échange de mots musclé mais courtois. (+2 réputation)"
       },
       {
         "label": "Ignorer",
         "money": 0,
-        "reputation": -3,
-        "result": "Les mots s'accumulent sur la porte. (-3 réputation)"
+        "reputation": -2,
+        "result": "Les mots s'accumulent sur la loge. (-2 réputation)"
       }
     ],
     "urgence": 1,
@@ -426,8 +426,8 @@
   },
   {
     "id": "lucas_v5",
-    "title": "La perceuse de Mme Dubois",
-    "description": "Lucas : « Mme Dubois du palier veut récupérer la perceuse qu'elle m'a prêtée. Je m'en sers tous les jours ! »",
+    "title": "La perceuse de la loge",
+    "description": "Lucas : « Mme Dubois du palier emprunte la perceuse de la loge tous les jours et la rend en retard. »",
     "residentId": "lucas",
     "mystery": false,
     "caseId": "",
@@ -435,22 +435,22 @@
     "involves": "mme_dubois",
     "choices": [
       {
-        "label": "La lui rendre",
+        "label": "Instaurer un registre de prêt à la loge",
+        "money": -2,
+        "reputation": 5,
+        "result": "Chaque emprunt est noté, plus de retard. (-2 argent, +5 réputation)"
+      },
+      {
+        "label": "Ranger la perceuse sous clé",
         "money": 0,
         "reputation": 3,
-        "result": "Elle lui offre des gâteaux en échange. (+3 réputation)"
+        "result": "Elle ne sort plus sans le concierge. (+3 réputation)"
       },
       {
-        "label": "Lui acheter la même",
-        "money": -15,
-        "reputation": 5,
-        "result": "Elle est ravie. (-15 argent, +5 réputation)"
-      },
-      {
-        "label": "La garder « encore une semaine »",
+        "label": "Laisser courir",
         "money": 0,
         "reputation": -3,
-        "result": "Mme Dubois frappe à la porte. (-3 réputation)"
+        "result": "La perceuse disparaît parfois des journées entières. (-3 réputation)"
       }
     ],
     "urgence": 1,
@@ -560,8 +560,8 @@
   },
   {
     "id": "lucas_v9",
-    "title": "Invités après 22h",
-    "description": "Lucas : « Mme Dubois du palier affirme que le règlement interdit les invités après 22h. »",
+    "title": "Invités après 22h : le règlement dit quoi ?",
+    "description": "Lucas : « Mme Dubois du palier affirme que le règlement interdit les invités après 22h. Qu'en est-il vraiment ? »",
     "residentId": "lucas",
     "mystery": false,
     "caseId": "",
@@ -569,22 +569,22 @@
     "involves": "mme_dubois",
     "choices": [
       {
-        "label": "Vérifier le règlement avec elle",
+        "label": "Vérifier le règlement affiché au hall",
         "money": 0,
-        "reputation": 3,
-        "result": "L'article n'existe pas. Ouf. (+3 réputation)"
+        "reputation": 4,
+        "result": "Article 9 : tranquillité après 22h, invités autorisés s'ils restent discrets. (+4 réputation)"
       },
       {
-        "label": "Inviter quand même, discrètement",
+        "label": "Demander à Mme Dubois de montrer l'article",
         "money": 0,
-        "reputation": -2,
-        "result": "Mme Dubois a tout entendu. (-2 réputation)"
+        "reputation": 2,
+        "result": "Elle ne le trouve pas... (+2 réputation)"
       },
       {
-        "label": "Faire la fête ailleurs",
-        "money": -5,
-        "reputation": 1,
-        "result": "Soirée réussie, hors de l'immeuble. (-5 argent, +1 réputation)"
+        "label": "Faire la fête quand même à 23h",
+        "money": 0,
+        "reputation": -4,
+        "result": "Mme Dubois appelle le syndic. (-4 réputation)"
       }
     ],
     "urgence": 1,

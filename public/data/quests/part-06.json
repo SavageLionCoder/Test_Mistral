@@ -1,8 +1,8 @@
 [
   {
     "id": "mamie_v5",
-    "title": "Gâteaux pour un couple au régime",
-    "description": "Mamie : « J'ai offert mes gâteaux au couple du 2B... mais Sarah est au régime. »",
+    "title": "Porte du hall laissée ouverte",
+    "description": "Mamie : « Le couple du 2B a laissé la porte du hall ouverte toute la nuit. N'importe qui pouvait entrer dans l'immeuble. »",
     "residentId": "mamie",
     "mystery": false,
     "caseId": "",
@@ -10,22 +10,22 @@
     "involves": "couple1a",
     "choices": [
       {
-        "label": "Manger les gâteaux avec eux quand même",
-        "money": -1,
+        "label": "Leur rappeler de toujours fermer la porte",
+        "money": 0,
         "reputation": 4,
-        "result": "Cheat day assumé, tout le monde rit. (-1 argent, +4 réputation)"
+        "result": "Ils font attention désormais. (+4 réputation)"
       },
       {
-        "label": "Garder les gâteaux pour Minou",
+        "label": "Installer un ferme-porte sur la porte du hall",
+        "money": -6,
+        "reputation": 5,
+        "result": "La porte se ferme toute seule. (-6 argent, +5 réputation)"
+      },
+      {
+        "label": "Laisser un mot sur la porte",
         "money": 0,
         "reputation": 2,
-        "result": "Minou adore (le sucre, c'est pour vous). (+2 réputation)"
-      },
-      {
-        "label": "Insister pour qu'ils mangent",
-        "money": 0,
-        "reputation": -2,
-        "result": "Sarah est gênée. (-2 réputation)"
+        "result": "Le mot est vu trop tard. (+2 réputation)"
       }
     ],
     "urgence": 1,
@@ -34,8 +34,8 @@
   },
   {
     "id": "mamie_v6",
-    "title": "Les « signaux » de Céleste",
-    "description": "Mamie : « Céleste du dessus croit que je lui envoie des signaux extraterrestres avec ma télécommande. »",
+    "title": "Porte qui claque toute la nuit",
+    "description": "Mamie : « La porte de Célestine, au 3e, claque toute la nuit et réveille tout le palier. »",
     "residentId": "mamie",
     "mystery": false,
     "caseId": "",
@@ -43,22 +43,22 @@
     "involves": "celeste",
     "choices": [
       {
-        "label": "Lui expliquer que c'est la télé",
+        "label": "Prévenir Célestine du bruit",
         "money": 0,
         "reputation": 4,
-        "result": "Céleste comprend, un peu vexée. (+4 réputation)"
+        "result": "Elle cale la porte, la nuit est calme. (+4 réputation)"
       },
       {
-        "label": "Changer de chaîne en même temps qu'elle",
-        "money": 0,
-        "reputation": 2,
-        "result": "Elle croit à un complot. (+2 réputation)"
+        "label": "Faire régler le groom de la porte",
+        "money": -2,
+        "reputation": 4,
+        "result": "Plus de claquement. (-2 argent, +4 réputation)"
       },
       {
-        "label": "Laisser la télé allumée toute la nuit",
+        "label": "Ignorer",
         "money": 0,
         "reputation": -3,
-        "result": "Céleste capte vraiment des « signaux ». (-3 réputation)"
+        "result": "Le palier ne dort plus. (-3 réputation)"
       }
     ],
     "urgence": 1,
@@ -134,8 +134,8 @@
   },
   {
     "id": "mamie_v9",
-    "title": "Invitation à la soirée du 2B",
-    "description": "Mamie : « Le couple du 2B organise une soirée et... je ne sais pas si je suis invitée. »",
+    "title": "Chaussures dans le palier",
+    "description": "Mamie : « Le couple du 2B laisse ses chaussures au milieu du palier du 2e. Avec ma canne, je ne passe plus. »",
     "residentId": "mamie",
     "mystery": false,
     "caseId": "",
@@ -143,22 +143,22 @@
     "involves": "couple1a",
     "choices": [
       {
-        "label": "Lui demander franchement",
+        "label": "Leur trouver un range-chaussures",
+        "money": -4,
+        "reputation": 5,
+        "result": "Palier dégagé, Mamie passe. (-4 argent, +5 réputation)"
+      },
+      {
+        "label": "Leur signaler simplement",
         "money": 0,
         "reputation": 4,
-        "result": "« Bien sûr, Mamie ! » Soirée mémorable. (+4 réputation)"
+        "result": "Chaussures rangées. (+4 réputation)"
       },
       {
-        "label": "Y aller même sans invitation",
-        "money": -3,
-        "reputation": 3,
-        "result": "Accueil chaleureux mais gêné. (-3 argent, +3 réputation)"
-      },
-      {
-        "label": "Rester chez elle avec Minou",
+        "label": "Enjamber les chaussures",
         "money": 0,
-        "reputation": 1,
-        "result": "Soirée calme. (+1 réputation)"
+        "reputation": -2,
+        "result": "Un jour, chute assurée. (-2 réputation)"
       }
     ],
     "urgence": 1,
@@ -380,142 +380,144 @@
   },
   {
     "id": "mamie_arc2_p1",
-    "title": "Une marmite de soupe",
-    "description": "Mamie a fait une énorme marmite de soupe « pour tout l'immeuble ». Il est 18h.",
+    "title": "Flaque dans l’escalier",
+    "description": "Mamie : « Il y a une flaque d’eau au milieu de l’escalier, entre le 2e et le 3e. Quelqu’un va glisser ! »",
     "residentId": "mamie",
     "mystery": false,
     "caseId": "",
-    "marker": "chat",
+    "marker": "fuite",
     "chain": "mamie_arc2",
     "part": 1,
     "parts": 5,
     "choices": [
       {
-        "label": "L'aider à distribuer",
-        "money": -2,
+        "label": "Passer la serpillière tout de suite",
+        "money": -1,
+        "reputation": 4,
+        "result": "Escalier sec en attendant. (-1 argent, +4 réputation)"
+      },
+      {
+        "label": "Mettre un panneau « sol glissant »",
+        "money": -1,
         "reputation": 5,
-        "result": "Toute la soupe est servie. (-2 argent, +5 réputation)"
+        "result": "Tout le monde fait attention. (-1 argent, +5 réputation)"
       },
       {
-        "label": "Goûter un bol vous-même",
+        "label": "Ignorer",
         "money": 0,
-        "reputation": 3,
-        "result": "Délicieuse, comme d'habitude. (+3 réputation)"
-      },
-      {
-        "label": "Dire que vous n'avez pas faim",
-        "money": 0,
-        "reputation": -2,
-        "result": "Mamie est vexée. (-2 réputation)"
+        "reputation": -4,
+        "result": "La flaque s’étend. (-4 réputation)"
       }
     ],
     "next": "mamie_arc2_p2",
     "urgence": 1,
     "ap": 1,
-    "xpTrack": "bricolage"
+    "xpTrack": "bricolage",
+    "specialist": "plombier"
   },
   {
     "id": "mamie_arc2_p2",
-    "title": "Distribution porte à porte",
-    "description": "Mamie frappe à toutes les portes avec sa louche. Le couple du 2B est au régime.",
+    "title": "La fuite s’aggrave",
+    "description": "L’eau continue de couler sur les marches : la flaque gagne du terrain à chaque heure.",
     "residentId": "mamie",
     "mystery": false,
     "caseId": "",
-    "marker": "dispute",
+    "marker": "fuite",
     "chain": "mamie_arc2",
     "part": 2,
     "parts": 5,
     "choices": [
       {
-        "label": "Proposer un petit bol « pour le goût »",
-        "money": -1,
+        "label": "Monter voir d’où vient l’eau",
+        "money": 0,
         "reputation": 4,
-        "result": "Le couple du 2B cède. (-1 argent, +4 réputation)"
+        "result": "La fuite vient du palier du 3e. (+4 réputation)"
       },
       {
-        "label": "Respecter leur régime",
+        "label": "Éponger en boucle",
         "money": 0,
-        "reputation": 3,
-        "result": "Mamie comprend. (+3 réputation)"
+        "reputation": 2,
+        "result": "Ça revient toujours. (+2 réputation)"
       },
       {
-        "label": "Insister avec la louche levée",
+        "label": "Attendre",
         "money": 0,
-        "reputation": -3,
-        "result": "Le couple du 2B ferme la porte. (-3 réputation)"
+        "reputation": -4,
+        "result": "L’escalier est trempé. (-4 réputation)"
       }
     ],
     "next": "mamie_arc2_p3",
     "urgence": 1,
     "ap": 1,
-    "xpTrack": "bricolage"
+    "xpTrack": "bricolage",
+    "specialist": "plombier"
   },
   {
     "id": "mamie_arc2_p3",
-    "title": "La casserole dans l'escalier",
-    "description": "En montant l'escalier avec la casserole, Mamie trébuche. La soupe est partout.",
+    "title": "Canalisation du palier qui fuit",
+    "description": "La fuite vient d’une canalisation du palier du 3e : l’eau coule dans l’escalier.",
     "residentId": "mamie",
     "mystery": false,
     "caseId": "",
     "marker": "fuite",
-    "specialist": "plombier",
     "chain": "mamie_arc2",
     "part": 3,
     "parts": 5,
     "choices": [
       {
-        "label": "Aider à nettoyer immédiatement",
-        "money": -1,
+        "label": "Appeler un plombier",
+        "money": -10,
         "reputation": 5,
-        "result": "Escalier nettoyé en 20 minutes. (-1 argent, +5 réputation)"
+        "result": "Fuite localisée et réparée. (-10 argent, +5 réputation)"
       },
       {
-        "label": "Appeler le concierge pour le nettoyage",
-        "money": -5,
+        "label": "Colmater provisoirement",
+        "money": -2,
         "reputation": 3,
-        "result": "Nettoyage pro, facture modérée. (-5 argent, +3 réputation)"
+        "result": "Ça tient en attendant le plombier. (-2 argent, +3 réputation)"
       },
       {
-        "label": "Laisser sécher",
+        "label": "Ne rien faire",
         "money": 0,
-        "reputation": -4,
-        "result": "L'escalier colle encore le lendemain. (-4 réputation)"
+        "reputation": -6,
+        "result": "L’escalier est inondé. (-6 réputation)"
       }
     ],
     "next": "mamie_arc2_p4",
     "urgence": 1,
     "ap": 1,
-    "xpTrack": "bricolage"
+    "xpTrack": "bricolage",
+    "specialist": "plombier"
   },
   {
     "id": "mamie_arc2_p4",
-    "title": "Tout le monde aide",
-    "description": "Les voisins descendent avec serpillières et balais. Mamie est touchée aux larmes.",
+    "title": "Escalier séché et réparé",
+    "description": "Le plombier a réparé la canalisation, l’escalier est nettoyé et séché. Tout le monde peut repasser.",
     "residentId": "mamie",
     "mystery": false,
     "caseId": "",
-    "marker": "chat",
+    "marker": "dispute",
     "chain": "mamie_arc2",
     "part": 4,
     "parts": 5,
     "choices": [
       {
-        "label": "Offrir un apéro pour remercier",
-        "money": -4,
-        "reputation": 6,
-        "result": "Apéro improvisé dans le hall, inoubliable. (-4 argent, +6 réputation)"
+        "label": "Vérifier que tout est en ordre",
+        "money": 0,
+        "reputation": 5,
+        "result": "Ronde de la loge OK. (+5 réputation)"
       },
       {
-        "label": "Remercier chacun individuellement",
+        "label": "Remercier les voisins qui ont aidé",
         "money": 0,
         "reputation": 4,
-        "result": "Tout le monde se sent utile. (+4 réputation)"
+        "result": "Solidarité du palier. (+4 réputation)"
       },
       {
-        "label": "Rien, c'était normal",
+        "label": "Rien",
         "money": 0,
         "reputation": 2,
-        "result": "Mamie insiste quand même. (+2 réputation)"
+        "result": "C’est propre. (+2 réputation)"
       }
     ],
     "next": "mamie_arc2_p5",
@@ -525,38 +527,39 @@
   },
   {
     "id": "mamie_arc2_p5",
-    "title": "La soupe du dimanche",
-    "description": "Nouvelle tradition : le dimanche, Mamie fait la soupe et tout l'immeuble est invité au hall.",
+    "title": "Tout est en ordre",
+    "description": "Canalisation réparée, escalier sec : la ronde de la loge repasse normalement.",
     "residentId": "mamie",
     "mystery": false,
     "caseId": "",
-    "marker": "chat",
+    "marker": "fuite",
     "chain": "mamie_arc2",
     "part": 5,
     "parts": 5,
     "choices": [
       {
-        "label": "Participer à la première soupe du dimanche",
-        "money": -2,
-        "reputation": 6,
-        "result": "Tradition lancée, tout le monde revient. (-2 argent, +6 réputation)"
-      },
-      {
-        "label": "Mettre la tradition dans le règlement du hall",
-        "money": 0,
-        "reputation": 4,
-        "result": "Article « Soupe du dimanche » adopté. (+4 réputation)"
-      },
-      {
-        "label": "Juste goûter et repartir",
+        "label": "Noter la réparation dans le registre de la loge",
         "money": 0,
         "reputation": 3,
-        "result": "Mamie est contente quand même. (+3 réputation)"
+        "result": "Incident tracé. (+3 réputation)"
+      },
+      {
+        "label": "Féliciter Mamie d’avoir signalé",
+        "money": 0,
+        "reputation": 4,
+        "result": "Signalement rapide, dégâts limités. (+4 réputation)"
+      },
+      {
+        "label": "Rien, c’est réglé",
+        "money": 0,
+        "reputation": 2,
+        "result": "Tout est en ordre. (+2 réputation)"
       }
     ],
     "urgence": 1,
     "ap": 1,
-    "xpTrack": "bricolage"
+    "xpTrack": "bricolage",
+    "specialist": "plombier"
   },
   {
     "id": "couple1a_v1",

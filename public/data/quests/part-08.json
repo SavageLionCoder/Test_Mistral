@@ -236,8 +236,8 @@
   },
   {
     "id": "celeste_v8",
-    "title": "Calibrer le télescope",
-    "description": "Prof. Céleste : « Léo du palier veut utiliser mon télescope « pour calibrer son invention ». »",
+    "title": "Antenne sur la façade",
+    "description": "Prof. Célestine : « Léo, mon voisin de palier, a vissé une antenne sur la façade de l'immeuble, côté cour, sans autorisation. »",
     "residentId": "celeste",
     "mystery": false,
     "caseId": "",
@@ -245,22 +245,22 @@
     "involves": "leon",
     "choices": [
       {
-        "label": "Lui accorder 10 minutes de télescope",
+        "label": "Lui demander de la déplacer sur son balcon",
         "money": 0,
-        "reputation": 3,
-        "result": "Il calibre, un peu ému. (+3 réputation)"
+        "reputation": 4,
+        "result": "Façade dégagée. (+4 réputation)"
       },
       {
-        "label": "Refuser catégoriquement",
+        "label": "Prévenir le syndic : la façade est commune",
+        "money": -2,
+        "reputation": 3,
+        "result": "Le syndic tranche par écrit. (-2 argent, +3 réputation)"
+      },
+      {
+        "label": "Laisser, elle est discrète",
         "money": 0,
         "reputation": -3,
-        "result": "Léo est vexé. (-3 réputation)"
-      },
-      {
-        "label": "Lui apprendre à observer les vraies étoiles",
-        "money": -2,
-        "reputation": 5,
-        "result": "Léo tombe amoureux du ciel. (-2 argent, +5 réputation)"
+        "result": "La façade est abîmée. (-3 réputation)"
       }
     ],
     "urgence": 1,
@@ -515,8 +515,8 @@
   },
   {
     "id": "celeste_arc2_p1",
-    "title": "Préparation de l'éclipse",
-    "description": "Prof. Céleste : « Une éclipse partielle est annoncée ! Je prépare mon télescope sur le balcon. »",
+    "title": "Télescope sur le toit",
+    "description": "Prof. Célestine : « Pour la prochaine éclipse, j'installe mon télescope sur le toit : meilleure vue que depuis mon balcon. »",
     "residentId": "celeste",
     "mystery": false,
     "caseId": "",
@@ -526,22 +526,22 @@
     "parts": 5,
     "choices": [
       {
-        "label": "Lui prêter votre chaise longue",
-        "money": -2,
+        "label": "Lui rappeler que le toit est une partie commune réglementée",
+        "money": 0,
         "reputation": 4,
-        "result": "Elle observe confortablement. (-2 argent, +4 réputation)"
+        "result": "Elle comprend la règle. (+4 réputation)"
       },
       {
-        "label": "Lui souhaiter beau ciel",
+        "label": "Autoriser avec un règlement affiché",
         "money": 0,
-        "reputation": 3,
-        "result": "Elle vérifie les prévisions météo. (+3 réputation)"
+        "reputation": 5,
+        "result": "Usage encadré, tout le monde est prévenu. (+5 réputation)"
       },
       {
-        "label": "Dire que les nuages gâchent tout",
+        "label": "Interdire purement et simplement",
         "money": 0,
-        "reputation": -2,
-        "result": "Elle espère quand même. (-2 réputation)"
+        "reputation": -3,
+        "result": "Célestine boude. (-3 réputation)"
       }
     ],
     "next": "celeste_arc2_p2",
@@ -552,8 +552,8 @@
   },
   {
     "id": "celeste_arc2_p2",
-    "title": "Les nuages arrivent",
-    "description": "Le jour de l'éclipse, le ciel se couvre complètement. Céleste est dévastée.",
+    "title": "Installation sans autorisation",
+    "description": "Célestine a monté trépied et télescope sur le toit un jour de semaine, sans prévenir la loge.",
     "residentId": "celeste",
     "mystery": false,
     "caseId": "",
@@ -563,22 +563,22 @@
     "parts": 5,
     "choices": [
       {
-        "label": "Lui proposer le live NASA dans son salon",
+        "label": "Monter voir avec elle et régler ça calmement",
         "money": 0,
-        "reputation": 5,
-        "result": "Live NASA + pop-corn, soirée réussie. (+5 réputation)"
+        "reputation": 3,
+        "result": "Le matériel est descendu en attendant. (+3 réputation)"
       },
       {
-        "label": "Lui dire d'attendre la prochaine",
+        "label": "Laisser installé mais surveiller",
+        "money": 0,
+        "reputation": -2,
+        "result": "Le syndic n'apprécie pas. (-2 réputation)"
+      },
+      {
+        "label": "Faire tout démonter immédiatement",
         "money": 0,
         "reputation": 2,
-        "result": "Dans 3 ans. Elle soupire. (+2 réputation)"
-      },
-      {
-        "label": "Rire de sa déception",
-        "money": 0,
-        "reputation": -3,
-        "result": "Céleste vous fusille du regard. (-3 réputation)"
+        "result": "Toit rendu libre. (+2 réputation)"
       }
     ],
     "next": "celeste_arc2_p3",
@@ -589,8 +589,8 @@
   },
   {
     "id": "celeste_arc2_p3",
-    "title": "Feux d'artifice du voisin d'en face",
-    "description": "Pendant l'éclipse, le voisin d'en face tire des feux d'artifice « pour fêter ça ». Le ciel s'illumine... de artifices.",
+    "title": "Le toit, partie commune",
+    "description": "Rappel affiché au hall : le toit est une partie commune, son usage est soumis à autorisation de la loge.",
     "residentId": "celeste",
     "mystery": false,
     "caseId": "",
@@ -600,22 +600,22 @@
     "parts": 5,
     "choices": [
       {
-        "label": "Aller voir le feu d'artifice avec elle",
-        "money": 0,
-        "reputation": 4,
-        "result": "Beau spectacle, malgré tout. (+4 réputation)"
+        "label": "Rédiger le règlement du toit avec Célestine",
+        "money": -1,
+        "reputation": 6,
+        "result": "Règles claires, signées des deux côtés. (-1 argent, +6 réputation)"
       },
       {
-        "label": "Lui rappeler que ce n'est pas l'éclipse",
+        "label": "Afficher le rappel seul",
         "money": 0,
         "reputation": 3,
-        "result": "Elle note « faux positif » dans son carnet. (+3 réputation)"
+        "result": "Rappel visible. (+3 réputation)"
       },
       {
-        "label": "Se plaindre au voisin d'en face",
+        "label": "Ne rien afficher",
         "money": 0,
-        "reputation": -2,
-        "result": "Il s'en fiche, il a fini sa boîte. (-2 réputation)"
+        "reputation": -3,
+        "result": "Nouvelle installation sauvage demain. (-3 réputation)"
       }
     ],
     "next": "celeste_arc2_p4",
