@@ -14,8 +14,8 @@ Stack : **Three.js (WebGL) + Vite + TypeScript** ; APK Android via **Capacitor**
 
 - Le temps passe en continu : un **jour dure 180 s** avec un **cycle jour/nuit complet** — aube → jour
   ensoleillé → crépuscule → nuit étoilée — les 3 panoramas (`background_day/dusk/night`) sont fondus en
-  continu et les lumières 3D suivent ; la frise de la journée (barre du HUD et agenda) est graduée
-  **6h / midi / 18h**, calée sur ce cycle (aube à 6h, crépuscule à 18h) ; au changement de jour, **30 % de chance de pluie**. Les
+  continu et les lumières 3D suivent ; la pilule du HUD affiche l'**horloge 24h** de l'immeuble, calée sur ce
+  cycle (aube à 6h, crépuscule à 18h) ; au changement de jour, **30 % de chance de pluie**. Les
   **nouvelles quêtes sont réparties sur toute la journée** (délai aléatoire 50–150 % du créneau 180 s / 5 ≈ 36 s,
   **doublé la nuit** ; 5 maximum en file d'attente), signalées par un marqueur
   au-dessus de l'appartement et une carte en bas de l'écran. Certaines quêtes ne sortent **que le jour ou que la nuit**
@@ -86,7 +86,7 @@ Stack : **Three.js (WebGL) + Vite + TypeScript** ; APK Android via **Capacitor**
   jours tenus et quêtes résolues.
 - **Écrans** : chargement → **titre** (Continuer / Nouvelle partie / Réglages, record affiché ; le jeu
   tourne en pause derrière, immeuble illuminé) → **tutoriel** en 3 étapes à la première partie → jeu.
-  HUD : **pause**, **vitesse ×1/×5**, **horloge 24h** (heure de l'immeuble calée sur le cycle jour/nuit) + badge **Niv. X · nom du niveau**, **loupe**, pilule ⚡ **PA**, et bouton 🧹 **panneau Concierge** en bas de l'écran.
+  HUD : 3 jauges (💰/⭐/🧹), **horloge 24h** + badge **Niv. X · nom du niveau** en haut à droite ; en bas : **pause**, **vitesse ×1/×5**, 🧹 **panneau Concierge** (la loupe 🔍 ENQUÊTER vit dans la loge, onglet Indices).
   Menu pause : Reprendre / Réglages / Quitter vers le titre. **Réglages** : effets sonores, vibrations,
   taille de texte (S/M/L), réduction des mouvements (respecte `prefers-reduced-motion`), et ligne
   « Télécharger l'APK » si un build plus récent est publié.
@@ -114,7 +114,7 @@ npm run dev        # serveur Vite avec hot reload -> http://localhost:5173
 Autres commandes utiles :
 
 ```bash
-npm test           # tests Vitest — 42 fichiers / 593 tests (règles, systèmes, UI/UX, admin, social, responsive, sauvegarde, données JSON, world, utils)
+npm test           # tests Vitest — 43 fichiers / 603 tests (règles, systèmes, UI/UX, admin, social, responsive, sauvegarde, données JSON, world, utils)
 npm run test:coverage  # vitest + coverage v8 : seuil 80 % par partie de src/ (exit 1 si non atteint, voir docs/COVERAGE_AUDIT.md)
 npm run typecheck  # tsc --noEmit
 npm run build      # typecheck + build Vite -> dist/ (site statique)
@@ -172,22 +172,22 @@ Workflow : [`.github/workflows/web.yml`](.github/workflows/web.yml) — détail 
 
 ```
 index.html  vite.config.ts  tsconfig.json  package.json  capacitor.config.ts
-public/sprites/*.png    38 textures (3 panoramas jour/crépuscule/nuit, façade, logo, hall + paliers,
-                        8 intérieurs d'appartements, 8 résidents, 8 portraits, 7 marqueurs)
-public/data/*.json      contenu du jeu (8 résidents avec lore, 2 cas, 8 propositions conseil, immeuble 2×4) ;
+public/sprites/*.png    47 textures (3 panoramas, façade, logo, hall + paliers, 9 sprites travaux du conseil,
+                        8 rooms, 8 résidents, 8 portraits, 7 marqueurs)
+public/data/*.json      contenu du jeu (8 résidents + pool ×12, 2 cas, 18 propositions conseil dont 12 travaux visuels, immeuble 2×4) ;
                         public/data/quests/  162 quêtes en 10 parties part-*.json (index.json)
 src/main.ts             bootstrap : chargement, scène 3D, boucle de rendu, écrans (titre, tutoriel),
                         wiring UI/systèmes + live update au démarrage
 src/audio.ts            sfx WebAudio synthétisés + haptique (navigator.vibrate)
-src/core/               GameConfig (constantes + réglages), GameRules (pur, testé), GameManager (état),
-                        SaveSystem (localStorage + record), TimeSystem (cycle jour/nuit complet), types,
-                        AdminStats (vue admin pure : jauges, quêtes, conseil, autres — testée)
-src/systems/            QuestSystem (spawn/résolution + humeurs + arcs), IncidentSystem (escalade),
-                        InvestigationController (enquête guidée), CouncilSystem (conseil syndical, réunion J4+)
-src/world/              Building (maquette + paliers d'évolution), Apartment, Resident (humeurs 3D)
-src/ui/                 TitleScreen, Tutorial, ux.ts (helpers purs testés), UiBridge (pont systems->UI), templates.ts,
-                        UI (coquille : HUD, file de quêtes, bulles) + vues SheetView/LodgeView/InvestigationView/OverlaysView/AdminView,
-                        viewModels.ts, domHelpers.ts — DOM/CSS uniquement
+src/core/               GameConfig, GameRules (pur), GameManager, SaveSystem, TimeSystem, types,
+                        LifeRules (lifesim), AdminStats/AdminCharacters/AdminPlanning (admin pure), specialQuests
+src/systems/            QuestSystem, ScheduleSystem (planning agenda), LifeSimSystem (lifesim), CouncilSystem (J+4),
+                        OccupancySystem, CommonAreaSystem, EconomySystem, AllianceSystem, SpecialistSystem,
+                        IncidentSystem, InvestigationController, BuildingLevelSystem (niveaux 1..5)
+src/world/              Building + BuildingWorks (travaux visuels du conseil), Apartment, Resident (humeurs 3D), WorldScene
+src/ui/                 TitleScreen, Tutorial, ux.ts, UiBridge, templates.ts, viewModels.ts, domHelpers.ts,
+                        UI (coquille HUD/file/bulles) + vues SheetView/LodgeView/InvestigationView/OverlaysView/PlanningView
+                        + AdminView/AdminPlanningView — DOM/CSS uniquement
 src/*.css               style.css (base+HUD+bulles), panels.css, screens.css, lodge.css, concierge.css, admin.css (< 700 lignes chacune)
 src/updater.ts          live update self-hosted v6 (fetch version.json, downloadBundle, setNextBundle)
 src/utils/              CameraController (ortho + zoom), ArtLoader, InputRaycaster (clic 3D)
@@ -195,8 +195,8 @@ tests/                  tests Vitest (règles, systèmes, sauvegarde, live-updat
 tests/helpers/          quests.ts (reassemble public/data/quests/part-*.json pour les tests)
 tools/gen_sprites.py    sprites pixel art d'origine, sous-ensemble (Python stdlib)
 tools/android-edge-to-edge.mjs  patch edge-to-edge du thème Android généré par `cap add` (CI, après `cap sync`) : jeu en pleine hauteur, marges barre système/caméra en safe-area CSS
-docs/                   LE_CONCIERGE.md (vision/décisions), UI_UX.md (inventaire), CODING_RULES.md (règles + TDD), REGRESSIONS.md (journal),
-                        QUESTS.md (schéma des quêtes, lecture IA), CI_SETUP.md, LIVE_UPDATE.md, SPRITES.md
+docs/                   LE_CONCIERGE.md, UI_UX.md, CODING_RULES.md (+TDD), REGRESSIONS.md, QUESTS.md, PLANNING.md,
+                        NIVEAUX_IMMEUBLE.md, COVERAGE_AUDIT.md, CI_SETUP.md, LIVE_UPDATE.md, SPRITES.md
 .github/workflows/      web.yml (CI web + APK auto versionné par n° de build)
 releases/               apk/concierge-<build>.apk (5 derniers, buildés par la CI), bundle.zip, version.json
 ```

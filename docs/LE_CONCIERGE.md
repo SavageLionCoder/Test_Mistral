@@ -65,11 +65,10 @@ Boucle complète : **chargement** → **écran titre** → **tutoriel** (1re par
   sauvegarde), Nouvelle partie, Réglages. Le jeu tourne en pause derrière (immeuble illuminé, cycle jour/nuit).
 - **Tutoriel** (`src/ui/Tutorial.ts`) : 3 étapes contextuelles déclenchées aux bons moments (doléance →
   choix à impact affiché → mystère/enquête), marqué vu dans `localStorage` (`leconcierge_tuto`).
-- **HUD** (`src/ui/UI.ts`) : 3 jauges (💰 argent / ⭐ réputation / 🧹 entretien de l'immeuble = moyenne des parties communes) avec flèche de tendance ▲/▼, fine barre
-  de progression de la journée sous le HUD (couleur selon la phase), compteur de jour avec icône de phase,
-  badge de palier de l'immeuble, pilule ⚡ **PA**, bouton 🧹 **panneau Concierge** (onglets
-  Agenda / Standard / Conseil / Immeuble / Indices), file de quêtes en bas
-  (badges `!` / `?`), loupe 🔍 badgée du nombre de mystères en attente, pause ⏸, vitesse ×5.
+- **HUD** (`src/ui/UI.ts`) : 3 jauges (💰 argent / ⭐ réputation / 🧹 entretien) avec flèche de tendance ▲/▼ ; en haut à droite
+  la pilule **horloge 24h** (heure de l'immeuble calée sur le cycle, aube 6h) + badge **Niv. X · nom du niveau** ; en bas
+  `#cta-bar` : pause ⏸, ×1/×5 vitesse, 🧹 **panneau Concierge** (onglets Agenda / Standard / Conseil / Immeuble / Indices,
+  la loupe 🔍 ENQUÊTER vit dans la loge) ; file de quêtes en bas (badges `!` / `?`).
 - **Fiche de quête** : portrait du voisin, **confiance** (étoiles + libellé, plage −2…+3), description,
   **3 choix avec impact pré-affiché** (💰 / ⭑), bouton « 🔍 Lancer l'enquête » pour les mystères.
 - **Enquête guidée** : overlay plein écran avec briefing, zoom caméra sur la pièce, compteur
@@ -89,17 +88,20 @@ Boucle complète : **chargement** → **écran titre** → **tutoriel** (1re par
 package.json  vite.config.ts  tsconfig.json  index.html  capacitor.config.ts
 public/sprites/*.png          (47 textures : 3 panoramas, façade, logo, hall/paliers + 3 paliers travaux,
                                9 sprites travaux (luminaires/toit), 8 rooms, 8 résidents, 8 portraits, 7 marqueurs)
-public/data/*.json            (contenu : residents ×8 avec lore, quests/ ×162 en part-*.json, cases ×2, council ×16, contracts, skills, maintenance ×10, residents_pool ×12 (20 résidents possibles) + pool_quests_a/b ×36, tutorial, building 2×4)
+public/data/*.json            (contenu : residents ×8 avec lore, quests/ ×162 en part-*.json, cases ×2, council ×18 (dont 12 travaux visuels 3 niveaux), contracts, skills, maintenance ×10, residents_pool ×12 + pool_quests_a/b ×36, tutorial, building 2×4)
 src/main.ts                   (bootstrap : chargement, scène, boucle, écrans titre/tutoriel, live update)
 src/audio.ts                  (sfx WebAudio + haptique)
 src/updater.ts                (live update self-hosted v6)
-src/core/    GameConfig (+Settings), GameRules (pur, testé), GameManager, SaveSystem (+record), TimeSystem
-src/systems/ QuestSystem, IncidentSystem, InvestigationController, CouncilSystem (conseil syndical J4+)
-src/world/   Building (paliers), BuildingWorks (travaux du conseil), Apartment, Resident (humeurs)
-src/ui/      TitleScreen, Tutorial, ux.ts, templates.ts, viewModels.ts, domHelpers.ts, SheetView/LodgeView/InvestigationView/OverlaysView,
-             UiBridge (pont systems→UI, casse les cycles), UI (orchestrateur, API inchangée pour main.ts)
+src/core/    GameConfig (+Settings), GameRules, GameManager, SaveSystem, TimeSystem, types, LifeRules (lifesim),
+             AdminStats/AdminCharacters/AdminPlanning (admin pure), specialQuests
+src/systems/ QuestSystem, ScheduleSystem (planning), LifeSimSystem (lifesim), CouncilSystem (J+4), OccupancySystem,
+             CommonAreaSystem, EconomySystem, AllianceSystem, SpecialistSystem, IncidentSystem,
+             InvestigationController, BuildingLevelSystem (niveaux 1..5)
+src/world/   Building (paliers), BuildingWorks (travaux visuels), Apartment, Resident (humeurs), WorldScene
+src/ui/      TitleScreen, Tutorial, ux.ts, templates.ts, viewModels.ts, domHelpers.ts, UiBridge, UI (orchestrateur),
+             SheetView/LodgeView/InvestigationView/OverlaysView/PlanningView, AdminView + AdminPlanningView
 src/utils/   CameraController (ortho), ArtLoader (TextureLoader), RaycastInput
-tests/       Vitest sur la logique pure (GameRules)
+tests/       43 fichiers Vitest — logique pure (core/systems), UI (jsdom), données JSON, sprites, tailles de fichiers, couverture ≥ 80 %/partie
 tools/gen_sprites.py          (sprites pixel art d'origine, sous-ensemble ; Python stdlib)
 tools/android-edge-to-edge.mjs  (patch edge-to-edge du thème Android généré, appliqué par la CI après `cap sync`)
 docs/
@@ -200,6 +202,7 @@ images IA : même nom de fichier. Voir [SPRITES.md](SPRITES.md).
 34. ✅ Lifesim — simulateur de vie des résidents et de l'immeuble : repos/carrère/avertissements/infestation/fréquentation, sécurité, bruit, cambriolages, label taudis→prestige (PR #43, 584 tests).
 35. ✅ Ajustements planning issus des 20 questions : créneaux 7h/13h/19h, bonus vitesse +3/+2/+1/0 selon le retard, heures = coût des quêtes, refuser/annuler avec malus, spécialiste = tout le type (PR #44, 593 tests).
 36. ✅ Admin à jour : jauges lifesim (label/sécurité/bruit), tags 🔨 travaux visuels, ligne de vie par personnage ; split AdminView → AdminPlanningView (règle 700 lignes).
+37. ✅ Fix post-évolution (PR #45) : quêtes/mécontentement interdits sur étages verrouillés, barres de progression de journée supprimées (HUD/agenda), sélecteur radio des choix + planification forcée — 603 tests.
 13. ✅ Absences prises en compte partout (vacances/travail bloquent les quêtes sur tous les chemins de spawn, quêtes retirées au départ d'un voisin), coût de réponse 0-2 PA selon la valence (quêtes + accusations), anti-répétition : 1 quête/jour max, arcs uniques, max 2 quêtes d'arc/jour (340 tests).
 
 Sprints UI/UX livrés : **P0** lisibilité/décisions (impacts pré-affichés, flèches de tendance),
@@ -498,3 +501,10 @@ L'historique git conserve les commits précédents si besoin de revenir en arri�
   (`AdminStats.gauges` via `snap.life`), tag **🔨 élément niv.X** sur les propositions de travaux visuels (onglet Conseil),
   ligne de vie par fiche **👤 Personnages** (😴 repos · 💼 carrière · ⚠️ avertissements · 🐀 infesté · 🥷 visites).
   `AdminView` scindé → `AdminPlanningView.ts` (règle des 700 lignes). 5 nouveaux tests. **589 tests**, puis **593** après PR #44.
+
+- **PR #45 — fix post-évolution + sélecteur radio des choix** : 3 bugs corrigés (quêtes et mécontentement interdits
+  sur les étages verrouillés / appartements vides ; pilule ⚡ PA retirée du HUD ; planning corrigé pour les créneaux à
+  venir) + la fiche quête passe en **sélecteur radio** des choix avec planification forcée. Barres de progression de la
+  journée supprimées (HUD `#day-progress` et agenda). +5 tests (`UiSheet.test.ts`) → **603 tests** ; la couverture `ui/`
+  était repassée sous les 80 % de branches (79,5 %) après #43–#45, corrigée par ces tests (82,3 %) — logué dans
+  `docs/REGRESSIONS.md`.

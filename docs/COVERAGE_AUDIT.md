@@ -3,17 +3,20 @@
 Audit initial sur `main` @ `08e9516` (175 tests) : **26,66 %** global, `core/` à 93 %, 6 systèmes à 0 %, `ui/`/`utils/`/`world/` à 0 %.
 Objectif fixé : **80 % minimum par partie**, plus détection de code mort.
 
-État actuel (branche `vibe/audit-couverture-412a71`, 313 tests, 33 fichiers) :
+État actuel (`main` @ 2026-11-30, 603 tests, 43 fichiers de tests) :
 
 | Partie | Stmts | Lines | Funcs | Branch | Seuil |
 |---|---|---|---|---|---|
-| `core/` | 99,7 % | 99,7 % | 100 % | 95,2 % | ≥ 80 % ✅ |
-| `systems/` | 99,1 % | 99,1 % | 100 % | 82,9 % | ≥ 80 % ✅ |
-| `ui/` | 96,8 % | 96,8 % | 88,0 % | 86,5 % | ≥ 80 % ✅ |
-| `utils/` | 100 % | 100 % | 100 % | 100 % | ≥ 80 % ✅ |
-| `world/` | 98,5 % | 98,5 % | 100 % | 86,9 % | ≥ 80 % ✅ |
+| `core/` | 99,7 % | 99,7 % | 100 % | 90,7 % | ≥ 80 % ✅ |
+| `systems/` | 93,5 % | 93,5 % | 92,7 % | 82,9 % | ≥ 80 % ✅ |
+| `ui/` | 97,0 % | 97,0 % | 89,4 % | 82,3 % | ≥ 80 % ✅ |
+| `utils/` | 96,3 % | 96,3 % | 100 % | 100 % | ≥ 80 % ✅ |
+| `world/` | 96,4 % | 96,4 % | 96,6 % | 88,3 % | ≥ 80 % ✅ |
 | racine (`audio.ts`, `updater.ts`) | 99,1 % | 99,1 % | 100 % | 96,0 % | ≥ 80 % ✅ |
-| **Global `src/` (hors `main.ts`)** | **98,4 %** | **98,4 %** | **94,5 %** | **88,2 %** | — |
+| **Global `src/` (hors `main.ts`)** | **96,8 %** | **96,8 %** | **94,3 %** | **85,6 %** | — |
+
+> Note 2026-11-30 : après les fusions #43–#45, `ui/` était repassé à **79,5 % de branches** (< 80 %, gate rouge) ; corrigé par
+> `tests/UiSheet.test.ts` (5 tests sur les branches de `SheetView.showSheet`) → 82,3 %. Voir `docs/REGRESSIONS.md`.
 
 `src/main.ts` (bootstrap à effets de bord, démarre le jeu à l'import) est **hors périmètre** : exclu via `coverage.exclude` dans `vite.config.ts`.
 
