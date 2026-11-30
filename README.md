@@ -44,7 +44,7 @@ Stack : **Three.js (WebGL) + Vite + TypeScript** ; APK Android via **Capacitor**
   colorée selon la phase (aube, jour, crépuscule, nuit).
 - **Panneau 🧹 Concierge** (bouton unique en bas de l'écran, qui remplace les anciens boutons HUD) : un seul panneau à onglets — **Agenda** (contrat de la semaine + rondes de la loge + rendez-vous + planning des interventions sur les 4 prochains jours), **Standard** (appels en attente, appeler un spécialiste payant selon un palier qui fixe le délai — urgence aujourd’hui, standard J+1/J+2, éco J+3/J+4 — avec liaison possible à une quête en attente, crédit bancaire), **Conseil**, **Immeuble** (état de chaque appartement, parties communes + rondes, compétences) et **Indices** (mystère du hall).
 - 🏛️ **Conseil syndical** (onglet **Conseil** du panneau 🧹 Concierge, badge « ! » quand une réunion est en
-  attente) : le conseil se réunit **tous les 7 jours** (J7, J14, J21…) et la loge s'ouvre
+  attente) : le conseil se réunit **tous les 4 jours** (J4, J8, J12…) et la loge s'ouvre
   automatiquement en réunion. Proposez une **amélioration de l'immeuble** (🔧) ou une **règle de copro** (📜)
   parmi 3 propositions tirées au sort (`council.json`) : le conseil vote selon votre réputation et la
   confiance des voisins. Adoptée = coût, réputation, confiance et effets durables (revenu/jour, règles
@@ -65,7 +65,7 @@ Stack : **Three.js (WebGL) + Vite + TypeScript** ; APK Android via **Capacitor**
   (profils âge/richesse/palier + historique des disputes) qui forment des **blocs** et pèsent sur les votes du conseil ;
   **occupancy** des appartements (présent / au travail selon l'horaire fixe du voisin / en vacances 3-5 j avec leurs quêtes /
   à louer 3-10 j puis arrivée d'un nouveau voisin depuis `residents_pool.json`) ; **contrats du syndic** (3 objectifs proposés
-  tous les 7 jours, 1 choisi, récompense ou malus à la réunion suivante) ; **mystère global du hall** (chaque enquête résolue rapporte
+  tous les 4 jours, 1 choisi, récompense ou malus à la réunion suivante) ; **mystère global du hall** (chaque enquête résolue rapporte
   un **indice persistant** dans l'onglet 🔍 ; accusation possible à tout moment mais risquée sans assez d'indices ; faux
   témoignages si réputation < 30) ; **compétences** du concierge (3 pistes × 3 niveaux, XP par type de quête, `skills.json`, passifs
   uniquement) ; **parties communes** (hall, paliers, cave, toit) dont la condition décroît chaque jour et qu'on remonte par des
@@ -90,7 +90,7 @@ Données du jeu (modifiables sans toucher au code) : `public/data/` — `residen
 mini-quêtes liées au voisin de palier/du dessus via `involves`, et arcs suivis en 5 parties via
 `chain`/`part`/`next`), `cases.json` (**2 cas d'enquête** : briefing, 3 indices, 3 suspects, coupable,
 récompenses), `council.json` (**8 propositions du conseil syndical** : 4 améliorations 🔧 + 4 règles de
-copro 📜), `contracts.json` (**contrats du syndic** : 3 objectifs proposés tous les 7 jours),
+copro 📜), `contracts.json` (**contrats du syndic** : 3 objectifs proposés tous les 4 jours),
 `skills.json` (compétences 3×3), `maintenance.json` (**10 tâches d'entretien** proposées comme des quêtes : zone cible, coûts PA/argent, restauration, XP bricolage), `residents_pool.json` (nouveaux voisins possibles), `building.json` (immeuble **2×4 = 8 appartements**, RDC + 3 étages dont 2 atypiques :
 observatoire de Prof. Céleste et atelier de Léon l'inventeur).
 
@@ -175,7 +175,7 @@ src/core/               GameConfig (constantes + réglages), GameRules (pur, tes
                         SaveSystem (localStorage + record), TimeSystem (cycle jour/nuit complet), types,
                         AdminStats (vue admin pure : jauges, quêtes, conseil, autres — testée)
 src/systems/            QuestSystem (spawn/résolution + humeurs + arcs), IncidentSystem (escalade),
-                        InvestigationController (enquête guidée), CouncilSystem (conseil syndical, réunion J7+)
+                        InvestigationController (enquête guidée), CouncilSystem (conseil syndical, réunion J4+)
 src/world/              Building (maquette + paliers d'évolution), Apartment, Resident (humeurs 3D)
 src/ui/                 TitleScreen, Tutorial, ux.ts (helpers purs testés), UiBridge (pont systems->UI), templates.ts,
                         UI (coquille : HUD, file de quêtes, bulles) + vues SheetView/LodgeView/InvestigationView/OverlaysView/AdminView,

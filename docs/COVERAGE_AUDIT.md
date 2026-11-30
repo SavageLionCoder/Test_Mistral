@@ -36,7 +36,7 @@ npm run test:coverage   # vitest run --coverage + node tools/check-coverage.mjs
 | `tests/EconomySystem.test.ts` | loyers retenus, charges, crédit (prendre/rembourser) |
 | `tests/OccupancySystem.test.ts` | statuts present/work/vacation/vacant, arrivées/départs |
 | `tests/CommonAreaSystem.test.ts` | decay des communs, ronde payante, seuil critique |
-| `tests/ContractSystem.test.ts` | propositions J7, choix, progression, évaluation réussi/raté |
+| `tests/ContractSystem.test.ts` | propositions J4, choix, progression, évaluation réussi/raté |
 | `tests/SpecialistSystem.test.ts` | appel payant, intervention au jour dit, meilleur choix auto |
 | `tests/QuestFlows.test.ts` | file de phase, cascades, postpone, coût PA (skills), startInvestigation |
 | `tests/InvestigationLies.test.ts` | faux témoin quand réputation < 30 |
