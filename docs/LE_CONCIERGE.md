@@ -195,6 +195,7 @@ images IA : même nom de fichier. Voir [SPRITES.md](SPRITES.md).
 29. ✅ Horloge 24h en haut à droite du HUD (à la place de « Jn + palier »), calée sur le cycle jour/nuit via `TimeSystem.hourAt` (PR #38, 472 tests).
 30. ✅ Niveaux de l'immeuble 1..5 : propreté max 20→100, étages débloqués (rép. 40/60/80), appartements verrouillés en noir, passage = réputation + améliorations du conseil (PR #39, 503 tests).
 31. ✅ CI : le workflow ne tourne plus que sur `main` (merge) + manuel — plus de build APK par PR (PR #40).
+32. ✅ Agenda façon Outlook — créneaux Matin 4h / Aprèm 4h / Soir 2h (10h/jour), « maintenant » vs « planifier », décroissance du bonus en retard, artisan soi-même vs spécialiste + onglet admin 📅 Planning (PR #41, 532 tests).
 13. ✅ Absences prises en compte partout (vacances/travail bloquent les quêtes sur tous les chemins de spawn, quêtes retirées au départ d'un voisin), coût de réponse 0-2 PA selon la valence (quêtes + accusations), anti-répétition : 1 quête/jour max, arcs uniques, max 2 quêtes d'arc/jour (340 tests).
 
 Sprints UI/UX livrés : **P0** lisibilité/décisions (impacts pré-affichés, flèches de tendance),
@@ -436,3 +437,12 @@ L'historique git conserve les commits précédents si besoin de revenir en arri�
   ajout de l'**horloge 24h** (🕐 HHhMM via `clockText(dayProgress)`, PR #38) dans la ligne meta `#adm-meta`
   à côté de la phase et du % de journée (`AdminView.show`). Test `UiAdmin.test.ts` complété (p=0.5 → 18h00).
   Docs alignées (README, `docs/UI_UX.md` : 5 onglets). **503 tests.**
+
+- **PR #41 — planning (agenda façon Outlook) + onglet admin 📅 Planning** : la vue **Agenda** de la loge devient une
+  grille **jours J..J+4 × créneaux** (🌅 Matin 8h–12h = 4h, 🌇 Aprèm 14h–18h = 4h, 🌙 Soir 20h–22h = 2h → 10h/jour,
+  `CONFIG.planningSlots`) ; chaque quête a une durée 0–4h (`hours` JSON ou `GameRules.questHours`) ; « traiter maintenant »
+  réserve le premier créneau disponible (débordement), « 📅 Planifier » place la quête dans un créneau choisi
+  (`ScheduleSystem`, `GameRules.planningGrid`/`findSlotFor`) ; les entrées en retard subissent une **décroissance du bonus
+  de réputation** (`reputationAfterDelay`) et « faire soi-même » rapporte plus (`selfDoneReputation`). Nouvel onglet admin
+  **📅 Planning** (`AdminPlanning.ts` : grille, retards) + jauge « emploi du temps X/10h ». Doc `docs/PLANNING.md`.
+  +29 tests → **532 tests**.
