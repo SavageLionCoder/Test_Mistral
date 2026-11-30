@@ -164,6 +164,20 @@ describe('Apartment', () => {
     expect((apt as any).backMat).toBeDefined();
     expect((apt as any).warmOverlayMat.opacity).toBeGreaterThan(0);
   });
+
+  it('setResidentPresent : masque/affiche le résident 3D (absent = travail/vacances/vacant)', async () => {
+    const apt = new Apartment(0, residentData('r1', 0), new THREE.Vector3(), 0, 0);
+    await apt.init();
+    expect(apt.residentObj!.group.visible).toBe(true);
+    apt.setResidentPresent(false);
+    expect(apt.residentObj!.group.visible).toBe(false);
+    apt.setResidentPresent(true);
+    expect(apt.residentObj!.group.visible).toBe(true);
+    const empty = new Apartment(1, null, new THREE.Vector3(), 1, 0);
+    await empty.init();
+    expect(empty.residentObj).toBeNull();
+    expect(() => empty.setResidentPresent(false)).not.toThrow();
+  });
 });
 
 describe('Building', () => {

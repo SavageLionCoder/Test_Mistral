@@ -44,6 +44,16 @@ export const ROOT_HTML = `<div id="bubbles-layer"></div>
           <div class="who-info">
             <div class="name" id="sh-name"></div>
             <div class="trust-pill" id="sh-trust"></div>
+            <div class="gauge-row" title="Moral du voisin — à 0, il déménage">
+              <span class="gauge-ic">🧠</span>
+              <div class="qb-bar gauge"><div class="qb-bar-fill" id="sh-morale-fill"></div></div>
+              <span class="gauge-val" id="sh-morale-val"></span>
+            </div>
+            <div class="gauge-row" title="Amitié des autres voisins — à 0, exclusion votée au conseil syndical">
+              <span class="gauge-ic">❤️</span>
+              <div class="qb-bar gauge"><div class="qb-bar-fill liked" id="sh-liked-fill"></div></div>
+              <span class="gauge-val" id="sh-liked-val"></span>
+            </div>
             <div class="lore" id="sh-lore"></div>
           </div>
         </div>

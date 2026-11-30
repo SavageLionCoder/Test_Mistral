@@ -28,6 +28,7 @@ export class OccupancySystem {
       if (!gm.apartments[String(apt.index)]) {
         gm.setApartmentStatus(apt.index, apt.resident ? 'present' : 'vacant', apt.resident ? undefined : GameRules.randDays(CONFIG.vacantMinDays, CONFIG.vacantMaxDays));
       }
+      this.syncResidentVisual(apt);
     }
   }
 
@@ -37,11 +38,17 @@ export class OccupancySystem {
     if (gm.paused || gm.gameOver) return;
     for (const apt of this.building.apartments) {
       const cur = gm.getApartmentStatus(apt.index);
-      if (cur === 'vacant' || cur === 'vacation') continue;
-      if (!apt.resident) continue;
-      const next = GameRules.statusForSchedule(apt.resident.schedule, phase);
-      if (next !== cur) gm.setApartmentStatus(apt.index, next);
+      if (cur !== 'vacant' && cur !== 'vacation' && apt.resident) {
+        const next = GameRules.statusForSchedule(apt.resident.schedule, phase);
+        if (next !== cur) gm.setApartmentStatus(apt.index, next);
+      }
+      this.syncResidentVisual(apt);
     }
+  }
+
+  /** Un résident absent (travail, vacances, vacant) n'apparaît pas dans l'appartement en 3D. */
+  private syncResidentVisual(apt: (typeof this.building.apartments)[number]): void {
+    apt.setResidentPresent(GameManager.instance.getApartmentStatus(apt.index) === 'present');
   }
 
   /** Changement de jour : vacances aléatoires, départs (hostile) et arrivées (vacant). */
@@ -78,11 +85,51 @@ export class OccupancySystem {
         if (Math.random() < 0.25) this.quests.spawnSpecial('cambriolage', apt, apt.resident.id);
         continue;
       }
+      if (apt.resident && gm.getMorale(apt.resident.id) <= 0) {
+        this.onMoraleZero(apt.resident.id);
+        continue;
+      }
       if (apt.resident && gm.getTrust(apt.resident.id) <= CONFIG.hostileMoveOutTrust) {
         this.moveOut(apt);
       }
     }
+    this.driftLikedTowardBaseline();
+    for (const apt of this.building.apartments) this.syncResidentVisual(apt);
     gm.save();
+  }
+
+  /** Moral à 0 : le voisin déménage immédiatement (appartement vacant à louer). */
+  onMoraleZero(residentId: string): void {
+    const gm = GameManager.instance;
+    if (gm.gameOver) return;
+    const apt = this.building.apartments.find((a) => a.resident?.id === residentId);
+    if (!apt || gm.getApartmentStatus(apt.index) === 'vacant') return;
+    const name = apt.resident?.name ?? 'Le voisin';
+    this.depart(apt, 'a quitté l\u2019immeuble (moral à 0)', name + ' a quitté l\u2019immeuble (moral à 0) ! Appartement à louer');
+  }
+
+  /** Exclusion votée au conseil syndical (aimé à 0) : le voisin quitte l'immeuble. */
+  excludeResident(residentId: string): void {
+    const gm = GameManager.instance;
+    if (gm.gameOver) return;
+    const apt = this.building.apartments.find((a) => a.resident?.id === residentId);
+    if (!apt || gm.getApartmentStatus(apt.index) === 'vacant') return;
+    const name = apt.resident?.name ?? 'Le voisin';
+    this.depart(apt, 'a été exclu par le conseil syndical', name + ' a été exclu par le conseil syndical ! Appartement à louer');
+  }
+
+  /** Chaque jour, la jauge "aimé" dérive vers sa baseline sociale (affinités + alliances). */
+  private driftLikedTowardBaseline(): void {
+    const gm = GameManager.instance;
+    const columns = gm.building?.columns || 2;
+    for (const apt of this.building.apartments) {
+      if (!apt.resident) continue;
+      if (gm.getApartmentStatus(apt.index) === 'vacant') continue;
+      const others = gm.residents.filter((r) => r.id !== apt.resident!.id);
+      const baseline = GameRules.socialBaseline(apt.resident, others, gm.alliances, columns);
+      const drift = GameRules.socialDriftDelta(gm.getLiked(apt.resident.id), baseline);
+      if (drift !== 0) gm.adjustLiked(apt.resident.id, drift);
+    }
   }
 
   /** Retire la quête en cours d'un voisin qui part (vacances / déménagement). */
@@ -94,13 +141,21 @@ export class OccupancySystem {
   }
 
   private moveOut(apt: (typeof this.building.apartments)[number]): void {
+    const name = apt.resident?.name ?? 'Le voisin';
+    this.depart(apt, 'a quitté l\u2019immeuble', name + ' a quitté l\u2019immeuble ! Appartement à louer');
+  }
+
+  /** Départ définitif : quête en cours retirée, appartement vacant à louer, résident masqué en 3D. */
+  private depart(apt: (typeof this.building.apartments)[number], reason: string, toast: string): void {
     const gm = GameManager.instance;
     const name = apt.resident?.name ?? 'Le voisin';
     const days = GameRules.randDays(CONFIG.vacantMinDays, CONFIG.vacantMaxDays);
-    this.withdrawPendingQuest(apt, name + ' a quitté l\u2019immeuble : sa demande en cours est retirée.');
+    this.withdrawPendingQuest(apt, name + ' ' + reason + ' : sa demande en cours est retirée.');
     gm.setApartmentStatus(apt.index, 'vacant', days);
-    callBridge('toast', name + ' a quitté l\u2019immeuble ! Appartement à louer (' + days + ' jours).');
+    callBridge('toast', toast + ' (' + days + ' jours).');
     sfx.error();
+    this.syncResidentVisual(apt);
+    gm.save();
   }
 
   private arriveNewResident(apt: (typeof this.building.apartments)[number]): void {

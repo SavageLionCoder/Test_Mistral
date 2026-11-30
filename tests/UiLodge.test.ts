@@ -213,7 +213,7 @@ describe('LodgeView (loge du concierge)', () => {
 
   it('onglet immeuble : appartements, parties communes (ronde), compétences', () => {
     ui.showImmeuble({
-      apartments: [{ label: 'A1', name: 'Lucas', status: 'vacant', trust: -1, hasQuest: true }],
+      apartments: [{ label: 'A1', name: 'Lucas', status: 'vacant', trust: -1, morale: 12, liked: 64, hasQuest: true }],
       areas: [{ id: 'hall', name: 'Hall', condition: 20 }],
       skills: [{ id: 'bricolage', name: 'Bricolage', icon: '🔨', level: 1, xp: 5, nextXp: 12, nextLabel: 'Niv 2' }],
       maintenanceDone: 0,
@@ -222,7 +222,11 @@ describe('LodgeView (loge du concierge)', () => {
     expect(q('pane-immeuble').classList.contains('hidden')).toBe(false);
     expect(q('im-day').textContent).toBe('J1');
     expect(q('im-apts').children.length).toBe(1);
-    expect((q('im-apts').children[0] as HTMLElement).textContent).toContain('A1');
+    const aptRow = q('im-apts').children[0] as HTMLElement;
+    expect(aptRow.textContent).toContain('A1');
+    expect(aptRow.textContent).toContain('12'); // moral
+    expect(aptRow.textContent).toContain('64'); // aimé
+    expect(aptRow.classList.contains('low')).toBe(true); // moral 12 < 20
     expect(q('im-areas').children.length).toBe(1);
     const fill = q('im-areas').querySelector('.qb-bar-fill') as HTMLElement;
     expect(fill.classList.contains('low')).toBe(true); // condition 20 < 30

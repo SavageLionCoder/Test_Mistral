@@ -125,3 +125,40 @@ describe('GameManager (état de la partie)', () => {
     expect(gm.getBuildingTier()).toBe(3);
   });
 });
+
+describe('GameManager (moral et aimé des voisins)', () => {
+  it('défaut à CONFIG.gaugeStart, clamp [0,100], émet residents + moraleZero/likedZero à 0', () => {
+    const mz = vi.fn();
+    const lz = vi.fn();
+    const res = vi.fn();
+    gm.on('moraleZero', mz);
+    gm.on('likedZero', lz);
+    gm.on('residents', res);
+    expect(gm.getMorale('lucas')).toBe(CONFIG.gaugeStart);
+    expect(gm.getLiked('lucas')).toBe(CONFIG.gaugeStart);
+    gm.adjustMorale('lucas', 10);
+    expect(gm.getMorale('lucas')).toBe(60);
+    gm.adjustMorale('lucas', 1000);
+    expect(gm.getMorale('lucas')).toBe(100);
+    gm.adjustMorale('lucas', -1000);
+    expect(gm.getMorale('lucas')).toBe(0);
+    expect(mz).toHaveBeenCalledWith('lucas');
+    expect(res).toHaveBeenCalled();
+    expect(lz).not.toHaveBeenCalled();
+    gm.adjustLiked('lucas', -1000);
+    expect(gm.getLiked('lucas')).toBe(0);
+    expect(lz).toHaveBeenCalledWith('lucas');
+  });
+
+  it('save/load : roundtrip moral + liked, défaut pour les absents', () => {
+    gm.adjustMorale('lucas', -20); // 30
+    gm.adjustLiked('karim', -45); // 5
+    gm.save();
+    const gm2 = new GameManager();
+    gm2.load();
+    expect(gm2.getMorale('lucas')).toBe(30);
+    expect(gm2.getLiked('karim')).toBe(5);
+    expect(gm2.getMorale('inconnu')).toBe(CONFIG.gaugeStart);
+    expect(gm2.getLiked('inconnu')).toBe(CONFIG.gaugeStart);
+  });
+});

@@ -3,6 +3,7 @@ import { describe, it, expect, beforeEach, afterEach, vi } from 'vitest';
 import * as THREE from 'three';
 import { UI } from '../src/ui/UI';
 import { GameManager } from '../src/core/GameManager';
+import { CONFIG } from '../src/core/GameConfig';
 import { CameraController } from '../src/utils/CameraController';
 import { TIER_NAMES, GAUGE_ICONS } from '../src/ui/ux';
 import type { UICallbacks } from '../src/ui/viewModels';
@@ -357,5 +358,18 @@ describe('UI (vue enquête)', () => {
   it('showInvestigation sans cas : briefing par défaut', () => {
     ui.showInvestigation(pending(quest('myst')), null);
     expect(q('inv-briefing').textContent).toBe('Affaire classée sans preuves.');
+  });
+});
+
+describe('UI (fiche : jauges moral et aimé)', () => {
+  it('showSheet affiche moral + aimé (valeur, barre, classe low sous 20)', () => {
+    const p = pending(quest('q1'));
+    gm.adjustMorale('r1', -45); // 5
+    ui.showSheet(p, 'Lucas');
+    expect(q('sh-morale-val').textContent).toContain('5');
+    expect((q('sh-morale-fill') as HTMLElement).classList.contains('low')).toBe(true);
+    expect((q('sh-morale-fill') as HTMLElement).style.width).toBe('6%'); // minimum visible
+    expect(q('sh-liked-val').textContent).toContain(String(CONFIG.gaugeStart));
+    expect((q('sh-liked-fill') as HTMLElement).classList.contains('low')).toBe(false);
   });
 });

@@ -110,6 +110,7 @@ async function init(): Promise<void> {
     refreshConciergeBadge();
   });
   councilSystem.onMeetingDue = () => openLodge('council');
+  councilSystem.onExclude = (id) => occupancy.excludeResident(id);
 
   let settings = loadSettings();
   applySettings(settings);
@@ -262,6 +263,8 @@ async function init(): Promise<void> {
       name: apt.resident?.name ?? '—',
       status: gm.getApartmentStatus(apt.index),
       trust: apt.resident ? gm.getTrust(apt.resident.id) : 0,
+      morale: apt.resident ? gm.getMorale(apt.resident.id) : CONFIG.gaugeStart,
+      liked: apt.resident ? gm.getLiked(apt.resident.id) : CONFIG.gaugeStart,
       hasQuest: !!apt.activeQuest
     }));
     const areas: AreaView[] = (gm.building.commonAreas ?? []).map((a) => ({
@@ -377,6 +380,12 @@ async function init(): Promise<void> {
   gm.on('gauges', () => ui.refreshGauges(gm));
   gm.on('day', () => ui.setDay(gm.day, time.cycleWeights.phase));
   gm.on('evolution', syncEvolution);
+  gm.on('residents', refreshImmeubleIfOpen);
+  gm.on('moraleZero', (id) => occupancy.onMoraleZero(id as string));
+  gm.on('likedZero', (id) => {
+    const r = gm.residents.find((x) => x.id === (id as string));
+    ui.toast((r?.name ?? 'Un voisin') + ' est détesté de tous (amitié à 0) : exclusion au prochain conseil !');
+  });
   gm.on('council', () => {
     councilSystem.syncEscalation();
     ui.refreshCouncil(councilSystem.view());

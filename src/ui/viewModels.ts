@@ -53,6 +53,8 @@ export interface AptView {
   name: string;
   status: ApartmentStatus;
   trust: number;
+  morale: number;
+  liked: number;
   hasQuest: boolean;
 }
 

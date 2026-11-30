@@ -39,7 +39,7 @@ const resident = (id: string, schedule?: ResidentData['schedule']): ResidentData
 });
 
 function makeApt(index: number, res: ResidentData | null): any {
-  return { index, resident: res, activeQuest: null };
+  return { index, resident: res, activeQuest: null, setResidentPresent: vi.fn() };
 }
 
 let gm: GameManager;
@@ -92,6 +92,29 @@ describe('OccupancySystem.init / updatePhase', () => {
     expect(gm.getApartmentStatus(0)).toBe('present');
   });
 
+  it('updatePhase : masque le résident 3D au travail, le réaffiche quand il est présent', () => {
+    occ.updatePhase('day');
+    expect(apts[0].setResidentPresent).toHaveBeenLastCalledWith(false); // r1 "day" => work
+    expect(apts[1].setResidentPresent).toHaveBeenLastCalledWith(true); // r2 "home"
+    occ.updatePhase('night');
+    expect(apts[0].setResidentPresent).toHaveBeenLastCalledWith(true); // retour à la maison
+  });
+
+  it('updatePhase : un appartement vacant ou en vacances masque le résident 3D', () => {
+    gm.setApartmentStatus(0, 'vacation', 2);
+    gm.setApartmentStatus(2, 'vacant', 3);
+    occ.updatePhase('day');
+    expect(apts[0].setResidentPresent).toHaveBeenLastCalledWith(false);
+    expect(apts[2].setResidentPresent).toHaveBeenLastCalledWith(false);
+  });
+
+  it('init : synchronise la visibilité 3D (présent => true, vacant => false)', () => {
+    occ.init();
+    expect(apts[0].setResidentPresent).toHaveBeenCalledWith(true);
+    expect(apts[1].setResidentPresent).toHaveBeenCalledWith(true);
+    expect(apts[2].setResidentPresent).toHaveBeenCalledWith(false); // sans résident => vacant
+  });
+
   it('updatePhase : ignore vacant/vacation et ne fait rien en pause ou game over', () => {
     gm.setApartmentStatus(0, 'vacation', 2);
     occ.updatePhase('day');
@@ -115,6 +138,7 @@ describe('OccupancySystem.onNewDay', () => {
     occ.onNewDay();
     expect(gm.getApartmentStatus(2)).toBe('present');
     expect(apts[2].resident?.id).toBe('r9');
+    expect(apts[2].setResidentPresent).toHaveBeenLastCalledWith(true); // présent => visible
     expect(gm.residents.some((r) => r.id === 'r9')).toBe(true);
     expect(quests.spawnSpecial).toHaveBeenCalledWith('visite_appartement', apts[2], 'r9');
   });
@@ -140,6 +164,7 @@ describe('OccupancySystem.onNewDay', () => {
     gm.setApartmentStatus(0, 'vacation', 1);
     occ.onNewDay();
     expect(gm.getApartmentStatus(0)).toBe('present');
+    expect(apts[0].setResidentPresent).toHaveBeenLastCalledWith(true); // réapparaît
     expect(uiBridgeMock.toast).toHaveBeenCalledWith(expect.stringContaining('rentré de vacances'));
   });
 
@@ -148,6 +173,7 @@ describe('OccupancySystem.onNewDay', () => {
     occ.onNewDay();
     expect(gm.getApartmentStatus(0)).toBe('vacation');
     expect(gm.apartments['0'].daysLeft).toBe(CONFIG.vacationMinDays);
+    expect(apts[0].setResidentPresent).toHaveBeenLastCalledWith(false); // parti en vacances => masqué
     expect(quests.spawnSpecial).toHaveBeenCalledWith('arroser_plantes', apts[0], 'r1');
     expect(quests.spawnSpecial).toHaveBeenCalledWith('cambriolage', apts[0], 'r1');
   });
@@ -157,6 +183,7 @@ describe('OccupancySystem.onNewDay', () => {
     gm.adjustTrust('r1', -2);
     occ.onNewDay();
     expect(gm.getApartmentStatus(0)).toBe('vacant');
+    expect(apts[0].setResidentPresent).toHaveBeenLastCalledWith(false); // déménagé => masqué
     expect(uiBridgeMock.toast).toHaveBeenCalledWith(expect.stringContaining('a quitté l’immeuble'));
   });
 
@@ -187,5 +214,56 @@ describe('OccupancySystem.onNewDay', () => {
     expect(gm.getApartmentStatus(0)).toBe('vacant');
     expect((quests as any).finish).toHaveBeenCalledWith(pending);
     expect(uiBridgeMock.toast).toHaveBeenCalledWith(expect.stringContaining('demande en cours est retir'));
+  });
+});
+
+describe('OccupancySystem (moral 0, exclusion, dérive "aimé")', () => {
+  it('onMoraleZero : déménagement immédiat (vacant, toast "moral à 0", résident masqué en 3D)', () => {
+    vi.spyOn(Math, 'random').mockReturnValue(0);
+    occ.onMoraleZero('r1');
+    expect(gm.getApartmentStatus(0)).toBe('vacant');
+    expect(apts[0].setResidentPresent).toHaveBeenLastCalledWith(false);
+    expect(uiBridgeMock.toast).toHaveBeenCalledWith(expect.stringContaining('moral à 0'));
+  });
+
+  it('onMoraleZero : résident inconnu ou appartement déjà vacant => rien', () => {
+    gm.setApartmentStatus(0, 'vacant', 3);
+    occ.onMoraleZero('inconnu');
+    occ.onMoraleZero('r1');
+    expect(gm.getApartmentStatus(0)).toBe('vacant');
+    expect(gm.apartments['0'].daysLeft).toBe(3); // inchangé
+    expect(uiBridgeMock.toast).not.toHaveBeenCalledWith(expect.stringContaining('moral à 0'));
+  });
+
+  it('excludeResident : exclusion du conseil => vacant + quête en cours retirée + toast + masqué', () => {
+    vi.spyOn(Math, 'random').mockReturnValue(0);
+    const pending = { data: { id: 'q1' }, apartment: apts[0] };
+    (quests as any).queue = [pending];
+    (quests as any).finish = vi.fn();
+    occ.excludeResident('r1');
+    expect(gm.getApartmentStatus(0)).toBe('vacant');
+    expect((quests as any).finish).toHaveBeenCalledWith(pending);
+    expect(uiBridgeMock.toast).toHaveBeenCalledWith(expect.stringContaining('exclu par le conseil syndical'));
+    expect(apts[0].setResidentPresent).toHaveBeenLastCalledWith(false);
+  });
+
+  it('onNewDay : moral à 0 => déménagement même sans confiance hostile', () => {
+    vi.spyOn(Math, 'random').mockReturnValue(0.5); // pas de vacances
+    gm.adjustMorale('r1', -100);
+    occ.onNewDay();
+    expect(gm.getApartmentStatus(0)).toBe('vacant');
+    expect(uiBridgeMock.toast).toHaveBeenCalledWith(expect.stringContaining('moral à 0'));
+  });
+
+  it('onNewDay : la jauge "aimé" dérive chaque jour vers sa baseline sociale (affinités + alliances)', () => {
+    vi.spyOn(Math, 'random').mockReturnValue(0.5); // pas de vacances
+    const r1 = resident('r1', 'home');
+    (r1 as any).affinities = { r2: -3 };
+    gm.residents = [r1, resident('r2', 'home')];
+    gm.setApartmentStatus(2, 'vacant', 5);
+    gm.adjustLiked('r1', -40); // 10
+    occ.onNewDay();
+    // baseline r1 = 50 + round((-3 + 1 même étage) * 2) = 46 -> dérive +2 => 12
+    expect(gm.getLiked('r1')).toBe(12);
   });
 });
