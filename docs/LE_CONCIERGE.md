@@ -317,13 +317,3 @@ L'historique git conserve les commits précédents si besoin de revenir en arri�
   depuis la vue Standard, à l'arrivée le spécialiste traite la quête liée (ou la plus urgente du domaine),
   panneau « Planning des interventions (4 prochains jours) » dans l'Agenda. Sauvegarde rétrocompatible.
   **354 tests au total.**
-- **Quêtes : absences, coût de réponse, anti-répétition** : les absences (`work`/`vacation`/`vacant`) bloquent désormais
-  les quêtes sur **tous** les chemins de spawn (tirage aléatoire, suites d'arc, file de phase, lendemains) et le repli
-  ne pose plus de quête sur un appartement vacant ou en vacances ; la quête en cours d'un voisin qui part en vacances ou
-  déménage est retirée (`OccupancySystem.withdrawPendingQuest`). **Coût de réponse 0-2 PA** (`GameRules.choiceApCost`) :
-  2 si la réponse est positive pour tous, 1 si mixte, 0 si purement négative — appliqué au choix de quête
-  (`QuestSystem.choiceCostFor`, bonus bricolage conservé) et à l'accusation d'enquête (`InvestigationController.resolve`) ;
-  chaque choix affiche son badge ⚡ PA et est désactivé si PA insuffisants. **Anti-répétition** : une quête ne sort qu'une
-  fois par jour (`gm.questSpawnedOn`, reset à `nextDay`), un arc est unique (`gm.arcsStarted`, persisté) et espacé
-  (`gm.arcToday` + `CONFIG.maxArcQuestsPerDay = 2` : au-delà, la suite est reportée au lendemain). Nouveaux champs
-  optionnels dans la sauvegarde (`questSpawnedOn`/`arcsStarted`/`arcToday`). **33 fichiers / 340 tests.**
