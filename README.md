@@ -211,3 +211,4 @@ releases/               apk/concierge-<build>.apk (5 derniers, buildés par la C
 - [docs/LIVE_UPDATE.md](docs/LIVE_UPDATE.md) — mise à jour auto de l'app (bundle web + APK) depuis `releases/`
 - [docs/SPRITES.md](docs/SPRITES.md) — les 38 textures et comment les remplacer / étendre l'immeuble
 - [docs/QUESTS.md](docs/QUESTS.md) — schéma des quêtes `public/data/quests/` (champ par champ, enums, arcs, mystères, liens croisés, checklists) + test de contrat `tests/QuestSchema.test.ts`
+- [docs/PLANNING.md](docs/PLANNING.md) — emploi du temps façon agenda (créneaux Matin 4h / Après-midi 4h / Soir 2h, planifier vs maintenant, décroissance du bonus de réputation, artisan soi-même vs spécialiste) + onglet admin Planning

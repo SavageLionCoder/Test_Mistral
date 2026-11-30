@@ -1,4 +1,4 @@
-import type { SpecialistKind, SpecialistTier } from './types';
+import type { PlanningSlotDef, SpecialistKind, SpecialistTier } from './types';
 
 export const CONFIG = {
   dayDuration: 180,
@@ -42,6 +42,16 @@ export const CONFIG = {
     urgence: { cost: 30, minDelay: 0, maxDelay: 0 }
   },
   planningDays: 4,
+  /** Créneaux de l'emploi du temps (agenda façon Outlook) : matin 4h, après-midi 4h, soir 2h. */
+  planningSlots: [
+    { id: 'matin', label: 'Matin', icon: '🌅', startHour: 8, hours: 4 },
+    { id: 'aprem', label: 'Après-midi', icon: '🌇', startHour: 14, hours: 4 },
+    { id: 'soir', label: 'Soir', icon: '🌙', startHour: 20, hours: 2 }
+  ] as PlanningSlotDef[],
+  /** Perte de bonus de réputation par jour de retard sur une quête planifiée. */
+  repDecayPerDay: 2,
+  /** Fraction du bonus de réputation conservée quand on fait soi-même une tâche d'artisan. */
+  selfDoneSatisfactionFactor: 0.5,
   commonDecayPerDay: 2,
   commonWarnThreshold: 30,
   roundCostAp: 2,

@@ -6,7 +6,7 @@ import { CONFIG } from '../src/core/GameConfig';
 import { TitleScreen } from '../src/ui/TitleScreen';
 import { Tutorial } from '../src/ui/Tutorial';
 import { deltaSpan, tagSpan } from '../src/ui/domHelpers';
-import type { UICallbacks, LodgeItem } from '../src/ui/viewModels';
+import type { UICallbacks, LodgeItem, PlanningDayView, ScheduleEntryView } from '../src/ui/viewModels';
 import type { PendingQuest } from '../src/systems/QuestSystem';
 import type { CaseData, CouncilProposalData, ContractData, QuestData } from '../src/core/types';
 import tutorialJson from '../public/data/tutorial.json';
@@ -51,6 +51,10 @@ function makeCallbacks(): UICallbacks {
     onLodgeClose: vi.fn(),
     onLodgeOpen: vi.fn(),
     onCancelInvestigation: vi.fn(),
+    onPlan: vi.fn(),
+    onSchedulePick: vi.fn(),
+    onUnschedule: vi.fn(),
+    onSelfDone: vi.fn(),
     onAdmin: vi.fn(),
     onAdminClose: vi.fn()
   };
@@ -102,7 +106,7 @@ afterEach(() => {
 describe('LodgeView (loge du concierge)', () => {
   it('showAgenda : onglet agenda, routines de phase, lignes de rendez-vous cliquables', () => {
     const it1 = item('q1');
-    ui.showAgenda({ day: 1, phase: 'day', progress: 0.5, planning: [] }, [it1]);
+    ui.showAgenda({ day: 1, phase: 'day', progress: 0.5, planning: [], overdue: [] }, [it1]);
     expect(ui.isLodgeOpen()).toBe(true);
     expect(ui.openTab).toBe('agenda');
     expect(q('lodge').classList.contains('hidden')).toBe(false);
@@ -126,7 +130,7 @@ describe('LodgeView (loge du concierge)', () => {
   });
 
   it('switchTab : un seul panneau visible à la fois ; phone affiche appels + spécialistes + crédit', () => {
-    ui.showAgenda({ day: 1, phase: 'day', progress: 0, planning: [] }, [item('q1')]);
+    ui.showAgenda({ day: 1, phase: 'day', progress: 0, planning: [], overdue: [] }, [item('q1')]);
     ui.switchTab('phone');
     expect(q('phone').classList.contains('hidden')).toBe(false);
     expect(q('agenda').classList.contains('hidden')).toBe(true);
@@ -150,7 +154,7 @@ describe('LodgeView (loge du concierge)', () => {
   });
 
   it('phone : paliers d’appel (prix = délai), bouton au coût du palier choisi, appel lié à une quête', () => {
-    ui.showAgenda({ day: 1, phase: 'day', progress: 0, planning: [] }, [item('fuite', { specialist: 'plombier', title: 'Fuite d’eau' })]);
+    ui.showAgenda({ day: 1, phase: 'day', progress: 0, planning: [], overdue: [] }, [item('fuite', { specialist: 'plombier', title: 'Fuite d’eau' })]);
     ui.switchTab('phone');
     const tiers = root.querySelectorAll('.ph-tier-btn');
     expect(tiers.length).toBe(3);
@@ -179,26 +183,92 @@ describe('LodgeView (loge du concierge)', () => {
     expect(cb.onCallSpecialist).toHaveBeenCalledWith('plombier', 'standard');
   });
 
-  it('agenda : planning des interventions sur les 4 prochains jours + refresh via setPlanning', () => {
+  const entryView = (over: Partial<ScheduleEntryView> = {}): ScheduleEntryView => ({
+    questId: 'fuite',
+    title: 'Quête fuite',
+    who: 'Lucas',
+    day: 1,
+    slot: 'matin',
+    slotLabel: 'Matin',
+    hours: 2,
+    receivedDay: 1,
+    daysDelayed: 0,
+    repAfterDelay: 5,
+    overdue: false,
+    ...over
+  });
+
+  const planningWith = (days: number, entries: ScheduleEntryView[] = [], specialists: { day: number; s: any }[] = []): PlanningDayView[] =>
+    Array.from({ length: days }, (_, i) => {
+      const day = 1 + i;
+      return {
+        day,
+        isToday: day === 1,
+        specialists: specialists.filter((x) => x.day === day).map((x) => x.s),
+        slots: CONFIG.planningSlots.map((s) => {
+          const mine = entries.filter((e) => e.day === day && e.slot === s.id);
+          const used = mine.reduce((a, e) => a + e.hours, 0);
+          return {
+            id: s.id,
+            label: s.label,
+            icon: s.icon,
+            startHour: s.startHour,
+            capacity: s.hours,
+            used,
+            remaining: s.hours - used,
+            current: false,
+            entries: mine
+          };
+        })
+      };
+    });
+
+  it('agenda : grille emploi du temps (jours x créneaux 4h/4h/2h) + spécialistes + refresh via setPlanning', () => {
     gm.quests = [quest('fuite')];
-    const planning = [
-      { day: 2, items: [{ kind: 'plombier' as const, arrivalDay: 2, tier: 'urgence' as const, questId: 'fuite' }] },
-      { day: 3, items: [] },
-      { day: 4, items: [] },
-      { day: 5, items: [{ kind: 'serrurier' as const, arrivalDay: 5, tier: 'eco' as const }] }
-    ];
-    ui.showAgenda({ day: 1, phase: 'day', progress: 0, planning }, []);
-    expect(q('ag-planning').children.length).toBe(4);
-    const d1 = q('ag-planning').children[0] as HTMLElement;
-    expect(d1.textContent).toContain('J2');
-    expect(d1.textContent).toContain('demain');
-    const chip = d1.querySelector('.ag-plan-item') as HTMLElement;
-    expect(chip.textContent).toContain('Plombier');
-    expect(chip.textContent).toContain('Quête fuite');
-    expect((q('ag-planning').children[1] as HTMLElement).textContent).toContain('\u2014');
-    expect((q('ag-planning').children[3] as HTMLElement).textContent).toContain('Serrurier');
-    ui.setPlanning(planning.map((d) => ({ ...d, items: [] })));
-    expect(q('ag-planning').children[0].querySelectorAll('.ag-plan-item').length).toBe(0);
+    const planning = planningWith(4, [entryView()], [{ day: 2, s: { kind: 'plombier', arrivalDay: 2, tier: 'urgence', questId: 'fuite' } }]);
+    ui.showAgenda({ day: 1, phase: 'day', progress: 0, planning, overdue: [] }, [item('fuite')]);
+    expect(q('ag-planning').querySelectorAll('.ag-grid-row').length).toBe(1 + CONFIG.planningSlots.length);
+    expect(q('ag-planning').querySelectorAll('.ag-grid-day').length).toBe(4);
+    const cell = q('ag-planning').querySelector('.ag-grid-cell[data-day="1"][data-slot="matin"]') as HTMLElement;
+    expect(cell.textContent).toContain('2/4h');
+    expect(cell.querySelector('.ag-cell-chip')!.textContent).toContain('Quête fuite');
+    expect(q('ag-spec').textContent).toContain('J2');
+    expect(q('ag-spec').textContent).toContain('Plombier');
+    ui.setPlanning(planningWith(4));
+    expect(q('ag-planning').querySelectorAll('.ag-cell-chip').length).toBe(0);
+  });
+
+  it('agenda : mode planification (beginSchedulePick) — cellules réservables cliquables, puis clearSchedulePick', () => {
+    const it1 = item('q1');
+    ui.showAgenda({ day: 1, phase: 'day', progress: 0, planning: planningWith(2), overdue: [] }, [it1]);
+    ui.beginSchedulePick(it1.quest);
+    expect(q('ag-pick-hint').classList.contains('hidden')).toBe(false);
+    expect(q('ag-pick-hint').textContent).toContain('q1');
+    const cell = q('ag-planning').querySelector('.ag-grid-cell.pickable[data-day="1"][data-slot="matin"]') as HTMLElement;
+    expect(cell).toBeTruthy();
+    cell.click();
+    expect(cb.onSchedulePick).toHaveBeenCalledWith(1, 'matin');
+    ui.clearSchedulePick();
+    expect(q('ag-pick-hint').classList.contains('hidden')).toBe(true);
+    expect(q('ag-planning').querySelectorAll('.ag-grid-cell.pickable').length).toBe(0);
+  });
+
+  it('agenda : créneau plein non cliquable en mode pick ; chip cliquable -> onLodgeOpen, ✕ -> onUnschedule ; retard affiché', () => {
+    const itF = item('fuite');
+    const full = entryView({ hours: 4 });
+    const late = entryView({ questId: 'fuite', day: 1, slot: 'soir', slotLabel: 'Soir', hours: 2, receivedDay: 1, daysDelayed: 0 });
+    ui.showAgenda({ day: 1, phase: 'day', progress: 0, planning: planningWith(2, [full, late]), overdue: [entryView({ questId: 'old', title: 'Vieux truc', day: 0, slot: 'soir', slotLabel: 'Soir', daysDelayed: 2 })] }, [itF]);
+    ui.beginSchedulePick(itF.quest); // q1 fait 1h (ap 1) : matin plein (4/4), aprem OK
+    expect(q('ag-planning').querySelector('.ag-grid-cell.pickable[data-day="1"][data-slot="matin"]')).toBeNull();
+    expect(q('ag-planning').querySelector('.ag-grid-cell.pickable[data-day="1"][data-slot="aprem"]')).toBeTruthy();
+    ui.clearSchedulePick();
+    expect(q('ag-planning').textContent).toContain('En retard (1)');
+    expect(q('ag-planning').textContent).toContain('Vieux truc');
+    const chip = q('ag-planning').querySelector('.ag-cell-chip') as HTMLElement;
+    (chip.querySelector('.ag-chip-open') as HTMLButtonElement).click();
+    expect(cb.onLodgeOpen).toHaveBeenCalledWith(itF.quest);
+    (chip.querySelector('.ag-chip-x') as HTMLButtonElement).click();
+    expect(cb.onUnschedule).toHaveBeenCalledWith('fuite');
   });
 
   it('onglet conseil : réunion du jour, propositions cliquables, désactivées si fonds insuffisants', () => {
@@ -257,7 +327,7 @@ describe('LodgeView (loge du concierge)', () => {
       id: 'c1', title: 'Contrat c1', description: 'd', target: { type: 'quests', value: 2 },
       rewardMoney: 10, rewardReputation: 5, failReputation: -3
     };
-    ui.showAgenda({ day: 1, phase: 'day', progress: 0, planning: [] }, []);
+    ui.showAgenda({ day: 1, phase: 'day', progress: 0, planning: [], overdue: [] }, []);
     ui.setContract({ offered: [c1], active: null });
     expect(q('ag-contract').children.length).toBe(1);
     (q('ag-contract').children[0] as HTMLElement).click();

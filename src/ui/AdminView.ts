@@ -1,4 +1,4 @@
-import { SPECIALIST_KIND_META, SPECIALIST_TIER_META } from '../core/GameConfig';
+import { CONFIG, SPECIALIST_KIND_META, SPECIALIST_TIER_META } from '../core/GameConfig';
 import { COUNCIL_KIND_META, PHASE_META, TIER_NAMES, trustPill } from './ux';
 import { deltaSpan, tagSpan } from './domHelpers';
 import type {
@@ -8,6 +8,7 @@ import type {
   AdminQueueItem,
   AdminViewModel
 } from '../core/AdminStats';
+import type { AdminPlanningEntryRow, AdminPlanningSection } from '../core/AdminPlanning';
 import type { AdminTab, UICallbacks } from './viewModels';
 
 const STATUS_LABEL: Record<string, string> = {
@@ -49,6 +50,7 @@ export class AdminView {
     this.renderQuests();
     this.renderCouncil();
     this.renderMisc();
+    this.renderPlanning();
     this.el['admin-backdrop'].classList.remove('hidden');
     this.el['admin'].classList.remove('hidden');
     this.switchTab('gauges');
@@ -65,7 +67,7 @@ export class AdminView {
 
   switchTab(tab: AdminTab): void {
     this.tab = tab;
-    for (const pane of ['adm-gauges', 'adm-quests', 'adm-council', 'adm-misc']) this.el[pane].classList.add('hidden');
+    for (const pane of ['adm-gauges', 'adm-quests', 'adm-council', 'adm-misc', 'adm-planning']) this.el[pane].classList.add('hidden');
     for (const b of Array.from(this.el['admin-tabs'].querySelectorAll('.atab'))) {
       const on = (b as HTMLElement).dataset.tab === tab;
       b.classList.toggle('active', on);
@@ -159,6 +161,9 @@ export class AdminView {
     tags.className = 'adm-tags';
     if (item.urgent) tags.appendChild(tagSpan('🚨 urgent'));
     if (item.postponed) tags.appendChild(tagSpan('📅 reportée à demain'));
+    const sched = this.vm?.planning.days.flatMap((d) => d.slots).flatMap((s) => s.entries).find((e) => e.questId === item.id) ??
+      this.vm?.planning.overdue.find((e) => e.questId === item.id);
+    if (sched) tags.appendChild(tagSpan('📅 J' + sched.day + ' ' + sched.slotLabel + ' · ' + sched.hours + 'h'));
     row.append(title, sub, bar);
     if (tags.children.length) row.appendChild(tags);
     return row;
@@ -276,6 +281,85 @@ export class AdminView {
     if (p.trustAll > 0) effects.appendChild(tagSpan('🤝 +' + p.trustAll + ' confiance de tous'));
     row.append(head, desc, effects);
     return row;
+  }
+
+  /** Onglet Planning : grille jours × créneaux (matin 4h / aprem 4h / soir 2h), retards, bonus décroissants. */
+  private renderPlanning(): void {
+    const vm = this.vm;
+    if (!vm) return;
+    const pane = this.el['adm-planning'];
+    pane.innerHTML = '';
+    const p = vm.planning;
+    pane.appendChild(this.section(
+      'Emploi du temps — ' + p.slots.map((s) => s.icon + ' ' + s.label + ' ' + s.startHour + 'h–' + (s.startHour + s.hours) + 'h (' + s.hours + 'h)').join(' · ') +
+      ' · bonus ⭑ du meilleur choix après −' + CONFIG.repDecayPerDay + ' ⭑/jour de retard'
+    ));
+    if (p.overdue.length) {
+      const warn = document.createElement('div');
+      warn.className = 'adm-council-summary due';
+      warn.textContent = '⏰ En retard (' + p.overdue.length + ') : ' + p.overdue.map((e) => this.entryText(e)).join(' ; ');
+      pane.appendChild(warn);
+    }
+    const grid = document.createElement('div');
+    grid.className = 'adm-grid';
+    const head = document.createElement('div');
+    head.className = 'adm-grid-row adm-grid-head';
+    const corner = document.createElement('div');
+    corner.className = 'adm-grid-corner';
+    head.appendChild(corner);
+    for (const d of p.days) {
+      const c = document.createElement('div');
+      c.className = 'adm-grid-day' + (d.isToday ? ' today' : '');
+      c.textContent = 'J' + d.day + (d.isToday ? ' · aujourd’hui' : d.day === vm.meta.day + 1 ? ' · demain' : '');
+      for (const s of d.specialists) {
+        const chip = document.createElement('span');
+        chip.className = 'adm-spec-chip';
+        chip.textContent = SPECIALIST_TIER_META[s.tier ?? 'standard'].icon + ' ' + SPECIALIST_KIND_META[s.kind].icon;
+        chip.title = 'Intervention J' + d.day + ' · ' + SPECIALIST_KIND_META[s.kind].label;
+        c.appendChild(chip);
+      }
+      head.appendChild(c);
+    }
+    grid.appendChild(head);
+    for (const slot of p.slots) {
+      const row = document.createElement('div');
+      row.className = 'adm-grid-row';
+      row.dataset.slot = slot.id;
+      const label = document.createElement('div');
+      label.className = 'adm-grid-slot';
+      label.textContent = slot.icon + ' ' + slot.label + ' ' + slot.startHour + 'h–' + (slot.startHour + slot.hours) + 'h';
+      row.appendChild(label);
+      for (const d of p.days) {
+        const cellDef = d.slots.find((s) => s.id === slot.id);
+        row.appendChild(this.planningCell(cellDef?.used ?? 0, cellDef?.capacity ?? slot.hours, cellDef?.entries ?? []));
+      }
+      grid.appendChild(row);
+    }
+    pane.appendChild(grid);
+  }
+
+  private planningCell(used: number, capacity: number, entries: AdminPlanningEntryRow[]): HTMLElement {
+    const cell = document.createElement('div');
+    cell.className = 'adm-grid-cell' + (used >= capacity ? ' full' : '');
+    const hours = document.createElement('div');
+    hours.className = 'adm-cell-hours';
+    hours.textContent = used + '/' + capacity + 'h';
+    cell.appendChild(hours);
+    for (const e of entries) {
+      const chip = document.createElement('div');
+      chip.className = 'adm-grid-chip' + (e.overdue ? ' overdue' : '');
+      chip.textContent = this.entryText(e);
+      cell.appendChild(chip);
+    }
+    return cell;
+  }
+
+  private entryText(e: AdminPlanningEntryRow): string {
+    return (
+      e.title + ' · ' + e.who + ' · ' + e.hours + 'h · J' + e.day + ' ' + e.slotLabel +
+      (e.overdue ? ' · EN RETARD ' + e.daysDelayed + ' j' : '') +
+      (e.repAfterDelay !== null ? ' · ⭑ ' + e.repAfterDelay : '')
+    );
   }
 
   private renderMisc(): void {

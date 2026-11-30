@@ -54,6 +54,10 @@ export const ROOT_HTML = `<div id="bubbles-layer"></div>
         <div id="sh-meta" class="sh-meta"></div>
         <p class="desc" id="sh-desc"></p>
         <div id="sh-choices"></div>
+        <div id="sh-plan-actions">
+          <button id="btn-plan" class="postpone-btn">📅 Planifier dans l’agenda…</button>
+          <button id="btn-selfdone" class="postpone-btn hidden">🔧 Le faire moi-même</button>
+        </div>
         <button id="btn-postpone" class="postpone-btn hidden">📅 Reporter à demain</button>
         <button id="btn-investigate" class="hidden">🔍 Lancer l'enquête</button>
       </div>
@@ -84,8 +88,11 @@ export const ROOT_HTML = `<div id="bubbles-layer"></div>
         <div class="lodge-section" id="ag-items-title">Rendez-vous (0)</div>
         <div id="ag-items"></div>
         <div id="ag-empty" class="lodge-empty hidden">Aucun rendez-vous en attente.</div>
-        <div class="lodge-section">Planning des interventions (4 prochains jours)</div>
+        <div class="lodge-section">Emploi du temps (Matin 8h–12h · Après-midi 14h–18h · Soir 20h–22h)</div>
+        <div id="ag-pick-hint" class="ag-pick-hint hidden"></div>
         <div id="ag-planning"></div>
+        <div class="lodge-section">Interventions prévues (spécialistes)</div>
+        <div id="ag-spec"></div>
       </div>
       <div id="phone" class="lodge-pane hidden">
         <div class="lodge-head">
@@ -204,6 +211,7 @@ export const ROOT_HTML = `<div id="bubbles-layer"></div>
           <button id="btn-admin-close" class="sheet-close" aria-label="Fermer l’admin">✕</button>
         </div>
         <div id="admin-tabs">
+          <button class="atab" data-tab="planning" aria-label="Planning" title="Planning">📅 Planning</button>
           <button class="atab" data-tab="gauges" aria-label="Jauges" title="Jauges">📊 Jauges</button>
           <button class="atab" data-tab="quests" aria-label="Quêtes" title="Quêtes">📋 Quêtes</button>
           <button class="atab" data-tab="council" aria-label="Conseil syndical" title="Conseil syndical">🏛️ Conseil</button>
@@ -214,6 +222,7 @@ export const ROOT_HTML = `<div id="bubbles-layer"></div>
           <div id="adm-quests" class="admin-pane hidden"></div>
           <div id="adm-council" class="admin-pane hidden"></div>
           <div id="adm-misc" class="admin-pane hidden"></div>
+          <div id="adm-planning" class="admin-pane hidden"></div>
         </div>
       </div>
       <div id="toast" class="hidden" role="status" aria-live="polite"></div>`;

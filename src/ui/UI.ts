@@ -33,9 +33,9 @@ import {
 import type { BuildingTier, CaseData, CouncilView, QuestData } from '../core/types';
 import type { PendingQuest } from '../systems/QuestSystem';
 import type { DayPhase } from '../core/TimeSystem';
-import type { AdminTab, AgendaView, ContractView, ImmeubleView, LodgeItem, LodgeTab, PlanningDayView, UICallbacks } from './viewModels';
+import type { AdminTab, AgendaView, ContractView, ImmeubleView, LodgeItem, LodgeTab, PlanningDayView, ScheduleEntryView, UICallbacks } from './viewModels';
 
-export type { AdminTab, AgendaView, AptView, AreaView, ContractView, ImmeubleView, LodgeItem, LodgeTab, PlanningDayView, SkillView, UICallbacks } from './viewModels';
+export type { AdminTab, AgendaView, AptView, AreaView, ContractView, ImmeubleView, LodgeItem, LodgeTab, PlanningDayView, ScheduleEntryView, SkillView, UICallbacks } from './viewModels';
 
 export class UI {
   static instance: UI;
@@ -68,14 +68,14 @@ export class UI {
       'pause-backdrop', 'pausemenu', 'btn-resume', 'btn-settings-pause', 'btn-quit',
       'settings', 'set-sfx', 'set-haptics', 'set-textsize', 'set-motion', 'set-update', 'btn-settings-close',
       'ap-pill', 'ap-val', 'btn-concierge', 'concierge-badge', 'lodge-backdrop', 'lodge', 'btn-lodge-close', 'lodge-tabs',
-      'agenda', 'ag-day', 'ag-marks', 'ag-progress-fill', 'ag-routines', 'ag-items', 'ag-items-title', 'ag-empty', 'ag-contract', 'ag-planning',
+      'agenda', 'ag-day', 'ag-marks', 'ag-progress-fill', 'ag-routines', 'ag-items', 'ag-items-title', 'ag-empty', 'ag-contract', 'ag-planning', 'ag-pick-hint', 'ag-spec',
       'phone', 'ph-count', 'ph-items', 'ph-empty', 'ph-spec', 'ph-spec-tiers', 'ph-quests', 'ph-quests-title', 'ph-spec-pending', 'btn-loan',
       'council', 'cs-pill', 'cs-next', 'cs-hint', 'cs-proposals-title', 'cs-proposals',
       'cs-proposals-empty', 'cs-rules-title', 'cs-rules', 'cs-improvements-title', 'cs-improvements',
       'pane-immeuble', 'pane-clues', 'im-apts', 'im-areas', 'im-skills', 'im-day', 'im-maint', 'cl-list', 'cl-empty', 'cl-count', 'btn-reveal-clue',
-      'sh-meta', 'btn-postpone',
+      'sh-meta', 'btn-postpone', 'sh-plan-actions', 'btn-plan', 'btn-selfdone',
       'btn-admin-pause',
-      'admin-backdrop', 'admin', 'btn-admin-close', 'admin-tabs', 'adm-meta', 'adm-gauges', 'adm-quests', 'adm-council', 'adm-misc',
+      'admin-backdrop', 'admin', 'btn-admin-close', 'admin-tabs', 'adm-meta', 'adm-gauges', 'adm-quests', 'adm-council', 'adm-misc', 'adm-planning',
       'toast'
     ]) {
       this.el[id] = root.querySelector('#' + id) as HTMLElement;
@@ -372,6 +372,14 @@ export class UI {
 
   setPlanning(planning: PlanningDayView[]): void {
     this.lodge.setPlanning(planning);
+  }
+
+  beginSchedulePick(p: PendingQuest): void {
+    this.lodge.beginSchedulePick(p);
+  }
+
+  clearSchedulePick(): void {
+    this.lodge.clearSchedulePick();
   }
 
   hideLodge(): void {

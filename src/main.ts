@@ -19,9 +19,10 @@ import { ContractSystem } from './systems/ContractSystem';
 import { EconomySystem } from './systems/EconomySystem';
 import { AllianceSystem } from './systems/AllianceSystem';
 import { SpecialistSystem } from './systems/SpecialistSystem';
+import { ScheduleSystem } from './systems/ScheduleSystem';
 import { CommonAreaSystem } from './systems/CommonAreaSystem';
 import { UI } from './ui/UI';
-import type { AptView, AreaView, ContractView, ImmeubleView, LodgeItem, LodgeTab, PlanningDayView, SkillView } from './ui/UI';
+import type { AptView, AreaView, ContractView, ImmeubleView, LodgeItem, LodgeTab, PlanningDayView, ScheduleEntryView, SkillView } from './ui/UI';
 import { TitleScreen } from './ui/TitleScreen';
 import { Tutorial } from './ui/Tutorial';
 import { initLiveUpdate } from './updater';
@@ -34,8 +35,10 @@ import type {
   ContractData,
   CouncilProposalData,
   MaintenanceTaskData,
+  PlanningSlotId,
   QuestData,
   ResidentData,
+  ScheduledEntry,
   SkillTrackData,
   TutorialStepData
 } from './core/types';
@@ -87,6 +90,8 @@ async function init(): Promise<void> {
   loading.remove();
 
   const questSystem = new QuestSystem(building);
+  const scheduler = new ScheduleSystem(questSystem);
+  questSystem.scheduler = scheduler;
   const incidentSystem = new IncidentSystem(building, questSystem);
   const investigation = new InvestigationController(world.cam, questSystem);
   const councilSystem = new CouncilSystem();
@@ -109,6 +114,7 @@ async function init(): Promise<void> {
     commonAreas.onNewDay();
     contracts.onNewDay();
     councilSystem.onNewDay();
+    scheduler.onNewDay();
     ui.setPlanning(planningView());
     refreshConciergeBadge();
   });
@@ -199,6 +205,8 @@ async function init(): Promise<void> {
     },
     onCouncilPropose: (id) => councilSystem.propose(id),
     onLodgeClose: () => {
+      pickTarget = null;
+      ui.clearSchedulePick();
       councilSystem.endMeeting();
       ui.hideLodge();
       gm.setPaused(false);
@@ -208,6 +216,28 @@ async function init(): Promise<void> {
       ui.hideLodge();
       questSystem.open(p);
     },
+    onPlan: (p) => {
+      pickTarget = p;
+      openLodge('agenda');
+      ui.beginSchedulePick(p);
+    },
+    onSchedulePick: (day, slot) => {
+      if (!pickTarget) return;
+      if (questSystem.plan(pickTarget, day, slot)) {
+        pickTarget = null;
+        ui.clearSchedulePick();
+        ui.setPlanning(planningView());
+        ui.refreshLodgeItems(lodgeItems());
+        refreshConciergeBadge();
+      }
+    },
+    onUnschedule: (questId) => {
+      scheduler.unschedule(questId);
+      ui.setPlanning(planningView());
+      ui.refreshLodgeItems(lodgeItems());
+      refreshConciergeBadge();
+    },
+    onSelfDone: (p) => questSystem.resolveSelfDone(p),
     onAdmin: () => openAdmin(true),
     onAdminClose: () => closeAdmin()
   });
@@ -232,7 +262,7 @@ async function init(): Promise<void> {
     ui.setContract(contractView());
     ui.setClues(gm.clues, gm.skillLevel('enquete') >= 3);
     if (tab === 'agenda') {
-      ui.showAgenda({ day: gm.day, phase: time.cycleWeights.phase, progress: time.progress, planning: planningView() }, lodgeItems());
+      ui.showAgenda({ day: gm.day, phase: time.cycleWeights.phase, progress: time.progress, planning: planningView(), overdue: overdueView() }, lodgeItems());
     } else if (tab === 'phone') {
       ui.showPhone(lodgeItems());
     } else if (tab === 'council') {
@@ -244,8 +274,53 @@ async function init(): Promise<void> {
     }
   }
 
+  function entryView(e: ScheduledEntry): ScheduleEntryView {
+    const p = questSystem.queue.find((x) => x.data.id === e.questId);
+    const q = p?.data ?? gm.questById(e.questId) ?? gm.poolResidentQuests.find((x) => x.id === e.questId);
+    const daysDelayed = GameRules.daysDelayed(e.receivedDay, gm.day);
+    const best = q && q.choices.length ? GameRules.bestChoice(q.choices) : null;
+    const def = GameRules.slotDef(e.slot);
+    return {
+      questId: e.questId,
+      title: q?.title ?? e.questId,
+      who: p?.apartment?.resident?.name ?? '?',
+      day: e.day,
+      slot: e.slot,
+      slotLabel: def.label,
+      hours: e.hours,
+      receivedDay: e.receivedDay,
+      daysDelayed,
+      repAfterDelay: best ? GameRules.reputationAfterDelay(best.reputation, daysDelayed) : null,
+      overdue: e.day < gm.day
+    };
+  }
+
+  function overdueView(): ScheduleEntryView[] {
+    return scheduler.overdue().map(entryView);
+  }
+
+  /** Grille agenda fa\u00e7on Outlook : jours J..J+4 x cr\u00e9neaux (matin 4h / aprem 4h / soir 2h). */
   function planningView(): PlanningDayView[] {
-    return GameRules.specialistPlanning(gm.specialists, gm.day, CONFIG.planningDays);
+    const grid = scheduler.grid(CONFIG.planningDays);
+    return grid.days.map((d) => ({
+      day: d.day,
+      isToday: d.day === gm.day,
+      specialists: gm.specialists.filter((s) => s.arrivalDay === d.day),
+      slots: d.slots.map((s) => {
+        const def = GameRules.slotDef(s.id);
+        return {
+          id: s.id,
+          label: def.label,
+          icon: def.icon,
+          startHour: def.startHour,
+          capacity: s.capacity,
+          used: s.used,
+          remaining: s.remaining,
+          current: d.day === gm.day && GameRules.currentSlotId(time.progress) === s.id,
+          entries: s.entries.map(entryView)
+        };
+      })
+    }));
   }
 
   function contractView(): ContractView {
@@ -293,12 +368,13 @@ async function init(): Promise<void> {
   }
 
   function refreshConciergeBadge(): void {
-    ui.refreshConciergeBadge(councilSystem.isMeetingDue() || gm.contract.offered.length > 0 || gm.specialists.length > 0);
+    ui.refreshConciergeBadge(councilSystem.isMeetingDue() || gm.contract.offered.length > 0 || gm.specialists.length > 0 || gm.schedule.length > 0);
   }
 
   // ----- Panneau admin (depuis le menu titre ou le menu pause) -----
 
   let adminFromPause = false;
+  let pickTarget: PendingQuest | null = null;
 
   function adminData(): AdminData {
     return {
@@ -327,7 +403,8 @@ async function init(): Promise<void> {
       })),
       blocBonus: alliances.blocBonus(),
       phase: time.cycleWeights.phase,
-      dayProgress: time.progress
+      dayProgress: time.progress,
+      schedule: gm.schedule.map((e) => ({ ...e }))
     };
   }
 
@@ -409,6 +486,10 @@ async function init(): Promise<void> {
     refreshConciergeBadge();
   });
   gm.on('ap', () => ui.refreshAp(gm));
+  gm.on('schedule', () => {
+    ui.setPlanning(planningView());
+    refreshConciergeBadge();
+  });
   gm.on('clues', () => ui.setClues(gm.clues, gm.skillLevel('enquete') >= 3));
   gm.on('skills', refreshImmeubleIfOpen);
   gm.on('occupancy', refreshImmeubleIfOpen);
@@ -486,6 +567,7 @@ async function init(): Promise<void> {
     title.hide();
     ui.setHudVisible(true);
     if (!newGame) gm.load();
+    scheduler.rehydrate();
     gm.setPaused(false);
     syncEvolution();
     ui.refreshGauges(gm);
@@ -506,6 +588,7 @@ async function init(): Promise<void> {
   }
 
   let lastPhase = time.cycleWeights.phase;
+  let lastSlot: PlanningSlotId | null = null;
 
   function animate(): void {
     requestAnimationFrame(animate);
@@ -533,6 +616,12 @@ async function init(): Promise<void> {
 
     ui.updateBubbles(questSystem.queue, world.cam.camera, world.renderer.domElement);
     ui.refreshAgendaProgress(time.progress, time.cycleWeights.phase, gm.day);
+    scheduler.setNow(gm.day, TimeSystem.hourAt(time.progress));
+    const slotNow = GameRules.currentSlotId(time.progress);
+    if (slotNow !== lastSlot) {
+      lastSlot = slotNow;
+      if (slotNow && !gm.paused && !gm.gameOver) scheduler.onSlotReached(gm.day, slotNow);
+    }
     world.render();
   }
   animate();

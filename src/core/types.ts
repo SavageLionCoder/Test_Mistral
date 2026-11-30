@@ -27,6 +27,42 @@ export type Urgency = 1 | 2 | 3;
 export type XpTrack = 'bricolage' | 'mediation' | 'enquete';
 export type QuestWhen = 'day' | 'night';
 
+export type PlanningSlotId = 'matin' | 'aprem' | 'soir';
+
+export interface PlanningSlotDef {
+  id: PlanningSlotId;
+  label: string;
+  icon: string;
+  startHour: number;
+  hours: number;
+}
+
+/** Quête placée dans un créneau de l'agenda (jour + créneau). */
+export interface ScheduledEntry {
+  questId: string;
+  day: number;
+  slot: PlanningSlotId;
+  hours: number;
+  receivedDay: number;
+}
+
+export interface PlanningGridSlot {
+  id: PlanningSlotId;
+  capacity: number;
+  used: number;
+  remaining: number;
+  entries: ScheduledEntry[];
+}
+
+export interface PlanningGridDay {
+  day: number;
+  slots: PlanningGridSlot[];
+}
+
+export interface PlanningGrid {
+  days: PlanningGridDay[];
+}
+
 export interface QuestData {
   id: string;
   title: string;
@@ -48,6 +84,8 @@ export interface QuestData {
   specialist?: SpecialistKind;
   /** id de la tâche d'entretien (maintenance.json) si c'est une tâche d'immeuble ; choices[0] = « la faire soi-même ». */
   maintenance?: string;
+  /** durée de l'action en heures (0 = simple discussion, 4 = très compliqué) ; défaut dérivé de ap/urgence (GameRules.questHours). */
+  hours?: number;
   choices: QuestChoice[];
 }
 
@@ -210,4 +248,5 @@ export interface SaveData {
   arcToday?: Record<string, number>;
   maintenanceDay?: number;
   maintenanceDoneToday?: number;
+  schedule?: ScheduledEntry[];
 }

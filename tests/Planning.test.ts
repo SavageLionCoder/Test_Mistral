@@ -1,0 +1,347 @@
+import { describe, it, expect, beforeEach, afterEach, vi } from 'vitest';
+import { GameManager } from '../src/core/GameManager';
+import { GameRules } from '../src/core/GameRules';
+import { CONFIG } from '../src/core/GameConfig';
+import { TimeSystem } from '../src/core/TimeSystem';
+import { SaveSystem } from '../src/core/SaveSystem';
+import { QuestSystem } from '../src/systems/QuestSystem';
+import { ScheduleSystem } from '../src/systems/ScheduleSystem';
+import type { Building } from '../src/world/Building';
+import type { QuestData, ResidentData, ScheduledEntry } from '../src/core/types';
+
+const uiBridgeMock = vi.hoisted(() => ({
+  spawnCard: vi.fn(() => null),
+  spawnBubble: vi.fn(() => null),
+  removeCard: vi.fn(),
+  removeBubble: vi.fn(),
+  showSheet: vi.fn(),
+  hideSheet: vi.fn(),
+  showInvestigation: vi.fn(),
+  hideInvestigation: vi.fn(),
+  toast: vi.fn(),
+  floatText: vi.fn(),
+  flash: vi.fn()
+}));
+vi.mock('../src/ui/UiBridge', () => ({
+  uiBridge: uiBridgeMock,
+  callBridge: (k: keyof typeof uiBridgeMock, ...args: unknown[]) =>
+    (uiBridgeMock[k] as (...a: unknown[]) => unknown)(...args)
+}));
+vi.mock('../src/audio', () => ({
+  sfx: { tap: vi.fn(), newQuest: vi.fn(), clue: vi.fn(), success: vi.fn(), win: vi.fn(), error: vi.fn(), gameover: vi.fn() },
+  haptic: vi.fn(),
+  setSfxEnabled: vi.fn()
+}));
+
+const quest = (id: string, extra: Partial<QuestData> = {}): QuestData => ({
+  id,
+  title: id,
+  description: 'd',
+  residentId: 'r1',
+  mystery: false,
+  caseId: '',
+  choices: [
+    { label: 'A', money: 0, reputation: 5, result: 'ok' },
+    { label: 'B', money: 0, reputation: -3, result: 'ko' }
+  ],
+  urgence: 1,
+  ap: 1,
+  ...extra
+});
+
+function makeApt(id: string, index: number): any {
+  const apt: any = {
+    index,
+    activeQuest: null,
+    criticality: 0,
+    resident: { id, name: 'Voisin ' + id } as ResidentData,
+    residentObj: { setMood: vi.fn() }
+  };
+  apt.setQuest = vi.fn(async (q: any) => {
+    apt.activeQuest = q;
+  });
+  return apt;
+}
+
+const entry = (questId: string, day: number, slot: ScheduledEntry['slot'], hours: number, receivedDay = 1): ScheduledEntry => ({
+  questId,
+  day,
+  slot,
+  hours,
+  receivedDay
+});
+
+describe('GameRules — planning (créneaux, durées, décroissance)', () => {
+  it('questHours : champ hours prioritaire, clampé 0..4', () => {
+    expect(GameRules.questHours(quest('a', { hours: 2 }))).toBe(2);
+    expect(GameRules.questHours(quest('a', { hours: 0 }))).toBe(0);
+    expect(GameRules.questHours(quest('a', { hours: 9 }))).toBe(4);
+    expect(GameRules.questHours(quest('a', { hours: -2 }))).toBe(0);
+  });
+
+  it('questHours : défaut dérivé de ap/urgence (0h = médiation simple, 4h = urgence 3)', () => {
+    expect(GameRules.questHours(quest('a', { ap: 1, urgence: 1, xpTrack: 'bricolage' }))).toBe(1);
+    expect(GameRules.questHours(quest('a', { ap: 2, urgence: 2 }))).toBe(2);
+    expect(GameRules.questHours(quest('a', { ap: 3, urgence: 3 }))).toBe(4);
+    expect(GameRules.questHours(quest('a', { ap: 1, urgence: 1, xpTrack: 'mediation' }))).toBe(0);
+  });
+
+  it('slotOfHour : matin 8h-12h, aprem 14h-18h, soir 20h-22h, null hors créneaux', () => {
+    expect(GameRules.slotOfHour(7.9)).toBeNull();
+    expect(GameRules.slotOfHour(8)).toBe('matin');
+    expect(GameRules.slotOfHour(11.99)).toBe('matin');
+    expect(GameRules.slotOfHour(12)).toBeNull();
+    expect(GameRules.slotOfHour(14)).toBe('aprem');
+    expect(GameRules.slotOfHour(17.99)).toBe('aprem');
+    expect(GameRules.slotOfHour(18)).toBeNull();
+    expect(GameRules.slotOfHour(20)).toBe('soir');
+    expect(GameRules.slotOfHour(21.99)).toBe('soir');
+    expect(GameRules.slotOfHour(22)).toBeNull();
+    expect(GameRules.slotOfHour(3)).toBeNull();
+  });
+
+  it('currentSlotId : via la progression de journée (heure de jeu)', () => {
+    expect(GameRules.currentSlotId(TimeSystem.progressAtHour(8))).toBe('matin');
+    expect(GameRules.currentSlotId(TimeSystem.progressAtHour(15))).toBe('aprem');
+    expect(GameRules.currentSlotId(TimeSystem.progressAtHour(21))).toBe('soir');
+    expect(GameRules.currentSlotId(TimeSystem.progressAtHour(2))).toBeNull();
+  });
+
+  it('capacités : used/remaining/canFit par (jour, créneau)', () => {
+    const sched = [entry('q1', 1, 'matin', 3), entry('q2', 1, 'matin', 1), entry('q3', 2, 'matin', 4)];
+    expect(GameRules.hoursUsedInSlot(sched, 1, 'matin')).toBe(4);
+    expect(GameRules.slotRemaining(sched, 1, 'matin')).toBe(0);
+    expect(GameRules.slotRemaining(sched, 1, 'soir')).toBe(2);
+    expect(GameRules.canFitSlot(sched, 1, 'matin', 1)).toBe(false);
+    expect(GameRules.canFitSlot(sched, 1, 'soir', 2)).toBe(true);
+    expect(GameRules.canFitSlot(sched, 1, 'soir', 3)).toBe(false);
+    expect(GameRules.canFitSlot(sched, 1, 'soir', 0)).toBe(true);
+  });
+
+  it('findSlotFor : premier créneau disponible à partir de (jour, créneau)', () => {
+    expect(GameRules.findSlotFor([], 1, 'matin', 4, 4)).toEqual({ day: 1, slot: 'matin' });
+    const full = [entry('q1', 1, 'matin', 4)];
+    expect(GameRules.findSlotFor(full, 1, 'matin', 4, 4)).toEqual({ day: 1, slot: 'aprem' });
+    const fullDay = [entry('a', 1, 'matin', 4), entry('b', 1, 'aprem', 4), entry('c', 1, 'soir', 2)];
+    expect(GameRules.findSlotFor(fullDay, 1, 'matin', 1, 4)).toEqual({ day: 2, slot: 'matin' });
+    expect(GameRules.findSlotFor(fullDay, 1, 'soir', 1, 0)).toBeNull();
+    expect(GameRules.findSlotFor([], 1, 'matin', 0, 4)).toBeNull();
+    expect(GameRules.findSlotFor([], 3, null, 2, 4)).toEqual({ day: 3, slot: 'matin' });
+  });
+
+  it('décroissance du bonus : -repDecayPerDay par jour de retard, plancher 0, malus inchangé', () => {
+    expect(GameRules.daysDelayed(1, 3)).toBe(2);
+    expect(GameRules.daysDelayed(3, 1)).toBe(0);
+    expect(GameRules.reputationAfterDelay(5, 0)).toBe(5);
+    expect(GameRules.reputationAfterDelay(5, 1)).toBe(5 - CONFIG.repDecayPerDay);
+    expect(GameRules.reputationAfterDelay(5, 10)).toBe(0);
+    expect(GameRules.reputationAfterDelay(-8, 4)).toBe(-8);
+  });
+
+  it('selfDoneReputation : fraction du bonus positif conservée (malus inchangé)', () => {
+    expect(GameRules.selfDoneReputation(6)).toBe(3);
+    expect(GameRules.selfDoneReputation(5)).toBe(2);
+    expect(GameRules.selfDoneReputation(-4)).toBe(-4);
+  });
+
+  it('bestChoice : max réputation + argent', () => {
+    const cs = [
+      { label: 'x', money: -10, reputation: 5, result: '' },
+      { label: 'y', money: 2, reputation: 6, result: '' },
+      { label: 'z', money: 0, reputation: -8, result: '' }
+    ];
+    expect(GameRules.bestChoice(cs).label).toBe('y');
+  });
+
+  it('planningGrid : jours x créneaux avec used/remaining/entries', () => {
+    const sched = [entry('q1', 1, 'matin', 2), entry('q2', 1, 'soir', 2), entry('q3', 3, 'aprem', 1)];
+    const grid = GameRules.planningGrid(sched, 1, 2);
+    expect(grid.days.map((d) => d.day)).toEqual([1, 2, 3]);
+    expect(grid.days[0].slots.map((s) => s.id)).toEqual(['matin', 'aprem', 'soir']);
+    const matin = grid.days[0].slots[0];
+    expect(matin.capacity).toBe(4);
+    expect(matin.used).toBe(2);
+    expect(matin.remaining).toBe(2);
+    expect(matin.entries.map((e) => e.questId)).toEqual(['q1']);
+    expect(grid.days[0].slots[2].remaining).toBe(0);
+    expect(grid.days[2].slots[1].entries.map((e) => e.questId)).toEqual(['q3']);
+  });
+});
+
+let gm: GameManager;
+let apts: any[];
+let qs: QuestSystem;
+let sched: ScheduleSystem;
+
+beforeEach(() => {
+  const store = new Map<string, string>();
+  vi.stubGlobal('localStorage', {
+    getItem: (k: string) => (store.has(k) ? store.get(k)! : null),
+    setItem: (k: string, v: string) => void store.set(k, String(v)),
+    removeItem: (k: string) => void store.delete(k),
+    clear: () => store.clear()
+  });
+  gm = new GameManager();
+  gm.building = { columns: 2 } as any;
+  apts = ['r1', 'r2', 'r3'].map((id, i) => makeApt(id, i));
+  const building = {
+    apartments: apts,
+    apartmentOfResident: (id: string) => apts.find((a) => a.resident.id === id) ?? null
+  } as unknown as Building;
+  qs = new QuestSystem(building);
+  sched = new ScheduleSystem(qs);
+  qs.scheduler = sched;
+  gm.quests = [quest('q1'), quest('q2', { urgence: 3, ap: 3, xpTrack: 'bricolage' }), quest('q3', { mystery: true, caseId: 'c1' })];
+  gm.poolQuests = gm.quests;
+  vi.spyOn(Math, 'random').mockReturnValue(0);
+});
+afterEach(() => {
+  vi.unstubAllGlobals();
+  vi.restoreAllMocks();
+});
+
+function spawnNow(id: string, aptIndex = 0): void {
+  const q = gm.questById(id)!;
+  qs.spawnAt(q, apts[aptIndex]);
+}
+
+describe('ScheduleSystem — planifier / placer / exécuter', () => {
+  it('plan : place la quête dans (jour, créneau) avec durée et receivedDay', () => {
+    spawnNow('q1');
+    sched.setNow(1, 9);
+    expect(sched.plan('q1', 2, 'matin')).toBe(true);
+    const e = sched.entryFor('q1')!;
+    expect(e).toMatchObject({ questId: 'q1', day: 2, slot: 'matin', hours: 1, receivedDay: 1 });
+    expect(qs.queue.length).toBe(1);
+  });
+
+  it('plan : refuse hors file, doublon, hors horizon, créneau plein', () => {
+    expect(sched.plan('q1', 2, 'matin')).toBe(false);
+    spawnNow('q1');
+    expect(sched.plan('q1', 2, 'matin')).toBe(true);
+    expect(sched.plan('q1', 3, 'soir')).toBe(false);
+    expect(sched.plan('q1', gm.day + CONFIG.planningDays + 1, 'matin')).toBe(false);
+    gm.schedule.push(entry('filler', 2, 'matin', 4));
+    spawnNow('q2', 1);
+    expect(sched.plan('q2', 2, 'matin')).toBe(false);
+    expect(sched.plan('q2', 2, 'aprem')).toBe(true);
+  });
+
+  it('placeNow : réserve dans le créneau courant (matin à 9h), 0h ne réserve rien', () => {
+    spawnNow('q1');
+    sched.setNow(1, 9);
+    expect(sched.placeNow('q1')).toEqual({ day: 1, slot: 'matin', overflow: false });
+    expect(GameRules.hoursUsedInSlot(gm.schedule, 1, 'matin')).toBe(1);
+    gm.schedule = [];
+    spawnNow('q2');
+    gm.quests.push(quest('q0', { ap: 1, urgence: 1, xpTrack: 'mediation' }));
+    qs.spawnAt(gm.questById('q0')!, apts[1]);
+    expect(sched.placeNow('q0')).toBeNull();
+    expect(gm.schedule.length).toBe(0);
+  });
+
+  it('placeNow : déborde sur le créneau suivant si le courant est plein, puis le jour suivant', () => {
+    spawnNow('q2'); // urgence 3 => 4h
+    sched.setNow(1, 9);
+    gm.schedule.push(entry('x', 1, 'matin', 4));
+    expect(sched.placeNow('q2')).toEqual({ day: 1, slot: 'aprem', overflow: false });
+    gm.schedule = [entry('a', 1, 'matin', 4), entry('b', 1, 'aprem', 4), entry('c', 1, 'soir', 2)];
+    expect(sched.placeNow('q2')).toEqual({ day: 2, slot: 'matin', overflow: false });
+  });
+
+  it('placeNow : hors créneaux (nuit) => premier créneau du jour ; tout plein => overflow sur le créneau courant', () => {
+    spawnNow('q1');
+    sched.setNow(1, 3);
+    expect(sched.placeNow('q1')).toEqual({ day: 1, slot: 'matin', overflow: false });
+    gm.schedule = [];
+    for (let d = 1; d <= 1 + CONFIG.planningDays; d++) {
+      for (const s of CONFIG.planningSlots) gm.schedule.push(entry('f' + d + s.id, d, s.id, s.hours));
+    }
+    sched.setNow(1, 21);
+    expect(sched.placeNow('q1')).toEqual({ day: 1, slot: 'soir', overflow: true });
+  });
+
+  it('resolveChoice « maintenant » consomme des heures via placeNow (sauf skipHours)', () => {
+    spawnNow('q1');
+    sched.setNow(1, 9);
+    const spy = vi.spyOn(sched, 'placeNow');
+    const p = qs.queue[0];
+    qs.resolveChoice(p, p.data.choices[0]);
+    expect(spy).toHaveBeenCalledWith('q1');
+    expect(gm.schedule.length).toBe(0);
+    expect(gm.questsResolved).toBe(1);
+    spawnNow('q2');
+    const p2 = qs.queue[0];
+    const calls = spy.mock.calls.length;
+    qs.resolveChoice(p2, p2.data.choices[0], { skipHours: true });
+    expect(spy.mock.calls.length).toBe(calls);
+  });
+
+  it('onSlotReached : exécute la quête planifiée avec bonus décroissant selon le retard', () => {
+    spawnNow('q1'); // reçu J1, meilleur choix +5 rep
+    sched.plan('q1', 2, 'matin');
+    gm.day = 2;
+    const rep0 = gm.reputation;
+    sched.onSlotReached(2, 'matin');
+    expect(gm.reputation).toBe(rep0 + (5 - CONFIG.repDecayPerDay));
+    expect(qs.queue.length).toBe(0);
+    expect(gm.schedule.length).toBe(0);
+    expect(gm.questsResolved).toBe(1);
+  });
+
+  it('onSlotReached : un mystère n’est pas auto-résolu (enquête manuelle)', () => {
+    spawnNow('q3');
+    sched.plan('q3', 1, 'soir');
+    sched.onSlotReached(1, 'soir');
+    expect(qs.queue.length).toBe(1);
+    expect(gm.questsResolved).toBe(0);
+  });
+
+  it('resolveChoice avec daysDelayed : applique la décroissance (plancher 0)', () => {
+    spawnNow('q1');
+    const p = qs.queue[0];
+    qs.resolveChoice(p, p.data.choices[0], { daysDelayed: 3, skipHours: true });
+    expect(gm.reputation).toBe(50 + Math.max(0, 5 - 3 * CONFIG.repDecayPerDay));
+  });
+
+  it('resolveSelfDone : meilleur choix avec satisfaction réduite (x0.5) et heures consommées', () => {
+    gm.quests.push(quest('plomb', { specialist: 'plombier', urgence: 2, ap: 2, choices: [{ label: 'colmater', money: -2, reputation: 6, result: 'r' }] }));
+    qs.spawnAt(gm.questById('plomb')!, apts[0]);
+    sched.setNow(1, 15);
+    const spy = vi.spyOn(sched, 'placeNow');
+    const p = qs.queue[0];
+    qs.resolveSelfDone(p);
+    expect(spy).toHaveBeenCalledWith('plomb');
+    expect(gm.reputation).toBe(50 + Math.floor(6 * CONFIG.selfDoneSatisfactionFactor));
+    expect(qs.queue.length).toBe(0);
+  });
+
+  it('unschedule : retire la quête du planning', () => {
+    spawnNow('q1');
+    sched.plan('q1', 2, 'matin');
+    expect(sched.unschedule('q1')).toBe(true);
+    expect(gm.schedule.length).toBe(0);
+    expect(sched.unschedule('q1')).toBe(false);
+  });
+
+  it('rehydrate : respawn les quêtes planifiées dans la file après chargement (receivedDay conservé)', () => {
+    gm.quests = [quest('q1')];
+    gm.schedule = [entry('q1', 3, 'matin', 1, 1)];
+    gm.questSpawnedOn = { q1: 1 };
+    sched.rehydrate();
+    expect(qs.queue.length).toBe(1);
+    expect(qs.queue[0].data.id).toBe('q1');
+    expect(qs.queue[0].receivedDay).toBe(1);
+    expect(gm.schedule.length).toBe(1);
+  });
+
+  it('save/load : le planning est persisté et rechargé', () => {
+    const e = entry('q1', 2, 'soir', 2, 1);
+    gm.schedule = [e];
+    gm.save();
+    expect(SaveSystem.load()?.schedule).toEqual([e]);
+    gm.schedule = [];
+    gm.load();
+    expect(gm.schedule).toEqual([e]);
+  });
+});

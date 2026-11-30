@@ -12,6 +12,7 @@ import type {
   CouncilSave,
   QuestData,
   ResidentData,
+  ScheduledEntry,
   SpecialistSave,
   XpTrack
 } from './types';
@@ -50,6 +51,8 @@ export class GameManager {
   arcToday: Record<string, number> = {};
   maintenanceDay = 0;
   maintenanceDoneToday = 0;
+  /** Quêtes placées dans l'agenda (jour + créneau), en attente d'exécution. */
+  schedule: ScheduledEntry[] = [];
 
   building!: BuildingData;
   residents: ResidentData[] = [];
@@ -245,7 +248,8 @@ export class GameManager {
       arcsStarted: [...this.arcsStarted],
       arcToday: { ...this.arcToday },
       maintenanceDay: this.maintenanceDay,
-      maintenanceDoneToday: this.maintenanceDoneToday
+      maintenanceDoneToday: this.maintenanceDoneToday,
+      schedule: this.schedule.map((e) => ({ ...e }))
     });
   }
 
@@ -285,6 +289,7 @@ export class GameManager {
     this.arcToday = d.arcToday ? { ...d.arcToday } : {};
     this.maintenanceDay = d.maintenanceDay ?? 0;
     this.maintenanceDoneToday = this.maintenanceDay === this.day ? d.maintenanceDoneToday ?? 0 : 0;
+    this.schedule = d.schedule ? d.schedule.map((e) => ({ ...e })) : [];
     this.emit('gauges');
     this.emit('day');
     this.emit('ap');

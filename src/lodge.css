@@ -257,3 +257,120 @@
 .cs-chip.improvement { background: rgba(37, 148, 94, 0.16); color: #1d6b41; }
 .cs-chip.rule { background: rgba(80, 110, 220, 0.14); color: #3a4fae; }
 
+
+/* Agenda — grille emploi du temps façon Outlook (jours x créneaux 4h/4h/2h) */
+.ag-pick-hint {
+  font-size: 0.76rem;
+  font-weight: 700;
+  color: #1b5e20;
+  background: rgba(37, 148, 94, 0.12);
+  border: 1px dashed rgba(37, 148, 94, 0.5);
+  border-radius: 0.6rem;
+  padding: 0.35rem 0.5rem;
+  margin-bottom: 0.35rem;
+}
+.ag-overdue {
+  font-size: 0.74rem;
+  font-weight: 700;
+  color: #8a4b00;
+  background: rgba(255, 159, 36, 0.14);
+  border: 1px solid rgba(255, 159, 36, 0.5);
+  border-radius: 0.6rem;
+  padding: 0.35rem 0.5rem;
+  margin-bottom: 0.35rem;
+}
+.ag-grid { display: flex; flex-direction: column; gap: 0.3rem; }
+.ag-grid-row { display: flex; gap: 0.3rem; align-items: stretch; }
+.ag-grid-corner, .ag-grid-slot {
+  width: 5.2rem;
+  flex: none;
+  font-size: 0.66rem;
+  font-weight: 800;
+  color: var(--ink-muted);
+  display: flex;
+  align-items: center;
+}
+.ag-grid-day {
+  flex: 1;
+  min-width: 0;
+  font-size: 0.72rem;
+  font-weight: 800;
+  color: var(--ink);
+  text-align: center;
+  padding: 0.15rem 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.ag-grid-day.today { color: #b07d10; }
+.ag-spec-chip { margin-left: 0.15rem; font-size: 0.7rem; }
+.ag-grid-cell {
+  flex: 1;
+  min-width: 0;
+  min-height: 3rem;
+  border: 1.5px solid rgba(196, 149, 76, 0.35);
+  border-radius: 0.6rem;
+  padding: 0.2rem;
+  background: rgba(255, 248, 230, 0.55);
+  display: flex;
+  flex-direction: column;
+  gap: 0.15rem;
+  font: inherit;
+  color: inherit;
+  text-align: left;
+}
+.ag-grid-cell.current {
+  border-color: #f4c563;
+  box-shadow: 0 0 0 2px rgba(244, 197, 99, 0.35);
+  background: #fff3d0;
+}
+.ag-grid-cell.full .ag-cell-hours { color: #c0392b; }
+.ag-cell-hours { font-size: 0.62rem; font-weight: 800; color: var(--ink-muted); }
+.ag-cell-hours.over { color: #c0392b; }
+.ag-grid-cell.pickable {
+  cursor: pointer;
+  border-style: dashed;
+  border-color: rgba(37, 148, 94, 0.65);
+  background: rgba(239, 251, 242, 0.85);
+}
+.ag-grid-cell.pickable:active { transform: scale(0.98); }
+.ag-grid-cell.disabled { opacity: 0.5; }
+.ag-cell-chip {
+  display: flex;
+  align-items: center;
+  gap: 0.15rem;
+  background: rgba(27, 36, 56, 0.08);
+  border-radius: 0.45rem;
+  padding: 0.1rem 0.15rem 0.1rem 0.4rem;
+  font-size: 0.66rem;
+  font-weight: 700;
+  color: var(--ink);
+}
+.ag-cell-chip.overdue { background: rgba(255, 159, 36, 0.28); }
+.ag-chip-open {
+  flex: 1;
+  min-width: 0;
+  background: none;
+  border: none;
+  padding: 0;
+  font: inherit;
+  color: inherit;
+  text-align: left;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  cursor: pointer;
+}
+.ag-chip-open:disabled { cursor: default; }
+.ag-chip-x {
+  flex: none;
+  border: none;
+  background: rgba(192, 57, 43, 0.15);
+  color: #c0392b;
+  border-radius: 0.4rem;
+  width: 1.1rem;
+  height: 1.1rem;
+  font-size: 0.6rem;
+  line-height: 1;
+  cursor: pointer;
+}

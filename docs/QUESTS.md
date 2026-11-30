@@ -55,6 +55,7 @@ public/data/quests/
 | `cascade` | string | non | `id` d'une quête (statique ou générée, ex. `fuite_propagee`) | quête déclenchée en réaction (ex. la fuite se propage au dessous) |
 | `specialist` | string | non | `"plombier"` \| `"serrurier"` \| `"detective"` \| `"nettoyage"` | la doléance peut être confiée à un spécialiste payant (onglet Standard) |
 | `maintenance` | string | non | `id` d'une tâche de `maintenance.json` | **réservé aux quêtes générées** par `maintenanceQuest()` : tâche d'entretien de l'immeuble (max 2 traitées/jour par le concierge) |
+| `hours` | number | non | entier `0`–`4` | durée de l’action dans l’emploi du temps (0 = simple discussion, 4 = très compliqué) ; défaut dérivé de `ap`/`urgence` (`GameRules.questHours`, voir [PLANNING.md](PLANNING.md)) |
 
 Règles transversales :
 
