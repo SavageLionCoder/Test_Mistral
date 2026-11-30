@@ -89,14 +89,15 @@ Boucle complète : **chargement** → **écran titre** → **tutoriel** (1re par
 package.json  vite.config.ts  tsconfig.json  index.html  capacitor.config.ts
 public/sprites/*.png          (38 textures : 3 panoramas, façade, logo, hall/paliers, 8 rooms,
                                8 résidents, 8 portraits, 7 marqueurs)
-public/data/*.json            (contenu : residents ×8 avec lore, quests ×167, cases ×2, council ×8, building 2×4)
+public/data/*.json            (contenu : residents ×8 avec lore, quests/ ×167 en part-*.json, cases ×2, council ×8, contracts, skills, residents_pool, tutorial, building 2×4)
 src/main.ts                   (bootstrap : chargement, scène, boucle, écrans titre/tutoriel, live update)
 src/audio.ts                  (sfx WebAudio + haptique)
 src/updater.ts                (live update self-hosted v6)
 src/core/    GameConfig (+Settings), GameRules (pur, testé), GameManager, SaveSystem (+record), TimeSystem
 src/systems/ QuestSystem, IncidentSystem, InvestigationController, CouncilSystem (conseil syndical J7+)
 src/world/   Building (paliers), Apartment, Resident (humeurs)
-src/ui/      TitleScreen, Tutorial, ux.ts (helpers d'affichage purs, testés), UI (HUD, file, fiche, panneau Concierge à onglets, enquête, pause, réglages, game over)
+src/ui/      TitleScreen, Tutorial, ux.ts, templates.ts, viewModels.ts, domHelpers.ts, SheetView/LodgeView/InvestigationView/OverlaysView,
+             UiBridge (pont systems→UI, casse les cycles), UI (orchestrateur, API inchangée pour main.ts)
 src/utils/   CameraController (ortho), ArtLoader (TextureLoader), RaycastInput
 tests/       Vitest sur la logique pure (GameRules)
 tools/gen_sprites.py          (sprites pixel art d'origine, sous-ensemble ; Python stdlib)
@@ -171,6 +172,7 @@ images IA : même nom de fichier. Voir [SPRITES.md](SPRITES.md).
 8. ✅ Couverture de tests complète (79 tests, PR #14) + inventaire UI/UX et tests UX/responsive (170 tests au total, PR #15) ;
    régression « enchaînement des arcs » de la PR #12 détectée par les tests et corrigée (voir `docs/REGRESSIONS.md`).
 9. ✅ Rythme des quêtes à 18 s + tags jour/nuit (PR #16).
+10. ✅ Audit coding rules : tailles < 700 l., zéro cycle, Three.js hors ui/systems/main (PR #17).
 
 Sprints UI/UX livrés : **P0** lisibilité/décisions (impacts pré-affichés, flèches de tendance),
 **P1** feedback (sfx / haptique / animations / humeurs PNJ / enquête guidée), **P2** écrans (titre,
@@ -275,3 +277,11 @@ L'historique git conserve les commits précédents si besoin de revenir en arri�
   taguées dans `public/data/quests/`, filtrées par phase via `GameRules.questAllowedInPhase`), quêtes spéciales de
   vacances différées à la bonne phase (`phaseQueue`). Simulation : ~0,1 échelonnement/jour au lieu de ~10.
   +4 tests (`tests/QuestPhases.test.ts`) — **17 fichiers / 174 tests** au total.
+- **PR #17 — audit des coding rules (refactor)** : toutes les violations corrigées. `quests.json` (5711 l.)
+  découpé en `public/data/quests/part-01..10.json` + `index.json` (167 quêtes inchangées) ; `style.css` (1316 l.)
+  en 5 feuilles ; `UI.ts` (1256 l. → 419 l.) découpé en vues (`SheetView`, `LodgeView`, `InvestigationView`,
+  `OverlaysView`, `templates.ts`, `viewModels.ts`, `domHelpers.ts`) + `UiBridge.ts` qui casse les cycles
+  `QuestSystem ↔ UI ↔ InvestigationController` ; **Three.js sorti de `ui/`, `systems/` et `main.ts`** (via
+  `utils/ScreenProject.ts` et `world/WorldScene.ts`) ; étapes du tutoriel en JSON (`tutorial.json`) + drapeaux
+  `SaveSystem.getFlag/setFlag` ; `console.log`, `CONFIG.isFullVersion` et `any` supprimés. Nouveau test
+  `tests/FileSize.test.ts` qui épingle la règle des 700 lignes. **18 fichiers / 175 tests**.
