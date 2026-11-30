@@ -253,6 +253,16 @@
   padding: 0.35rem 0.5rem;
   margin-bottom: 0.35rem;
 }
+#planner-backdrop {
+  position: fixed;
+  inset: 0;
+  background: rgba(8, 14, 34, 0.52);
+  backdrop-filter: blur(3px);
+  -webkit-backdrop-filter: blur(3px);
+  z-index: 19;
+}
+.planner-body { flex: 1 1 auto; min-height: 0; overflow-y: auto; padding-bottom: 0.4rem; }
+#planner .lodge-head h2 { font-size: 1.05rem; }
 .ag-grid { display: flex; flex-direction: column; gap: 0.3rem; }
 .ag-grid-row { display: flex; gap: 0.3rem; align-items: stretch; }
 .ag-grid-corner, .ag-grid-slot {

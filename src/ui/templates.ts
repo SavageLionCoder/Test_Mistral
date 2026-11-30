@@ -230,4 +230,15 @@ export const ROOT_HTML = `<div id="bubbles-layer"></div>
           <div id="adm-planning" class="admin-pane hidden"></div>
         </div>
       </div>
+      <div id="planner-backdrop" class="hidden"></div>
+      <div id="planner" class="lodge-sheet hidden" role="dialog" aria-label="Planifier dans le calendrier">
+        <div class="sheet-handle"></div>
+        <button id="btn-planner-close" class="sheet-close" aria-label="Fermer">\u2715</button>
+        <div class="lodge-head">
+          <h2>\ud83d\udcc5 Planifier</h2>
+          <span class="lodge-pill" id="pl-day">\ud83c\udf19 J1</span>
+        </div>
+        <div id="pl-pick-hint" class="ag-pick-hint hidden"></div>
+        <div id="pl-planning" class="planner-body"></div>
+      </div>
       <div id="toast" class="hidden" role="status" aria-live="polite"></div>`;

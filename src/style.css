@@ -285,6 +285,8 @@ button { position: relative; overflow: hidden; font-family: inherit; }
   transition: width 0.25s linear;
 }
 .quest-bubble.urgent .qb-bar-fill { background: #ef4444; }
+.quest-bubble.planned .qb-bar { display: none; }
+.quest-bubble.planned .qb-badge { background: linear-gradient(180deg, #43c685, #25945e); color: #fff; }
 .qb-badge {
   position: absolute;
   top: -0.35rem;

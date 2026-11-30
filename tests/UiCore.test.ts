@@ -7,7 +7,7 @@ import { GameRules } from '../src/core/GameRules';
 import { CONFIG } from '../src/core/GameConfig';
 import { CameraController } from '../src/utils/CameraController';
 import { GAUGE_ICONS } from '../src/ui/ux';
-import type { UICallbacks } from '../src/ui/viewModels';
+import type { UICallbacks, PlanningDayView } from '../src/ui/viewModels';
 import type { PendingQuest } from '../src/systems/QuestSystem';
 import type { CaseData, QuestData } from '../src/core/types';
 
@@ -51,7 +51,7 @@ function makeCallbacks(): UICallbacks {
     onLodgeOpen: vi.fn(),
     onCancelInvestigation: vi.fn(),
     onPlan: vi.fn(),
-    onSchedulePick: vi.fn(),
+    onSchedulePick: vi.fn(), onPlannerClose: vi.fn(),
     onUnschedule: vi.fn(),
     onSelfDone: vi.fn(),
     onRefuse: vi.fn(),
@@ -227,6 +227,19 @@ describe('UI (cartes et bulles de quêtes)', () => {
   it('updateBubbles ignore les entrées sans bulle ni appartement', () => {
     const cam = new CameraController(1.6);
     expect(() => ui.updateBubbles([{ data: quest('q1'), apartment: null, cardEl: null, bubbleEl: null }], cam.camera, root)).not.toThrow();
+  });
+
+  it('updateBubbles : quête planifiée dans le calendrier => compte à rebours masqué (📅, plus urgent)', () => {
+    const bubble = ui.spawnBubble(quest('q1'), 'Lucas', 'r1', () => {});
+    const apt: any = { column: 0, criticality: 0.9, getBubbleAnchorWorld: () => new THREE.Vector3(0, 0.35, 0) };
+    const p: PendingQuest = { data: quest('q1'), apartment: apt, cardEl: null, bubbleEl: bubble };
+    gm.schedule = [{ questId: 'q1', day: 2, slot: 'matin', hours: 1, receivedDay: 1 }];
+    const cam = new CameraController(1.6);
+    ui.updateBubbles([p], cam.camera, root);
+    expect(bubble.classList.contains('planned')).toBe(true);
+    expect(bubble.classList.contains('urgent')).toBe(false);
+    expect(bubble.querySelector('.qb-badge')!.textContent).toBe('📅');
+    ui.removeBubble(bubble);
   });
 });
 
@@ -430,5 +443,64 @@ describe('UI (fiche : jauges moral et aimé)', () => {
     expect((q('sh-morale-fill') as HTMLElement).style.width).toBe('6%'); // minimum visible
     expect(q('sh-liked-val').textContent).toContain(String(CONFIG.gaugeStart));
     expect((q('sh-liked-fill') as HTMLElement).classList.contains('low')).toBe(false);
+  });
+});
+
+describe('UI — écran dédié « Planifier » (calendrier, hors loge concierge)', () => {
+  const planningDays = (): PlanningDayView[] =>
+    [1, 2].map((day) => ({
+      day,
+      isToday: day === 1,
+      specialists: [],
+      slots: CONFIG.planningSlots.map((s) => ({
+        id: s.id,
+        label: s.label,
+        icon: s.icon,
+        startHour: s.startHour,
+        capacity: s.hours,
+        used: 0,
+        remaining: s.hours,
+        current: false,
+        entries: []
+      }))
+    }));
+
+  it('showPlanner : ouvre l’écran dédié (grille dans #pl-planning, pilule jour) sans ouvrir la loge', () => {
+    expect(ui.isPlannerOpen()).toBe(false);
+    ui.showPlanner(planningDays(), [], 0, 'day', 1);
+    expect(ui.isPlannerOpen()).toBe(true);
+    expect(q('planner').classList.contains('hidden')).toBe(false);
+    expect(q('planner-backdrop').classList.contains('hidden')).toBe(false);
+    expect(q('lodge').classList.contains('hidden')).toBe(true); // la vie concierge n'est pas ouverte
+    expect(q('pl-day').textContent).toContain('J1');
+    expect(q('pl-planning').querySelectorAll('.ag-grid-day').length).toBe(2);
+    expect(q('pl-planning').querySelectorAll('.ag-grid-cell').length).toBe(2 * CONFIG.planningSlots.length);
+  });
+
+  it('mode pick dans le planner : hint + jour cliquable -> onSchedulePick ; fermeture (✕ ou backdrop) -> onPlannerClose', () => {
+    ui.showPlanner(planningDays(), [], 0, 'day', 1);
+    ui.beginPlannerPick(pending(quest('q1')));
+    expect(q('pl-pick-hint').classList.contains('hidden')).toBe(false);
+    expect(q('pl-pick-hint').textContent).toContain('q1');
+    const dayBtn = q('pl-planning').querySelector('.ag-grid-day.pickable[data-day="1"]') as HTMLElement;
+    expect(dayBtn).toBeTruthy();
+    dayBtn.click();
+    expect(cb.onSchedulePick).toHaveBeenCalledWith(1);
+    (q('btn-planner-close') as HTMLButtonElement).click();
+    expect(cb.onPlannerClose).toHaveBeenCalledTimes(1);
+    q('planner-backdrop').click();
+    expect(cb.onPlannerClose).toHaveBeenCalledTimes(2);
+    ui.hidePlanner();
+    expect(ui.isPlannerOpen()).toBe(false);
+    expect(q('planner').classList.contains('hidden')).toBe(true);
+  });
+
+  it('setPlannerPlanning : rafraîchit la grille du planner ouvert (créneau pris entre-temps)', () => {
+    ui.showPlanner(planningDays(), [], 0, 'day', 1);
+    const full = planningDays();
+    full[0].slots = full[0].slots.map((s) => ({ ...s, used: s.capacity, remaining: 0 }));
+    ui.setPlannerPlanning(full, 0);
+    expect(q('pl-planning').querySelector('.ag-grid-cell[data-day="1"][data-slot="matin"]')!.textContent).toContain('4/4h');
+    ui.hidePlanner();
   });
 });

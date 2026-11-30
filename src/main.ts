@@ -149,13 +149,7 @@ async function init(): Promise<void> {
 
   ui.init({
     onChoice: (p, c) => {
-      // S\u00e9lecteur radio + planification forc\u00e9e (qu\u00eate \u00e0 heures > 0) : le choix est m\u00e9moris\u00e9 puis appliqu\u00e9 au cr\u00e9neau.
-      if (questSystem.choose(p, c)) {
-        pickTarget = p;
-        questSystem.dismissSheet();
-        openLodge('agenda');
-        ui.beginSchedulePick(p);
-      }
+      if (questSystem.choose(p, c)) startPlanning(p); // qu\u00eate \u00e0 heures > 0 : planification forc\u00e9e dans l'\u00e9cran d\u00e9di\u00e9
     },
     onInvestigate: (p) => questSystem.startInvestigation(p),
     onCancelInvestigation: () => investigation.cancel(),
@@ -173,12 +167,7 @@ async function init(): Promise<void> {
     },
     onMagnifier: () => {
       const p = questSystem.queue.find((x) => x.data.mystery);
-      if (p) {
-        questSystem.open(p);
-        tutorial.onMysteryQueued();
-      } else {
-        ui.toast('Aucun mystère en attente.');
-      }
+      if (p) { questSystem.open(p); tutorial.onMysteryQueued(); } else { ui.toast('Aucun mystère en attente.'); }
     },
     onRestart: () => {
       SaveSystem.clear();
@@ -236,23 +225,21 @@ async function init(): Promise<void> {
       ui.clearSchedulePick();
       councilSystem.endMeeting();
       ui.hideLodge();
-      gm.setPaused(false);
-      ui.refreshPause(gm);
+      closePlanner();
     },
     onLodgeOpen: (p) => {
       ui.hideLodge();
       questSystem.open(p);
     },
-    onPlan: (p) => {
-      pickTarget = p;
-      openLodge('agenda');
-      ui.beginSchedulePick(p);
-    },
+    onPlan: (p) => startPlanning(p),
+    onPlannerClose: () => closePlanner(),
     onSchedulePick: (day) => {
       if (!pickTarget) return;
       if (questSystem.plan(pickTarget, day)) {
         pickTarget = null;
         ui.clearSchedulePick();
+        ui.clearPlannerPick();
+        ui.hidePlanner();
         ui.setPlanning(planningView());
         ui.refreshLodgeItems(lodgeItems());
         refreshConciergeBadge();
@@ -272,6 +259,7 @@ async function init(): Promise<void> {
   ui.onSheetOpened = () => {
     tutorial.onSheetOpened();
     ui.hideLodge();
+    closePlanner();
   };
 
   const lodgeItems = (): LodgeItem[] =>
@@ -280,8 +268,33 @@ async function init(): Promise<void> {
       who: p.apartment?.resident?.name ?? '?',
       aptLabel: p.apartment ? building.labelOf(p.apartment) : '—',
       mystery: p.data.mystery,
-      urgent: (p.apartment?.criticality ?? 0) > 0.65
+      urgent: (p.apartment?.criticality ?? 0) > 0.65 && !gm.schedule.some((e) => e.questId === p.data.id) // planifi\u00e9e = plus urgent
     }));
+
+  /** Écran dédié « Planifier » (calendrier), sans ouvrir la loge concierge. */
+  function openPlanner(): void {
+    gm.setPaused(true);
+    ui.refreshPause(gm);
+    sfx.tap();
+    ui.setPlannerItems(lodgeItems());
+    ui.showPlanner(planningView(), overdueView(), time.progress, time.cycleWeights.phase, gm.day);
+  }
+
+  function closePlanner(): void {
+    pickTarget = null;
+    ui.clearPlannerPick();
+    ui.hidePlanner();
+    gm.setPaused(false);
+    ui.refreshPause(gm);
+  }
+
+  /** Planification forcée après validation d'un choix (sélecteur radio). */
+  function startPlanning(p: PendingQuest): void {
+    pickTarget = p;
+    questSystem.dismissSheet();
+    openPlanner();
+    ui.beginPlannerPick(p);
+  }
 
   function openLodge(tab: LodgeTab): void {
     gm.setPaused(true);
@@ -554,6 +567,7 @@ async function init(): Promise<void> {
   gm.on('clean', () => refreshImmeubleIfOpen());
   gm.on('schedule', () => {
     ui.setPlanning(planningView());
+    ui.setPlannerPlanning(planningView(), time.progress);
     refreshConciergeBadge();
   });
   gm.on('clues', () => ui.setClues(gm.clues, gm.skillLevel('enquete') >= 3));
@@ -599,31 +613,18 @@ async function init(): Promise<void> {
     if (e.key === 'Escape') {
       if (ui.isSettingsOpen()) ui.hideSettings();
       else if (ui.isAdminOpen()) closeAdmin();
-      else if (ui.isPauseMenuOpen()) {
-        gm.setPaused(false);
-        ui.hidePauseMenu();
-        ui.refreshPause(gm);
-      } else if (ui.isInvestigationOpen()) investigation.cancel();
-      else if (ui.isLodgeOpen()) {
-        councilSystem.endMeeting();
-        ui.hideLodge();
-        gm.setPaused(false);
-        ui.refreshPause(gm);
-      } else if (ui.isSheetOpen()) questSystem.dismissSheet();
+      else if (ui.isPauseMenuOpen()) { gm.setPaused(false); ui.hidePauseMenu(); ui.refreshPause(gm); }
+      else if (ui.isInvestigationOpen()) investigation.cancel();
+      else if (ui.isPlannerOpen()) closePlanner();
+      else if (ui.isLodgeOpen()) { councilSystem.endMeeting(); ui.hideLodge(); closePlanner(); }
+      else if (ui.isSheetOpen()) questSystem.dismissSheet();
       return;
     }
     if (e.code !== 'Space' || !started || gm.gameOver) return;
-    if (ui.isSheetOpen() || ui.isLodgeOpen() || ui.isInvestigationOpen() || ui.isSettingsOpen() || ui.isAdminOpen()) return;
+    if (ui.isSheetOpen() || ui.isLodgeOpen() || ui.isPlannerOpen() || ui.isInvestigationOpen() || ui.isSettingsOpen() || ui.isAdminOpen()) return;
     e.preventDefault();
-    if (gm.paused) {
-      gm.setPaused(false);
-      ui.hidePauseMenu();
-      ui.refreshPause(gm);
-    } else {
-      gm.setPaused(true);
-      ui.showPauseMenu();
-      ui.refreshPause(gm);
-    }
+    if (gm.paused) { gm.setPaused(false); ui.hidePauseMenu(); ui.refreshPause(gm); }
+    else { gm.setPaused(true); ui.showPauseMenu(); ui.refreshPause(gm); }
   });
 
   async function start(newGame: boolean): Promise<void> {
@@ -654,7 +655,6 @@ async function init(): Promise<void> {
     if (!Tutorial.isDone()) tutorial.start();
   }
 
-  let lastPhase = time.cycleWeights.phase;
   let lastSlot: PlanningSlotId | null = null;
   let lastFiredSlot = '';
 

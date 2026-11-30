@@ -26,12 +26,12 @@ Total : **10h/jour** (`CONFIG.planningSlots`).
 
 - **Les choix = sélecteur radio** (`input[type=radio]` dans `#sh-choices`) **+ bouton « ✔ Valider ce choix »**
   (`#btn-validate`, désactivé tant qu'aucun choix n'est sélectionné) : à la validation, une quête à
-  `hours` > 0 est **forcément planifiée** — la loge s'ouvre en mode « choisir un jour » et le choix
+  `hours` > 0 est **forcément planifiée** — l'écran dédié **📅 Planifier** s'ouvre (sans ouvrir la loge concierge) et le choix
   sélectionné est mémorisé (`PendingQuest.chosenChoice` → `ScheduledEntry.choiceIndex`), puis appliqué
   à l'exécution du créneau au lieu du meilleur choix automatique. Une quête de **0h** est résolue
   immédiatement. Pour aujourd'hui, seuls les **créneaux encore à venir** sont planifiables
   (`GameRules.slotIsUpcoming`) : la nuit, aucun créneau d'aujourd'hui n'est proposé.
-- **📅 Planifier dans l'agenda…** : la loge s'ouvre en mode « choisir un jour » ; on clique
+- **📅 Planifier dans l'agenda…** : l'écran dédié **📅 Planifier** s'ouvre (hors loge concierge) ; on clique
   l'en-tête d'un **jour** (J..J+4) et le **premier créneau de ce jour ayant assez d'heures
   restantes** est attribué automatiquement. Si aucun créneau du jour ne convient : soit on
   choisit un autre jour, soit on **annule un créneau déjà pris** (✕ sur une puce → malus
@@ -51,6 +51,7 @@ Total : **10h/jour** (`CONFIG.planningSlots`).
   ajouté au bonus de réputation **positif** du choix selon le retard entre réception
   (`receivedDay`) et résolution : **+3 ⭑ le jour même, +2 à J+1, +1 à J+2, 0 ensuite**.
   Les malus (réputation négative) ne changent pas. L'argent n'est pas affecté.
+- **Planifiée** : le compte à rebours disparaît sur la personne (bulle 📅, plus d'escalade — `IncidentSystem` ignore les quêtes de `gm.schedule`, `criticality` remise à 0 au `plan`)
 - **Jamais traitée** : la quête reste en file (bandeau « ⏰ en retard »), et l'escalade
   existante s'applique si la criticité atteint 1 (−5 ⭑, `QuestSystem.escalate`).
 - Le planning est **persisté** dans la sauvegarde (`SaveData.schedule`) et reconstitué au
