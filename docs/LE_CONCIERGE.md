@@ -194,6 +194,7 @@ images IA : même nom de fichier. Voir [SPRITES.md](SPRITES.md).
 28. ✅ Visualisateur de personnages dans l'admin — onglet 👤 Personnages, fiches complètes (lore, moral/amitié, quêtes liées) (PR #37, 470 tests).
 29. ✅ Horloge 24h en haut à droite du HUD (à la place de « Jn + palier »), calée sur le cycle jour/nuit via `TimeSystem.hourAt` (PR #38, 472 tests).
 30. ✅ Niveaux de l'immeuble 1..5 : propreté max 20→100, étages débloqués (rép. 40/60/80), appartements verrouillés en noir, passage = réputation + améliorations du conseil (PR #39, 503 tests).
+31. ✅ CI : le workflow ne tourne plus que sur `main` (merge) + manuel — plus de build APK par PR (PR #40).
 13. ✅ Absences prises en compte partout (vacances/travail bloquent les quêtes sur tous les chemins de spawn, quêtes retirées au départ d'un voisin), coût de réponse 0-2 PA selon la valence (quêtes + accusations), anti-répétition : 1 quête/jour max, arcs uniques, max 2 quêtes d'arc/jour (340 tests).
 
 Sprints UI/UX livrés : **P0** lisibilité/décisions (impacts pré-affichés, flèches de tendance),
@@ -424,3 +425,8 @@ L'historique git conserve les commits précédents si besoin de revenir en arri�
   → `building.setLevel`, déblocage des résidents, refresh UI). Onglet 🏠 Immeuble enrichi : niveau, jauge de propreté
   X/max, conditions du niveau suivant. Doc dédiée `docs/NIVEAUX_IMMEUBLE.md`. Badge HUD « Niv. X · nom du niveau ».
   +31 tests → **503 tests**.
+
+- **PR #40 — CI uniquement sur `main`** : suppression du déclencheur `pull_request` dans
+  `.github/workflows/web.yml` (chaque PR coûtait 2–5 min de runner facturées sur le repo privé et pushait
+  l'APK sur la branche de la PR) ; les livrables auto-commités le sont désormais toujours sur `main`
+  (`github.ref_name`). Docs mises à jour (README, `docs/CI_SETUP.md`, `docs/CODING_RULES.md`). **503 tests.**
