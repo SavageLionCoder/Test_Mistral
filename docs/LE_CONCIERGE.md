@@ -177,6 +177,8 @@ images IA : même nom de fichier. Voir [SPRITES.md](SPRITES.md).
 12. ✅ Audit designer UI/UX P0–P2 — stabilité, modales, accessibilité (PR #19, 319 tests).
 13. ✅ Absences prises en compte partout, coût de réponse 0–2 PA, anti-répétition (PR #21).
 14. ✅ Spécialistes par paliers (prix = délai), quêtes liées, planning 4 jours (PR #22, 354 tests).
+15. ✅ UI concierge icon-only, audit emojis, HUD uniforme (PR #20).
+16. ✅ Entretien de l'immeuble en quêtes — jauge 🧹, max 2/jour, reportables, société de nettoyage (PR #23, 381 tests).
 13. ✅ Absences prises en compte partout (vacances/travail bloquent les quêtes sur tous les chemins de spawn, quêtes retirées au départ d'un voisin), coût de réponse 0-2 PA selon la valence (quêtes + accusations), anti-répétition : 1 quête/jour max, arcs uniques, max 2 quêtes d'arc/jour (340 tests).
 
 Sprints UI/UX livrés : **P0** lisibilité/décisions (impacts pré-affichés, flèches de tendance),
@@ -317,6 +319,9 @@ L'historique git conserve les commits précédents si besoin de revenir en arri�
   depuis la vue Standard, à l'arrivée le spécialiste traite la quête liée (ou la plus urgente du domaine),
   panneau « Planning des interventions (4 prochains jours) » dans l'Agenda. Sauvegarde rétrocompatible.
   **354 tests au total.**
+- **PR #20 — UI concierge icon-only + audit emojis** : onglets de la loge en boutons ronds 44 px icon-only
+  (libellé en `aria-label`/`title`), suppression des emojis purement décoratifs (✨/🔇/🛠️/🔍 des états vides),
+  HUD aligné sur la hauteur des boutons (2,75 rem) pour jauges, pilule jour et pilule PA.
 - **PR #23 — entretien de l'immeuble en quêtes** : 3ᵉ jauge HUD 🧹 `g-upkeep` (moyenne des conditions des
   parties communes via `GameRules.buildingUpkeep`, mise à jour sur l'événement `common`). Les **tâches d'entretien**
   (`public/data/maintenance.json` : balayage, vitres, porte, plantes, paliers, ampoule, poubelles de cave, nettoyage cave, toit, grand
