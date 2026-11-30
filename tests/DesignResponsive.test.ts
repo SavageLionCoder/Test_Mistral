@@ -187,20 +187,14 @@ describe('Design — composants UI/UX présents dans le CSS', () => {
       '.gauge.critical',
       '#day-pill',
       '#clock',
-      '#day-progress',
-      '#day-progress-fill',
-      '#day-progress .tl-mark',
-      '#day-progress .tl-tick',
-      '#day-progress .tl-label',
       '.hbtn',
       '.hbtn.active',
       '.cta-badge'
     ]) {
       expect(css).toContain(sel);
     }
-    for (const ph of ['dawn', 'day', 'dusk', 'night']) {
-      expect(css).toContain(`#day-progress-fill.phase-${ph}`);
-    }
+    // plus de barre de progression de la journée sous le HUD
+    expect(css).not.toContain('#day-progress');
   });
 
   it('monde 2D projeté : bulles de quête (états urgent/mystère) + file du bas (cartes)', () => {
@@ -257,12 +251,6 @@ describe('Design — composants UI/UX présents dans le CSS', () => {
       '.lodge-pill',
       '.lodge-section',
       '.lodge-empty',
-      '.ag-timeline',
-      '.ag-progress',
-      '.ag-marks',
-      '.ag-marks .tl-mark',
-      '.ag-marks .tl-tick',
-      '.ag-marks .tl-label',
       '.ag-routine',
       '.ag-routine.current',
       '.ag-row',

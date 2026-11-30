@@ -678,7 +678,6 @@ async function init(): Promise<void> {
     building.setCycleLighting(w.day, w.dusk, w.night);
 
     ui.setClock(time.progress, w.phase);
-    ui.setDayProgress(time.progress, w.phase);
 
     ui.updateBubbles(questSystem.queue, world.cam.camera, world.renderer.domElement);
     ui.refreshAgendaProgress(time.progress, time.cycleWeights.phase, gm.day);

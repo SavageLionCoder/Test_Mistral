@@ -156,7 +156,6 @@ export class LodgeView {
     if (this.lodgeTab !== 'agenda') return;
     const meta = PHASE_META[phase];
     this.el['ag-day'].textContent = meta.icon + ' J' + day + ' · ' + meta.label;
-    (this.el['ag-progress-fill'] as HTMLElement).style.width = Math.round(progress * 100) + '%';
     for (const row of Array.from(this.el['ag-routines'].children)) {
       row.classList.toggle('current', (row as HTMLElement).dataset.phase === phase);
     }

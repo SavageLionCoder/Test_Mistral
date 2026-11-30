@@ -95,11 +95,6 @@ export function isGaugeCritical(v: number): boolean {
 
 
 
-/** Largeur clampée [0, 100] de la barre de progression de la journée. */
-export function dayProgressWidth(p: number): number {
-  return Math.max(0, Math.min(100, p * 100));
-}
-
 /** Heure affichée « HHhMM » (24 h) à la progression p : répartie sur les 24 h, aube à 6 h, arrondie à la minute (cf. TimeSystem.hourAt). */
 export function clockText(p: number): string {
   const totalMin = Math.round(TimeSystem.hourAt(p) * 60) % (24 * 60);
@@ -107,19 +102,6 @@ export function clockText(p: number): string {
   const mm = totalMin % 60;
   return String(hh).padStart(2, '0') + 'h' + String(mm).padStart(2, '0');
 }
-
-export interface TimelineMark {
-  hour: number;
-  progress: number;
-  label: string;
-}
-
-/** Repères de la frise chronologique, calés sur le cycle jour/nuit : 6h (aube), midi (plein jour), 18h (crépuscule). */
-export const DAY_TIMELINE_MARKS: TimelineMark[] = [6, 12, 18].map((hour) => ({
-  hour,
-  progress: TimeSystem.progressAtHour(hour),
-  label: hour === 12 ? 'Midi' : hour + 'h'
-}));
 
 /** Médaille de fin de partie selon les jours tenus. */
 export function medalFor(days: number): string {

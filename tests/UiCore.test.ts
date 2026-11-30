@@ -162,25 +162,18 @@ describe('UI.build/init + HUD', () => {
     expect((q('g-upkeep').querySelector('.label') as HTMLElement).textContent).toBe(GAUGE_ICONS['g-upkeep'] + ' 5');
   });
 
-  it('frise du HUD : 3 repères horaires 6h / Midi / 18h à 0 / 25 / 50 % dans #day-progress', () => {
-    const marks = Array.from(q('day-progress').querySelectorAll('.tl-mark')) as HTMLElement[];
-    expect(marks.length).toBe(3);
-    expect(marks.map((m) => m.style.left)).toEqual(['0%', '25%', '50%']);
-    expect(marks.map((m) => m.dataset.hour)).toEqual(['6', '12', '18']);
-    expect(marks.map((m) => (m.querySelector('.tl-label') as HTMLElement).textContent)).toEqual(['6h', 'Midi', '18h']);
-    expect(marks.every((m) => m.querySelector('.tl-tick') !== null)).toBe(true);
+  it('plus de barre de progression de la journée sous le HUD (#day-progress supprimée)', () => {
+    expect(q('day-progress')).toBeNull();
+    expect(q('day-progress-fill')).toBeNull();
   });
 
-  it('setClock / setDayProgress / refreshPause / refreshSpeed / refreshMysteries / setHudVisible / setEmpty', () => {
+  it('setClock / refreshPause / refreshSpeed / refreshMysteries / setHudVisible / setEmpty', () => {
     ui.setClock(0.25, 'day');
     expect(q('clock').textContent).toBe('\u2600\ufe0f 12h00');
     ui.setClock(0.8, 'night');
     expect(q('clock').textContent).toBe('\ud83c\udf19 01h12');
     expect(q('day')).toBeNull();
     expect(q('tier-badge')).not.toBeNull();
-    ui.setDayProgress(0.5, 'dusk');
-    expect((q('day-progress-fill') as HTMLElement).style.width).toBe('50%');
-    expect(q('day-progress-fill').className).toBe('phase-dusk');
     ui.refreshPause(gm);
     expect(q('btn-pause').textContent).toBe('⏸');
     gm.paused = true;

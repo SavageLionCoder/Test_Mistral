@@ -10,7 +10,6 @@ export const ROOT_HTML = `<div id="bubbles-layer"></div>
         <div class="hud-meta">
           <div id="day-pill" title="Heure de l’immeuble"><span id="clock">🌙 06h00</span><span id="tier-badge">Niv. 1</span></div>
         </div>
-        <div id="day-progress" aria-hidden="true"><div id="day-progress-fill"></div></div>
       </div>
       <div id="lobby">
         <div id="queue-wrap">
@@ -78,10 +77,6 @@ export const ROOT_HTML = `<div id="bubbles-layer"></div>
         <div class="lodge-head">
           <h2>📅 Agenda</h2>
           <span class="lodge-pill" id="ag-day">🌙 J1</span>
-        </div>
-        <div class="ag-timeline">
-          <div class="ag-progress"><div class="ag-progress-fill" id="ag-progress-fill"></div></div>
-          <div class="ag-marks" id="ag-marks" aria-hidden="true"></div>
         </div>
         <div class="lodge-section">Contrat de la semaine (syndic)</div>
         <div id="ag-contract"></div>
