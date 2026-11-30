@@ -134,7 +134,7 @@ async function init(): Promise<void> {
       ui.markClueRead(i);
     },
     onSpeed: () => {
-      gm.setSpeed(gm.speed >= 2 ? 1 : 2);
+      gm.setSpeed(gm.speed > 1 ? 1 : 5);
       ui.refreshSpeed(gm);
       sfx.tap();
     },
