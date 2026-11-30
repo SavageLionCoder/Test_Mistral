@@ -181,6 +181,7 @@ images IA : même nom de fichier. Voir [SPRITES.md](SPRITES.md).
 15. ✅ UI concierge icon-only, audit emojis, HUD uniforme (PR #20).
 16. ✅ Entretien de l'immeuble en quêtes — jauge 🧹, max 2/jour, reportables, société de nettoyage (PR #23, 381 tests).
 17. ✅ Audit contenu : arc hors thème `lucas_arc1` supprimé — 162 quêtes (PR #24).
+18. ✅ Interface admin 🛠️ + schéma des quêtes imposé par test (PR #25, 415 tests) ; plein écran edge-to-edge safe-area.
 13. ✅ Absences prises en compte partout (vacances/travail bloquent les quêtes sur tous les chemins de spawn, quêtes retirées au départ d'un voisin), coût de réponse 0-2 PA selon la valence (quêtes + accusations), anti-répétition : 1 quête/jour max, arcs uniques, max 2 quêtes d'arc/jour (340 tests).
 
 Sprints UI/UX livrés : **P0** lisibilité/décisions (impacts pré-affichés, flèches de tendance),
@@ -340,3 +341,13 @@ L'historique git conserve les commits précédents si besoin de revenir en arri�
   `lucas_arc1` (5 parties, action à la fac/en amphi, hors rôle de concierge) est supprimé : **167 → 162 quêtes**
   (`part-03.json`, `building.json`, tests `GameData`/`QuestData` — « au moins 1 arc de 5 parties par résident »
   au lieu de 2), docs synchronisées. 381/381 tests OK.
+
+- **PR #25 — interface admin + schéma des quêtes** : bouton 🛠️ **Admin** (écran titre + pause) → panneau overlay
+  4 onglets (📊 jauges, 📋 catalogue des 162 quêtes + état, 🏛️ conseil avec propositions adoptées ✅, 🧩 autres :
+  résidents, parties communes, spécialistes, contrat, compétences, cas, indices, alliances, crédit, entretiens).
+  Logique pure `src/core/AdminStats.ts` (TDD), rendu `src/ui/AdminView.ts` + `src/admin.css`. Contrat des quêtes
+  documenté dans `docs/QUESTS.md` et **imposé par test** (`tests/QuestSchema.test.ts` : clés inconnues interdites,
+  ids uniques, enums, sprites existants, mystère ⇔ caseId, intégrité des arcs, cascade valide). 415 tests.
+- **Plein écran edge-to-edge** (branche `vibe/plein-ecran-edge-to-edge-6da46b`, sans PR) : jeu en pleine hauteur
+  avec marges safe-area en haut (barre système + caméra), `tools/android-edge-to-edge.mjs`, contrats responsive
+  mis à jour dans `tests/DesignResponsive.test.ts`.
