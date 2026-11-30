@@ -1,5 +1,6 @@
 import { CONFIG } from './GameConfig';
 import { GameRules } from './GameRules';
+import { LifeRules } from './LifeRules';
 import { SaveSystem } from './SaveSystem';
 import type {
   ApartmentSave,
@@ -10,8 +11,10 @@ import type {
   ContractSave,
   CouncilProposalData,
   CouncilSave,
+  LifeSave,
   QuestData,
   ResidentData,
+  ResidentLife,
   SpecialistSave,
   XpTrack
 } from './types';
@@ -50,6 +53,8 @@ export class GameManager {
   arcToday: Record<string, number> = {};
   maintenanceDay = 0;
   maintenanceDoneToday = 0;
+  /** Simulateur de vie : état par résident + état environnemental de l'immeuble. */
+  life: LifeSave = { residents: {}, building: LifeRules.defaultBuildingLife() };
 
   building!: BuildingData;
   residents: ResidentData[] = [];
@@ -113,6 +118,17 @@ export class GameManager {
 
   getBuildingTier(): BuildingTier {
     return GameRules.buildingTier(this.reputation, this.day, this.questsResolved);
+  }
+
+  /** État de vie d'un résident (créé à la volée avec les valeurs par défaut). */
+  getResidentLife(residentId: string): ResidentLife {
+    if (!this.life.residents[residentId]) this.life.residents[residentId] = LifeRules.defaultResidentLife();
+    return this.life.residents[residentId];
+  }
+
+  setResidentLife(residentId: string, life: ResidentLife): void {
+    this.life.residents[residentId] = life;
+    this.emit('life');
   }
 
   questById(id: string): QuestData | undefined {
@@ -245,7 +261,11 @@ export class GameManager {
       arcsStarted: [...this.arcsStarted],
       arcToday: { ...this.arcToday },
       maintenanceDay: this.maintenanceDay,
-      maintenanceDoneToday: this.maintenanceDoneToday
+      maintenanceDoneToday: this.maintenanceDoneToday,
+      life: {
+        residents: Object.fromEntries(Object.entries(this.life.residents).map(([k, v]) => [k, { ...v }])),
+        building: { ...this.life.building, noise: { ...this.life.building.noise } }
+      }
     });
   }
 
@@ -285,6 +305,12 @@ export class GameManager {
     this.arcToday = d.arcToday ? { ...d.arcToday } : {};
     this.maintenanceDay = d.maintenanceDay ?? 0;
     this.maintenanceDoneToday = this.maintenanceDay === this.day ? d.maintenanceDoneToday ?? 0 : 0;
+    this.life = d.life
+      ? {
+          residents: Object.fromEntries(Object.entries(d.life.residents ?? {}).map(([k, v]) => [k, { ...v }])),
+          building: { ...LifeRules.defaultBuildingLife(), ...d.life.building, noise: { ...(d.life.building?.noise ?? {}) } }
+        }
+      : { residents: {}, building: LifeRules.defaultBuildingLife() };
     this.emit('gauges');
     this.emit('day');
     this.emit('ap');
@@ -294,5 +320,6 @@ export class GameManager {
     this.emit('clues');
     this.emit('skills');
     this.emit('occupancy');
+    this.emit('life');
   }
 }

@@ -267,6 +267,8 @@ export class LodgeView {
 
   private renderImmeuble(vm: ImmeubleView): void {
     this.el['im-day'].textContent = 'J' + GameManager.instance.day;
+    this.el['im-life'].textContent =
+      'Label : ' + vm.labelText + ' · 🛡 sécurité ' + Math.round(vm.security) + ' · 🔊 bruit moyen ' + Math.round(vm.avgNoise);
     const statusIcon: Record<ApartmentStatus, string> = { present: '🏠', work: '💼', vacation: '🏖️', vacant: '🚪' };
     const apts = this.el['im-apts'];
     apts.innerHTML = '';
@@ -285,7 +287,11 @@ export class LodgeView {
       sub.className = 'im-apt-sub';
       sub.textContent =
         a.status + ' · ' + GameRules.trustLabel(a.trust) +
-        ' · 🧠' + Math.round(a.morale) + ' · ❤️' + Math.round(a.liked);
+        ' · 🧠' + Math.round(a.morale) + ' · 🤍' + Math.round(a.liked) +
+        (a.job ? ' · 💼 ' + a.job : '') +
+        (a.rest !== undefined ? ' · 😴' + Math.round(a.rest) : '') +
+        (a.career ? ' · ' + a.career : '') +
+        (a.flags && a.flags.length ? ' · ' + a.flags.join(' ') : '');
       info.append(name, sub);
       row.append(ic, info);
       apts.appendChild(row);

@@ -1,5 +1,5 @@
 import type { Settings } from '../core/GameConfig';
-import type { ApartmentStatus, ContractData, QuestChoice, SpecialistKind, SpecialistSave, SpecialistTier, XpTrack } from '../core/types';
+import type { ApartmentStatus, BuildingLabel, ContractData, QuestChoice, SpecialistKind, SpecialistSave, SpecialistTier, XpTrack } from '../core/types';
 import type { PendingQuest } from '../systems/QuestSystem';
 import type { DayPhase } from '../core/TimeSystem';
 
@@ -56,6 +56,10 @@ export interface AptView {
   morale: number;
   liked: number;
   hasQuest: boolean;
+  rest?: number;
+  job?: string;
+  career?: string;
+  flags?: string[];
 }
 
 export interface AreaView {
@@ -82,6 +86,10 @@ export interface ImmeubleView {
   skills: SkillView[];
   maintenanceDone: number;
   maintenanceMax: number;
+  label: BuildingLabel;
+  labelText: string;
+  security: number;
+  avgNoise: number;
 }
 
 export interface PlanningDayView {

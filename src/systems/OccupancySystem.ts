@@ -1,6 +1,7 @@
 import { CONFIG } from '../core/GameConfig';
 import { GameManager } from '../core/GameManager';
 import { GameRules } from '../core/GameRules';
+import { LifeRules } from '../core/LifeRules';
 import { callBridge } from '../ui/UiBridge';
 import type { Building } from '../world/Building';
 import { QuestSystem } from './QuestSystem';
@@ -118,6 +119,16 @@ export class OccupancySystem {
     this.depart(apt, 'a été exclu par le conseil syndical', name + ' a été exclu par le conseil syndical ! Appartement à louer');
   }
 
+  /** Départ volontaire d'un bon citoyen quand l'immeuble est un taudis (simulateur de vie). */
+  voluntaryDepart(residentId: string): void {
+    const gm = GameManager.instance;
+    if (gm.gameOver) return;
+    const apt = this.building.apartments.find((a) => a.resident?.id === residentId);
+    if (!apt || gm.getApartmentStatus(apt.index) === 'vacant') return;
+    const name = apt.resident?.name ?? 'Le voisin';
+    this.depart(apt, 'a quitté l’immeuble (trop dégradé)', name + ' a quitté l’immeuble : il ne supporte plus le taudis ! Appartement à louer');
+  }
+
   /** Chaque jour, la jauge "aimé" dérive vers sa baseline sociale (affinités + alliances). */
   private driftLikedTowardBaseline(): void {
     const gm = GameManager.instance;
@@ -161,7 +172,11 @@ export class OccupancySystem {
   private arriveNewResident(apt: (typeof this.building.apartments)[number]): void {
     const gm = GameManager.instance;
     const used = new Set(gm.residents.map((r) => r.id));
-    const candidates = this.pool.filter((r) => !used.has(r.id));
+    // Le label de l'immeuble (simulateur de vie) filtre les arrivants : taudis -> pauvres/peu recommandables, prestige -> aisés.
+    const candidates = LifeRules.poolCandidatesForLabel(
+      gm.life.building.label,
+      this.pool.filter((r) => !used.has(r.id))
+    );
     const pick = candidates.length ? candidates[Math.floor(Math.random() * candidates.length)] : undefined;
     if (!pick) {
       gm.setApartmentStatus(apt.index, 'present');

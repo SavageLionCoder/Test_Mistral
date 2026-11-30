@@ -399,6 +399,26 @@ L'historique git conserve les commits précédents si besoin de revenir en arri�
   jour/nuit via `TimeSystem.DAY_START_HOUR = 6`, `hourAt` / `progressAtHour` et `DAY_TIMELINE_MARKS` dans `ux.ts`
   (injectés par `UI.renderTimelineMarks`). +5 tests → **466 tests**.
   (La PR #34, première version de la même frise 6h/12h/18h, a été fermée comme remplacée par #35.)
+- **Simulateur de vie (branche `vibe/lifesim-taudis-7f9def`) — mini-sim immeuble/résidents** :
+  `src/core/LifeRules.ts` (pur, testé) + `src/systems/LifeSimSystem.ts` tick **par heure de jeu simulée**
+  (24 ticks/jour, donc insensible à la vitesse ×5). Par résident : `occupation` (JSON), **repos** (régénéré
+  la nuit, drainé par le **bruit de son appartement** : quêtes actives pondérées par urgence + propagation
+  depuis le dessous + parties communes dégradées + infestation/fréquentation douteuse), **performance**
+  travail/études (repos × moral × calme), **carrière** (promotion / avertissement / licenciement /
+  redoublement / réemploi) qui ajuste le **loyer** encaissé (`EconomySystem` via `LifeRules.rentForResident`).
+  Quêtes générées cohérentes dans `specialQuests.ts` : `avertissement`, `licenciement`, `redoublement`,
+  `promotion`, `voiture_neuve`, `frequentation_douteuse`, `infestation` (rats/cafards, propagation
+  verticale en taudis), + cambriolages de nuit si la **sécurité** est basse. Au changement de jour :
+  **score + label de l'immeuble** (entretien 🧹 + sécurité + calme + moral moyen + profil sociologique +
+  réputation) → `taudis` / `delabre` / `banal` / `soigne` / `prestige` ; au taudis, les **bons citoyens
+  partent volontairement** (`OccupancySystem.voluntaryDepart`) et les **arrivants sont filtrés** vers les
+  pauvres/peu recommandables (`LifeRules.poolCandidatesForLabel`, flag `shady`) — revenus de l'immeuble en
+  baisse ; au prestige, arrivants aisés. Spawn des quêtes pondéré par l'état du simu (`LifeRules.spawnWeight` :
+  nuit bruyante → quêtes de nuit, immeuble dégradé → urgentes). UI : fiche voisin (métier/repos/carrière),
+  onglet 🏠 Immeuble (label, sécurité, bruit moyen, par appartement), **icônes d'état 3D** sur les
+  appartements (`Apartment.setLifeState` : 💤 😴, 😠 fatigué, 🐀 infesté, 🕶️ fréquentation). Persistance
+  complète dans la save (`life`, champs optionnels rétrocompatibles v2). Tests : `tests/LifeRules.test.ts` +
+  `tests/LifeSimSystem.test.ts`.
 - **PR #36 — quêtes hors périmètre concierge réorientées** : les quêtes qui sortaient du rôle du concierge
   (emprunts entre voisins, objets perdus hors immeuble…) sont réécrites dans le **foyer interne** (loge,
   palier, parties communes) ou en **discussions inter-résidents** de l'immeuble — 11 fichiers JSON de

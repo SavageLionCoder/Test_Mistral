@@ -3,6 +3,13 @@ export type ResidentTone = 'normal' | 'comique' | 'absurde';
 export type Schedule = 'day' | 'night' | 'home';
 export type Wealth = 'poor' | 'mid' | 'rich';
 
+export type OccupationKind = 'work' | 'study' | 'retired' | 'home' | 'unemployed';
+
+export interface OccupationData {
+  kind: OccupationKind;
+  title: string;
+}
+
 export interface ResidentData {
   id: string;
   name: string;
@@ -14,6 +21,9 @@ export interface ResidentData {
   age?: number;
   wealth?: Wealth;
   affinities?: Record<string, number>;
+  occupation?: OccupationData;
+  /** Profil peu recommandable : arrive de préférence quand l'immeuble se dégrade (taudis). */
+  shady?: boolean;
 }
 
 export interface QuestChoice {
@@ -135,6 +145,39 @@ export interface CouncilView {
 
 export type ApartmentStatus = 'present' | 'work' | 'vacation' | 'vacant';
 
+/** Label de l'immeuble calculé par le simulateur de vie (LifeRules.buildingScore). */
+export type BuildingLabel = 'taudis' | 'delabre' | 'banal' | 'soigne' | 'prestige';
+
+/** État de vie d'un résident (simulateur de vie, persisté). */
+export interface ResidentLife {
+  /** Repos 0-100 : régénéré la nuit chez soi, drainé par le bruit de l'appartement. */
+  rest: number;
+  /** Palier de carrière : -2 = au chômage, 0 = stable, +2 = promu. */
+  career: number;
+  /** Avertissements reçus au travail / aux études (2e = sanction grave). */
+  warnings: number;
+  /** Logement infesté (rats/cafards) : se propage aux voisins. */
+  infested: boolean;
+  /** Mauvaise fréquentation (0-3) : visites douteuses, +bruit la nuit, -sécurité. */
+  shadyVisits: number;
+}
+
+/** État environnemental de l'immeuble (simulateur de vie, persisté). */
+export interface BuildingLife {
+  label: BuildingLabel;
+  /** Score 0-100 agrégeant entretien, sécurité, calme, moral moyen, profil sociologique. */
+  score: number;
+  /** Sécurité 0-100 : baisse avec les cambriolages/fréquentations, remonte si entretenu. */
+  security: number;
+  /** Niveau de bruit 0-100 par appartement (index en string). */
+  noise: Record<string, number>;
+}
+
+export interface LifeSave {
+  residents: Record<string, ResidentLife>;
+  building: BuildingLife;
+}
+
 export interface ApartmentSave {
   status: ApartmentStatus;
   daysLeft?: number;
@@ -210,4 +253,5 @@ export interface SaveData {
   arcToday?: Record<string, number>;
   maintenanceDay?: number;
   maintenanceDoneToday?: number;
+  life?: LifeSave;
 }

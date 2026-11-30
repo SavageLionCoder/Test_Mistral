@@ -11,6 +11,31 @@ const ROOM_VARIANT_COUNT = 8;
 // Slight horizontal offset per room so each character stands naturally in open floor space
 const RESIDENT_X_OFFSETS = [0.08, -0.02, 0.0, 0.08, 0.02, 0.0, -0.06, 0.08];
 
+export type LifeState = 'sleep' | 'tired' | 'infested' | 'shady';
+
+const LIFE_STATE_EMOJI: Record<LifeState, string> = { sleep: '💤', tired: '😠', infested: '🐀', shady: '🕶️' };
+const lifeStateTexCache = new Map<LifeState, THREE.CanvasTexture>();
+
+/** Icône d'état de vie (simulateur) dessinée en emoji sur canvas, mise en cache par état. */
+function makeLifeStateTex(state: LifeState): THREE.CanvasTexture {
+  const cached = lifeStateTexCache.get(state);
+  if (cached) return cached;
+  const c = document.createElement('canvas');
+  c.width = 128;
+  c.height = 128;
+  const ctx = c.getContext('2d');
+  if (ctx) {
+    ctx.font = '84px serif';
+    ctx.textAlign = 'center';
+    ctx.textBaseline = 'middle';
+    ctx.fillText(LIFE_STATE_EMOJI[state], 64, 70);
+  }
+  const tex = new THREE.CanvasTexture(c);
+  tex.colorSpace = THREE.SRGBColorSpace;
+  lifeStateTexCache.set(state, tex);
+  return tex;
+}
+
 function makeSoftGlowTex(r: number, g: number, b: number): THREE.CanvasTexture {
   const c = document.createElement('canvas');
   c.width = 128;
@@ -31,6 +56,7 @@ export class Apartment {
   group = new THREE.Group();
   hitbox!: THREE.Mesh;
   marker!: THREE.Sprite;
+  lifeSprite!: THREE.Sprite;
   residentObj: Resident | null = null;
   activeQuest: QuestData | null = null;
   criticality = 0;
@@ -158,7 +184,30 @@ export class Apartment {
     this.marker.visible = false;
     g.add(this.marker);
 
+    // 8. Life-state icon (LifeSimSystem) : coin opposé au marqueur de quête
+    this.lifeSprite = new THREE.Sprite(new THREE.SpriteMaterial({ transparent: true, depthTest: false }));
+    this.lifeSprite.scale.set(0.3, 0.3, 1);
+    const lifeCornerX = this.column === 0 ? ROOM_W * 0.36 : -ROOM_W * 0.36;
+    this.lifeSprite.position.set(lifeCornerX, ROOM_H * 0.34, 0.38);
+    this.lifeSprite.renderOrder = 12;
+    this.lifeSprite.visible = false;
+    g.add(this.lifeSprite);
+
     this.applyLighting();
+  }
+
+  /** Icône 3D d'état de vie au-dessus de l'appartement (null = aucune). */
+  setLifeState(state: LifeState | null): void {
+    if (!this.lifeSprite) return;
+    if (!state) {
+      this.lifeSprite.visible = false;
+      return;
+    }
+    const mat = this.lifeSprite.material as THREE.SpriteMaterial;
+    mat.map = makeLifeStateTex(state);
+    mat.color.setRGB(1, 1, 1);
+    mat.needsUpdate = true;
+    this.lifeSprite.visible = true;
   }
 
   getBubbleAnchorWorld(): THREE.Vector3 {

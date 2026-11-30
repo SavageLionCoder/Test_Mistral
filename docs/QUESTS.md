@@ -101,7 +101,9 @@ Chaque choix : `{ "label": string, "money": number, "reputation": number, "resul
 
 **Quêtes générées en code** (mêmes champs, produites par `src/core/specialQuests.ts`) :
 `fuite_propagee`, `loyer_impaye`, `arroser_plantes`, `recuperer_courrier`, `cambriolage`,
-`etat_des_lieux`, `visite_appartement` (via `specialQuest(id, residentId)`), et les tâches
+`etat_des_lieux`, `visite_appartement` (via `specialQuest(id, residentId)`), les événements du
+simulateur de vie (`avertissement`, `licenciement`, `redoublement`, `promotion`, `voiture_neuve`,
+`frequentation_douteuse`, `infestation` — voir `src/systems/LifeSimSystem.ts`), et les tâches
 d'entretien `maintenanceQuest(task, areaName, uid)` → id `maint_<taskId>_<uid>` avec
 `maintenance: task.id` (2 choix : faire soi-même / ignorer).
 
