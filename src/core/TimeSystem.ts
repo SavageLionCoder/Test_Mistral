@@ -42,6 +42,21 @@ export class TimeSystem {
     return TimeSystem.computeCycleWeights(this.progress);
   }
 
+  /** Heure de début de journée : p = 0 vaut 6h (aube), le crépuscule démarre à 18h (p = 0.5). */
+  static readonly DAY_START_HOUR = 6;
+
+  /** Heure du jeu dans [0, 24[ à la progression p de la journée. */
+  static hourAt(p: number): number {
+    const x = ((p % 1) + 1) % 1;
+    return (TimeSystem.DAY_START_HOUR + 24 * x) % 24;
+  }
+
+  /** Progression dans [0, 1[ de la journée à l'heure donnée (inverse de hourAt). */
+  static progressAtHour(hour: number): number {
+    const h = (((hour - TimeSystem.DAY_START_HOUR) % 24) + 24) % 24;
+    return h / 24;
+  }
+
   /**
    * Calcule les poids de fondu [0..1] entre Jour, Crépuscule/Aube et Nuit
    * selon la progression normalisée p ∈ [0, 1[.
