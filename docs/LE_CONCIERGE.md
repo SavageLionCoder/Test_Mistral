@@ -182,6 +182,8 @@ images IA : même nom de fichier. Voir [SPRITES.md](SPRITES.md).
 16. ✅ Entretien de l'immeuble en quêtes — jauge 🧹, max 2/jour, reportables, société de nettoyage (PR #23, 381 tests).
 17. ✅ Audit contenu : arc hors thème `lucas_arc1` supprimé — 162 quêtes (PR #24).
 18. ✅ Interface admin 🛠️ + schéma des quêtes imposé par test (PR #25, 415 tests) ; plein écran edge-to-edge safe-area.
+19. ✅ Conseil tous les 4 jours (PR #27).
+20. ✅ Moral 🫠 / amitié ❤️ des voisins, exclusion à 0, absents masqués en 3D (PR #28, 437 tests).
 13. ✅ Absences prises en compte partout (vacances/travail bloquent les quêtes sur tous les chemins de spawn, quêtes retirées au départ d'un voisin), coût de réponse 0-2 PA selon la valence (quêtes + accusations), anti-répétition : 1 quête/jour max, arcs uniques, max 2 quêtes d'arc/jour (340 tests).
 
 Sprints UI/UX livrés : **P0** lisibilité/décisions (impacts pré-affichés, flèches de tendance),
@@ -351,3 +353,13 @@ L'historique git conserve les commits précédents si besoin de revenir en arri�
 - **Plein écran edge-to-edge** (branche `vibe/plein-ecran-edge-to-edge-6da46b`, sans PR) : jeu en pleine hauteur
   avec marges safe-area en haut (barre système + caméra), `tools/android-edge-to-edge.mjs`, contrats responsive
   mis à jour dans `tests/DesignResponsive.test.ts`.
+
+- **PR #27 — conseil syndical tous les 4 jours** : `CONFIG.councilInterval` 7 → **4** (J4, J8, J12…), toute la
+  logique découle du CONFIG (`isCouncilDay`/`nextCouncilDay`, `CouncilSystem`, `ContractSystem`), texte de l'onglet
+  Conseil calculé depuis CONFIG. Tests et docs alignés.
+- **PR #28 — moral & amitié des voisins + absents masqués en 3D** : deux jauges par voisin 0–100 sauvegardées —
+  **moral** 🫠 (quêtes/enquêtes résolues +, échouées − ; à 0 → déménagement immédiat, appartement « à louer ») et
+  **aim.é** ❤️ (baseline sociale des affinités + alliances, dérive quotidienne, disputes, sponsor en conseil ;
+  à 0 → **exclusion automatique** proposée à l'ordre du jour du prochain conseil, votée à la majorité).
+  Jauges affichées dans la fiche voisin et l'onglet 🏠 Immeuble (alerte < 20). Les résidents absents (travail,
+  vacances, vacant) sont **masqués en 3D**. 18 nouveaux tests → **437 tests**.
