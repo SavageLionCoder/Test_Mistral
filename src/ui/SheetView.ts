@@ -2,7 +2,7 @@ import { ArtLoader } from '../utils/ArtLoader';
 import { GameManager } from '../core/GameManager';
 import { GameRules } from '../core/GameRules';
 import { deltaSpan } from './domHelpers';
-import { questLabel, trustPill } from './ux';
+import { gaugeFillWidth, isGaugeCritical, questLabel, trustPill } from './ux';
 import type { PendingQuest } from '../systems/QuestSystem';
 import type { UICallbacks } from './viewModels';
 
@@ -43,6 +43,13 @@ export class SheetView {
     const pill = trustPill(trustVal);
     trustEl.textContent = pill.stars + pill.label;
     trustEl.className = 'trust-pill ' + pill.cls;
+
+    if (res) {
+      const morale = gm.getMorale(res.id);
+      const liked = gm.getLiked(res.id);
+      this.setGauge('sh-morale', morale, GameRules.moraleLabel(morale));
+      this.setGauge('sh-liked', liked, GameRules.likedLabel(liked));
+    }
 
     this.currentPending = p;
     const urg = q.urgence ?? 1;
@@ -105,6 +112,14 @@ export class SheetView {
     this.el['sheet-backdrop'].classList.remove('hidden');
     this.el['sheet'].classList.remove('hidden');
     this.hooks.onOpened();
+  }
+
+  private setGauge(prefix: string, v: number, label: string): void {
+    const fill = this.el[prefix + '-fill'] as HTMLElement;
+    const val = this.el[prefix + '-val'] as HTMLElement;
+    fill.style.width = gaugeFillWidth(v) + '%';
+    fill.classList.toggle('low', isGaugeCritical(v));
+    val.textContent = Math.round(v) + ' \u00b7 ' + label;
   }
 
   hideSheet(): void {

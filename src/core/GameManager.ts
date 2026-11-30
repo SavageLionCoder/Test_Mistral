@@ -30,6 +30,8 @@ export class GameManager {
   speed = 1;
   gameOver = false;
   trust: Record<string, number> = {};
+  morale: Record<string, number> = {};
+  liked: Record<string, number> = {};
   council: CouncilSave = { lastMeetingDay: 0, owned: [], meetingsHeld: 0 };
   escalationFactor = 1;
 
@@ -78,6 +80,32 @@ export class GameManager {
     const next = GameRules.clampTrust(this.getTrust(residentId) + delta);
     this.trust[residentId] = next;
     this.emit('evolution');
+    return next;
+  }
+
+  /** Moral du voisin (0-100, départ CONFIG.gaugeStart) : à 0, il déménage (événement 'moraleZero'). */
+  getMorale(residentId: string): number {
+    return this.morale[residentId] ?? CONFIG.gaugeStart;
+  }
+
+  adjustMorale(residentId: string, delta: number): number {
+    const next = GameRules.clamp(this.getMorale(residentId) + delta);
+    this.morale[residentId] = next;
+    this.emit('residents');
+    if (next <= 0) this.emit('moraleZero', residentId);
+    return next;
+  }
+
+  /** Amitié des autres voisins envers lui (0-100) : à 0, exclusion votée au conseil ('likedZero'). */
+  getLiked(residentId: string): number {
+    return this.liked[residentId] ?? CONFIG.gaugeStart;
+  }
+
+  adjustLiked(residentId: string, delta: number): number {
+    const next = GameRules.clamp(this.getLiked(residentId) + delta);
+    this.liked[residentId] = next;
+    this.emit('residents');
+    if (next <= 0) this.emit('likedZero', residentId);
     return next;
   }
 
@@ -195,6 +223,8 @@ export class GameManager {
       day: this.day,
       questsResolved: this.questsResolved,
       trust: this.trust,
+      morale: { ...this.morale },
+      liked: { ...this.liked },
       council: { ...this.council, owned: [...this.council.owned] },
       actionPoints: this.actionPoints,
       clues: [...this.clues],
@@ -225,6 +255,8 @@ export class GameManager {
     this.day = d.day;
     this.questsResolved = d.questsResolved;
     this.trust = d.trust ? { ...d.trust } : {};
+    this.morale = d.morale ? { ...d.morale } : {};
+    this.liked = d.liked ? { ...d.liked } : {};
     this.council = d.council
       ? {
           lastMeetingDay: d.council.lastMeetingDay ?? 0,
@@ -255,6 +287,7 @@ export class GameManager {
     this.emit('day');
     this.emit('ap');
     this.emit('evolution');
+    this.emit('residents');
     this.emit('council');
     this.emit('clues');
     this.emit('skills');

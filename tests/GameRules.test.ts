@@ -2,7 +2,7 @@ import { describe, it, expect, afterEach, vi } from 'vitest';
 import { GameRules } from '../src/core/GameRules';
 import { TimeSystem } from '../src/core/TimeSystem';
 import { CONFIG } from '../src/core/GameConfig';
-import type { QuestData, SpecialistSave } from '../src/core/types';
+import type { QuestData, ResidentData, SpecialistSave } from '../src/core/types';
 
 afterEach(() => {
   vi.restoreAllMocks();
@@ -134,3 +134,45 @@ describe('Médaille de fin de partie', () => {
   });
 });
 
+
+describe('GameRules (moral / aimé / social)', () => {
+  const res = (id: string, apartment: number, extra: Partial<ResidentData> = {}): ResidentData => ({
+    id,
+    name: id,
+    color: '#fff',
+    apartment,
+    ...extra
+  });
+
+  it('moraleLabel / likedLabel : paliers 70 / 40 / 20', () => {
+    expect(GameRules.moraleLabel(80)).toBe('Heureux');
+    expect(GameRules.moraleLabel(50)).toBe('Stable');
+    expect(GameRules.moraleLabel(25)).toBe('Fragile');
+    expect(GameRules.moraleLabel(5)).toBe('Au fond du gouffre');
+    expect(GameRules.likedLabel(80)).toBe('Adoré de tous');
+    expect(GameRules.likedLabel(50)).toBe('Apprécié');
+    expect(GameRules.likedLabel(25)).toBe('En froid');
+    expect(GameRules.likedLabel(0)).toBe('Détesté');
+  });
+
+  it('socialBaseline : 50 + somme (affinités + alliances) x facteur, clampé [0,100]', () => {
+    const a = res('a', 0, { affinities: { b: 2, c: -2 } });
+    const b = res('b', 1);
+    const c = res('c', 2);
+    // a-b : 2 déclarée + 1 même étage = 3 ; a-c : -2 (étages différents) => somme 1 => 52
+    expect(GameRules.socialBaseline(a, [b, c], {}, 2)).toBe(52);
+    // alliance a|b +2 => (3+2-2) => 50 + 6 = 56... somme = 3+2 + (-2) = 3 => 56
+    expect(GameRules.socialBaseline(a, [b, c], { 'a|b': 2 }, 2)).toBe(56);
+    expect(GameRules.socialBaseline(a, [], {}, 2)).toBe(50);
+    const x = res('x', 4, { affinities: { a: -3 } }); // étage différent : -3 seul
+    expect(GameRules.socialBaseline(a, [x], {}, 2)).toBe(44); // 50 - 6
+  });
+
+  it('socialDriftDelta : au plus `drift` vers la baseline, 0 si égal', () => {
+    expect(GameRules.socialDriftDelta(50, 60, 2)).toBe(2);
+    expect(GameRules.socialDriftDelta(50, 51, 2)).toBe(1);
+    expect(GameRules.socialDriftDelta(60, 50, 2)).toBe(-2);
+    expect(GameRules.socialDriftDelta(50, 50, 2)).toBe(0);
+    expect(GameRules.socialDriftDelta(50, 90)).toBe(CONFIG.likedDriftPerDay);
+  });
+});

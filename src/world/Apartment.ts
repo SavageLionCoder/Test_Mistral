@@ -175,6 +175,10 @@ export class Apartment {
     this.applyLighting();
   }
 
+  setResidentPresent(present: boolean): void {
+    if (this.residentObj) this.residentObj.group.visible = present;
+  }
+
   setCycleLighting(nightFactor: number): void {
     this.dayTint = 1.06 - nightFactor * 0.06;
     this.applyLighting(nightFactor);

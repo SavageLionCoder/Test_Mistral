@@ -111,6 +111,8 @@ export interface CouncilProposalData {
   moneyPerDay: number;
   calm: boolean;
   trustAll: number;
+  /** voisin qui porte la proposition : les autres votent pour/contre LUI selon le vote. */
+  sponsor?: string;
   accepted: string;
   rejected: string;
 }
@@ -190,6 +192,8 @@ export interface SaveData {
   day: number;
   questsResolved: number;
   trust?: Record<string, number>;
+  morale?: Record<string, number>;
+  liked?: Record<string, number>;
   council?: CouncilSave;
   actionPoints?: number;
   clues?: string[];

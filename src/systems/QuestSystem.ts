@@ -293,6 +293,8 @@ export class QuestSystem {
       let dt = c.reputation > 0 ? 1 : c.reputation < 0 ? -1 : 0;
       if ((p.data.xpTrack ?? '') === 'mediation' && gm.skillLevel('mediation') >= 1 && dt > 0) dt += 1;
       if (dt !== 0) gm.adjustTrust(resId, dt);
+      const dm = c.reputation > 0 ? CONFIG.moraleQuestGood : c.reputation < 0 ? -CONFIG.moraleQuestBad : 0;
+      if (dm !== 0) gm.adjustMorale(resId, dm);
     }
 
     const allNegative = money < 0 && c.reputation < 0;
@@ -352,6 +354,7 @@ export class QuestSystem {
     gm.applyDeltas(0, dr);
     const resId = apt.resident?.id;
     if (resId && !GameRules.pardonneEscalade(gm.getTrust(resId))) gm.adjustTrust(resId, -1);
+    if (resId) gm.adjustMorale(resId, CONFIG.moraleEscalate);
     sfx.error();
     haptic([40, 40]);
     callBridge('floatText', dr + ' \u2b50', 'neg');

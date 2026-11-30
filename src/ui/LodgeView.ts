@@ -270,6 +270,7 @@ export class LodgeView {
     for (const a of vm.apartments) {
       const row = document.createElement('div');
       row.className = 'im-apt ' + a.status;
+      if (a.morale < 20 || a.liked < 20) row.classList.add('low');
       const ic = document.createElement('span');
       ic.textContent = statusIcon[a.status] ?? '🏠';
       const info = document.createElement('div');
@@ -279,7 +280,9 @@ export class LodgeView {
       name.textContent = a.label + ' · ' + a.name + (a.hasQuest ? ' · !' : '');
       const sub = document.createElement('div');
       sub.className = 'im-apt-sub';
-      sub.textContent = a.status + ' · ' + GameRules.trustLabel(a.trust);
+      sub.textContent =
+        a.status + ' · ' + GameRules.trustLabel(a.trust) +
+        ' · 🧠' + Math.round(a.morale) + ' · ❤️' + Math.round(a.liked);
       info.append(name, sub);
       row.append(ic, info);
       apts.appendChild(row);

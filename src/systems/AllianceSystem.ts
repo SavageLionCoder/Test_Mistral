@@ -1,5 +1,6 @@
 import { GameManager } from '../core/GameManager';
 import { GameRules } from '../core/GameRules';
+import { CONFIG } from '../core/GameConfig';
 import type { QuestChoice } from '../core/types';
 import type { PendingQuest } from './QuestSystem';
 
@@ -16,8 +17,15 @@ export class AllianceSystem {
     if (!q.involves || !c) return;
     const a = q.residentId;
     const b = q.involves;
-    if (c.reputation > 0) gm.adjustAlliance(a, b, 1);
-    else if (c.reputation < 0) gm.adjustAlliance(a, b, -1);
+    if (c.reputation > 0) {
+      gm.adjustAlliance(a, b, 1);
+      gm.adjustLiked(a, CONFIG.likedDisputeWin);
+      gm.adjustLiked(b, -CONFIG.likedDisputeLose);
+    } else if (c.reputation < 0) {
+      gm.adjustAlliance(a, b, -1);
+      gm.adjustLiked(a, -CONFIG.likedDisputeWin);
+      gm.adjustLiked(b, CONFIG.likedDisputeLose);
+    }
   }
 
   /** Taille du plus grand bloc uni aktuell (utilisé pour les votes du conseil). */

@@ -1,6 +1,7 @@
 import { describe, it, expect, beforeEach, afterEach, vi } from 'vitest';
 import { GameManager } from '../src/core/GameManager';
 import { AllianceSystem } from '../src/systems/AllianceSystem';
+import { CONFIG } from '../src/core/GameConfig';
 import type { PendingQuest } from '../src/systems/QuestSystem';
 import type { BuildingData, QuestChoice, QuestData, ResidentData } from '../src/core/types';
 
@@ -80,5 +81,17 @@ describe('AllianceSystem', () => {
     gm.residents = [resident('a', 0, { age: 20 }), resident('b', 1, { age: 80 }), resident('c', 2, { age: 21 })];
     // a-c : même palier non (0 et 2 => paliers 0 et 1), âge 1 => 1 < 2 ; aucun bloc > 1 => bonus 0
     expect(allies.blocBonus()).toBe(0);
+  });
+});
+
+describe('AllianceSystem (jauge "aimé" sur les disputes)', () => {
+  it('onQuestResolved dispute : gagnant +aimé, perdant -aimé (inverse si choix négatif)', () => {
+    const q = { id: 'd1', residentId: 'r1', involves: 'r2' } as Partial<QuestData>;
+    allies.onQuestResolved(pending(q), { label: 'A', money: 0, reputation: 2, result: '' });
+    expect(gm.getLiked('r1')).toBe(CONFIG.gaugeStart + CONFIG.likedDisputeWin);
+    expect(gm.getLiked('r2')).toBe(CONFIG.gaugeStart - CONFIG.likedDisputeLose);
+    allies.onQuestResolved(pending(q), { label: 'B', money: 0, reputation: -2, result: '' });
+    expect(gm.getLiked('r1')).toBe(CONFIG.gaugeStart);
+    expect(gm.getLiked('r2')).toBe(CONFIG.gaugeStart);
   });
 });

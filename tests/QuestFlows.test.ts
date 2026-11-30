@@ -332,3 +332,27 @@ describe('QuestSystem — tâches d’entretien (arrivent comme des quêtes)', (
     expect(uiBridgeMock.toast).toHaveBeenCalledWith(expect.stringContaining('demain'));
   });
 });
+
+describe('QuestSystem (moral du voisin)', () => {
+  it('resolveChoice : moral + si choix positif, - si négatif', () => {
+    gm.quests = [
+      quest('q1', { choices: [{ label: '++', money: 4, reputation: 3, result: 'ok' }] }),
+      quest('q2', { choices: [{ label: '--', money: -4, reputation: -2, result: 'ko' }] })
+    ];
+    gm.poolQuests = gm.quests;
+    qs.update(2);
+    qs.resolveChoice(qs.queue[0], qs.queue[0].data.choices[0]);
+    expect(gm.getMorale('r1')).toBe(CONFIG.gaugeStart + CONFIG.moraleQuestGood);
+    qs.update(CONFIG.questInterval);
+    qs.resolveChoice(qs.queue[0], qs.queue[0].data.choices[0]);
+    expect(gm.getMorale('r1')).toBe(CONFIG.gaugeStart + CONFIG.moraleQuestGood - CONFIG.moraleQuestBad);
+  });
+
+  it('escalate (quête ignorée) : le moral du voisin chute', () => {
+    gm.quests = [quest('q1')];
+    gm.poolQuests = gm.quests;
+    qs.update(2);
+    qs.escalate(apts[0]);
+    expect(gm.getMorale('r1')).toBe(CONFIG.gaugeStart + CONFIG.moraleEscalate);
+  });
+});

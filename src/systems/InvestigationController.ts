@@ -1,5 +1,6 @@
 import { GameManager } from '../core/GameManager';
 import { GameRules } from '../core/GameRules';
+import { CONFIG } from '../core/GameConfig';
 import { callBridge } from '../ui/UiBridge';
 import { CameraController } from '../utils/CameraController';
 import { QuestSystem } from './QuestSystem';
@@ -64,6 +65,7 @@ export class InvestigationController {
     if (ok) gm.investigationsResolved++;
     const resId = this.current.apartment?.resident?.id;
     if (resId) gm.adjustTrust(resId, ok ? 2 : -1);
+    if (resId) gm.adjustMorale(resId, ok ? CONFIG.moraleInvestigationGood : -CONFIG.moraleInvestigationBad);
     if (this.current.data.xpTrack) gm.addXp(this.current.data.xpTrack, 1);
     if (ok && c) {
       sfx.win();

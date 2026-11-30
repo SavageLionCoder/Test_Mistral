@@ -62,7 +62,8 @@
     "calm": true,
     "trustAll": 0,
     "accepted": "Heures de silence adoptées : les doléances de voisinage s'escaladent moins vite. (+3 réputation)",
-    "rejected": "Le conseil a rejeté les heures de silence. (-2 réputation)"
+    "rejected": "Le conseil a rejeté les heures de silence. (-2 réputation)",
+    "sponsor": "mme_dubois"
   },
   {
     "id": "tri_selectif",

@@ -2,6 +2,7 @@ import { describe, it, expect, beforeEach, afterEach, vi } from 'vitest';
 import { GameManager } from '../src/core/GameManager';
 import { CouncilSystem } from '../src/systems/CouncilSystem';
 import { GameRules } from '../src/core/GameRules';
+import { CONFIG } from '../src/core/GameConfig';
 import type { CouncilProposalData, ResidentData } from '../src/core/types';
 
 const uiBridgeMock = vi.hoisted(() => ({
@@ -163,5 +164,51 @@ describe('CouncilSystem (conseil syndical)', () => {
     expect(gm.council.meetingsHeld).toBe(1);
     expect(gm.escalationFactor).toBeCloseTo(GameRules.escalationFactor(2), 5);
     expect(cs.isMeetingDue()).toBe(false);
+  });
+});
+
+describe('CouncilSystem (exclusion à 0 d’amitié + sponsor)', () => {
+  it('view : un voisin aimé à 0 apparaît en proposition d’exclusion automatique', () => {
+    gm.day = 7;
+    gm.adjustLiked('r1', -100);
+    const v = cs.view();
+    expect(v.meetingActive).toBe(true);
+    const excl = v.proposals.find((p) => p.id === 'exclusion_r1');
+    expect(excl).toBeDefined();
+    expect(excl!.title).toContain('R1');
+    expect(v.proposals.filter((p) => p.id.startsWith('exclusion_')).length).toBe(1);
+  });
+
+  it('propose exclusion acceptée : onExclude appelé avec le voisin, réunion close', () => {
+    vi.spyOn(Math, 'random').mockReturnValue(0); // vote < chance => accepté
+    gm.day = 7;
+    gm.adjustLiked('r1', -100);
+    const onExclude = vi.fn();
+    cs.onExclude = onExclude;
+    cs.propose('exclusion_r1');
+    expect(onExclude).toHaveBeenCalledWith('r1');
+    expect(gm.council.lastMeetingDay).toBe(7);
+  });
+
+  it('propose exclusion rejetée : -2 réputation et jauge "aimé" remontée à exclusionRejectedLiked', () => {
+    vi.spyOn(Math, 'random').mockReturnValue(0.99); // vote défavorable
+    gm.day = 7;
+    gm.adjustLiked('r1', -100);
+    cs.propose('exclusion_r1');
+    expect(gm.reputation).toBe(48);
+    expect(gm.getLiked('r1')).toBe(CONFIG.exclusionRejectedLiked);
+    expect(uiBridgeMock.toast).toHaveBeenCalledWith(expect.stringContaining('rejeté l’exclusion'));
+  });
+
+  it('propose avec sponsor : vote accepté => aimé +, rejeté => aimé -', () => {
+    gm.day = 7;
+    gm.councilProposals = [{ ...proposals[0], id: 'sp1', sponsor: 'r1' }];
+    vi.spyOn(Math, 'random').mockReturnValue(0);
+    cs.propose('sp1');
+    expect(gm.getLiked('r1')).toBe(CONFIG.gaugeStart + CONFIG.likedSponsorAccepted);
+    gm.councilProposals = [{ ...proposals[1], id: 'sp2', sponsor: 'r2' }];
+    vi.spyOn(Math, 'random').mockReturnValue(0.99);
+    cs.propose('sp2');
+    expect(gm.getLiked('r2')).toBe(CONFIG.gaugeStart - CONFIG.likedSponsorRejected);
   });
 });

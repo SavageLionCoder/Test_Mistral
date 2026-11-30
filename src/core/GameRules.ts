@@ -36,6 +36,38 @@ export class GameRules {
     return 'Voisin';
   }
 
+  /** Libellé du moral d'un voisin (0-100). */
+  static moraleLabel(v: number): string {
+    if (v >= 70) return 'Heureux';
+    if (v >= 40) return 'Stable';
+    if (v >= 20) return 'Fragile';
+    return 'Au fond du gouffre';
+  }
+
+  /** Libellé de l'amitié des autres voisins envers lui (0-100). */
+  static likedLabel(v: number): string {
+    if (v >= 70) return 'Adoré de tous';
+    if (v >= 40) return 'Apprécié';
+    if (v >= 20) return 'En froid';
+    return 'Détesté';
+  }
+
+  /** Baseline sociale (0-100) : somme des affinités (profils + alliances) pondérée par CONFIG.likedAffinityFactor. */
+  static socialBaseline(resident: ResidentData, others: ResidentData[], alliances: Record<string, number>, columns: number): number {
+    let sum = 0;
+    for (const o of others) {
+      sum += GameRules.baseAffinity(resident, o, columns) + (alliances[GameRules.pairKey(resident.id, o.id)] ?? 0);
+    }
+    return GameRules.clamp(CONFIG.gaugeStart + Math.round(sum * CONFIG.likedAffinityFactor));
+  }
+
+  /** Dérive quotidienne de la jauge "aimé" vers sa baseline sociale (au plus `drift` en absolu). */
+  static socialDriftDelta(current: number, baseline: number, drift = CONFIG.likedDriftPerDay): number {
+    const diff = baseline - current;
+    if (diff === 0) return 0;
+    return Math.sign(diff) * Math.min(drift, Math.abs(diff));
+  }
+
   static buildingTier(reputation: number, day: number, questsResolved: number): BuildingTier {
     if (reputation < 25) return 0;
     if (reputation >= 80 || (reputation >= 65 && (day >= 5 || questsResolved >= 12))) return 3;
