@@ -1,8 +1,8 @@
 {
-  "version": "c649367",
-  "build": 34,
-  "sha": "c649367043fa22e784d9fea3e2a1cc30b6ee79f3",
-  "builtAt": "2026-11-30T07:37:06Z",
+  "version": "74c5f11",
+  "build": 35,
+  "sha": "74c5f1168989cb7a3fbf720b72f844d444c29dff",
+  "builtAt": "2026-11-30T07:42:35Z",
   "bundleUrl": "https://raw.githubusercontent.com/SavageLionCoder/Test_Mistral/main/releases/bundle.zip",
-  "apkUrl": "https://raw.githubusercontent.com/SavageLionCoder/Test_Mistral/main/releases/apk/concierge-34.apk"
+  "apkUrl": "https://raw.githubusercontent.com/SavageLionCoder/Test_Mistral/main/releases/apk/concierge-35.apk"
 }
