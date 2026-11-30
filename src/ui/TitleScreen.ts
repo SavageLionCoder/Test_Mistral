@@ -12,8 +12,10 @@ export interface TitleCallbacks {
 
 export class TitleScreen {
   private el: HTMLElement | null = null;
+  private hasSave = false;
 
   build(root: HTMLElement, info: TitleInfo): void {
+    this.hasSave = info.hasSave;
     const div = document.createElement('div');
     div.id = 'title';
     div.innerHTML = titleHtml(info, ArtLoader.base() + 'sprites/logo.png');
@@ -25,7 +27,24 @@ export class TitleScreen {
     if (!this.el) return;
     const q = (id: string) => this.el!.querySelector(id) as HTMLElement | null;
     q('#btn-continue')?.addEventListener('click', () => cb.onContinue());
-    q('#btn-newgame')?.addEventListener('click', () => cb.onNewGame());
+    const newGame = q('#btn-newgame') as HTMLButtonElement | null;
+    let armed = false;
+    let timer: number | undefined;
+    newGame?.addEventListener('click', () => {
+      if (this.hasSave && !armed) {
+        armed = true;
+        newGame.textContent = '⚠️ Confirmer : écraser la sauvegarde ?';
+        newGame.classList.add('danger');
+        timer = window.setTimeout(() => {
+          armed = false;
+          newGame.textContent = 'Nouvelle partie';
+          newGame.classList.remove('danger');
+        }, 4000);
+        return;
+      }
+      window.clearTimeout(timer);
+      cb.onNewGame();
+    });
     q('#btn-tsettings')?.addEventListener('click', () => cb.onSettings());
   }
 

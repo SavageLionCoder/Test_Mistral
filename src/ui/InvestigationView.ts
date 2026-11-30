@@ -11,6 +11,10 @@ export class InvestigationView {
 
   init(cb: UICallbacks): void {
     this.cb = cb;
+    (this.el['btn-inv-close'] as HTMLButtonElement).onclick = () => cb.onCancelInvestigation();
+    this.el['investigation'].onclick = (e) => {
+      if (e.target === this.el['investigation']) cb.onCancelInvestigation();
+    };
   }
 
   showInvestigation(_p: PendingQuest, c: CaseData | null, suspectLabels?: string[]): void {

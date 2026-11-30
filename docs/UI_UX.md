@@ -21,20 +21,20 @@ de tests associée. Les tests vivent dans `tests/` (Vitest, environnement node, 
 | Fonctionnalité | Implémentation | Tests |
 |---|---|---|
 | Écran de chargement (logo + « Chargement des Lilas… ») | `main.ts` (`#loading`, z-index 100) | `DesignResponsive` (z-index, sélecteur) |
-| Écran titre : logo, tagline, record 🏆, immeuble actif, boutons **Continuer** (si save) / **Nouvelle partie** / **Réglages** ; jeu en pause derrière | `src/ui/TitleScreen.ts` + `titleHtml()` dans `src/ui/ux.ts` | `UX.test.ts` (`titleHtml` : bouton Continuer conditionnel, classes primary/secondary, record, nom de l'immeuble) |
+| Écran titre : logo, tagline, record 🏆, immeuble actif, boutons **Continuer** (si save) / **Nouvelle partie** (confirmation 2 clics si une sauvegarde existe) / **Réglages** (panneau z-61 `.over-title` au-dessus du titre) ; jeu en pause derrière | `src/ui/TitleScreen.ts` + `titleHtml()` dans `src/ui/ux.ts` | `UX.test.ts` (`titleHtml` : bouton Continuer conditionnel, classes primary/secondary, record, nom de l'immeuble) |
 | Tutoriel en 3 étapes contextuelles (1ʳᵉ quête → fiche ouverte → mystère), persisté (`leconcierge_tuto`) | `src/ui/Tutorial.ts` (`STEPS` exporté) | `Settings.test.ts` (3 étapes, contenus 💵/⭐/🔍, `isDone()` persisté) |
-| Écran de game over : médaille 🥉≥3 j / 🥈≥5 j / 🥇≥10 j / 🏫, raison (viré si réputation 0, sinon faillite), jours tenus, quêtes résolues, record 🏆 + « Nouveau record ! », boutons Rejouer / Titre | `UI.showGameOver` + `medalFor`/`gameOverText` dans `src/ui/ux.ts` | `UX.test.ts` (seuils de médaille, texte sur 4 lignes avec la bonne raison) + `Settings.test.ts` (`SaveSystem.submitScore` record) + `DesignResponsive` (`#over-text` en `pre-line`) |
-| Menu pause : Reprendre / Réglages / Quitter vers le titre | `UI.showPauseMenu`, `#pausemenu` | `DesignResponsive` (z-index 45, sélecteur) |
+| Écran de game over : médaille 🥉≥3 j / 🥈≥5 j / 🥇≥10 j / 🏫, raison (viré si réputation 0, sinon faillite), jours tenus, quêtes résolues, record 🏆 + « Nouveau record ! », boutons Rejouer / Titre ; la sauvegarde est supprimée au game over (pas de « Continuer » sur une partie morte) | `UI.showGameOver` + `medalFor`/`gameOverText` dans `src/ui/ux.ts` | `UX.test.ts` (seuils de médaille, texte sur 4 lignes avec la bonne raison) + `Settings.test.ts` (`SaveSystem.submitScore` record) + `DesignResponsive` (`#over-text` en `pre-line`) |
+| Menu pause **modal** (backdrop `#pause-backdrop` z-44 plein écran, clic = reprendre) : Reprendre / Réglages / Quitter vers le titre | `UI.showPauseMenu`, `#pausemenu` + `#pause-backdrop` | `DesignResponsive` (z-index 44/45, sélecteurs) |
 
 ## 2. HUD (barre supérieure)
 
 | Fonctionnalité | Implémentation | Tests |
 |---|---|---|
-| Jauges **argent 💵** et **réputation ⭐** : remplissage (min visible 6 %, 0 si vide), libellé icône+valeur, flèche de tendance ▲/▼ (classes `up`/`down`), état `critical` < 20 (pulse rouge) | `UI.setGauge` + `gaugeFillWidth`/`gaugeTrend`/`isGaugeCritical`/`GAUGE_ICONS` dans `ux.ts` | `UX.test.ts` (toutes les règles ci-dessus) + `DesignResponsive` (`.gauge .trend.up/.down`, `.gauge.critical`) |
+| Jauges **argent 💰** et **réputation ⭐** : remplissage (min visible 6 %, 0 si vide), libellé icône+valeur, flèche de tendance ▲/▼ (classes `up`/`down`), état `critical` < 20 (pulse rouge), `role="progressbar"` + `aria-valuenow` mis à jour | `UI.setGauge` + `gaugeFillWidth`/`gaugeTrend`/`isGaugeCritical`/`GAUGE_ICONS` dans `ux.ts` | `UX.test.ts` (toutes les règles ci-dessus) + `DesignResponsive` (`.gauge .trend.up/.down`, `.gauge.critical`) |
 | Pilule de jour : icône de phase (🌅 aube / ☀️ jour / 🌇 crépuscule / 🌙 nuit) + « Jn » | `UI.setDay` + `phaseIcon`/`PHASE_META`/`PHASE_ORDER` dans `ux.ts` | `UX.test.ts` (4 phases, icônes) |
 | Badge de palier de l'immeuble : Crise / Niv. 1 / Rénové / Prestige (classes `tier-0..3`) | `UI.setTier` + `TIER_NAMES` dans `ux.ts` | `UX.test.ts` (noms) + `DesignResponsive` (`#tier-badge.tier-*`) + `GameRules.test.ts` (`buildingTier`) |
 | Barre de progression de la journée sous le HUD, couleur selon la phase (`.phase-dawn/day/dusk/night`), clampée [0,100] % | `UI.setDayProgress` + `dayProgressWidth` dans `ux.ts` | `UX.test.ts` (clamp) + `DesignResponsive` (4 classes `.phase-*`) |
-| Boutons d'action : 📅 agenda, 📞 téléphone (badge d'appels), 🏛️ conseil (badge « ! »), ⏸ pause (icône/aria-label selon état), ×1/×2 vitesse (classe `active`) | `UI.build`/`init`, `refreshPause`/`refreshSpeed`/`refreshPhoneBadge`/`refreshCouncilBadge`/`refreshMysteries` | `DesignResponsive` (`.hbtn`, `.hbtn.active`, `.cta-badge`, z-index HUD) |
+| Boutons d'action : 📅 agenda, 📞 téléphone (badge d'appels), 🏛️ conseil (badge « ! »), ⏸ pause (icône/aria-label selon état), ×1/×2 vitesse (classe `active`, `aria-pressed`) | `UI.build`/`init`, `refreshPause`/`refreshSpeed`/`refreshPhoneBadge`/`refreshCouncilBadge`/`refreshMysteries` | `DesignResponsive` (`.hbtn`, `.hbtn.active`, `.cta-badge`, z-index HUD) |
 | HUD masquable (écran titre) : `setHudVisible` | `UI.setHudVisible` | couvert par le flux titre (`main.ts`) |
 
 ## 3. Quêtes en cours : bulles 3D projetées + file du bas
@@ -43,8 +43,8 @@ de tests associée. Les tests vivent dans `tests/` (Vitest, environnement node, 
 |---|---|---|
 | Bulles projetées au-dessus des appartements : avatar (portrait, ou marqueur si mystère), titre (« Partie X/5 · … » pour les arcs), voisin, mini-barre de temps restant, badge `!` / compte à rebours / `?` mystère, état `urgent` si criticité > 0.65 | `UI.spawnBubble`/`updateBubbles` + `questLabel`/`bubbleBarWidth`/`bubbleBadgeText`/`isUrgentBubble` dans `ux.ts` | `UX.test.ts` (labels Partie X/5, barres 100→4 %, badges `!`/`10`/`3`/`?`, seuil urgent 0.65) + `DesignResponsive` (`.quest-bubble.urgent/.mystery`) |
 | **Layout responsive des bulles** : portrait < 680 px (bulles épinglées aux bords, écart 58 px) vs paysage (suivi du point projeté, écart 66 px), clamp vertical (jamais sous le HUD ni la zone basse : marges 146/126 px), anti-chevauchement par colonne, coordonnées arrondies | `computeBubblePos` + constantes `BUBBLE_*` dans `ux.ts` | `UX.test.ts` (portrait vs paysage, clamps haut/bas, anti-overlap 58/66, arrondi) |
-| File de quêtes en bas : état vide « ✨ Tout est calme… », cartes (marqueur, titre, voisin, classe `is-mystery`), scrollbar masquée | `UI.spawnCard`/`setEmpty`, `#queue`/`.card` | `DesignResponsive` (`#queue`, `#empty-state`, `.card.is-mystery`) |
-| CTA loupe 🔍 « ENQUÊTER » badgée du nombre de mystères en attente (classe `has-mystery`) | `UI.refreshMysteries`, `#cta-bar` | `DesignResponsive` (`#cta-bar`, `.investigate-cta`, `.cta-badge`) |
+| File de quêtes en bas : état vide « ✨ Tout est calme… », cartes (marqueur, titre, voisin, classes `is-mystery`/`urgent` comme les bulles), hauteur de zone fixe (`min-height` sur `#queue-wrap` : la rue ne bouge plus), scrollbar masquée | `UI.spawnCard`/`setEmpty`, `#queue`/`.card` | `DesignResponsive` (`#queue`, `#empty-state`, `.card.is-mystery`) |
+| CTA loupe 🔍 « ENQUÊTER » badgée du nombre de mystères en attente (classes `has-mystery` / `no-mystery` grisée à 0) | `UI.refreshMysteries`, `#cta-bar` | `DesignResponsive` (`#cta-bar`, `.investigate-cta`, `.cta-badge`) |
 
 ## 4. Fiche de quête (bottom sheet)
 
@@ -59,13 +59,13 @@ de tests associée. Les tests vivent dans `tests/` (Vitest, environnement node, 
 
 | Fonctionnalité | Implémentation | Tests |
 |---|---|---|
-| Overlay plein écran : titre ENQUÊTE, compteur « Indices x/3 », briefing, 3 boutons indices (check ✓ après lecture), note de déblocage, 3 suspects **désactivés tant qu'aucun indice lu**, ligne d'info | `UI.showInvestigation`/`markClueRead`/`setSuspectsEnabled`/`showClue`, `#investigation` | `DesignResponsive` (z-index 30, `.inv-btn`, `.inv-suspect`, `.clue-check`, carte `min(96vw, 32rem)` / `66vh`) + logique accusation : `GameRules`/`InvestigationController` |
+| Overlay plein écran : titre ENQUÊTE, compteur « Indices x/3 », briefing, 3 boutons indices (check ✓ après lecture), note de déblocage, 3 suspects **désactivés tant qu'aucun indice lu**, ligne d'info, bouton ✕ « Annuler » + clic sur le fond (`onCancelInvestigation` → `InvestigationController.cancel` : la quête reste en file, caméra reset) | `UI.showInvestigation`/`markClueRead`/`setSuspectsEnabled`/`showClue`, `#investigation` | `DesignResponsive` (z-index 30, `.inv-btn`, `.inv-suspect`, `.clue-check`, carte `min(96vw, 32rem)` / `66vh`) + logique accusation : `GameRules`/`InvestigationController` |
 
 ## 6. Loge du concierge (3 bottom sheets)
 
 | Fonctionnalité | Implémentation | Tests |
 |---|---|---|
-| Backdrop commun + fermeture (✕ / backdrop) | `#lodge-backdrop`, `.lodge-sheet` | `DesignResponsive` (z-index 19/20, `min(96vw, 30rem)` / `74vh`) |
+| Backdrop commun + fermeture **unique** (✕ / backdrop sur `#lodge` seul — plus de handle/✕ dupliqués par onglet) ; hauteur fixe `min(74vh, 40rem)` en colonne flex (onglets fixes, contenu scrollé : la hauteur du panneau ne varie plus) | `#lodge-backdrop`, `.lodge-sheet` | `DesignResponsive` (z-index 19/20, hauteur fixe) |
 | **Agenda 📅** : pilule jour+phase, barre de progression de la journée, 4 rondes de la loge (phase courante surlignée), rendez-vous = file de quêtes (barre de criticité, états urgent/mystère, libellé d'appartement), état vide ; clic → ouvre la fiche | `UI.showAgenda`/`refreshAgendaProgress` + `PHASE_META` | `UX.test.ts` (`PHASE_META` 4 rondes avec devoirs) + `DesignResponsive` (`.ag-routine.current`, `.ag-row`, `.ag-apt`) + `GameRules.test.ts` (`apartmentLabel`) |
 | **Téléphone 📞** : compteur « N appel(s) », appels en attente avec avatar (portrait, ou marqueur + « Numéro masqué » si mystère), pastille « Décrocher » → fiche, badge HUD du nombre d'appels, état vide | `UI.showPhone`/`refreshPhoneBadge`/`buildPhoneRow` | `DesignResponsive` (`.ph-row`, `.ph-avatar`, `.ph-answer`) |
 | **Conseil syndical 🏛️** : pilule « Réunion Jn » / « Prochaine : Jn », ordre du jour (3 propositions : icône 🔧/📜, titre, description, effets, bouton Proposer **désactivé si fonds insuffisants**), chips des règles/améliorations votées avec compteurs, badge HUD « ! » | `UI.showCouncil`/`renderCouncil` + `COUNCIL_KIND_META` dans `ux.ts` | `UX.test.ts` (`COUNCIL_KIND_META`) + `DesignResponsive` (`.cs-row`, `.cs-chip`) + `CouncilRules.test.ts` (vote, revenus, escalade) |
@@ -74,19 +74,21 @@ de tests associée. Les tests vivent dans `tests/` (Vitest, environnement node, 
 
 | Fonctionnalité | Implémentation | Tests |
 |---|---|---|
-| Sons (sfx WebAudio), vibrations (`navigator.vibrate`), **taille de texte S/M/L** (`data-textsize` sur `<html>` : 14/16/18 px), **réduction des animations** (défaut = `prefers-reduced-motion`, propagée au monde 3D, `data-reducedmotion="1"`) ; persistés (`leconcierge_settings`) ; retour au menu pause si ouvert depuis la pause | `GameConfig.loadSettings/saveSettings/applySettings`, panneau `#settings` | `Settings.test.ts` (défauts, prefers-reduced-motion, round-trip, stockage corrompu/indisponible, `applySettings` sur le DOM) + `DesignResponsive` (`data-textsize`, `prefers-reduced-motion`, `data-reducedmotion="1"`) |
+| Sons (sfx WebAudio), vibrations (`navigator.vibrate`), **taille de texte S/M/L** (`data-textsize` sur `<html>` : 14/16/18 px), **réduction des animations** (défaut = `prefers-reduced-motion`, propagée au monde 3D, `data-reducedmotion="1"`) ; persistés (`leconcierge_settings`) ; retour au menu pause si ouvert depuis la pause ; depuis le titre, le panneau passe en z-61 (`.over-title`) au-dessus de l'écran titre | `GameConfig.loadSettings/saveSettings/applySettings`, panneau `#settings` | `Settings.test.ts` (défauts, prefers-reduced-motion, round-trip, stockage corrompu/indisponible, `applySettings` sur le DOM) + `DesignResponsive` (`data-textsize`, `prefers-reduced-motion`, `data-reducedmotion="1"`) |
 | Ligne « Télécharger l'APK » si un build plus récent est publié (live update) | `UI.refreshUpdateRow`, `src/updater.ts` | `DesignResponsive` (`.set-row`) |
 | Safe-area insets (encoche), `touch-action: manipulation`, zoom verrouillé (`maximum-scale=1.0, user-scalable=no`), `viewport-fit=cover`, `theme-color` | `index.html` + `style.css` | `DesignResponsive` (index.html + CSS) |
-| aria-labels sur les boutons HUD (Pause/Reprendre, Agenda, Téléphone, Conseil, Vitesse, Enquête, Fermer) | template `UI.build` | couvert par revue de code (template HTML) |
+| aria-labels sur les boutons HUD (Pause/Reprendre, Agenda, Téléphone, Conseil, Vitesse, Enquête, Fermer) | template `UI.build` + `aria-pressed` (pause/vitesse/onglets loge) + `role="progressbar"` (jauges) | couvert par revue de code (template HTML) + `UX.test.ts` |
+| Raccourcis clavier : **Échap** ferme l'overlay du dessus (réglages > pause > enquête > loge > fiche), **Espace** = pause/reprendre ; curseur `pointer` au survol des appartements 3D ; bulles clampées sous la **vraie hauteur du HUD** (`minY` dynamique passé à `computeBubblePos`) | `main.ts` (keydown), `src/utils/InputRaycaster.ts` (pointermove), `UI.updateBubbles` + `computeBubblePos(minY)` dans `ux.ts` | `UX.test.ts` (minY explicite vs défaut 74) |
+| Cibles tactiles ≥ 44 px (WCAG 2.5.5) : `.hbtn`/`.sheet-close`/`.inv-x` en 2,75 rem, `.ltab`/`.round-btn` en `min-height: 44px` ; contraste AA des libellés de section de la loge (`#7a4d12`) | feuilles CSS | `DesignResponsive.test.ts` (contrats hauteur fixe, cibles, contraste) |
 
 ## 8. Feedback & responsive global
 
 | Fonctionnalité | Implémentation | Tests |
 |---|---|---|
-| Toasts (3 s), textes flottants +/− (1,2 s, classes pos/neg), flash d'erreur plein écran, ripple au tap sur chaque bouton | `UI.toast`/`floatText`/`flash`/`bindRipples` | `DesignResponsive` (`#toast` z 70, `#float-layer` z 66, `#flash` z 65 + `@keyframes flashFade`, `.float-text.pos/.neg`, `@keyframes ripple`) |
+| Toasts (3 s, `role="status"`/`aria-live="polite"`), textes flottants +/− (1,2 s, classes pos/neg), flash d'erreur plein écran, ripple au tap sur chaque bouton | `UI.toast`/`floatText`/`flash`/`bindRipples` | `DesignResponsive` (`#toast` z 70, `#float-layer` z 66, `#flash` z 65 + `@keyframes flashFade`, `.float-text.pos/.neg`, `@keyframes ripple`) |
 | sfx synthétisés (tap, quête, indice, succès, erreur, game over) + haptique | `src/audio.ts` | logique de volume/haptique liée aux réglages (`Settings.test.ts`) |
 | Resize : renderer + caméra orthographique + arrière-plan recadrés à chaque `resize` | `main.ts` (`window.addEventListener('resize', …)`) | comportement runtime ; contrat responsive couvert par `computeBubblePos` (portrait/paysage) + media queries CSS |
-| Ordre des couches z-index (HUD 15 < sheets 20 < enquête 30 < game over 40 < pause 45 < tutoriel 55 < titre 60 < flash 65 < flottants 66 < toast 70 < chargement 100) | `style.css` | `DesignResponsive.test.ts` (valeurs exactes + ordre) |
+| Ordre des couches z-index (HUD 15 < sheets 20 < enquête 30 < game over 40 < backdrop pause 44 < pause 45 < tutoriel 55 < titre 60 < réglages-sur-titre 61 < flash 65 < flottants 66 < toast 70 < chargement 100) | feuilles CSS | `DesignResponsive.test.ts` (valeurs exactes + ordre) |
 
 ## 9. Persistance (localStorage)
 

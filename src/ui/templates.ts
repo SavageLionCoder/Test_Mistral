@@ -3,15 +3,15 @@ export const ROOT_HTML = `<div id="bubbles-layer"></div>
       <div id="flash"></div>
       <div id="hud">
         <div class="hud-gauges">
-          <div class="gauge" id="g-money" aria-label="Argent"><div class="fill"></div><div class="label"></div><div class="trend"></div></div>
-          <div class="gauge" id="g-rep" aria-label="Réputation"><div class="fill"></div><div class="label"></div><div class="trend"></div></div>
+          <div class="gauge" id="g-money" role="progressbar" aria-label="Argent" aria-valuemin="0" aria-valuemax="100" aria-valuenow="50"><div class="fill"></div><div class="label"></div><div class="trend"></div></div>
+          <div class="gauge" id="g-rep" role="progressbar" aria-label="Réputation" aria-valuemin="0" aria-valuemax="100" aria-valuenow="50"><div class="fill"></div><div class="label"></div><div class="trend"></div></div>
         </div>
         <div class="hud-meta">
           <div id="day-pill"><span id="day">🌙 J1</span><span id="tier-badge">Niv. 1</span></div>
           <div id="ap-pill" title="Points d’action restants aujourd’hui">⚡ <span id="ap-val">12</span></div>
           <div class="hud-actions">
-            <button class="hbtn" id="btn-pause" aria-label="Pause" title="Pause">⏸</button>
-            <button class="hbtn" id="btn-speed" aria-label="Vitesse" title="Vitesse">×1</button>
+            <button class="hbtn" id="btn-pause" aria-label="Pause" title="Pause" aria-pressed="false">⏸</button>
+            <button class="hbtn" id="btn-speed" aria-label="Vitesse" title="Vitesse" aria-pressed="false">×1</button>
           </div>
         </div>
         <div id="day-progress" aria-hidden="true"><div id="day-progress-fill"></div></div>
@@ -65,8 +65,6 @@ export const ROOT_HTML = `<div id="bubbles-layer"></div>
           <button class="ltab" data-tab="clues">🔍 Indices</button>
         </div>
       <div id="agenda" class="lodge-pane hidden">
-        <div class="sheet-handle"></div>
-        <button id="btn-agenda-close" class="sheet-close" aria-label="Fermer">✕</button>
         <div class="lodge-head">
           <h2>📅 Agenda</h2>
           <span class="lodge-pill" id="ag-day">🌙 J1</span>
@@ -81,8 +79,6 @@ export const ROOT_HTML = `<div id="bubbles-layer"></div>
         <div id="ag-empty" class="lodge-empty hidden">✨ Aucun rendez-vous en attente.</div>
       </div>
       <div id="phone" class="lodge-pane hidden">
-        <div class="sheet-handle"></div>
-        <button id="btn-phone-close" class="sheet-close" aria-label="Fermer">✕</button>
         <div class="lodge-head">
           <h2>📞 Standard</h2>
           <span class="lodge-pill" id="ph-count">0 appel</span>
@@ -101,8 +97,6 @@ export const ROOT_HTML = `<div id="bubbles-layer"></div>
         <div id="ph-loan"><button id="btn-loan" class="ph-spec-btn">💳 Emprunter 30 💰 (remboursé 3/jour)</button></div>
       </div>
       <div id="council" class="lodge-pane hidden">
-        <div class="sheet-handle"></div>
-        <button id="btn-council-close" class="sheet-close" aria-label="Fermer">✕</button>
         <div class="lodge-head">
           <h2>🏛 Conseil syndical</h2>
           <span class="lodge-pill" id="cs-pill"></span>
@@ -139,6 +133,7 @@ export const ROOT_HTML = `<div id="bubbles-layer"></div>
           <div class="inv-head">
             <h1>🔍 ENQUÊTE</h1>
             <div id="inv-count">Indices : 0/3</div>
+            <button id="btn-inv-close" class="inv-x" aria-label="Annuler l'enquête" title="Annuler l'enquête">✕</button>
           </div>
           <p id="inv-briefing"></p>
           <div id="inv-clues"></div>
@@ -159,6 +154,7 @@ export const ROOT_HTML = `<div id="bubbles-layer"></div>
           </div>
         </div>
       </div>
+      <div id="pause-backdrop" class="hidden"></div>
       <div id="pausemenu" class="hidden">
         <h2>Pause</h2>
         <button id="btn-resume">▶ Reprendre</button>
@@ -176,4 +172,4 @@ export const ROOT_HTML = `<div id="bubbles-layer"></div>
         <div id="set-update" class="set-row hidden"></div>
         <button id="btn-settings-close">Fermer</button>
       </div>
-      <div id="toast" class="hidden"></div>`;
+      <div id="toast" class="hidden" role="status" aria-live="polite"></div>`;

@@ -11,6 +11,7 @@ import { InvestigationView } from './InvestigationView';
 import { OverlaysView } from './OverlaysView';
 import {
   BUBBLE_FALLBACK_SIZE,
+  BUBBLE_MIN_Y,
   GAUGE_ICONS,
   TIER_NAMES,
   bubbleBadgeText,
@@ -56,14 +57,14 @@ export class UI {
       'btn-pause', 'btn-speed', 'btn-magnifier', 'cta-badge', 'lobby', 'empty-state', 'queue',
       'sheet-backdrop', 'sheet', 'btn-sheet-close', 'sh-portrait', 'sh-portrait-img', 'sh-name', 'sh-trust',
       'sh-lore', 'sh-title', 'sh-desc', 'sh-choices', 'btn-investigate',
-      'investigation', 'inv-briefing', 'inv-count', 'inv-clues', 'inv-info', 'inv-note', 'inv-suspects',
+      'investigation', 'btn-inv-close', 'inv-briefing', 'inv-count', 'inv-clues', 'inv-info', 'inv-note', 'inv-suspects',
       'gameover', 'over-logo', 'over-medal', 'over-text', 'over-best', 'btn-restart', 'btn-title',
-      'pausemenu', 'btn-resume', 'btn-settings-pause', 'btn-quit',
+      'pause-backdrop', 'pausemenu', 'btn-resume', 'btn-settings-pause', 'btn-quit',
       'settings', 'set-sfx', 'set-haptics', 'set-textsize', 'set-motion', 'set-update', 'btn-settings-close',
       'ap-pill', 'ap-val', 'btn-concierge', 'concierge-badge', 'lodge-backdrop', 'lodge', 'btn-lodge-close', 'lodge-tabs',
-      'agenda', 'btn-agenda-close', 'ag-day', 'ag-progress-fill', 'ag-routines', 'ag-items', 'ag-items-title', 'ag-empty', 'ag-contract',
-      'phone', 'btn-phone-close', 'ph-count', 'ph-items', 'ph-empty', 'ph-spec-pending', 'btn-loan',
-      'council', 'btn-council-close', 'cs-pill', 'cs-next', 'cs-hint', 'cs-proposals-title', 'cs-proposals',
+      'agenda', 'ag-day', 'ag-progress-fill', 'ag-routines', 'ag-items', 'ag-items-title', 'ag-empty', 'ag-contract',
+      'phone', 'ph-count', 'ph-items', 'ph-empty', 'ph-spec-pending', 'btn-loan',
+      'council', 'cs-pill', 'cs-next', 'cs-hint', 'cs-proposals-title', 'cs-proposals',
       'cs-proposals-empty', 'cs-rules-title', 'cs-rules', 'cs-improvements-title', 'cs-improvements',
       'pane-immeuble', 'pane-clues', 'im-apts', 'im-areas', 'im-skills', 'im-day', 'cl-list', 'cl-empty', 'cl-count', 'btn-reveal-clue',
       'sh-meta', 'btn-postpone',
@@ -139,6 +140,7 @@ export class UI {
     trend.textContent = t.icon;
     trend.className = t.cls;
     (g.querySelector('.label') as HTMLElement).textContent = GAUGE_ICONS[id] + ' ' + v;
+    g.setAttribute('aria-valuenow', String(Math.max(0, Math.min(100, Math.round(v)))));
     g.classList.toggle('critical', isGaugeCritical(v));
   }
   setDay(d: number, phase: DayPhase = 'night'): void {
@@ -160,17 +162,20 @@ export class UI {
   refreshPause(gm: GameManager): void {
     this.el['btn-pause'].textContent = gm.paused ? '▶' : '⏸';
     this.el['btn-pause'].setAttribute('aria-label', gm.paused ? 'Reprendre' : 'Pause');
+    this.el['btn-pause'].setAttribute('aria-pressed', String(gm.paused));
   }
 
   refreshSpeed(gm: GameManager): void {
     this.el['btn-speed'].textContent = '×' + gm.speed;
     this.el['btn-speed'].classList.toggle('active', gm.speed >= 2);
+    this.el['btn-speed'].setAttribute('aria-pressed', String(gm.speed >= 2));
   }
 
   refreshMysteries(mysteryCount: number): void {
     const btn = this.el['btn-magnifier'];
     const badge = this.el['cta-badge'];
     btn.classList.toggle('has-mystery', mysteryCount > 0);
+    btn.classList.toggle('no-mystery', mysteryCount <= 0);
     badge.classList.toggle('hidden', mysteryCount <= 0);
     badge.textContent = String(mysteryCount);
   }
@@ -261,6 +266,8 @@ export class UI {
     const w = dom.clientWidth || window.innerWidth;
     const h = dom.clientHeight || window.innerHeight;
     const isPortrait = isPortraitWidth(w);
+    const hudH = this.el['hud'].offsetHeight;
+    const minY = hudH > 0 ? hudH : BUBBLE_MIN_Y;
     const usedYLeft: number[] = [];
     const usedYRight: number[] = [];
 
@@ -279,11 +286,12 @@ export class UI {
       const bh = el.offsetHeight || BUBBLE_FALLBACK_SIZE.h;
 
       const list = isLeft ? usedYLeft : usedYRight;
-      const pos = computeBubblePos({ w, h, sx, sy, isLeft, bw, bh, usedY: list });
+      const pos = computeBubblePos({ w, h, sx, sy, isLeft, bw, bh, usedY: list, minY });
       el.style.transform = `translate3d(${pos.x}px, ${pos.y}px, 0)`;
 
       const crit = apt.criticality;
       el.classList.toggle('urgent', isUrgentBubble(crit));
+      if (p.cardEl) p.cardEl.classList.toggle('urgent', isUrgentBubble(crit));
       const fill = el.querySelector('.qb-bar-fill') as HTMLElement | null;
       if (fill) fill.style.width = bubbleBarWidth(crit) + '%';
       const badge = el.querySelector('.qb-badge') as HTMLElement | null;
@@ -415,5 +423,21 @@ export class UI {
 
   hideSettings(): void {
     this.overlays.hideSettings();
+  }
+
+  isSheetOpen(): boolean {
+    return !this.el['sheet'].classList.contains('hidden');
+  }
+
+  isInvestigationOpen(): boolean {
+    return !this.el['investigation'].classList.contains('hidden');
+  }
+
+  isPauseMenuOpen(): boolean {
+    return !this.el['pausemenu'].classList.contains('hidden');
+  }
+
+  isSettingsOpen(): boolean {
+    return !this.el['settings'].classList.contains('hidden');
   }
 }

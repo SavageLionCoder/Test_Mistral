@@ -101,8 +101,8 @@ describe('Responsive — tailles de texte et safe-area', () => {
 
   it('bottom sheets et overlays dimensionnés en vw/vh (jamais plus larges que l’écran)', () => {
     expect(css).toContain('width: min(96vw, 30rem)'); // #sheet + .lodge-sheet
-    expect(css).toContain('max-height: 78vh'); // #sheet
-    expect(css).toContain('max-height: 74vh'); // .lodge-sheet
+    expect(css).toContain('height: min(78vh, 42rem)'); // #sheet : hauteur fixe
+    expect(css).toContain('height: min(74vh, 40rem)'); // .lodge-sheet : hauteur fixe
     expect(css).toContain('width: min(96vw, 32rem)'); // carte enquête
     expect(css).toContain('max-height: 66vh');
     expect(css).toContain('width: min(92vw, 23.5rem)'); // carte titre
@@ -136,8 +136,10 @@ describe('Design — couches z-index (ordre des overlays)', () => {
     expect(zIndexOf('.lodge-sheet')).toBe(20);
     expect(zIndexOf('#investigation')).toBe(30);
     expect(zIndexOf('#gameover')).toBe(40);
+    expect(zIndexOf('#pause-backdrop')).toBe(44);
     expect(zIndexOf('#pausemenu')).toBe(45);
     expect(zIndexOf('#settings')).toBe(45);
+    expect(zIndexOf('#settings.over-title')).toBe(61);
     expect(zIndexOf('#tutorial')).toBe(55);
     expect(zIndexOf('#title')).toBe(60);
     expect(zIndexOf('#flash')).toBe(65);
@@ -153,6 +155,9 @@ describe('Design — couches z-index (ordre des overlays)', () => {
     expect(z('.lodge-sheet')).toBe(z('#sheet'));
     expect(z('#sheet')).toBeLessThan(z('#investigation'));
     expect(z('#investigation')).toBeLessThan(z('#gameover'));
+    expect(z('#gameover')).toBeLessThan(z('#pause-backdrop'));
+    expect(z('#pause-backdrop')).toBeLessThan(z('#pausemenu'));
+    expect(z('#settings.over-title')).toBeGreaterThan(z('#title'));
     expect(z('#gameover')).toBeLessThan(z('#pausemenu'));
     expect(z('#pausemenu')).toBeLessThan(z('#tutorial'));
     expect(z('#tutorial')).toBeLessThan(z('#title'));
@@ -208,8 +213,10 @@ describe('Design — composants UI/UX présents dans le CSS', () => {
       '#empty-state',
       '.card',
       '.card.is-mystery',
+      '.card.urgent',
       '#cta-bar',
-      '.investigate-cta'
+      '.investigate-cta',
+      '.investigate-cta.no-mystery'
     ]) {
       expect(css).toContain(sel);
     }
@@ -272,13 +279,16 @@ describe('Design — composants UI/UX présents dans le CSS', () => {
       '#over-text',
       '#over-medal',
       '#over-best',
+      '#pause-backdrop',
       '#pausemenu',
       '#settings',
+      '.inv-x',
       '.set-row',
       '#title',
       '.title-card',
       '.title-buttons',
       '.tbtn',
+      '.tbtn.danger',
       '#tutorial',
       '.tuto-card',
       '#toast',
@@ -292,5 +302,28 @@ describe('Design — composants UI/UX présents dans le CSS', () => {
     ]) {
       expect(css).toContain(sel);
     }
+  });
+});
+
+describe('Design — stabilité verticale et cibles tactiles (audit UX P0-P2)', () => {
+  it('bottom sheets en hauteur fixe avec scroll interne (la rue ne change plus de hauteur)', () => {
+    expect(css).toContain('height: min(78vh, 42rem)'); // #sheet
+    expect(css).toContain('height: min(74vh, 40rem)'); // .lodge-sheet
+    expect(css).toContain('flex-direction: column'); // .lodge-sheet : onglets fixes, contenu scrollé
+    expect(css).toContain('min-height: 0; overflow-y: auto;'); // .lodge-pane
+  });
+
+  it('lobby du bas : hauteur minimale stable (état vide vs cartes)', () => {
+    expect(css).toContain('min-height: 3.4rem'); // #queue-wrap
+  });
+
+  it('cibles tactiles >= 44 px (WCAG 2.5.5) : boutons HUD, fermeture, onglets, ronde, ✕ enquête', () => {
+    expect(css).toContain('min-width: 2.75rem'); // .hbtn
+    expect(css).toContain('height: 2.75rem'); // .hbtn, .sheet-close, .inv-x
+    expect(css).toContain('min-height: 44px'); // .ltab, .round-btn
+  });
+
+  it('contraste AA : libellés de section de la loge assombris', () => {
+    expect(css).toContain('color: #7a4d12;'); // .lodge-section
   });
 });

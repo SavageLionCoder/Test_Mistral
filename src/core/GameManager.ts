@@ -97,6 +97,7 @@ export class GameManager {
     if (!this.gameOver && GameRules.isGameOver(this.money, this.reputation)) {
       this.gameOver = true;
       SaveSystem.submitScore(this.day);
+      SaveSystem.clear();
       this.emit('gameover');
     }
   }
@@ -171,6 +172,7 @@ export class GameManager {
   }
 
   save(): void {
+    if (this.gameOver) return;
     SaveSystem.save({
       v: 2,
       money: this.money,

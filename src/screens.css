@@ -86,7 +86,13 @@
   color: #dbe6ff;
   border: 1px solid rgba(255, 255, 255, 0.14);
 }
-.hint { font-size: 0.72rem; color: rgba(210, 224, 255, 0.62); margin-top: 0.2rem; }
+.tbtn.danger {
+  background: linear-gradient(180deg, #ff7a6b, #d63a2f);
+  color: #fff;
+  text-shadow: 0 1px 3px rgba(80, 10, 5, 0.5);
+  box-shadow: 0 6px 18px rgba(214, 58, 47, 0.45);
+}
+.hint { font-size: 0.72rem; color: rgba(210, 224, 255, 0.78); margin-top: 0.2rem; }
 
 /* Tutoriel */
 #tutorial {

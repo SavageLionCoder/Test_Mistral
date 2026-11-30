@@ -172,8 +172,8 @@ button { position: relative; overflow: hidden; font-family: inherit; }
   gap: 0.32rem;
 }
 .hbtn {
-  min-width: 2.35rem;
-  height: 2.25rem;
+  min-width: 2.75rem;
+  height: 2.75rem;
   padding: 0 0.55rem;
   border: 1px solid rgba(255, 255, 255, 0.16);
   border-radius: 0.7rem;
@@ -348,6 +348,7 @@ button { position: relative; overflow: hidden; font-family: inherit; }
 #queue-wrap {
   width: 100%;
   max-width: 42rem;
+  min-height: 3.4rem;
   pointer-events: auto;
 }
 #empty-state {
@@ -386,6 +387,10 @@ button { position: relative; overflow: hidden; font-family: inherit; }
 .card.is-mystery {
   background: linear-gradient(135deg, #fff8e6, #ffe7b8);
   border-color: #ffba49;
+}
+.card.urgent {
+  border-color: #ff6b6b;
+  box-shadow: 0 6px 18px rgba(235, 64, 52, 0.4);
 }
 .card.out { animation: cardOut 0.22s ease-in forwards; }
 @keyframes cardIn { from { transform: translateY(18px); opacity: 0; } }
@@ -444,6 +449,7 @@ button { position: relative; overflow: hidden; font-family: inherit; }
 @keyframes ctaGlow {
   50% { box-shadow: 0 6px 30px rgba(255, 168, 38, 0.88), 0 0 0 4px rgba(255, 200, 80, 0.32), inset 0 2px 4px rgba(255, 255, 255, 0.55); }
 }
+.investigate-cta.no-mystery { filter: saturate(0.45) brightness(0.8); }
 .cta-badge {
   position: absolute;
   top: -0.38rem;

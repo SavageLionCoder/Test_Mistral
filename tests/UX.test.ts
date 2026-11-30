@@ -80,7 +80,7 @@ describe('UX — impacts affichés avant le clic (choix de quête)', () => {
 
 describe('UX — jauges du HUD (argent / réputation)', () => {
   it('icônes de jauges', () => {
-    expect(GAUGE_ICONS['g-money']).toBe('💵');
+    expect(GAUGE_ICONS['g-money']).toBe('💰');
     expect(GAUGE_ICONS['g-rep']).toBe('⭐');
   });
 
@@ -211,6 +211,13 @@ describe('UX — bulles de quête projetées (layout responsive)', () => {
     const bottomLandscape = computeBubblePos({ w: 1280, h: 844, sx: 300, sy: 5000, isLeft: false, bw: 178, bh: 52, usedY: [] });
     expect(bottomLandscape.y).toBe(844 - 126 - 52);
     expect(bottomLandscape.y - bottomPortrait.y).toBe(20);
+  });
+
+  it('clamp vertical : minY explicite prioritaire (hauteur réelle du HUD, ex. HUD sur 2 lignes)', () => {
+    const top = computeBubblePos({ w: 1280, h: 800, sx: 300, sy: 0, isLeft: false, bw: 178, bh: 52, usedY: [], minY: 130 });
+    expect(top.y).toBe(130);
+    const topDefault = computeBubblePos({ w: 1280, h: 800, sx: 300, sy: 0, isLeft: false, bw: 178, bh: 52, usedY: [] });
+    expect(topDefault.y).toBe(BUBBLE_MIN_Y);
   });
 
   it('anti-chevauchement vertical par colonne : décalage de minGap (58 portrait / 66 paysage)', () => {

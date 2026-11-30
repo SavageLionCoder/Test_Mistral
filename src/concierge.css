@@ -26,19 +26,23 @@
   gap: 0.35rem;
   flex-wrap: wrap;
   margin: 0.35rem 0 0.7rem;
+  flex-shrink: 0;
 }
 .ltab {
   border: 1px solid rgba(27, 36, 56, 0.18);
   background: rgba(27, 36, 56, 0.06);
   color: var(--ink-muted);
   border-radius: 999px;
-  padding: 0.3rem 0.7rem;
+  padding: 0.55rem 0.8rem;
+  min-height: 44px;
+  display: inline-flex;
+  align-items: center;
   font-size: 0.8rem;
   font-weight: 800;
   cursor: pointer;
 }
 .ltab.active { background: var(--ink); color: var(--cream); border-color: var(--ink); }
-.lodge-pane { display: block; }
+.lodge-pane { display: block; flex: 1 1 auto; min-height: 0; overflow-y: auto; }
 .lodge-pane.hidden { display: none !important; }
 
 .sh-meta {
@@ -123,6 +127,7 @@ button.contract-card:hover { background: rgba(255, 209, 102, 0.32); }
   color: #9a5200;
   border-radius: 999px;
   padding: 0.3rem 0.75rem;
+  min-height: 44px;
   font-weight: 900;
   font-size: 0.78rem;
   cursor: pointer;

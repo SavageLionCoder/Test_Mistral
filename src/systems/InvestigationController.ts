@@ -32,6 +32,14 @@ export class InvestigationController {
     this.camera.zoomTo({ x: pos.x, y: pos.y + 0.4, z: 12 }, 2.4);
   }
 
+  cancel(): void {
+    if (!this.current) return;
+    callBridge('hideInvestigation');
+    this.camera.resetZoom();
+    GameManager.instance.setPaused(false);
+    this.current = null;
+  }
+
   resolve(displayIndex: number): void {
     if (!this.current) return;
     const gm = GameManager.instance;

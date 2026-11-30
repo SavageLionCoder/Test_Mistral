@@ -2,7 +2,7 @@ import { GameRules } from '../core/GameRules';
 import type { DayPhase } from '../core/TimeSystem';
 import type { BuildingTier, CouncilProposalKind, QuestData } from '../core/types';
 
-export const GAUGE_ICONS: Record<string, string> = { 'g-money': '💵', 'g-rep': '⭐' };
+export const GAUGE_ICONS: Record<string, string> = { 'g-money': '💰', 'g-rep': '⭐' };
 
 export const TIER_NAMES: Record<BuildingTier, string> = {
   0: 'Crise',
@@ -128,6 +128,7 @@ export interface BubblePosInput {
   bw: number;
   bh: number;
   usedY: number[];
+  minY?: number;
 }
 
 export interface BubblePos {
@@ -140,9 +141,10 @@ export interface BubblePos {
  * bords selon portrait/paysage, clamp vertical, anti-chevauchement par colonne.
  */
 export function computeBubblePos(input: BubblePosInput): BubblePos {
-  const { w, h, sx, sy, isLeft, bw, bh, usedY } = input;
+  const { w, h, sx, sy, isLeft, bw, bh, usedY, minY } = input;
   const isPortrait = isPortraitWidth(w);
   const minGap = isPortrait ? BUBBLE_MIN_GAP.portrait : BUBBLE_MIN_GAP.landscape;
+  const top = minY ?? BUBBLE_MIN_Y;
 
   let tx: number;
   if (isPortrait) {
@@ -154,7 +156,7 @@ export function computeBubblePos(input: BubblePosInput): BubblePos {
 
   let ty = sy - bh * 0.5;
   const maxY = h - (isPortrait ? BUBBLE_BOTTOM_MARGIN.portrait : BUBBLE_BOTTOM_MARGIN.landscape) - bh;
-  ty = Math.max(BUBBLE_MIN_Y, Math.min(maxY, ty));
+  ty = Math.max(top, Math.min(maxY, ty));
 
   for (const prevY of usedY) {
     if (Math.abs(ty - prevY) < minGap) {

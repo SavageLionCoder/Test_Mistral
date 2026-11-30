@@ -17,6 +17,7 @@ export class OverlaysView {
     this.cb = cb;
     (this.el['btn-restart'] as HTMLButtonElement).onclick = () => cb.onRestart();
     (this.el['btn-title'] as HTMLButtonElement).onclick = () => cb.onQuitToTitle();
+    (this.el['pause-backdrop'] as HTMLElement).onclick = () => cb.onResume();
     (this.el['btn-resume'] as HTMLButtonElement).onclick = () => cb.onResume();
     (this.el['btn-quit'] as HTMLButtonElement).onclick = () => cb.onQuitToTitle();
     (this.el['btn-settings-pause'] as HTMLButtonElement).onclick = () => this.showSettings(true);
@@ -80,16 +81,19 @@ export class OverlaysView {
   }
 
   showPauseMenu(): void {
+    this.el['pause-backdrop'].classList.remove('hidden');
     this.el['pausemenu'].classList.remove('hidden');
   }
 
   hidePauseMenu(): void {
+    this.el['pause-backdrop'].classList.add('hidden');
     this.el['pausemenu'].classList.add('hidden');
   }
 
   showSettings(fromPause: boolean): void {
     this.settingsFromPause = fromPause;
     if (fromPause) this.hidePauseMenu();
+    this.el['settings'].classList.toggle('over-title', !fromPause);
     this.refreshUpdateRow();
     this.el['settings'].classList.remove('hidden');
   }

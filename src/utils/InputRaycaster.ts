@@ -17,5 +17,11 @@ export class InputRaycaster {
       const hits = this.raycaster.intersectObjects(targets, false);
       if (hits.length > 0) onHit(hits[0].object);
     });
+    dom.addEventListener('pointermove', (e) => {
+      this.pointer.x = (e.clientX / window.innerWidth) * 2 - 1;
+      this.pointer.y = -(e.clientY / window.innerHeight) * 2 + 1;
+      this.raycaster.setFromCamera(this.pointer, camera);
+      dom.style.cursor = this.raycaster.intersectObjects(targets, false).length > 0 ? 'pointer' : '';
+    });
   }
 }
