@@ -37,6 +37,7 @@
     "description": "Lucas : « Mon colis a disparu du hall cette nuit ! »",
     "residentId": "lucas",
     "mystery": true,
+    "specialist": "detective",
     "caseId": "colis_vole",
     "choices": [
       {
@@ -196,6 +197,7 @@
     "description": "Prof. Céleste : « Scandale cosmique ! On a échangé la lentille de mon télescope contre un fond de bocal ! »",
     "residentId": "celeste",
     "mystery": true,
+    "specialist": "detective",
     "caseId": "telescope_sabote",
     "choices": [
       {
@@ -251,6 +253,7 @@
     "mystery": false,
     "caseId": "",
     "marker": "fuite",
+    "specialist": "plombier",
     "involves": "martin",
     "choices": [
       {

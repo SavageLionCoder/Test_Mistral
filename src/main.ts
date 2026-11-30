@@ -19,11 +19,11 @@ import { AllianceSystem } from './systems/AllianceSystem';
 import { SpecialistSystem } from './systems/SpecialistSystem';
 import { CommonAreaSystem } from './systems/CommonAreaSystem';
 import { UI } from './ui/UI';
-import type { AptView, AreaView, ContractView, ImmeubleView, LodgeItem, LodgeTab, SkillView } from './ui/UI';
+import type { AptView, AreaView, ContractView, ImmeubleView, LodgeItem, LodgeTab, PlanningDayView, SkillView } from './ui/UI';
 import { TitleScreen } from './ui/TitleScreen';
 import { Tutorial } from './ui/Tutorial';
 import { initLiveUpdate } from './updater';
-import { applySettings, loadSettings, saveSettings } from './core/GameConfig';
+import { applySettings, CONFIG, loadSettings, saveSettings } from './core/GameConfig';
 import type { Settings } from './core/GameConfig';
 import { setSfxEnabled, sfx, haptic } from './audio';
 import type {
@@ -101,6 +101,7 @@ async function init(): Promise<void> {
     commonAreas.onNewDay();
     contracts.onNewDay();
     councilSystem.onNewDay();
+    ui.setPlanning(planningView());
     refreshConciergeBadge();
   });
   councilSystem.onMeetingDue = () => openLodge('council');
@@ -167,8 +168,11 @@ async function init(): Promise<void> {
     onRound: (areaId) => {
       if (commonAreas.doRound(areaId)) ui.showImmeuble(immeubleView());
     },
-    onCallSpecialist: (kind) => {
-      if (specialists.call(kind)) ui.showPhone(lodgeItems());
+    onCallSpecialist: (kind, tier, questId) => {
+      if (specialists.call(kind, tier, questId)) {
+        ui.showPhone(lodgeItems());
+        ui.setPlanning(planningView());
+      }
     },
     onTakeLoan: () => {
       if (economy.takeLoan()) ui.showPhone(lodgeItems());
@@ -217,7 +221,7 @@ async function init(): Promise<void> {
     ui.setContract(contractView());
     ui.setClues(gm.clues, gm.skillLevel('enquete') >= 3);
     if (tab === 'agenda') {
-      ui.showAgenda({ day: gm.day, phase: time.cycleWeights.phase, progress: time.progress }, lodgeItems());
+      ui.showAgenda({ day: gm.day, phase: time.cycleWeights.phase, progress: time.progress, planning: planningView() }, lodgeItems());
     } else if (tab === 'phone') {
       ui.showPhone(lodgeItems());
     } else if (tab === 'council') {
@@ -227,6 +231,10 @@ async function init(): Promise<void> {
     } else {
       ui.showLodge('clues');
     }
+  }
+
+  function planningView(): PlanningDayView[] {
+    return GameRules.specialistPlanning(gm.specialists, gm.day, CONFIG.planningDays);
   }
 
   function contractView(): ContractView {

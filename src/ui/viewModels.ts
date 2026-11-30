@@ -1,5 +1,5 @@
 import type { Settings } from '../core/GameConfig';
-import type { ApartmentStatus, ContractData, QuestChoice, SpecialistKind, XpTrack } from '../core/types';
+import type { ApartmentStatus, ContractData, QuestChoice, SpecialistKind, SpecialistSave, SpecialistTier, XpTrack } from '../core/types';
 import type { PendingQuest } from '../systems/QuestSystem';
 import type { DayPhase } from '../core/TimeSystem';
 
@@ -21,7 +21,7 @@ export interface UICallbacks {
   onPostpone: (p: PendingQuest) => void;
   onContractChoose: (id: string) => void;
   onRound: (areaId: string) => void;
-  onCallSpecialist: (kind: SpecialistKind) => void;
+  onCallSpecialist: (kind: SpecialistKind, tier: SpecialistTier, questId?: string) => void;
   onTakeLoan: () => void;
   onRevealClue: () => void;
   onCouncilPropose: (id: string) => void;
@@ -74,8 +74,14 @@ export interface ImmeubleView {
   skills: SkillView[];
 }
 
+export interface PlanningDayView {
+  day: number;
+  items: SpecialistSave[];
+}
+
 export interface AgendaView {
   day: number;
   phase: DayPhase;
   progress: number;
+  planning: PlanningDayView[];
 }

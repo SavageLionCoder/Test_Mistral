@@ -1,11 +1,12 @@
 import { ArtLoader } from '../utils/ArtLoader';
 import { GameManager } from '../core/GameManager';
 import { GameRules } from '../core/GameRules';
+import { SPECIALIST_KIND_META, SPECIALIST_TIER_META } from '../core/GameConfig';
 import { COUNCIL_KIND_META, PHASE_META, PHASE_ORDER } from './ux';
 import { deltaSpan, tagSpan } from './domHelpers';
-import type { ApartmentStatus, CouncilProposalData, CouncilView, SpecialistKind } from '../core/types';
+import type { ApartmentStatus, CouncilProposalData, CouncilView, SpecialistKind, SpecialistSave, SpecialistTier } from '../core/types';
 import type { DayPhase } from '../core/TimeSystem';
-import type { AgendaView, ContractView, ImmeubleView, LodgeItem, LodgeTab, UICallbacks } from './viewModels';
+import type { AgendaView, ContractView, ImmeubleView, LodgeItem, LodgeTab, PlanningDayView, UICallbacks } from './viewModels';
 
 export class LodgeView {
   private cb!: UICallbacks;
@@ -17,6 +18,7 @@ export class LodgeView {
   private lastContract: ContractView | null = null;
   private lastClues: string[] | null = null;
   private canReveal = false;
+  private specTier: SpecialistTier = 'standard';
 
   constructor(private el: Record<string, HTMLElement>) {}
 
@@ -30,7 +32,8 @@ export class LodgeView {
     (this.el['btn-loan'] as HTMLButtonElement).onclick = () => cb.onTakeLoan();
     (this.el['btn-reveal-clue'] as HTMLButtonElement).onclick = () => cb.onRevealClue();
     for (const b of Array.from(this.el['lodge'].querySelectorAll('.ph-spec-btn[data-kind]'))) {
-      (b as HTMLButtonElement).onclick = () => cb.onCallSpecialist((b as HTMLElement).dataset.kind as SpecialistKind);
+      (b as HTMLButtonElement).onclick = () =>
+        cb.onCallSpecialist((b as HTMLElement).dataset.kind as SpecialistKind, this.specTier);
     }
   }
 
@@ -57,6 +60,7 @@ export class LodgeView {
     } else if (tab === 'phone') {
       this.el['phone'].classList.remove('hidden');
       if (this.lastItems) this.renderPhoneItems(this.lastItems);
+      this.renderSpecCall();
       this.renderSpecialistsPending();
     } else if (tab === 'council') {
       this.el['council'].classList.remove('hidden');
@@ -100,6 +104,11 @@ export class LodgeView {
     this.lastClues = clues;
     this.canReveal = canReveal;
     if (this.lodgeTab === 'clues') this.renderClues();
+  }
+
+  setPlanning(planning: PlanningDayView[]): void {
+    if (this.lastAgenda) this.lastAgenda.vm = { ...this.lastAgenda.vm, planning };
+    if (this.lodgeTab === 'agenda') this.renderPlanning(planning);
   }
 
   hideLodge(): void {
@@ -330,14 +339,91 @@ export class LodgeView {
     (this.el['btn-reveal-clue'] as HTMLButtonElement).classList.toggle('hidden', !this.canReveal);
   }
 
+  /** Sélecteur de palier (prix = délai) + boutons spécialistes au coût du palier choisi. */
+  private renderSpecCall(): void {
+    const gm = GameManager.instance;
+    const tiers = this.el['ph-spec-tiers'];
+    tiers.innerHTML = '';
+    for (const tier of ['eco', 'standard', 'urgence'] as SpecialistTier[]) {
+      const meta = SPECIALIST_TIER_META[tier];
+      const cost = GameRules.specialistTierCost(tier);
+      const b = document.createElement('button');
+      b.type = 'button';
+      b.className = 'ph-tier-btn' + (tier === this.specTier ? ' active' : '');
+      b.dataset.tier = tier;
+      b.innerHTML = '';
+      const name = document.createElement('span');
+      name.textContent = meta.icon + ' ' + meta.label;
+      const sub = document.createElement('span');
+      sub.className = 'tier-sub';
+      sub.textContent = '-' + cost + ' \ud83d\udcb0 \u00b7 ' + meta.hint;
+      b.append(name, sub);
+      b.disabled = gm.money < cost;
+      if (b.disabled) b.title = 'Fonds insuffisants (' + cost + ' \ud83d\udcb0 requis)';
+      b.onclick = () => {
+        this.specTier = tier;
+        this.renderSpecCall();
+      };
+      tiers.appendChild(b);
+    }
+    for (const b of Array.from(this.el['ph-spec'].querySelectorAll('.ph-spec-btn[data-kind]'))) {
+      const kind = (b as HTMLElement).dataset.kind as SpecialistKind;
+      const meta = SPECIALIST_KIND_META[kind];
+      const cost = GameRules.specialistTierCost(this.specTier);
+      (b as HTMLButtonElement).innerHTML = meta.icon + ' ' + meta.label + ' \u2014 -' + cost + ' \ud83d\udcb0';
+      (b as HTMLButtonElement).title = 'Intervention ' + SPECIALIST_TIER_META[this.specTier].hint;
+      (b as HTMLButtonElement).disabled = gm.money < cost;
+    }
+  }
+
+  /** Dolences en attente qu'un spécialiste peut traiter : appel lié à la quête. */
+  private renderPhoneQuests(items: LodgeItem[]): void {
+    const linked = items.filter((it) => it.quest.data.specialist);
+    this.el['ph-quests-title'].textContent =
+      'Dolences \u00e0 confier \u00e0 un sp\u00e9cialiste (' + linked.length + ')';
+    const list = this.el['ph-quests'];
+    list.innerHTML = '';
+    for (const it of linked) {
+      const kind = it.quest.data.specialist as SpecialistKind;
+      const meta = SPECIALIST_KIND_META[kind];
+      const row = document.createElement('div');
+      row.className = 'ph-quest-row';
+      const info = document.createElement('div');
+      info.className = 'ph-quest-info';
+      const title = document.createElement('div');
+      title.className = 'ph-quest-title';
+      title.textContent = it.quest.data.title;
+      const sub = document.createElement('div');
+      sub.className = 'ph-quest-sub';
+      sub.textContent = (it.aptLabel !== '\u2014' ? 'Appart ' + it.aptLabel + ' \u00b7 ' : '') + it.who;
+      info.append(title, sub);
+      const btn = document.createElement('button');
+      btn.type = 'button';
+      btn.className = 'ph-quest-call';
+      const cost = GameRules.specialistTierCost(this.specTier);
+      btn.textContent = meta.icon + ' Appeler (-' + cost + ' \ud83d\udcb0)';
+      btn.title = meta.label + ' \u00b7 palier ' + SPECIALIST_TIER_META[this.specTier].label;
+      btn.disabled = GameManager.instance.money < cost;
+      btn.onclick = () => this.cb.onCallSpecialist(kind, this.specTier, it.quest.data.id);
+      row.append(info, btn);
+      list.appendChild(row);
+    }
+  }
+
   private renderSpecialistsPending(): void {
     const gm = GameManager.instance;
     const box = this.el['ph-spec-pending'];
     box.innerHTML = '';
-    for (const s of gm.specialists) {
+    const sorted = [...gm.specialists].sort((a, b) => a.arrivalDay - b.arrivalDay);
+    for (const s of sorted) {
       const d = document.createElement('div');
       d.className = 'ph-spec-pending';
-      d.textContent = '🗓️ Intervention prévue au jour ' + s.arrivalDay + ' (' + s.kind + ')';
+      const kindMeta = SPECIALIST_KIND_META[s.kind];
+      const tierMeta = SPECIALIST_TIER_META[s.tier ?? 'standard'];
+      const questTitle = s.questId ? gm.questById(s.questId)?.title : undefined;
+      d.textContent =
+        tierMeta.icon + ' J' + s.arrivalDay + ' \u00b7 ' + kindMeta.icon + ' ' + kindMeta.label +
+        (questTitle ? ' \u00ab ' + questTitle + ' \u00bb' : '');
       box.appendChild(d);
     }
     const loanBtn = this.el['btn-loan'] as HTMLButtonElement;
@@ -387,6 +473,44 @@ export class LodgeView {
       routines.appendChild(row);
     }
     this.renderAgendaItems(items);
+    this.renderPlanning(vm.planning);
+  }
+
+  /** Planning des interventions sur les 4 prochains jours (J+1..J+4). */
+  private renderPlanning(planning: PlanningDayView[]): void {
+    const gm = GameManager.instance;
+    const box = this.el['ag-planning'];
+    box.innerHTML = '';
+    for (const d of planning) {
+      const row = document.createElement('div');
+      row.className = 'ag-plan-day';
+      const label = document.createElement('span');
+      label.className = 'ag-plan-day-label';
+      label.textContent = 'J' + d.day + (d.day === gm.day + 1 ? ' \u00b7 demain' : '');
+      row.appendChild(label);
+      if (!d.items.length) {
+        const empty = document.createElement('span');
+        empty.className = 'ag-plan-empty';
+        empty.textContent = '\u2014';
+        row.appendChild(empty);
+      }
+      for (const s of d.items) {
+        row.appendChild(this.buildPlanningChip(s));
+      }
+      box.appendChild(row);
+    }
+  }
+
+  private buildPlanningChip(s: SpecialistSave): HTMLElement {
+    const gm = GameManager.instance;
+    const kindMeta = SPECIALIST_KIND_META[s.kind];
+    const tierMeta = SPECIALIST_TIER_META[s.tier ?? 'standard'];
+    const chip = document.createElement('span');
+    chip.className = 'ag-plan-item';
+    const questTitle = s.questId ? gm.questById(s.questId)?.title : undefined;
+    chip.textContent = tierMeta.icon + ' ' + kindMeta.icon + ' ' + kindMeta.label + (questTitle ? ' \u00ab ' + questTitle + ' \u00bb' : '');
+    chip.title = 'Intervention J' + s.arrivalDay + ' \u00b7 palier ' + tierMeta.label;
+    return chip;
   }
 
   private renderAgendaItems(items: LodgeItem[]): void {
@@ -403,6 +527,7 @@ export class LodgeView {
     list.innerHTML = '';
     this.el['ph-empty'].classList.toggle('hidden', items.length > 0);
     for (const it of items) list.appendChild(this.buildPhoneRow(it));
+    this.renderPhoneQuests(items);
   }
 
   private buildAgendaRow(it: LodgeItem): HTMLElement {

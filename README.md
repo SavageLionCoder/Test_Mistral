@@ -39,7 +39,7 @@ Stack : **Three.js (WebGL) + Vite + TypeScript** ; APK Android via **Capacitor**
   partie (jauges, jour, quêtes résolues) ; le record, les réglages et le tutoriel vu sont aussi persistés.
 - Une fine **barre de progression de la journée** sous le HUD indique l'avancement dans la journée,
   colorée selon la phase (aube, jour, crépuscule, nuit).
-- **Panneau 🧹 Concierge** (bouton unique en bas de l'écran, qui remplace les anciens boutons HUD) : un seul panneau à onglets — **Agenda** (contrat de la semaine + rondes de la loge + rendez-vous), **Standard** (appels en attente, appeler un spécialiste payant avec arrivée dans 1-4 jours, crédit bancaire), **Conseil**, **Immeuble** (état de chaque appartement, parties communes + rondes, compétences) et **Indices** (mystère du hall).
+- **Panneau 🧹 Concierge** (bouton unique en bas de l'écran, qui remplace les anciens boutons HUD) : un seul panneau à onglets — **Agenda** (contrat de la semaine + rondes de la loge + rendez-vous + planning des interventions sur les 4 prochains jours), **Standard** (appels en attente, appeler un spécialiste payant selon un palier qui fixe le délai — urgence aujourd’hui, standard J+1/J+2, éco J+3/J+4 — avec liaison possible à une quête en attente, crédit bancaire), **Conseil**, **Immeuble** (état de chaque appartement, parties communes + rondes, compétences) et **Indices** (mystère du hall).
 - 🏛️ **Conseil syndical** (onglet **Conseil** du panneau 🧹 Concierge, badge « ! » quand une réunion est en
   attente) : le conseil se réunit **tous les 7 jours** (J7, J14, J21…) et la loge s'ouvre
   automatiquement en réunion. Proposez une **amélioration de l'immeuble** (🔧) ou une **règle de copro** (📜)

@@ -1,10 +1,11 @@
-import { CONFIG } from '../core/GameConfig';
+import { CONFIG, SPECIALIST_KIND_META } from '../core/GameConfig';
 import { GameManager } from '../core/GameManager';
 import { GameRules } from '../core/GameRules';
 import { callBridge } from '../ui/UiBridge';
 import { QuestSystem } from './QuestSystem';
+import type { PendingQuest } from './QuestSystem';
 import { sfx, haptic } from '../audio';
-import type { SpecialistKind, XpTrack } from '../core/types';
+import type { SpecialistKind, SpecialistSave, SpecialistTier, XpTrack } from '../core/types';
 
 const KIND_TRACK: Record<SpecialistKind, XpTrack> = {
   plombier: 'bricolage',
@@ -12,35 +13,44 @@ const KIND_TRACK: Record<SpecialistKind, XpTrack> = {
   detective: 'enquete'
 };
 
-const KIND_LABEL: Record<SpecialistKind, string> = {
-  plombier: 'Plombier',
-  serrurier: 'Serrurier',
-  detective: 'Détective privé'
-};
-
 /**
- * Appeler un spécialiste depuis le téléphone : payant, intervention planifiée dans 1 à 4 jours.
- * À l'arrivée, il résout automatiquement la quête la plus urgente de son domaine.
+ * Appeler un spécialiste depuis le téléphone : payant, le prix fixe le délai
+ * (urgence = dans la journée, standard = J+1/J+2, éco = J+3/J+4).
+ * On peut lier l'appel à une quête précise ; à l'arrivée, le spécialiste traite
+ * la quête liée si elle est toujours en attente, sinon la plus urgente de son domaine.
  */
 export class SpecialistSystem {
   constructor(private quests: QuestSystem) {}
 
-  call(kind: SpecialistKind): boolean {
+  call(kind: SpecialistKind, tier: SpecialistTier = 'standard', questId?: string): boolean {
     const gm = GameManager.instance;
-    if (gm.money < CONFIG.specialistCost) {
-      callBridge('toast', 'Fonds insuffisants (' + CONFIG.specialistCost + ' \ud83d\udcb0 requis).');
+    const cost = GameRules.specialistTierCost(tier);
+    if (gm.money < cost) {
+      callBridge('toast', 'Fonds insuffisants (' + cost + ' \ud83d\udcb0 requis).');
       sfx.error();
       return false;
     }
-    const delay = GameRules.randDays(CONFIG.specialistMinDelay, CONFIG.specialistMaxDelay);
-    gm.applyDeltas(-CONFIG.specialistCost, 0);
-    gm.specialists.push({ kind, arrivalDay: gm.day + delay });
-    callBridge('floatText', '-' + CONFIG.specialistCost + ' \ud83d\udcb0', 'neg');
-    callBridge('toast', KIND_LABEL[kind] + ' appelé : intervention dans ' + delay + ' jour' + (delay > 1 ? 's' : '') + '.');
+    const delay = GameRules.specialistDelay(tier);
+    const meta = SPECIALIST_KIND_META[kind];
+    gm.applyDeltas(-cost, 0);
+    callBridge('floatText', '-' + cost + ' \ud83d\udcb0', 'neg');
+    if (delay === 0) {
+      callBridge('toast', meta.icon + ' ' + meta.label + ' intervient aujourd’hui' + (questId ? ' pour « ' + (gm.questById(questId)?.title ?? questId) + ' »' : '') + '.');
+      this.intervene({ kind, arrivalDay: gm.day, tier, questId });
+    } else {
+      gm.specialists.push({ kind, arrivalDay: gm.day + delay, tier, questId });
+      callBridge('toast', meta.icon + ' ' + meta.label + ' appelé : intervention J' + (gm.day + delay) + ' (dans ' + delay + ' jour' + (delay > 1 ? 's' : '') + ').');
+    }
     sfx.tap();
     haptic(10);
     gm.save();
     return true;
+  }
+
+  /** Planning des interventions sur les CONFIG.planningDays prochains jours. */
+  planning(): { day: number; items: SpecialistSave[] }[] {
+    const gm = GameManager.instance;
+    return GameRules.specialistPlanning(gm.specialists, gm.day, CONFIG.planningDays);
   }
 
   onNewDay(): void {
@@ -49,21 +59,34 @@ export class SpecialistSystem {
     const due = gm.specialists.filter((s) => s.arrivalDay <= gm.day);
     if (!due.length) return;
     gm.specialists = gm.specialists.filter((s) => s.arrivalDay > gm.day);
-    for (const s of due) {
-      const track = KIND_TRACK[s.kind];
+    for (const s of due) this.intervene(s);
+    sfx.win();
+    gm.save();
+  }
+
+  /** Intervention : quête liée d'abord (enquête si mystère), sinon la plus urgente du domaine. */
+  private intervene(s: SpecialistSave): void {
+    const meta = SPECIALIST_KIND_META[s.kind];
+    const track = KIND_TRACK[s.kind];
+    let target: PendingQuest | undefined;
+    if (s.questId) target = this.quests.queue.find((p) => p.data.id === s.questId);
+    if (target?.data.mystery) {
+      callBridge('toast', meta.icon + ' ' + meta.label + ' lance l’enquête « ' + target.data.title + ' ».');
+      this.quests.startInvestigation(target);
+      return;
+    }
+    if (!target) {
       const candidates = this.quests.queue
         .filter((p) => (p.data.xpTrack ?? 'bricolage') === track && !p.data.mystery)
         .sort((a, b) => (b.data.urgence ?? 1) - (a.data.urgence ?? 1));
-      const target = candidates[0];
-      if (target) {
-        const best = [...target.data.choices].sort((a, b) => b.reputation + b.money - (a.reputation + a.money))[0];
-        callBridge('toast', '\ud83d\udd27 ' + KIND_LABEL[s.kind] + ' est passé : « ' + target.data.title + ' » réglé (' + best.label + ').');
-        this.quests.resolveChoice(target, best);
-      } else {
-        callBridge('toast', '\ud83d\udd27 ' + KIND_LABEL[s.kind] + ' est passé... aucune doléance à traiter.');
-      }
-      sfx.win();
+      target = candidates[0];
     }
-    gm.save();
+    if (target) {
+      const best = [...target.data.choices].sort((a, b) => b.reputation + b.money - (a.reputation + a.money))[0];
+      callBridge('toast', meta.icon + ' ' + meta.label + ' est passé : « ' + target.data.title + ' » réglé (' + best.label + ').');
+      this.quests.resolveChoice(target, best);
+    } else {
+      callBridge('toast', meta.icon + ' ' + meta.label + ' est passé... aucune doléance à traiter.');
+    }
   }
 }

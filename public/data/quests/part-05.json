@@ -107,6 +107,7 @@
     "mystery": false,
     "caseId": "",
     "marker": "fuite",
+    "specialist": "plombier",
     "involves": "couple1a",
     "choices": [
       {
