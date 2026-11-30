@@ -175,6 +175,8 @@ images IA : même nom de fichier. Voir [SPRITES.md](SPRITES.md).
 10. ✅ Audit coding rules : tailles < 700 l., zéro cycle, Three.js hors ui/systems/main (PR #17).
 11. ✅ Couverture ≥ 80 % par partie de src/ — 313 tests, `npm run test:coverage` (PR #18).
 12. ✅ Audit designer UI/UX P0–P2 — stabilité, modales, accessibilité (PR #19, 319 tests).
+13. ✅ Absences prises en compte partout, coût de réponse 0–2 PA, anti-répétition (PR #21).
+14. ✅ Spécialistes par paliers (prix = délai), quêtes liées, planning 4 jours (PR #22, 354 tests).
 13. ✅ Absences prises en compte partout (vacances/travail bloquent les quêtes sur tous les chemins de spawn, quêtes retirées au départ d'un voisin), coût de réponse 0-2 PA selon la valence (quêtes + accusations), anti-répétition : 1 quête/jour max, arcs uniques, max 2 quêtes d'arc/jour (340 tests).
 
 Sprints UI/UX livrés : **P0** lisibilité/décisions (impacts pré-affichés, flèches de tendance),
@@ -302,6 +304,19 @@ L'historique git conserve les commits précédents si besoin de revenir en arri�
   grisée sans mystère, parité carte/bulle urgente), P2 accessibilité (cibles ≥ 44 px, contraste AA, ARIA
   progressbar/status/aria-pressed, Échap ferme l'overlay du dessus, Espace = pause, curseur pointer au survol 3D).
   `docs/UI_UX.md` synchronisé. **33 fichiers / 319 tests.**
+- **PR #21 — absences partout + coût de réponse 0–2 PA + anti-répétition** : les statuts
+  travail/vacances/vacant bloquent les quêtes sur **tous** les chemins de spawn (tirage, suites d'arc
+  `followups`, `phaseQueue`, `onNewDay`), repli sans quête sur appartement vacant, quête en cours retirée si le
+  voisin part (`OccupancySystem.withdrawPendingQuest`). Coût de réponse 0–2 PA selon les deltas
+  (`GameRules.choiceApCost`, badge ⚡ N PA par choix, désactivé si PA insuffisants). Anti-répétition :
+  1 fois par quête et par jour (`questSpawnedOn`), arcs uniques (`arcsStarted`) et quota `maxArcQuestsPerDay = 2`.
+  Sauvegarde rétrocompatible. +21 tests → **340 tests**.
+- **PR #22 — appels de spécialistes par paliers + quêtes liées + planning 4 jours** : paliers éco/standard/urgence
+  (`CONFIG.specialistTiers`, prix fixe = délai : urgence −30 💰 dans la journée, standard −12 💰 J+1/J+2,
+  éco −6 💰 J+3/J+4), champ `specialist` sur les quêtes (tagué dans les JSON, 12 quêtes), bouton d'appel lié
+  depuis la vue Standard, à l'arrivée le spécialiste traite la quête liée (ou la plus urgente du domaine),
+  panneau « Planning des interventions (4 prochains jours) » dans l'Agenda. Sauvegarde rétrocompatible.
+  **354 tests au total.**
 - **Quêtes : absences, coût de réponse, anti-répétition** : les absences (`work`/`vacation`/`vacant`) bloquent désormais
   les quêtes sur **tous** les chemins de spawn (tirage aléatoire, suites d'arc, file de phase, lendemains) et le repli
   ne pose plus de quête sur un appartement vacant ou en vacances ; la quête en cours d'un voisin qui part en vacances ou
