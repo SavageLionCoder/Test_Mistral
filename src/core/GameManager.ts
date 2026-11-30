@@ -1,5 +1,6 @@
 import { CONFIG } from './GameConfig';
 import { GameRules } from './GameRules';
+import { LifeRules } from './LifeRules';
 import { SaveSystem } from './SaveSystem';
 import type {
   ApartmentSave,
@@ -10,9 +11,11 @@ import type {
   ContractSave,
   CouncilProposalData,
   CouncilSave,
+  LifeSave,
   QuestData,
   ResidentData,
   ScheduledEntry,
+  ResidentLife,
   SpecialistSave,
   XpTrack
 } from './types';
@@ -55,6 +58,8 @@ export class GameManager {
   cleanliness = CONFIG.cleanlinessStart;
   /** Quêtes placées dans l'agenda (jour + créneau), en attente d'exécution. */
   schedule: ScheduledEntry[] = [];
+  /** Simulateur de vie : état par résident + état environnemental de l'immeuble. */
+  life: LifeSave = { residents: {}, building: LifeRules.defaultBuildingLife() };
 
   building!: BuildingData;
   residents: ResidentData[] = [];
@@ -120,6 +125,17 @@ export class GameManager {
 
   getBuildingTier(): BuildingTier {
     return GameRules.buildingTier(this.reputation, this.day, this.questsResolved);
+  }
+
+  /** État de vie d'un résident (créé à la volée avec les valeurs par défaut). */
+  getResidentLife(residentId: string): ResidentLife {
+    if (!this.life.residents[residentId]) this.life.residents[residentId] = LifeRules.defaultResidentLife();
+    return this.life.residents[residentId];
+  }
+
+  setResidentLife(residentId: string, life: ResidentLife): void {
+    this.life.residents[residentId] = life;
+    this.emit('life');
   }
 
   questById(id: string): QuestData | undefined {
@@ -256,7 +272,11 @@ export class GameManager {
       buildingLevel: this.buildingLevel,
       cleanliness: this.cleanliness,
       residentsSave: this.residents.map((r) => ({ ...r })),
-      schedule: this.schedule.map((e) => ({ ...e }))
+      schedule: this.schedule.map((e) => ({ ...e })),
+      life: {
+        residents: Object.fromEntries(Object.entries(this.life.residents).map(([k, v]) => [k, { ...v }])),
+        building: { ...this.life.building, noise: { ...this.life.building.noise } }
+      }
     });
   }
 
@@ -300,6 +320,12 @@ export class GameManager {
     this.cleanliness = GameRules.clampClean(d.cleanliness ?? CONFIG.cleanlinessStart, this.buildingLevel);
     if (d.residentsSave?.length) this.residents = d.residentsSave.map((r) => ({ ...r }));
     this.schedule = d.schedule ? d.schedule.map((e) => ({ ...e })) : [];
+    this.life = d.life
+      ? {
+          residents: Object.fromEntries(Object.entries(d.life.residents ?? {}).map(([k, v]) => [k, { ...v }])),
+          building: { ...LifeRules.defaultBuildingLife(), ...d.life.building, noise: { ...(d.life.building?.noise ?? {}) } }
+        }
+      : { residents: {}, building: LifeRules.defaultBuildingLife() };
     this.emit('gauges');
     this.emit('day');
     this.emit('ap');
@@ -311,5 +337,6 @@ export class GameManager {
     this.emit('occupancy');
     this.emit('level');
     this.emit('clean');
+    this.emit('life');
   }
 }

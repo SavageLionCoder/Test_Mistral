@@ -299,14 +299,14 @@ export class LodgeView {
   private renderImmeuble(vm: ImmeubleView): void {
     this.el['im-day'].textContent = 'J' + GameManager.instance.day;
     this.el['im-level'].textContent =
-      '🏢 Niveau ' + vm.level + ' \u00b7 ' + vm.levelName +
+      '\ud83c\udfe2 Niveau ' + vm.level + ' \u00b7 ' + vm.levelName +
       ' \u2014 \u00e9tages ouverts : ' + vm.floorsUnlocked + '/' + vm.floorsTotal;
     const cleanPct = vm.cleanMax > 0 ? Math.round((vm.clean / vm.cleanMax) * 100) : 0;
     const cleanFill = this.el['im-clean-fill'] as HTMLElement;
     cleanFill.style.width = Math.max(4, cleanPct) + '%';
     cleanFill.classList.toggle('low', GameRules.isInsalubrious(vm.clean) || GameRules.cleanWarning(vm.clean, vm.level));
     this.el['im-clean-label'].textContent =
-      '🧹 Propret\u00e9 : ' + vm.clean + ' / ' + vm.cleanMax + (GameRules.isInsalubrious(vm.clean) ? ' \u2014 INSALUBRE !' : '');
+      '\ud83e\uddf9 Propret\u00e9 : ' + vm.clean + ' / ' + vm.cleanMax + (GameRules.isInsalubrious(vm.clean) ? ' \u2014 INSALUBRE !' : '');
     if (vm.nextLevel) {
       const n = vm.nextLevel;
       this.el['im-next'].textContent =
@@ -316,7 +316,9 @@ export class LodgeView {
     } else {
       this.el['im-next'].textContent = 'Niveau max atteint (' + vm.levelName + ').';
     }
-    const statusIcon: Record<ApartmentStatus, string> = { present: '🏠', work: '💼', vacation: '🏖️', vacant: '🚪', locked: '🔒' };
+    this.el['im-life'].textContent =
+      'Label : ' + vm.labelText + ' \u00b7 \ud83d\udeee1 s\u00e9curit\u00e9 ' + Math.round(vm.security) + ' \u00b7 \ud83d\udd0a bruit moyen ' + Math.round(vm.avgNoise);
+    const statusIcon: Record<ApartmentStatus, string> = { present: '\ud83c\udfe0', work: '\ud83d\udcbc', vacation: '\ud83c\udfd6\ufe0f', vacant: '\ud83d\udeaa', locked: '\ud83d\udd12' };
     const apts = this.el['im-apts'];
     apts.innerHTML = '';
     for (const a of vm.apartments) {
@@ -334,7 +336,11 @@ export class LodgeView {
       sub.className = 'im-apt-sub';
       sub.textContent =
         a.status + ' · ' + GameRules.trustLabel(a.trust) +
-        ' · 🧠' + Math.round(a.morale) + ' · ❤️' + Math.round(a.liked);
+        ' · 🧠' + Math.round(a.morale) + ' · 🤍' + Math.round(a.liked) +
+        (a.job ? ' · 💼 ' + a.job : '') +
+        (a.rest !== undefined ? ' · 😴' + Math.round(a.rest) : '') +
+        (a.career ? ' · ' + a.career : '') +
+        (a.flags && a.flags.length ? ' · ' + a.flags.join(' ') : '');
       info.append(name, sub);
       row.append(ic, info);
       apts.appendChild(row);

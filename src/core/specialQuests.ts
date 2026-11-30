@@ -193,6 +193,147 @@ export function maintenanceQuest(task: MaintenanceTaskData, areaName: string, ui
   };
 }
 
+/** Simulateur de vie : le résident, mal reposé à cause du bruit de l'immeuble, a fait une erreur au travail. */
+function avertissement(residentId: string): QuestData {
+  const q = base(
+    'avertissement',
+    'Avertissement au travail',
+    'Son employeur l\u2019appelle : une erreur due à la fatigue (nuits courtes dans l\u2019immeuble). Il risque gros.',
+    residentId,
+    'facture',
+    2,
+    'mediation',
+    'day'
+  );
+  q.choices = [
+    { label: 'L\u2019aider à se reposer (calmer le voisinage la nuit)', money: -2, reputation: 5, result: 'Nuits plus calmes : il se rattrape. (-2 argent, +5 r\u00e9putation)' },
+    { label: 'Lui conseiller de prendre sur lui', money: 0, reputation: 1, result: 'Il jure de faire attention. (+1 r\u00e9putation)' },
+    { label: 'Rire de sa mésaventure', money: 0, reputation: -4, result: 'Il se sent humili\u00e9. (-4 r\u00e9putation)' }
+  ];
+  return q;
+}
+
+/** Simulateur de vie : licenciement après avertissements (chômage → loyer impayé). */
+function licenciement(residentId: string): QuestData {
+  const q = base(
+    'licenciement',
+    'Licenciement !',
+    'Trop d\u2019erreurs dues au manque de sommeil : il perd son emploi. Les charges ne seront plus payées.',
+    residentId,
+    'facture',
+    3,
+    'mediation',
+    'day'
+  );
+  q.choices = [
+    { label: 'L\u2019aider à retrouver du travail (contacts, CV)', money: -4, reputation: 8, result: 'Il décroche un entretien. (-4 argent, +8 r\u00e9putation)' },
+    { label: 'Proposer un échelonnement des charges', money: 0, reputation: 4, result: 'Un accord est trouvé pour l\u2019instant. (+4 r\u00e9putation)' },
+    { label: 'Rien faire', money: 0, reputation: -8, result: 'Il sombre et traîne dans le hall. (-8 r\u00e9putation)' }
+  ];
+  return q;
+}
+
+/** Simulateur de vie : étudiant (Lucas...) qui redouble à cause des nuits bruyantes. */
+function redoublement(residentId: string): QuestData {
+  const q = base(
+    'redoublement',
+    'Partiels ratés',
+    'Mal dormi à cause du tapage nocturne, il rate ses partiels et redouble son année.',
+    residentId,
+    'telescope',
+    2,
+    'mediation',
+    'day'
+  );
+  q.choices = [
+    { label: 'L\u2019aider à réviser (soirées calmes garanties)', money: -2, reputation: 6, result: 'Il se remet au travail, un peu rassuré. (-2 argent, +6 r\u00e9putation)' },
+    { label: 'Lui prêter ses cours', money: -1, reputation: 3, result: 'Il photocopie tout. (-1 argent, +3 r\u00e9putation)' },
+    { label: 'Se moquer de ses résultats', money: 0, reputation: -5, result: 'Il claque la porte. (-5 r\u00e9putation)' }
+  ];
+  return q;
+}
+
+/** Simulateur de vie : belle performance (bien reposé, immeuble calme) → promotion. */
+function promotion(residentId: string): QuestData {
+  const q = base(
+    'promotion',
+    'Promotion !',
+    'Bien reposé grâce au calme de l\u2019immeuble, il décroche une promotion au travail.',
+    residentId,
+    'telescope',
+    1,
+    'mediation',
+    'day'
+  );
+  q.choices = [
+    { label: 'Organiser une petite fête dans le hall', money: -5, reputation: 7, result: 'Tout le monde trinque avec lui. (-5 argent, +7 r\u00e9putation)' },
+    { label: 'Le féliciter sobrement', money: 0, reputation: 3, result: 'Il est ravi. (+3 r\u00e9putation)' },
+    { label: 'Être jaloux', money: 0, reputation: -3, result: 'Ambiance fraîche au palier. (-3 r\u00e9putation)' }
+  ];
+  return q;
+}
+
+/** Simulateur de vie : grosse promotion → il s'achète une voiture neuve (qui fait un peu de bruit). */
+function voitureNeuve(residentId: string): QuestData {
+  const q = base(
+    'voiture_neuve',
+    'Voiture neuve !',
+    'Double promotion : il gare sa nouvelle voiture bruyante devant l\u2019immeuble et part tôt le matin.',
+    residentId,
+    'colis',
+    1,
+    'mediation',
+    'day'
+  );
+  q.choices = [
+    { label: 'Lui offrir un cadeau de bienvenue', money: -3, reputation: 5, result: 'Il adore l\u2019immeuble. (-3 argent, +5 r\u00e9putation)' },
+    { label: 'Admirer la voiture', money: 0, reputation: 2, result: 'Il fait le tour du pâté de maisons. (+2 r\u00e9putation)' },
+    { label: 'Se plaindre du moteur à 6h', money: 0, reputation: -2, result: 'Il hausse les épaules. (-2 r\u00e9putation)' }
+  ];
+  return q;
+}
+
+/** Simulateur de vie : mauvaise fréquentation nocturne (résident qui dégringole) → sécurité en baisse. */
+function frequentationDouteuse(residentId: string): QuestData {
+  const q = base(
+    'frequentation_douteuse',
+    'Visites douteuses la nuit',
+    'Des allers-venues suspects chez ce voisin la nuit : le hall sent le tabac froid et les mauvaises intentions.',
+    residentId,
+    'dispute',
+    2,
+    'mediation',
+    'night'
+  );
+  q.choices = [
+    { label: 'Intervenir et discuter calmement', money: -1, reputation: 5, result: 'Les visites cessent. (-1 argent, +5 r\u00e9putation)' },
+    { label: 'Prévenir la police discrètement', money: -3, reputation: 4, result: 'Un contrôle a lieu dans la semaine. (-3 argent, +4 r\u00e9putation)' },
+    { label: 'Ignorer', money: 0, reputation: -6, result: 'L\u2019immeuble a peur la nuit. (-6 r\u00e9putation)' }
+  ];
+  return q;
+}
+
+/** Simulateur de vie : logement insalubre (résident très pauvre) → rats/cafards qui se propagent. */
+function infestation(residentId: string): QuestData {
+  const q = base(
+    'infestation',
+    'Rats et cafards !',
+    'Infestation dans cet appartement (logement laissé à l\u2019abandon) : ça gratte dans les murs, la nuit.',
+    residentId,
+    'chat',
+    3,
+    'bricolage',
+    'night'
+  );
+  q.specialist = 'nettoyage';
+  q.choices = [
+    { label: 'Appeler une société de dératisation', money: -12, reputation: 6, result: 'Plus un seul grattement. (-12 argent, +6 r\u00e9putation)' },
+    { label: 'Poser des pièges soi-même', money: -3, reputation: 3, result: 'Ça diminue un peu. (-3 argent, +3 r\u00e9putation)' },
+    { label: 'Laisser faire', money: 0, reputation: -8, result: 'L\u2019infestation s\u2019étend aux voisins. (-8 r\u00e9putation)' }
+  ];
+  return q;
+}
+
 const SPECIAL_QUEST_FACTORIES: Record<string, (residentId: string) => QuestData> = {
   fuite_propagee: fuitePropagee,
   loyer_impaye: loyerImpaye,
@@ -200,7 +341,14 @@ const SPECIAL_QUEST_FACTORIES: Record<string, (residentId: string) => QuestData>
   recuperer_courrier: recupererCourrier,
   cambriolage: cambriolage,
   etat_des_lieux: etatDesLieux,
-  visite_appartement: visiteAppartement
+  visite_appartement: visiteAppartement,
+  avertissement: avertissement,
+  licenciement: licenciement,
+  redoublement: redoublement,
+  promotion: promotion,
+  voiture_neuve: voitureNeuve,
+  frequentation_douteuse: frequentationDouteuse,
+  infestation: infestation
 };
 
 export function specialQuest(id: string, residentId = 'mme_dubois'): QuestData | undefined {

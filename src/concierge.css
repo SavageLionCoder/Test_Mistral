@@ -195,6 +195,7 @@ button.contract-card:hover { background: rgba(255, 209, 102, 0.32); }
 .im-apt.low .im-apt-sub { color: var(--coral); font-weight: 700; }
 .im-apt-name { font-weight: 800; }
 .im-apt-sub { font-size: 0.74rem; color: var(--ink-muted); }
+.im-life { font-size: 0.78rem; color: var(--ink); margin: 0.1rem 0 0.35rem; font-weight: 600; }
 
 .area-row {
   display: grid;

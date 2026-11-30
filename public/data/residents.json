@@ -9,6 +9,7 @@
     "schedule": "home",
     "age": 68,
     "wealth": "mid",
+    "occupation": { "kind": "retired", "title": "Retrait\u00e9e \u2014 pr\u00e9sidente du conseil syndical" },
     "affinities": {
       "mamie": 2,
       "couple1a": 1,
@@ -25,6 +26,7 @@
     "schedule": "day",
     "age": 22,
     "wealth": "poor",
+    "occupation": { "kind": "study", "title": "\u00c9tudiant en m\u00e9decine, 3e ann\u00e9e" },
     "affinities": {
       "karim": 2,
       "martin": 1,
@@ -41,6 +43,7 @@
     "schedule": "day",
     "age": 32,
     "wealth": "mid",
+    "occupation": { "kind": "work", "title": "Camille et Th\u00e9o, employ\u00e9s" },
     "affinities": {
       "karim": 1,
       "lucas": 1,
@@ -57,6 +60,7 @@
     "schedule": "night",
     "age": 29,
     "wealth": "poor",
+    "occupation": { "kind": "work", "title": "Livreur \u00e0 v\u00e9lo, DJ le week-end" },
     "affinities": {
       "lucas": 2,
       "martin": 1
@@ -72,6 +76,7 @@
     "schedule": "home",
     "age": 82,
     "wealth": "mid",
+    "occupation": { "kind": "retired", "title": "Retrait\u00e9e \u2014 propri\u00e9taire du 2A" },
     "affinities": {
       "mme_dubois": 2,
       "celeste": 1,
@@ -88,6 +93,7 @@
     "schedule": "day",
     "age": 30,
     "wealth": "rich",
+    "occupation": { "kind": "work", "title": "Sarah et Jonas, jeunes cadres" },
     "affinities": {
       "mme_dubois": 1,
       "leon": -1
@@ -103,6 +109,7 @@
     "schedule": "night",
     "age": 45,
     "wealth": "rich",
+    "occupation": { "kind": "work", "title": "Professeure d'astrophysique" },
     "affinities": {
       "mamie": 1,
       "leon": 2,
@@ -119,6 +126,7 @@
     "schedule": "home",
     "age": 40,
     "wealth": "mid",
+    "occupation": { "kind": "home", "title": "Inventeur ind\u00e9pendant" },
     "affinities": {
       "celeste": 2,
       "martin": -1,

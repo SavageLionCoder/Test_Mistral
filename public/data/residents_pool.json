@@ -9,6 +9,7 @@
     "schedule": "day",
     "age": 26,
     "wealth": "poor",
+    "occupation": { "kind": "work", "title": "Community manager" },
     "affinities": { "lucas": 2, "karim": 1, "mamie": -1 }
   },
   {
@@ -21,6 +22,7 @@
     "schedule": "home",
     "age": 61,
     "wealth": "mid",
+    "occupation": { "kind": "retired", "title": "Conducteur de bus \u00e0 la retraite" },
     "affinities": { "mamie": 2, "mme_dubois": 1, "leon": -1 }
   },
   {
@@ -33,6 +35,7 @@
     "schedule": "night",
     "age": 33,
     "wealth": "rich",
+    "occupation": { "kind": "work", "title": "Coach en d\u00e9veloppement personnel" },
     "affinities": { "couple1a": 1, "celeste": 1, "mme_dubois": -1 }
   },
   {
@@ -40,11 +43,13 @@
     "name": "Enzo",
     "color": "#6FA8DC",
     "apartment": -1,
+    "shady": true,
     "tone": "comique",
-    "lore": "Enzo, 19 ans, \u00e9tudiant en cuisine. Il fait des g\u00e2teaux pour tout l'immeuble... quand il ne les rate pas.",
+    "lore": "Enzo, 19 ans, \u00e9tudiant en cuisine. Il fait des g\u00e2teaux pour tout l'immeuble... quand il ne les rate pas. Ses combines ne sont pas toujours tr\u00e8s claires.",
     "schedule": "day",
     "age": 19,
     "wealth": "poor",
+    "occupation": { "kind": "study", "title": "\u00c9tudiant en cuisine" },
     "affinities": { "lucas": 2, "karim": 2, "mamie": 1 }
   },
   {
@@ -57,6 +62,7 @@
     "schedule": "night",
     "age": 35,
     "wealth": "mid",
+    "occupation": { "kind": "work", "title": "Pompier volontaire" },
     "affinities": { "roger": 2, "mamie": 1, "mme_dubois": 1, "leon": -1 }
   },
   {
@@ -69,6 +75,7 @@
     "schedule": "night",
     "age": 28,
     "wealth": "mid",
+    "occupation": { "kind": "work", "title": "Infirmi\u00e8re aux urgences" },
     "affinities": { "mamie": 2, "lucas": 1, "martin": 1, "paul": 1, "karim": -1 }
   },
   {
@@ -81,6 +88,7 @@
     "schedule": "day",
     "age": 52,
     "wealth": "mid",
+    "occupation": { "kind": "work", "title": "Professeur d'histoire-g\u00e9ographie" },
     "affinities": { "mme_dubois": 2, "mamie": 1, "celeste": 1, "lucas": 1, "vandenberg": -1, "nina": -1 }
   },
   {
@@ -93,6 +101,7 @@
     "schedule": "night",
     "age": 41,
     "wealth": "poor",
+    "occupation": { "kind": "work", "title": "Boulanger" },
     "affinities": { "mamie": 2, "enzo": 1, "karim": 1, "mme_dubois": 1, "leon": 1, "roger": 1 }
   },
   {
@@ -105,6 +114,7 @@
     "schedule": "night",
     "age": 37,
     "wealth": "poor",
+    "occupation": { "kind": "work", "title": "Violoniste" },
     "affinities": { "karim": 1, "celeste": 1, "nina": 1, "martin": -1, "couple1a": -1, "leon": -2 }
   },
   {
@@ -117,6 +127,7 @@
     "schedule": "day",
     "age": 34,
     "wealth": "poor",
+    "occupation": { "kind": "work", "title": "Fleuriste" },
     "affinities": { "mamie": 2, "nina": 1, "couple1a": 1, "celeste": 1, "sarah_jeune": 1 }
   },
   {
@@ -129,6 +140,7 @@
     "schedule": "day",
     "age": 45,
     "wealth": "mid",
+    "occupation": { "kind": "work", "title": "Coach sportif" },
     "affinities": { "lucas": 1, "enzo": 1, "karim": 1, "paul": 1, "couple1a": -1 }
   },
   {
@@ -141,6 +153,7 @@
     "schedule": "day",
     "age": 58,
     "wealth": "rich",
+    "occupation": { "kind": "work", "title": "Consultant international" },
     "affinities": { "couple1a": 2, "mme_dubois": 1, "sarah_jeune": 1, "celeste": -1, "karim": -1 }
   }
 ]

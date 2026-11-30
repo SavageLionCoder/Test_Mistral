@@ -15,6 +15,8 @@ import { IncidentSystem } from './systems/IncidentSystem';
 import { CouncilSystem } from './systems/CouncilSystem';
 import { InvestigationController } from './systems/InvestigationController';
 import { OccupancySystem } from './systems/OccupancySystem';
+import { LifeSimSystem } from './systems/LifeSimSystem';
+import { LifeRules } from './core/LifeRules';
 import { ContractSystem } from './systems/ContractSystem';
 import { EconomySystem } from './systems/EconomySystem';
 import { AllianceSystem } from './systems/AllianceSystem';
@@ -100,6 +102,8 @@ async function init(): Promise<void> {
   const councilSystem = new CouncilSystem();
   const occupancy = new OccupancySystem(building, questSystem);
   occupancy.setPool(poolList);
+  const lifeSim = new LifeSimSystem(building, questSystem);
+  lifeSim.onVoluntaryLeave = (id) => occupancy.voluntaryDepart(id);
   const contracts = new ContractSystem();
   contracts.setData(contractList);
   const economy = new EconomySystem(building, questSystem);
@@ -128,6 +132,8 @@ async function init(): Promise<void> {
     councilSystem.onNewDay();
     buildingLevels.onNewDay();
     scheduler.onNewDay();
+    lifeSim.onNewDay();
+    lifeSim.resetClock();
     ui.setPlanning(planningView());
     refreshConciergeBadge();
   });
@@ -349,15 +355,27 @@ async function init(): Promise<void> {
   }
 
   function immeubleView(): ImmeubleView {
-    const apartments: AptView[] = building.apartments.map((apt) => ({
-      label: building.labelOf(apt),
-      name: apt.resident?.name ?? '—',
-      status: gm.getApartmentStatus(apt.index),
-      trust: apt.resident ? gm.getTrust(apt.resident.id) : 0,
-      morale: apt.resident ? gm.getMorale(apt.resident.id) : CONFIG.gaugeStart,
-      liked: apt.resident ? gm.getLiked(apt.resident.id) : CONFIG.gaugeStart,
-      hasQuest: !!apt.activeQuest
-    }));
+    const apartments: AptView[] = building.apartments.map((apt) => {
+      const res = apt.resident;
+      const life = res ? gm.getResidentLife(res.id) : null;
+      const flags: string[] = [];
+      if (life?.infested) flags.push('🐀');
+      if (life && life.shadyVisits > 0) flags.push('🕶️');
+      if (life && life.warnings > 0) flags.push('⚠️×' + life.warnings);
+      return {
+        label: building.labelOf(apt),
+        name: res?.name ?? '—',
+        status: gm.getApartmentStatus(apt.index),
+        trust: res ? gm.getTrust(res.id) : 0,
+        morale: res ? gm.getMorale(res.id) : CONFIG.gaugeStart,
+        liked: res ? gm.getLiked(res.id) : CONFIG.gaugeStart,
+        hasQuest: !!apt.activeQuest,
+        rest: life ? Math.round(life.rest) : undefined,
+        job: res?.occupation?.title,
+        career: life ? LifeRules.careerLabel(life.career) : undefined,
+        flags
+      };
+    });
     const areas: AreaView[] = (gm.building.commonAreas ?? []).map((a) => ({
       id: a.id,
       name: a.name,
@@ -389,7 +407,11 @@ async function init(): Promise<void> {
       cleanMax: GameRules.maxCleanForLevel(gm.buildingLevel),
       floorsUnlocked: GameRules.unlockedFloorCount(gm.buildingLevel, buildingData.floors),
       floorsTotal: buildingData.floors,
-      nextLevel: buildingLevels.nextLevelInfo()
+      nextLevel: buildingLevels.nextLevelInfo(),
+      label: gm.life.building.label,
+      labelText: LifeRules.labelText(gm.life.building.label),
+      security: Math.round(gm.life.building.security),
+      avgNoise: Math.round(LifeRules.avgNoise(gm.life.building.noise))
     };
   }
 
@@ -477,6 +499,7 @@ async function init(): Promise<void> {
       else commonAreas.onMaintenanceResolved(p.data.maintenance, c === p.data.choices[0]);
     }
     alliances.onQuestResolved(p, c);
+    lifeSim.onQuestResolved(p, c);
     contracts.onQuestResolved();
     if (p.data.id === 'cambriolage' && c) {
       gm.addClue('Cambriolage pendant des vacances : serrure forcée, rien de volé.');
@@ -502,6 +525,7 @@ async function init(): Promise<void> {
   gm.on('gauges', () => ui.refreshGauges(gm));
   gm.on('evolution', syncEvolution);
   gm.on('residents', refreshImmeubleIfOpen);
+  gm.on('life', refreshImmeubleIfOpen);
   gm.on('moraleZero', (id) => occupancy.onMoraleZero(id as string));
   gm.on('likedZero', (id) => {
     const r = gm.residents.find((x) => x.id === (id as string));
@@ -635,6 +659,7 @@ async function init(): Promise<void> {
       questSystem.update(sdt, time.cycleWeights.phase);
       incidentSystem.update(sdt);
       occupancy.updatePhase(time.cycleWeights.phase);
+      lifeSim.update(sdt);
     }
     world.cam.update(dt);
     building.animate(elapsed, dt);

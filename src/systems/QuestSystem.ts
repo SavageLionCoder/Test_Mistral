@@ -1,6 +1,7 @@
 import { CONFIG } from '../core/GameConfig';
 import { GameManager } from '../core/GameManager';
 import { GameRules } from '../core/GameRules';
+import { LifeRules } from '../core/LifeRules';
 import { callBridge } from '../ui/UiBridge';
 import type { Building } from '../world/Building';
 import { specialQuest } from '../core/specialQuests';
@@ -179,7 +180,10 @@ export class QuestSystem {
         })
     );
     if (!candidates.length) return;
-    this.spawn(candidates[Math.floor(Math.random() * candidates.length)]);
+    // Pondération selon l'état du simulateur de vie : nuit bruyante -> quêtes de nuit, immeuble dégradé -> urgentes.
+    const ctx = { phase: this.phase, avgNoise: LifeRules.avgNoise(gm.life.building.noise), label: gm.life.building.label };
+    const pick = LifeRules.weightedPick(candidates, (q) => LifeRules.spawnWeight(q, ctx));
+    if (pick) this.spawn(pick);
   }
 
   private spawn(q: QuestData): boolean {

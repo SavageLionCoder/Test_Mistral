@@ -2,6 +2,7 @@ import { ArtLoader } from '../utils/ArtLoader';
 import { GameManager } from '../core/GameManager';
 import { GameRules } from '../core/GameRules';
 import { CONFIG } from '../core/GameConfig';
+import { LifeRules } from '../core/LifeRules';
 import { deltaSpan } from './domHelpers';
 import { gaugeFillWidth, isGaugeCritical, questLabel, trustPill } from './ux';
 import type { PendingQuest } from '../systems/QuestSystem';
@@ -56,6 +57,18 @@ export class SheetView {
       const liked = gm.getLiked(res.id);
       this.setGauge('sh-morale', morale, GameRules.moraleLabel(morale));
       this.setGauge('sh-liked', liked, GameRules.likedLabel(liked));
+      const life = gm.getResidentLife(res.id);
+      const flags: string[] = [];
+      if (life.infested) flags.push('🐀');
+      if (life.shadyVisits > 0) flags.push('🕶️');
+      if (life.warnings > 0) flags.push('⚠️×' + life.warnings);
+      this.el['sh-life'].textContent =
+        (res.occupation ? '💼 ' + res.occupation.title + ' · ' : '') +
+        '😴 repos ' + Math.round(life.rest) +
+        ' · ' + LifeRules.careerLabel(life.career) +
+        (flags.length ? ' · ' + flags.join(' ') : '');
+    } else {
+      this.el['sh-life'].textContent = '';
     }
 
     this.currentPending = p;

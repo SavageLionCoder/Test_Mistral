@@ -133,7 +133,7 @@ describe('quests/ : schéma strict de chaque quête (docs/QUESTS.md)', () => {
 
 describe('quests/ : quêtes générées en code (specialQuests.ts) respectent le même schéma', () => {
   it('chaque factory produit une quête valide', () => {
-    const factories = ['fuite_propagee', 'loyer_impaye', 'arroser_plantes', 'recuperer_courrier', 'cambriolage', 'etat_des_lieux', 'visite_appartement'];
+    const factories = ['fuite_propagee', 'loyer_impaye', 'arroser_plantes', 'recuperer_courrier', 'cambriolage', 'etat_des_lieux', 'visite_appartement', 'avertissement', 'licenciement', 'redoublement', 'promotion', 'voiture_neuve', 'frequentation_douteuse', 'infestation'];
     for (const id of factories) {
       const q = specialQuest(id, 'mme_dubois');
       expect(q, id).toBeDefined();

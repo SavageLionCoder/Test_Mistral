@@ -8,7 +8,7 @@ import { Tutorial } from '../src/ui/Tutorial';
 import { deltaSpan, tagSpan } from '../src/ui/domHelpers';
 import type { UICallbacks, LodgeItem, PlanningDayView, ScheduleEntryView } from '../src/ui/viewModels';
 import type { PendingQuest } from '../src/systems/QuestSystem';
-import type { CaseData, CouncilProposalData, ContractData, QuestData } from '../src/core/types';
+import type { BuildingLabel, CaseData, CouncilProposalData, ContractData, QuestData } from '../src/core/types';
 import tutorialJson from '../public/data/tutorial.json';
 import type { TutorialStepData } from '../src/core/types';
 
@@ -317,7 +317,11 @@ describe('LodgeView (loge du concierge)', () => {
       cleanMax: 20,
       floorsUnlocked: 1,
       floorsTotal: 4,
-      nextLevel: { level: 2, reputation: 45, improvements: 1, haveReputation: 50, haveImprovements: 0, canUp: false }
+      nextLevel: { level: 2, reputation: 45, improvements: 1, haveReputation: 50, haveImprovements: 0, canUp: false },
+      label: 'banal' as BuildingLabel,
+      labelText: 'Ordinaire',
+      security: 70,
+      avgNoise: 0
     });
     expect(q('pane-immeuble').classList.contains('hidden')).toBe(false);
     expect(q('im-day').textContent).toBe('J1');
@@ -336,14 +340,15 @@ describe('LodgeView (loge du concierge)', () => {
   });
 
   it('onglet immeuble : compteur d’entretien du jour « X/2 » (les tâches arrivent comme des quêtes)', () => {
-    const baseVm = { apartments: [], areas: [], skills: [], level: 1, levelName: 'Insalubre', clean: 10, cleanMax: 20, floorsUnlocked: 1, floorsTotal: 4, nextLevel: null };
+    const baseVm = { apartments: [], areas: [], skills: [], level: 1, levelName: 'Insalubre', clean: 10, cleanMax: 20, floorsUnlocked: 1, floorsTotal: 4, nextLevel: null, label: 'banal' as BuildingLabel, labelText: 'Ordinaire', security: 70, avgNoise: 0 };
     ui.showImmeuble({ ...baseVm, maintenanceDone: 1, maintenanceMax: 2 });
     expect(q('im-maint').textContent).toContain('1/2');
-    expect(q('im-maint').textContent).toContain('2'); // max affiché
+    expect(q('im-maint').textContent).toContain('2'); // max affich\u00e9
     expect(q('im-level').textContent).toContain('Niveau 1');
     expect(q('im-clean-label').textContent).toContain('10 / 20');
     expect(q('im-next').textContent).toContain('Niveau max');
-    ui.showImmeuble({ ...baseVm, maintenanceDone: 2, maintenanceMax: 2 });
+    expect(q('im-life').textContent).toContain('Ordinaire');
+    ui.showImmeuble({ ...baseVm, maintenanceDone: 2, maintenanceMax: 2, label: 'delabre' as BuildingLabel, labelText: 'D\u00e9labr\u00e9', security: 30, avgNoise: 55 });
     expect(q('im-maint').textContent).toContain('2/2');
   });
 

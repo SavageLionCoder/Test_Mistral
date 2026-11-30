@@ -327,11 +327,11 @@ export class GameRules {
 
   // ----- V2 : économie -----
 
-  /** Loyer encaissé pour un résident : 0 si vacant ou s'il retient son paiement (confiance <= -1). */
-  static rentFor(status: ApartmentStatus, trust: number): number {
+  /** Loyer encaissé pour un résident : 0 si vacant ou s'il retient son paiement (confiance <= -1). `base` = loyer selon richesse/carrière (LifeRules.rentForResident), défaut CONFIG.rentPerApartment. */
+  static rentFor(status: ApartmentStatus, trust: number, base = CONFIG.rentPerApartment): number {
     if (status === 'vacant') return 0;
     if (trust <= -1) return 0;
-    return CONFIG.rentPerApartment;
+    return base;
   }
 
   static rentWithheld(status: ApartmentStatus, trust: number): boolean {

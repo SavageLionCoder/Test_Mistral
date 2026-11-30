@@ -1,6 +1,7 @@
 import { CONFIG } from '../core/GameConfig';
 import { GameManager } from '../core/GameManager';
 import { GameRules } from '../core/GameRules';
+import { LifeRules } from '../core/LifeRules';
 import { callBridge } from '../ui/UiBridge';
 import type { Building } from '../world/Building';
 import { QuestSystem } from './QuestSystem';
@@ -21,8 +22,11 @@ export class EconomySystem {
     for (const apt of this.building.apartments) {
       if (!apt.resident) continue;
       const status = gm.getApartmentStatus(apt.index);
-      rent += GameRules.rentFor(status, gm.getTrust(apt.resident.id));
-      if (GameRules.rentWithheld(status, gm.getTrust(apt.resident.id))) withheld.push(apt.resident.id);
+      const trust = gm.getTrust(apt.resident.id);
+      // Loyer selon richesse + carrière (simulateur de vie) : chômage = 0 -> loyer impayé.
+      const base = LifeRules.rentForResident(apt.resident, gm.getResidentLife(apt.resident.id));
+      rent += GameRules.rentFor(status, trust, base);
+      if (status !== 'vacant' && (trust <= -1 || base === 0)) withheld.push(apt.resident.id);
     }
     const loanRepay = GameRules.loanRepayToday(gm.loan);
     if (gm.loan && loanRepay > 0) {

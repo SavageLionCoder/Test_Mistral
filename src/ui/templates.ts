@@ -47,6 +47,7 @@ export const ROOT_HTML = `<div id="bubbles-layer"></div>
               <div class="qb-bar gauge"><div class="qb-bar-fill liked" id="sh-liked-fill"></div></div>
               <span class="gauge-val" id="sh-liked-val"></span>
             </div>
+            <div class="sh-life" id="sh-life"></div>
             <div class="lore" id="sh-lore"></div>
           </div>
         </div>
@@ -138,6 +139,7 @@ export const ROOT_HTML = `<div id="bubbles-layer"></div>
         <div class="qb-bar im-clean-bar"><div id="im-clean-fill" class="qb-bar-fill"></div></div>
         <div id="im-clean-label" class="im-maint"></div>
         <div id="im-next" class="im-maint"></div>
+        <div class="im-life" id="im-life"></div>
         <div class="lodge-section">Appartements</div>
         <div id="im-apts"></div>
         <div class="lodge-section">Parties communes (ronde : -2 PA, -3 💰, +40)</div>
