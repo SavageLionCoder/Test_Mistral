@@ -48,7 +48,8 @@ function makeCallbacks(): UICallbacks {
     onRevealClue: vi.fn(),
     onCouncilPropose: vi.fn(),
     onLodgeClose: vi.fn(),
-    onLodgeOpen: vi.fn()
+    onLodgeOpen: vi.fn(),
+    onCancelInvestigation: vi.fn()
   };
 }
 
@@ -240,7 +241,11 @@ describe('TitleScreen', () => {
     ts.init(cb);
     (tsRoot.querySelector('#btn-continue') as HTMLElement).click();
     expect(cb.onContinue).toHaveBeenCalledTimes(1);
-    (tsRoot.querySelector('#btn-newgame') as HTMLElement).click();
+    const newGameBtn = tsRoot.querySelector('#btn-newgame') as HTMLElement;
+    newGameBtn.click();
+    expect(cb.onNewGame).not.toHaveBeenCalled();
+    expect(newGameBtn.classList.contains('danger')).toBe(true);
+    newGameBtn.click();
     expect(cb.onNewGame).toHaveBeenCalledTimes(1);
     (tsRoot.querySelector('#btn-tsettings') as HTMLElement).click();
     expect(cb.onSettings).toHaveBeenCalledTimes(1);

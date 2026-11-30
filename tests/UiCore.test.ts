@@ -46,7 +46,8 @@ function makeCallbacks(): UICallbacks {
     onRevealClue: vi.fn(),
     onCouncilPropose: vi.fn(),
     onLodgeClose: vi.fn(),
-    onLodgeOpen: vi.fn()
+    onLodgeOpen: vi.fn(),
+    onCancelInvestigation: vi.fn()
   };
 }
 
