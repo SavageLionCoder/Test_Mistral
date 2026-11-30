@@ -337,7 +337,7 @@ export class LodgeView {
     for (const s of gm.specialists) {
       const d = document.createElement('div');
       d.className = 'ph-spec-pending';
-      d.textContent = '🗓️ Intervention prévue au jour ' + s.arrivalDay + ' (' + s.kind + ')';
+      d.textContent = 'Intervention prévue au jour ' + s.arrivalDay + ' (' + s.kind + ')';
       box.appendChild(d);
     }
     const loanBtn = this.el['btn-loan'] as HTMLButtonElement;

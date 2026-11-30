@@ -18,7 +18,7 @@ export const ROOT_HTML = `<div id="bubbles-layer"></div>
       </div>
       <div id="lobby">
         <div id="queue-wrap">
-          <div id="empty-state" class="hidden">✨ Tout est calme aux Lilas…</div>
+          <div id="empty-state" class="hidden">Tout est calme aux Lilas…</div>
           <div id="queue"></div>
         </div>
         <div id="cta-bar">
@@ -58,11 +58,11 @@ export const ROOT_HTML = `<div id="bubbles-layer"></div>
         <div class="sheet-handle"></div>
         <button id="btn-lodge-close" class="sheet-close" aria-label="Fermer">✕</button>
         <div id="lodge-tabs">
-          <button class="ltab" data-tab="agenda">📅 Agenda</button>
-          <button class="ltab" data-tab="phone">📞 Standard</button>
-          <button class="ltab" data-tab="council">🏛 Conseil</button>
-          <button class="ltab" data-tab="immeuble">🏠 Immeuble</button>
-          <button class="ltab" data-tab="clues">🔍 Indices</button>
+          <button class="ltab" data-tab="agenda" aria-label="Agenda" title="Agenda">📅</button>
+          <button class="ltab" data-tab="phone" aria-label="Standard" title="Standard">📞</button>
+          <button class="ltab" data-tab="council" aria-label="Conseil syndical" title="Conseil syndical">🏛</button>
+          <button class="ltab" data-tab="immeuble" aria-label="Immeuble" title="Immeuble">🏠</button>
+          <button class="ltab" data-tab="clues" aria-label="Indices" title="Indices">🔍</button>
         </div>
       <div id="agenda" class="lodge-pane hidden">
         <div class="lodge-head">
@@ -76,7 +76,7 @@ export const ROOT_HTML = `<div id="bubbles-layer"></div>
         <div id="ag-routines"></div>
         <div class="lodge-section" id="ag-items-title">Rendez-vous (0)</div>
         <div id="ag-items"></div>
-        <div id="ag-empty" class="lodge-empty hidden">✨ Aucun rendez-vous en attente.</div>
+        <div id="ag-empty" class="lodge-empty hidden">Aucun rendez-vous en attente.</div>
       </div>
       <div id="phone" class="lodge-pane hidden">
         <div class="lodge-head">
@@ -85,7 +85,7 @@ export const ROOT_HTML = `<div id="bubbles-layer"></div>
         </div>
         <div class="lodge-section">Appels en attente</div>
         <div id="ph-items"></div>
-        <div id="ph-empty" class="lodge-empty hidden">🔇 Aucun appel pour l'instant.</div>
+        <div id="ph-empty" class="lodge-empty hidden">Aucun appel pour l'instant.</div>
         <div class="lodge-section">Appeler un spécialiste (-12 💰, arrivée dans 1-4 jours)</div>
         <div id="ph-spec">
           <button class="ph-spec-btn" data-kind="plombier">🔧 Plombier</button>
@@ -104,7 +104,7 @@ export const ROOT_HTML = `<div id="bubbles-layer"></div>
         <div class="cs-next" id="cs-next"></div>
         <div class="lodge-section hidden" id="cs-proposals-title">Ordre du jour</div>
         <div id="cs-proposals" class="hidden"></div>
-        <div id="cs-proposals-empty" class="lodge-empty hidden">✨ Toutes les propositions ont déjà été adoptées.</div>
+        <div id="cs-proposals-empty" class="lodge-empty hidden">Toutes les propositions ont déjà été adoptées.</div>
         <div id="cs-hint" class="lodge-empty">Hors réunion, retrouve ici les règles et améliorations votées par le conseil.</div>
         <div class="lodge-section" id="cs-rules-title">Règles de copro en vigueur (0)</div>
         <div id="cs-rules" class="cs-chips"></div>
@@ -124,7 +124,7 @@ export const ROOT_HTML = `<div id="bubbles-layer"></div>
         <div class="lodge-head"><h2>🔍 Indices</h2><span class="lodge-pill" id="cl-count">0</span></div>
         <div class="lodge-section">Mystère du hall — chaque enquête résolue rapporte un indice</div>
         <div id="cl-list"></div>
-        <div id="cl-empty" class="lodge-empty hidden">Aucun indice pour l’instant. Résolvez des mystères (🔍).</div>
+        <div id="cl-empty" class="lodge-empty hidden">Aucun indice pour l’instant. Résolvez des mystères.</div>
         <button id="btn-reveal-clue" class="ph-spec-btn hidden">🔍 Révéler un indice (Enquêteur niv. 3, 1/jour)</button>
       </div>
       </div>
