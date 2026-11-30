@@ -8,7 +8,7 @@ import type { AdminData, AdminSnapshot } from '../src/core/AdminStats';
 import { TitleScreen } from '../src/ui/TitleScreen';
 import { titleHtml } from '../src/ui/ux';
 import type { UICallbacks } from '../src/ui/viewModels';
-import type {
+import type {LifeSave, 
   CaseData,
   CommonAreaData,
   ContractData,
@@ -398,5 +398,24 @@ describe('AdminView — nouveaux éléments (morale/amitié, pool, file détaill
     const rows = q('adm-misc').querySelectorAll('.adm-row.apt');
     expect(rows.length).toBe(8);
     expect((Array.from(rows).find((r) => r.textContent!.includes('0B')) as HTMLElement).className).toContain('vacation');
+  });
+});
+
+
+describe('AdminView — lifesim & travaux visuels (PR #42/#43)', () => {
+  it('jauges lifesim + tag 🔨 travaux + ligne de vie des personnages', () => {
+    const life: LifeSave = { residents: { r1: { rest: 80, career: 0, warnings: 0, infested: false, shadyVisits: 1 } }, building: { label: 'soigne', score: 75, security: 80, noise: {} } };
+    const workP: CouncilProposalData = { id: 'w1', kind: 'improvement', title: 'Rénovation escalier', description: 'd', cost: 20, reputation: 3, moneyPerDay: 0, calm: false, trustAll: 0, accepted: 'a', rejected: 'r', work: { element: 'escalier', level: 2, asset: 'stair_lvl2' } };
+    ui.showAdmin(AdminStats.build(
+      snap({ life, council: { lastMeetingDay: 0, owned: ['p1', 'w1'], meetingsHeld: 1 } }),
+      { ...data, life, councilProposals: [...proposals, workP] }
+    ));
+    const gauges = q('adm-gauges').textContent!;
+    expect(gauges).toContain('Sécurité');
+    expect(gauges).toContain('Bruit moyen');
+    expect(gauges).toContain('Label de l’immeuble');
+    expect(q('adm-council').textContent).toContain('Escalier niv.2');
+    expect(q('adm-characters').textContent).toContain('repos 80');
+    expect(q('adm-characters').textContent).toContain('🥷 visites ×1');
   });
 });

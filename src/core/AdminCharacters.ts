@@ -1,5 +1,6 @@
 import { CONFIG } from './GameConfig';
 import { GameRules } from './GameRules';
+import { LifeRules } from './LifeRules';
 import type { AdminData, AdminSnapshot } from './AdminStats';
 import type { ApartmentStatus, QuestData, ResidentData } from './types';
 
@@ -21,6 +22,15 @@ export interface AdminCharacterQuestRow {
   spawnedToday: boolean;
   arcStarted: boolean;
   when: string;
+}
+
+/** État de vie (lifesim) d'un personnage — null s'il n'habite pas l'immeuble ou pas de données. */
+export interface AdminCharacterLife {
+  rest: number;
+  career: string;
+  warnings: number;
+  infested: boolean;
+  shadyVisits: number;
 }
 
 export interface AdminCharacterAffinity {
@@ -57,6 +67,8 @@ export interface AdminCharacterRow {
   age: number | null;
   wealth: string;
   schedule: string;
+  /** état de vie (lifesim) si le personnage habite l'immeuble */
+  life: AdminCharacterLife | null;
   affinities: AdminCharacterAffinity[];
   quests: AdminCharacterQuestRow[];
   alliances: { with: string; value: number }[];
@@ -135,6 +147,7 @@ export class AdminCharacters {
           age: r.age ?? null,
           wealth: r.wealth ?? '',
           schedule: r.schedule ?? '',
+          life: (() => { const rl = data.life?.residents[r.id]; return rl ? { rest: Math.round(rl.rest), career: LifeRules.careerLabel(rl.career), warnings: rl.warnings, infested: rl.infested, shadyVisits: rl.shadyVisits } : null; })(),
           affinities: Object.entries(r.affinities ?? {}).map(([id, value]) => ({ id, name: nameOf(id), value })),
           quests,
           alliances: Object.entries(snap.alliances)

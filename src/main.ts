@@ -452,7 +452,8 @@ async function init(): Promise<void> {
       blocBonus: alliances.blocBonus(),
       phase: time.cycleWeights.phase,
       dayProgress: time.progress,
-      schedule: gm.schedule.map((e) => ({ ...e }))
+      schedule: gm.schedule.map((e) => ({ ...e })),
+      life: gm.life
     };
   }
 

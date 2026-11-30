@@ -9,11 +9,13 @@ import type {
   CommonAreaData,
   ContractData,
   CouncilProposalData,
+  LifeSave,
   MaintenanceTaskData,
   QuestData,
   ResidentData,
   SkillTrackData
 } from '../src/core/types';
+import { LifeRules } from '../src/core/LifeRules';
 import { questsJson } from './helpers/quests';
 
 const residents: ResidentData[] = [
@@ -531,5 +533,41 @@ describe('AdminStats \u2014 onglet Planning (emploi du temps)', () => {
     const g = vm.gauges.find((x) => x.id === 'planning')!;
     expect(g.value).toBe('3/10h');
     expect(g.fill).toBe(30);
+  });
+});
+
+const LIFE: LifeSave = { residents: { r1: { rest: 80, career: 1, warnings: 1, infested: true, shadyVisits: 2 } }, building: { label: 'delabre', score: 40, security: 25, noise: { '1': 60 } } };
+
+describe('AdminStats — lifesim & travaux visuels (PR #42/#43)', () => {
+  it('gauges : label / sécurité / bruit de l’immeuble quand snap.life est présent', () => {
+    const vm = AdminStats.build(makeSnap({ life: LIFE }), makeData());
+    const ids = vm.gauges.map((g) => g.id);
+    expect(ids).toContain('lifeLabel');
+    expect(ids).toContain('lifeSecurity');
+    expect(ids).toContain('lifeNoise');
+    expect(vm.gauges.find((g) => g.id === 'lifeLabel')!.value).toBe('Délabré (40)');
+    expect(vm.gauges.find((g) => g.id === 'lifeSecurity')!.critical).toBe(true);
+    expect(vm.gauges.find((g) => g.id === 'lifeNoise')!.value).toBe('60');
+  });
+
+  it('gauges : pas de jauges lifesim sans snap.life', () => {
+    const vm = AdminStats.build(makeSnap(), makeData());
+    expect(vm.gauges.map((g) => g.id)).not.toContain('lifeLabel');
+  });
+
+  it('characterRows : expose l’état de vie (lifesim) du résident', () => {
+    const rows = AdminStats.characterRows(makeSnap(), makeData({ life: LIFE }));
+    const r1 = rows.find((c) => c.id === 'r1')!;
+    expect(r1.life).toEqual({ rest: 80, career: LifeRules.careerLabel(1), warnings: 1, infested: true, shadyVisits: 2 });
+    const nina = rows.find((c) => c.id === 'nina')!;
+    expect(nina.life).toBeNull();
+  });
+
+  it('snapshotFromManager / snapshotFromSave : copient life', () => {
+    const snap = AdminStats.snapshotFromSave({ day: 3, life: LIFE } as never, 9);
+    expect(snap.life?.building.label).toBe('delabre');
+    expect(snap.life?.residents.r1.infested).toBe(true);
+    const snap2 = AdminStats.snapshotFromSave({ day: 3 } as never, 9);
+    expect(snap2.life?.building.label).toBe('banal');
   });
 });

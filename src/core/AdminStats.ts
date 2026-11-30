@@ -1,5 +1,6 @@
 import { CONFIG } from './GameConfig';
 import { GameRules } from './GameRules';
+import { LifeRules } from './LifeRules';
 import { AdminCharacters } from './AdminCharacters';
 import type { AdminCharacterRow } from './AdminCharacters';
 import { buildPlanningSection } from './AdminPlanning';
@@ -26,6 +27,7 @@ import type {
   QuestData,
   ResidentData,
   SaveData,
+  LifeSave,
   ScheduledEntry,
   SkillTrackData,
   SpecialistKind,
@@ -71,6 +73,8 @@ export interface AdminSnapshot {
   buildingLevel: number;
   cleanliness: number;
   schedule: ScheduledEntry[];
+  /** état du simulateur de vie (lifesim), si présent */
+  life?: LifeSave;
   best: number;
   speed: number;
   gameOver: boolean;
@@ -111,6 +115,8 @@ export interface AdminData {
   queue?: AdminQueueItem[];
   /** quêtes planifiées dans l'agenda (jour + créneau), pour l'onglet Planning */
   schedule?: ScheduledEntry[];
+  /** état du simulateur de vie (lifesim), si présent */
+  life?: LifeSave;
   /** bonus de bloc du conseil (AllianceSystem), 0 hors partie. */
   blocBonus?: number;
   /** phase courante du cycle jour/nuit (runtime, non persistée) */
@@ -344,6 +350,10 @@ export class AdminStats {
       buildingLevel: gm.buildingLevel,
       cleanliness: gm.cleanliness,
       schedule: gm.schedule.map((e) => ({ ...e })),
+      life: {
+        residents: Object.fromEntries(Object.entries(gm.life.residents).map(([k, v]) => [k, { ...v }])),
+        building: { ...gm.life.building, noise: { ...gm.life.building.noise } }
+      },
       best,
       speed: gm.speed,
       gameOver: gm.gameOver,
@@ -391,6 +401,12 @@ export class AdminStats {
       buildingLevel,
       cleanliness: GameRules.clampClean(save?.cleanliness ?? CONFIG.cleanlinessStart, buildingLevel),
       schedule: save?.schedule ? save.schedule.map((e) => ({ ...e })) : [],
+      life: save?.life
+        ? {
+            residents: Object.fromEntries(Object.entries(save.life.residents ?? {}).map(([k, v]) => [k, { ...v }])),
+            building: { ...LifeRules.defaultBuildingLife(), ...save.life.building, noise: { ...(save.life.building?.noise ?? {}) } }
+          }
+        : { residents: {}, building: LifeRules.defaultBuildingLife() },
       best,
       speed: 1,
       gameOver: false,
@@ -425,7 +441,7 @@ export class AdminStats {
       vals.length ? { avg: Math.round(vals.reduce((s, v) => s + v, 0) / vals.length), min: Math.min(...vals) } : { avg: 0, min: 100 };
     const morale = avg(moraleVals);
     const liked = avg(likedVals);
-    return [
+    const rows: AdminGauge[] = [
       { id: 'money', icon: '💰', label: 'Argent', value: String(snap.money), fill: snap.money, critical: snap.money < GAUGE_CRITICAL },
       { id: 'reputation', icon: '⭐', label: 'Réputation', value: String(snap.reputation), fill: snap.reputation, critical: snap.reputation < GAUGE_CRITICAL },
       { id: 'upkeep', icon: '🧹', label: 'Entretien de l’immeuble', value: String(upkeep), fill: upkeep, critical: upkeep < GAUGE_CRITICAL },
@@ -475,6 +491,15 @@ export class AdminStats {
       },
       { id: 'best', icon: '🏆', label: 'Record (jours)', value: String(snap.best), fill: null, critical: false }
     ];
+    if (snap.life) {
+      const noiseAvg = LifeRules.avgNoise(snap.life.building.noise);
+      rows.push(
+        { id: 'lifeLabel', icon: '🏷️', label: 'Label de l’immeuble', value: LifeRules.labelText(snap.life.building.label) + ' (' + Math.round(snap.life.building.score) + ')', fill: Math.round(snap.life.building.score), critical: snap.life.building.label === 'taudis' },
+        { id: 'lifeSecurity', icon: '🛡️', label: 'Sécurité', value: String(Math.round(snap.life.building.security)), fill: Math.round(snap.life.building.security), critical: snap.life.building.security < 30 },
+        { id: 'lifeNoise', icon: '🔊', label: 'Bruit moyen', value: String(Math.round(noiseAvg)), fill: null, critical: noiseAvg > 70 }
+      );
+    }
+    return rows;
   }
 
   private static mapQuests(list: QuestData[], data: AdminData, snap: AdminSnapshot): AdminQuestRow[] {
