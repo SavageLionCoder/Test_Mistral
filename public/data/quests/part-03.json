@@ -252,8 +252,8 @@
   },
   {
     "id": "martin_v3",
-    "title": "Perceuse empruntée par Karim",
-    "description": "Les Martin : « Karim du palier emprunte notre perceuse tous les week-ends et ne la rend jamais à l'heure. »",
+    "title": "Perceuse de la loge empruntée",
+    "description": "Les Martin : « Karim du palier emprunte la perceuse de la loge tous les week-ends et ne la rend jamais à l'heure. »",
     "residentId": "martin",
     "mystery": false,
     "caseId": "",
@@ -261,22 +261,22 @@
     "involves": "karim",
     "choices": [
       {
-        "label": "Lui prêter la leur contre un gâteau",
-        "money": -1,
+        "label": "Instaurer un registre de prêt",
+        "money": -2,
         "reputation": 4,
-        "result": "Deal gagnant-gagnant. (-1 argent, +4 réputation)"
+        "result": "Prêts notés, perceuse toujours disponible. (-2 argent, +4 réputation)"
       },
       {
-        "label": "Lui acheter sa propre perceuse",
-        "money": -12,
-        "reputation": 5,
-        "result": "Karim est équipé, plus de conflits. (-12 argent, +5 réputation)"
+        "label": "Ranger la perceuse sous clé",
+        "money": 0,
+        "reputation": 3,
+        "result": "Elle ne sort plus sans le concierge. (+3 réputation)"
       },
       {
-        "label": "Refuser désormais",
+        "label": "Laisser faire",
         "money": 0,
         "reputation": -3,
-        "result": "Karim perce quand même, « pour 5 minutes ». (-3 réputation)"
+        "result": "Un jour, la loge n'aura plus de perceuse. (-3 réputation)"
       }
     ],
     "urgence": 1,
@@ -285,8 +285,8 @@
   },
   {
     "id": "martin_v4",
-    "title": "Minou sur le paillasson",
-    "description": "Les Martin : « Minou, le chat de Mamie du dessus, griffe notre paillasson et y fait ses griffes. »",
+    "title": "Minou rode dans le hall",
+    "description": "Les Martin : « Minou, le chat de Mamie du dessus, rode dans le hall la nuit et griffe le paillasson de la loge. »",
     "residentId": "martin",
     "mystery": false,
     "caseId": "",
@@ -294,22 +294,22 @@
     "involves": "mamie",
     "choices": [
       {
-        "label": "Offrir un griffoir aux Martin",
+        "label": "Installer un griffoir dans le hall",
         "money": -5,
         "reputation": 4,
-        "result": "Minou adopte le griffoir, paillasson sauvé. (-5 argent, +4 réputation)"
+        "result": "Minou adopte le griffoir du hall. (-5 argent, +4 réputation)"
       },
       {
-        "label": "Parler à Mamie",
+        "label": "Prévenir Mamie de fermer sa fenêtre la nuit",
         "money": 0,
         "reputation": 3,
-        "result": "Elle met un deuxième paillasson dehors. (+3 réputation)"
+        "result": "Minou reste dehors. (+3 réputation)"
       },
       {
-        "label": "Chasser Minou à chaque fois",
+        "label": "Chasser Minou à chaque passage",
         "money": 0,
         "reputation": -2,
-        "result": "Minou revient, plus vicieux. (-2 réputation)"
+        "result": "Il revient, plus tôt. (-2 réputation)"
       }
     ],
     "urgence": 1,

@@ -192,8 +192,8 @@
   },
   {
     "id": "amandine_v2",
-    "title": "Minou mange mes fleurs",
-    "description": "Amandine : « Le chat de Mamie s'est régalé dans mes bouquets de la boutique… »",
+    "title": "Minou dans les plates-bandes",
+    "description": "Amandine : « Minou, le chat de Mamie, s'est installé dans les plates-bandes de la cour et y fait ses besoins. »",
     "residentId": "amandine",
     "mystery": false,
     "caseId": "",
@@ -204,15 +204,15 @@
     "when": "day",
     "xpTrack": "mediation",
     "choices": [
-      {"label":"Installer une grille et offrir un bouquet à Mamie","money":-2,"reputation":4,"result":"Minou ronronne, Mamie remercie. (-2 argent, +4 réputation)"},
-      {"label":"Mettre les fleurs en hauteur","money":-1,"reputation":2,"result":"Minou saute quand même. (-1 argent, +2 réputation)"},
-      {"label":"Râler très fort dans le hall","money":0,"reputation":-3,"result":"Mamie ne lui offre plus de gâteaux. (-3 réputation)"}
+      {"label":"Prévenir Mamie de le rentrer le soir","money":0,"reputation":4,"result":"Les plates-bandes sont épargnées. (+4 réputation)"},
+      {"label":"Installer un bac à litière dans la cour","money":-4,"reputation":4,"result":"Minou a son coin. (-4 argent, +4 réputation)"},
+      {"label":"Chasser Minou","money":0,"reputation":-2,"result":"Il revient chaque matin. (-2 réputation)"}
     ]
   },
   {
     "id": "amandine_v3",
-    "title": "Bouquet de mariage pour le 2B",
-    "description": "Amandine : « Le couple du 2B se marie samedi : je leur prépare leur bouquet. »",
+    "title": "Décor de mariage dans le hall",
+    "description": "Amandine : « Le couple du 2B a décoré le hall pour leur mariage (guirlandes, rubans) sans autorisation. »",
     "residentId": "amandine",
     "mystery": false,
     "caseId": "",
@@ -223,9 +223,9 @@
     "when": "day",
     "xpTrack": "mediation",
     "choices": [
-      {"label":"Livrer le bouquet et décorer la porte","money":-4,"reputation":5,"result":"Les mariés sont émus. (-4 argent, +5 réputation)"},
-      {"label":"Juste le bouquet","money":-3,"reputation":3,"result":"Bouquet livré. (-3 argent, +3 réputation)"},
-      {"label":"Oublier le mariage","money":0,"reputation":-4,"result":"Le couple n'a pas de fleurs. (-4 réputation)"}
+      {"label":"Leur rappeler que le hall est commun","money":0,"reputation":4,"result":"Décor retiré. (+4 réputation)"},
+      {"label":"Autoriser une déco sobre, retirée le lendemain","money":0,"reputation":3,"result":"Mariage réussi, hall rendu propre. (+3 réputation)"},
+      {"label":"Tout arracher sans prévenir","money":0,"reputation":-3,"result":"Le couple est vexé. (-3 réputation)"}
     ]
   },
   {
@@ -267,8 +267,8 @@
   },
   {
     "id": "bruno_v3",
-    "title": "Jogging collectif dimanche",
-    "description": "Bruno : « Dimanche 10h, jogging de 5 km autour du pâté de maisons. Qui vient ? »",
+    "title": "Ballon contre la fenêtre du RDC",
+    "description": "Bruno : « Lucas s'entraîne au ballon dans la cour et son ballon a encore atterri contre la fenêtre du rez-de-chaussée. »",
     "residentId": "bruno",
     "mystery": false,
     "caseId": "",
@@ -279,9 +279,9 @@
     "when": "day",
     "xpTrack": "mediation",
     "choices": [
-      {"label":"Courir avec Lucas et Enzo","money":-2,"reputation":4,"result":"Trois joggeurs, record du quartier battu. (-2 argent, +4 réputation)"},
-      {"label":"Juste distribuer des flyers","money":-1,"reputation":2,"result":"Deux inscrits. (-1 argent, +2 réputation)"},
-      {"label":"Rester au lit","money":0,"reputation":-2,"result":"Lucas attendait au coin de la rue. (-2 réputation)"}
+      {"label":"Lui rappeler de viser la partie dégagée de la cour","money":0,"reputation":4,"result":"Plus de ballon sur les vitres. (+4 réputation)"},
+      {"label":"Prévoir un filet de protection sur la façade","money":-5,"reputation":5,"result":"Les fenêtres sont protégées. (-5 argent, +5 réputation)"},
+      {"label":"Laisser jouer","money":0,"reputation":-3,"result":"Un carreau finira par casser. (-3 réputation)"}
     ]
   },
   {

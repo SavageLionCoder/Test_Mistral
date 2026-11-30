@@ -381,8 +381,8 @@
   },
   {
     "id": "mme_dubois_v6",
-    "title": "Emprunts quotidiens des Martin",
-    "description": "Mme Dubois : « Les Martin du dessus frappent chez moi tous les jours : du sucre, du lait, des œufs... »",
+    "title": "Étagère vissée dans le palier",
+    "description": "Mme Dubois : « Les Martin du dessus ont vissé une étagère dans le mur du palier commun. Il faut l'autorisation du syndic ! »",
     "residentId": "mme_dubois",
     "mystery": false,
     "caseId": "",
@@ -390,22 +390,22 @@
     "involves": "martin",
     "choices": [
       {
-        "label": "Leur prêter volontiers",
-        "money": -1,
-        "reputation": 3,
-        "result": "Un petit carnet de dettes est ouvert. (-1 argent, +3 réputation)"
-      },
-      {
-        "label": "Installer une boîte à provisions partagée",
-        "money": -3,
-        "reputation": 5,
-        "result": "Plus besoin de frapper : la boîte du palier fait le lien. (-3 argent, +5 réputation)"
-      },
-      {
-        "label": "Refuser poliment",
+        "label": "Leur rappeler le règlement et démonter avec eux",
         "money": 0,
-        "reputation": -2,
-        "result": "Les Martin sont vexés. (-2 réputation)"
+        "reputation": 4,
+        "result": "Étagère démontée, mur du palier rebouché. (+4 réputation)"
+      },
+      {
+        "label": "Prévenir le syndic sans rien toucher",
+        "money": -2,
+        "reputation": 2,
+        "result": "Lettre du syndic envoyée, l'étagère reste. (-2 argent, +2 réputation)"
+      },
+      {
+        "label": "Laisser l'étagère, elle est pratique",
+        "money": 0,
+        "reputation": -3,
+        "result": "Le palier est percé, le syndic râle. (-3 réputation)"
       }
     ],
     "urgence": 1,
@@ -482,8 +482,8 @@
   },
   {
     "id": "mme_dubois_v9",
-    "title": "Récupérer son échelle",
-    "description": "Mme Dubois : « J'ai prêté mon échelle à Lucas il y a un mois. Je la veux de retour. »",
+    "title": "L'échelle de la loge",
+    "description": "Mme Dubois : « Lucas a emprunté l'échelle de la loge il y a un mois et ne l'a pas rendue. J'en ai besoin pour les rondes. »",
     "residentId": "mme_dubois",
     "mystery": false,
     "caseId": "",
@@ -491,22 +491,22 @@
     "involves": "lucas",
     "choices": [
       {
-        "label": "Aller la réclamer chez lui",
+        "label": "Aller la réclamer à Lucas",
         "money": 0,
         "reputation": 3,
-        "result": "Échelle rendue, un peu rouillée. (+3 réputation)"
+        "result": "Échelle rendue à la loge. (+3 réputation)"
       },
       {
-        "label": "Lui envoyer un mot",
+        "label": "En racheter une pour la loge",
+        "money": -8,
+        "reputation": 4,
+        "result": "La loge est ré-équipée. (-8 argent, +4 réputation)"
+      },
+      {
+        "label": "Laisser filer",
         "money": 0,
-        "reputation": 2,
-        "result": "Lucas répond qu'il la rend « bientôt ». (+2 réputation)"
-      },
-      {
-        "label": "Acheter une échelle neuve et la facturer",
-        "money": 5,
         "reputation": -3,
-        "result": "Lucas paie en râlant. (+5 argent, -3 réputation)"
+        "result": "Plus d'échelle à la loge pour les petits travaux. (-3 réputation)"
       }
     ],
     "urgence": 1,

@@ -34,8 +34,8 @@
   },
   {
     "id": "martin_v10",
-    "title": "La soupe de Mamie",
-    "description": "Les Martin : « Mamie du dessus nous offre sa soupe tous les soirs. On ne sait pas comment refuser. »",
+    "title": "La canne dans l'escalier",
+    "description": "Les Martin : « Mamie du dessus laisse sa canne au milieu de l'escalier entre le 1er et le 2e. On trébuche dessus. »",
     "residentId": "martin",
     "mystery": false,
     "caseId": "",
@@ -43,22 +43,22 @@
     "involves": "mamie",
     "choices": [
       {
-        "label": "Accepter avec enthousiasme",
-        "money": -1,
-        "reputation": 5,
-        "result": "Mamie est aux anges, soupe délicieuse. (-1 argent, +5 réputation)"
-      },
-      {
-        "label": "Proposer d'en faire autant un soir sur deux",
-        "money": -2,
+        "label": "Lui signaler gentiment",
+        "money": 0,
         "reputation": 4,
-        "result": "Échange de soupes équitable. (-2 argent, +4 réputation)"
+        "result": "La canne retrouve un coin de palier. (+4 réputation)"
       },
       {
-        "label": "Refuser catégoriquement",
+        "label": "Installer un crochet à canne près de la porte du 2e",
+        "money": -3,
+        "reputation": 5,
+        "result": "Plus de canne dans le passage. (-3 argent, +5 réputation)"
+      },
+      {
+        "label": "Rien",
         "money": 0,
         "reputation": -3,
-        "result": "Mamie est vexée. (-3 réputation)"
+        "result": "Quelqu'un va se tordre la cheville. (-3 réputation)"
       }
     ],
     "urgence": 1,
@@ -67,8 +67,8 @@
   },
   {
     "id": "martin_arc1_p1",
-    "title": "Rose pleure la nuit",
-    "description": "Les Martin : « Rose pleure toutes les nuits depuis une semaine. Nous sommes épuisés. »",
+    "title": "Soirée bruyante après 22h",
+    "description": "Les Martin : « Notre soirée a dégénéré après 22h : musique à fond, rires... les voisins du dessous ont frappé au plafond. »",
     "residentId": "martin",
     "mystery": false,
     "caseId": "",
@@ -78,22 +78,22 @@
     "parts": 5,
     "choices": [
       {
-        "label": "Leur conseiller un bruit blanc",
-        "money": -2,
-        "reputation": 4,
-        "result": "Rose dort mieux avec le ventilateur. (-2 argent, +4 réputation)"
-      },
-      {
-        "label": "Proposer de garder Rose une nuit",
-        "money": -1,
-        "reputation": 5,
-        "result": "Vous bercez Rose, elle s'endort en 5 minutes. (-1 argent, +5 réputation)"
-      },
-      {
-        "label": "Dire que c'est normal à cet âge",
+        "label": "Médier : rappeler les horaires de tranquillité",
         "money": 0,
-        "reputation": -3,
-        "result": "Les Martin sont déçus. (-3 réputation)"
+        "reputation": 5,
+        "result": "Les Martin baissent le volume. (+5 réputation)"
+      },
+      {
+        "label": "Leur prêter un tapis insonorisant de la loge",
+        "money": -3,
+        "reputation": 4,
+        "result": "Le plafond vibre moins. (-3 argent, +4 réputation)"
+      },
+      {
+        "label": "Laisser la soirée se terminer",
+        "money": 0,
+        "reputation": -4,
+        "result": "Une plainte arrive au syndic. (-4 réputation)"
       }
     ],
     "next": "martin_arc1_p2",
@@ -104,8 +104,8 @@
   },
   {
     "id": "martin_arc1_p2",
-    "title": "La berceuse de Mamie",
-    "description": "Mamie du dessus descend avec sa vieille berceuse : « À mon époque, ça marchait. »",
+    "title": "Frappes au plafond",
+    "description": "À 23h30, les voisins du dessous frappent au plafond. La musique continue chez les Martin.",
     "residentId": "martin",
     "mystery": false,
     "caseId": "",
@@ -115,22 +115,22 @@
     "parts": 5,
     "choices": [
       {
-        "label": "L'accepter et remercier Mamie",
-        "money": 0,
-        "reputation": 5,
-        "result": "Rose s'endort... mais Mamie ne dort plus. (+5 réputation)"
-      },
-      {
-        "label": "Refuser poliment",
-        "money": 0,
-        "reputation": -2,
-        "result": "Mamie insiste quand même. (-2 réputation)"
-      },
-      {
-        "label": "Proposer à Mamie de venir à 21h, pas plus tard",
+        "label": "Monter les voir avec le sourire",
         "money": 0,
         "reputation": 4,
-        "result": "Créneau fixe, tout le monde dort mieux. (+4 réputation)"
+        "result": "Ils baissent d'un cran, gênés. (+4 réputation)"
+      },
+      {
+        "label": "Envoyer un mot au palier du dessous",
+        "money": 0,
+        "reputation": 2,
+        "result": "Le mot est bien reçu. (+2 réputation)"
+      },
+      {
+        "label": "Ignorer",
+        "money": 0,
+        "reputation": -3,
+        "result": "Les frappes redoublent. (-3 réputation)"
       }
     ],
     "next": "martin_arc1_p3",
@@ -140,8 +140,8 @@
   },
   {
     "id": "martin_arc1_p3",
-    "title": "Mamie ne dort plus",
-    "description": "La berceuse de Mamie fonctionne, mais elle passe ses nuits dans le fauteuil du salon des Martin.",
+    "title": "Rappel du règlement affiché",
+    "description": "Un rappel du règlement de l'immeuble (tranquillité après 22h) est affiché dans le hall, signé de la loge.",
     "residentId": "martin",
     "mystery": false,
     "caseId": "",
@@ -151,22 +151,22 @@
     "parts": 5,
     "choices": [
       {
-        "label": "Lui offrir un vrai lit d'appoint",
-        "money": -10,
+        "label": "Distribuer le rappel porte à porte",
+        "money": -1,
         "reputation": 5,
-        "result": "Mamie dort enfin, Rose aussi. (-10 argent, +5 réputation)"
+        "result": "Tout le palier a le texte sous les yeux. (-1 argent, +5 réputation)"
       },
       {
-        "label": "Lui dire de rentrer chez elle",
+        "label": "L'afficher seulement au hall",
+        "money": 0,
+        "reputation": 3,
+        "result": "Ceux du haut ne l'ont pas vu. (+3 réputation)"
+      },
+      {
+        "label": "Ne rien afficher",
         "money": 0,
         "reputation": -3,
-        "result": "Mamie est blessée, Rose pleure encore. (-3 réputation)"
-      },
-      {
-        "label": "Installer un babyphone chez Mamie",
-        "money": -5,
-        "reputation": 4,
-        "result": "Elle entend Rose sans se lever. (-5 argent, +4 réputation)"
+        "result": "La dispute continue. (-3 réputation)"
       }
     ],
     "next": "martin_arc1_p4",
@@ -177,8 +177,8 @@
   },
   {
     "id": "martin_arc1_p4",
-    "title": "Le compromis des bruits",
-    "description": "Les Martin installent un tapis de jeu insonorisant. Mamie du dessus râle que ça change rien.",
+    "title": "Compromis trouvé",
+    "description": "Les Martin acceptent : musique jusqu'à 22h, puis casque. Un accord est signé et affiché.",
     "residentId": "martin",
     "mystery": false,
     "caseId": "",
@@ -188,22 +188,22 @@
     "parts": 5,
     "choices": [
       {
-        "label": "Médier entre les deux étages",
-        "money": -2,
+        "label": "Valider l'accord au hall",
+        "money": 0,
         "reputation": 5,
-        "result": "Accord signé : pas de course après 21h. (-2 argent, +5 réputation)"
+        "result": "Accord signé : 22h, on baisse. (+5 réputation)"
       },
       {
-        "label": "Laisser la dispute s'éterniser",
+        "label": "Laisser traîner sans valider",
         "money": 0,
         "reputation": -4,
-        "result": "Rose pleure, Mamie râle. (-4 réputation)"
+        "result": "Les voisins du dessous perdent patience. (-4 réputation)"
       },
       {
-        "label": "Prendre parti pour Mamie",
+        "label": "Imposer 21h à tout le monde",
         "money": 0,
         "reputation": -3,
-        "result": "Les Martin se sentent abandonnés. (-3 réputation)"
+        "result": "Les Martin se sentent visés. (-3 réputation)"
       }
     ],
     "next": "martin_arc1_p5",
@@ -213,8 +213,8 @@
   },
   {
     "id": "martin_arc1_p5",
-    "title": "Tout le monde dort",
-    "description": "Routine trouvée : berceuse à 21h, tapis insonorisant, silence après 22h. Rose fait ses nuits.",
+    "title": "Calme retrouvé",
+    "description": "22h pile : le volume baisse chez les Martin. Le palier dort, la soirée se termine en douceur.",
     "residentId": "martin",
     "mystery": false,
     "caseId": "",
@@ -224,22 +224,22 @@
     "parts": 5,
     "choices": [
       {
-        "label": "Célébrer ça autour d'un goûter",
-        "money": -3,
-        "reputation": 6,
-        "result": "Goûter de victoire, tout le palier invité. (-3 argent, +6 réputation)"
-      },
-      {
-        "label": "Rédiger le « protocole Rose » affiché",
+        "label": "Féliciter les Martin",
         "money": 0,
         "reputation": 4,
-        "result": "Le protocole est affiché dans le hall. (+4 réputation)"
+        "result": "Ils sont soulagés eux aussi. (+4 réputation)"
+      },
+      {
+        "label": "Rédiger un « protocole soirée » affiché au hall",
+        "money": 0,
+        "reputation": 5,
+        "result": "Protocole affiché : chacun sait quoi faire. (+5 réputation)"
       },
       {
         "label": "Rien, c'est réglé",
         "money": 0,
         "reputation": 2,
-        "result": "Les Martin soufflent enfin. (+2 réputation)"
+        "result": "Tout le monde dort. (+2 réputation)"
       }
     ],
     "urgence": 1,
@@ -249,8 +249,8 @@
   },
   {
     "id": "martin_arc2_p1",
-    "title": "Camille au régime",
-    "description": "Les Martin : « Camille a décidé de maigrir. Le frigo est vide... sauf le tiroir du bas. »",
+    "title": "Cartons dans l'escalier",
+    "description": "Les Martin : « Nos cartons de déménagement encombrent l'escalier entre le 1er et le 2e depuis trois jours. »",
     "residentId": "martin",
     "mystery": false,
     "caseId": "",
@@ -260,22 +260,22 @@
     "parts": 5,
     "choices": [
       {
-        "label": "L'encourager",
+        "label": "Leur rappeler que l'escalier doit rester libre",
+        "money": 0,
+        "reputation": 4,
+        "result": "Ils commencent à tout descendre. (+4 réputation)"
+      },
+      {
+        "label": "Proposer de stocker temporairement à la cave",
         "money": 0,
         "reputation": 3,
-        "result": "Camille est motivée. (+3 réputation)"
+        "result": "La cave étant une partie commune, accord du concierge. (+3 réputation)"
       },
       {
-        "label": "Cacher les gâteaux de Théo",
-        "money": -1,
-        "reputation": 4,
-        "result": "Théo les retrouve quand même. (-1 argent, +4 réputation)"
-      },
-      {
-        "label": "Manger une part avec elle",
+        "label": "Ignorer",
         "money": 0,
-        "reputation": -2,
-        "result": "La tentation gagne. (-2 réputation)"
+        "reputation": -3,
+        "result": "Les cartons s'entassent. (-3 réputation)"
       }
     ],
     "next": "martin_arc2_p2",
@@ -285,8 +285,8 @@
   },
   {
     "id": "martin_arc2_p2",
-    "title": "Les gâteaux de minuit",
-    "description": "À 3h du matin, Théo se lève pour manger des gâteaux cachés dans le tiroir.",
+    "title": "Sortie de secours bloquée",
+    "description": "Un carton bloque la sortie de secours du palier : c'est interdit par le règlement de sécurité de l'immeuble.",
     "residentId": "martin",
     "mystery": false,
     "caseId": "",
@@ -296,22 +296,22 @@
     "parts": 5,
     "choices": [
       {
-        "label": "Le surprendre en pyjama et discuter",
-        "money": 0,
-        "reputation": 4,
-        "result": "Théo avoue tout, gêné. (+4 réputation)"
-      },
-      {
-        "label": "Lui cacher les gâteaux ailleurs",
+        "label": "Dégager la sortie immédiatement",
         "money": -1,
-        "reputation": 3,
-        "result": "Il les trouve sous le lit. (-1 argent, +3 réputation)"
+        "reputation": 5,
+        "result": "Sortie de secours de nouveau libre. (-1 argent, +5 réputation)"
       },
       {
-        "label": "Faire semblant de dormir",
+        "label": "Signaler au syndic",
+        "money": -2,
+        "reputation": 3,
+        "result": "Le syndic rappelle la règle par écrit. (-2 argent, +3 réputation)"
+      },
+      {
+        "label": "Attendre la fin du déménagement",
         "money": 0,
-        "reputation": -2,
-        "result": "La boîte est vide le lendemain. (-2 réputation)"
+        "reputation": -5,
+        "result": "Risque en cas d'incendie. (-5 réputation)"
       }
     ],
     "next": "martin_arc2_p3",
@@ -322,8 +322,8 @@
   },
   {
     "id": "martin_arc2_p3",
-    "title": "La farine partout",
-    "description": "Théo a tenté de faire un gâteau « healthy » à 3h. La farine est partout dans la cuisine.",
+    "title": "Rappel au règlement de sécurité",
+    "description": "La loge affiche un rappel : les parties communes, y compris la sortie de secours, doivent rester dégagées.",
     "residentId": "martin",
     "mystery": false,
     "caseId": "",
@@ -333,22 +333,22 @@
     "parts": 5,
     "choices": [
       {
-        "label": "L'aider à nettoyer",
+        "label": "Faire une ronde pour vérifier chaque palier",
         "money": -1,
-        "reputation": 5,
-        "result": "Cuisine nickel, et un gâteau raté mais drôle. (-1 argent, +5 réputation)"
+        "reputation": 4,
+        "result": "Tous les paliers sont contrôlés. (-1 argent, +4 réputation)"
       },
       {
-        "label": "Nettoyer seul sans rien dire",
+        "label": "Afficher le rappel au hall",
         "money": 0,
         "reputation": 3,
-        "result": "Cuisine propre le matin. (+3 réputation)"
+        "result": "Rappel visible de tous. (+3 réputation)"
       },
       {
-        "label": "Laisser la farine",
+        "label": "Rien",
         "money": 0,
         "reputation": -3,
-        "result": "Camille découvre le bazar. (-3 réputation)"
+        "result": "Le carton reste. (-3 réputation)"
       }
     ],
     "next": "martin_arc2_p4",
@@ -358,8 +358,8 @@
   },
   {
     "id": "martin_arc2_p4",
-    "title": "La discussion de couple",
-    "description": "Camille et Théo se disputent : régime ou pas ? Rose pleure dans son lit.",
+    "title": "Déménagement terminé",
+    "description": "Les Martin ont tout descendu : le palier est dégagé et la sortie de secours est libre.",
     "residentId": "martin",
     "mystery": false,
     "caseId": "",
@@ -369,22 +369,22 @@
     "parts": 5,
     "choices": [
       {
-        "label": "Proposer un dîner équilibré pour tous",
-        "money": -4,
-        "reputation": 6,
-        "result": "Dîner sain et joyeux, crise oubliée. (-4 argent, +6 réputation)"
+        "label": "Vérifier et remercier",
+        "money": 0,
+        "reputation": 5,
+        "result": "Palier nickel, les Martin sont reconnaissants. (+5 réputation)"
       },
       {
-        "label": "Prendre parti pour Camille",
+        "label": "Constater et noter dans le registre de la loge",
         "money": 0,
-        "reputation": -3,
-        "result": "Théo se sent jugé. (-3 réputation)"
+        "reputation": 3,
+        "result": "Incident noté, tout est en règle. (+3 réputation)"
       },
       {
-        "label": "Ne pas s'en mêler",
+        "label": "Rien",
         "money": 0,
-        "reputation": -3,
-        "result": "La dispute continue. (-3 réputation)"
+        "reputation": 1,
+        "result": "C'est propre. (+1 réputation)"
       }
     ],
     "next": "martin_arc2_p5",
@@ -394,8 +394,8 @@
   },
   {
     "id": "martin_arc2_p5",
-    "title": "La nouvelle routine",
-    "description": "Un plan simple : légumes le soir, un carré de chocolat le dimanche. Tout le monde est d'accord.",
+    "title": "Palier dégagé",
+    "description": "L'escalier est libre, la ronde de la loge repasse normalement. Les cartons sont partis.",
     "residentId": "martin",
     "mystery": false,
     "caseId": "",
@@ -405,22 +405,22 @@
     "parts": 5,
     "choices": [
       {
-        "label": "Célébrer avec un brunch",
-        "money": -5,
-        "reputation": 6,
-        "result": "Brunch healthy, Rose a adoré. (-5 argent, +6 réputation)"
-      },
-      {
-        "label": "Rédiger le « pacte cuisine » affiché",
+        "label": "Féliciter les Martin",
         "money": 0,
         "reputation": 4,
-        "result": "Pacte affiché dans la cuisine... et respecté. (+4 réputation)"
+        "result": "Fin du déménagement en beauté. (+4 réputation)"
       },
       {
-        "label": "Rien, la paix est revenue",
+        "label": "Noter l'incident à l'ordre du jour du conseil",
         "money": 0,
-        "reputation": 3,
-        "result": "Camille a perdu 2 kg. (+3 réputation)"
+        "reputation": 2,
+        "result": "Le conseil en parlera. (+2 réputation)"
+      },
+      {
+        "label": "Rien, c'est réglé",
+        "money": 0,
+        "reputation": 2,
+        "result": "Tout est en ordre. (+2 réputation)"
       }
     ],
     "urgence": 1,
@@ -497,8 +497,8 @@
   },
   {
     "id": "karim_v3",
-    "title": "Garder Rose un soir",
-    "description": "Karim : « Les Martin du palier me demandent de garder leur bébé Rose. J'ai le rythme, paraît-il. »",
+    "title": "Affiche de vide-grenier sauvage",
+    "description": "Karim : « Les Martin du palier ont collé une affiche de vide-grenier dans le hall sans autorisation du syndic. »",
     "residentId": "karim",
     "mystery": false,
     "caseId": "",
@@ -506,22 +506,22 @@
     "involves": "martin",
     "choices": [
       {
-        "label": "Accepter et passer une soirée tranquille",
-        "money": -2,
-        "reputation": 5,
-        "result": "Rose s'endort dans vos bras, les Martin sont reconnaissants. (-2 argent, +5 réputation)"
+        "label": "La décoller et rappeler la règle",
+        "money": 0,
+        "reputation": 4,
+        "result": "Hall propre, règle rappelée. (+4 réputation)"
       },
       {
-        "label": "Refuser poliment",
+        "label": "La laisser, c'est pratique pour tout le monde",
         "money": 0,
         "reputation": -2,
-        "result": "Les Martin sont un peu déçus. (-2 réputation)"
+        "result": "Le syndic n'est pas d'accord. (-2 réputation)"
       },
       {
-        "label": "Faire payer la garde",
-        "money": 8,
-        "reputation": -3,
-        "result": "Les Martin paient mais râlent. (+8 argent, -3 réputation)"
+        "label": "Prévenir le syndic",
+        "money": -1,
+        "reputation": 2,
+        "result": "Lettre envoyée, affiche partie quand même. (-1 argent, +2 réputation)"
       }
     ],
     "urgence": 1,
@@ -530,8 +530,8 @@
   },
   {
     "id": "karim_v4",
-    "title": "Outils empruntés sans demander",
-    "description": "Karim : « Jonas, du 2B au-dessus, emprunte mes outils dans mon atelier... qui donne sur leur balcon ? »",
+    "title": "Outils de la loge empruntés",
+    "description": "Karim : « Jonas, du 2B au-dessus, emprunte les outils de la loge sans demander et les rend sales. »",
     "residentId": "karim",
     "mystery": false,
     "caseId": "",
@@ -539,22 +539,22 @@
     "involves": "couple1a",
     "choices": [
       {
-        "label": "Lui prêter contre un dîner",
-        "money": -1,
+        "label": "Instaurer un registre de prêt",
+        "money": -2,
         "reputation": 4,
-        "result": "Dîner sympa, outils rendus. (-1 argent, +4 réputation)"
+        "result": "Outils notés et rendus propres. (-2 argent, +4 réputation)"
       },
       {
-        "label": "Mettre un cadenas sur la caisse à outils",
-        "money": -3,
-        "reputation": 2,
-        "result": "Jonas emprunte quand même. (-3 argent, +2 réputation)"
+        "label": "Mettre la caisse à outils sous clé",
+        "money": 0,
+        "reputation": 3,
+        "result": "Plus d'emprunt sans le concierge. (+3 réputation)"
       },
       {
-        "label": "Lui facturer chaque outil",
-        "money": 5,
+        "label": "Laisser faire",
+        "money": 0,
         "reputation": -3,
-        "result": "Jonas paie et boude. (+5 argent, -3 réputation)"
+        "result": "La caisse se vide mystérieusement. (-3 réputation)"
       }
     ],
     "urgence": 1,
@@ -563,8 +563,8 @@
   },
   {
     "id": "karim_v5",
-    "title": "Partage du Wi-Fi",
-    "description": "Karim : « Les Martin du palier veulent se brancher sur ma connexion. Le mot de passe fuite partout. »",
+    "title": "Multiprise sur la prise du couloir",
+    "description": "Karim : « Les Martin du palier ont branché une multiprise sur la prise électrique du couloir. C'est une partie commune ! »",
     "residentId": "karim",
     "mystery": false,
     "caseId": "",
@@ -572,22 +572,22 @@
     "involves": "martin",
     "choices": [
       {
-        "label": "Créer un réseau invité dédié",
-        "money": -4,
-        "reputation": 5,
-        "result": "Wi-Fi invité sécurisé, tout le monde est content. (-4 argent, +5 réputation)"
-      },
-      {
-        "label": "Changer le mot de passe chaque semaine",
+        "label": "Démonter la multiprise et rappeler la règle",
         "money": 0,
-        "reputation": 2,
-        "result": "Les Martin oublient toujours le nouveau code. (+2 réputation)"
+        "reputation": 5,
+        "result": "Prise du couloir libérée. (+5 réputation)"
       },
       {
-        "label": "Leur faire payer la moitié de l'abonnement",
-        "money": 6,
-        "reputation": -2,
-        "result": "Ils paient, le débit baisse pour vous. (+6 argent, -2 réputation)"
+        "label": "Prévenir le syndic pour un contrôle électrique",
+        "money": -4,
+        "reputation": 4,
+        "result": "Contrôle prévu, zéro risque. (-4 argent, +4 réputation)"
+      },
+      {
+        "label": "Laisser brancher",
+        "money": 0,
+        "reputation": -6,
+        "result": "Un jour, le disjoncteur du palier saute. (-6 réputation)"
       }
     ],
     "urgence": 3,

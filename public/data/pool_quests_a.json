@@ -1,8 +1,8 @@
 [
   {
     "id": "nina_v1",
-    "title": "Story compromettante",
-    "description": "Nina : « J'ai posté une story du hall ce matin… on y voit Mme Dubois en peignoir ! »",
+    "title": "Caddie devant les boîtes aux lettres",
+    "description": "Nina : « Mme Dubois a laissé son caddie devant les boîtes aux lettres du hall : le facteur ne peut plus livrer. »",
     "residentId": "nina",
     "mystery": false,
     "caseId": "",
@@ -13,9 +13,9 @@
     "when": "day",
     "xpTrack": "mediation",
     "choices": [
-      {"label":"S'excuser publiquement et supprimer la story","money":0,"reputation":5,"result":"Mme Dubois apprècie les excuses publiques. (+5 réputation)"},
-      {"label":"Flouter le peignoir et garder la story","money":2,"reputation":1,"result":"Post flouté : la rumeur continue quand même. (+2 argent, +1 réputation)"},
-      {"label":"Nier, c'était une autre personne","money":0,"reputation":-6,"result":"Tout le monde sait que c'était elle. (-6 réputation)"}
+      {"label":"Déplacer le caddie avec elle","money":0,"reputation":4,"result":"Le facteur repasse normalement. (+4 réputation)"},
+      {"label":"Installer un coin caddie au hall","money":-3,"reputation":5,"result":"Plus de caddie dans le passage. (-3 argent, +5 réputation)"},
+      {"label":"Laisser le facteur râler","money":0,"reputation":-3,"result":"Le courrier s'accumule. (-3 réputation)"}
     ]
   },
   {
@@ -96,21 +96,20 @@
   },
   {
     "id": "roger_v3",
-    "title": "Sortie au musée en minibus",
-    "description": "Roger : « Je conduis le minibus de l'association samedi : qui veut visiter le musée ? »",
+    "title": "Minibus devant la porte",
+    "description": "Roger : « Le minibus de l'association est garé juste devant la porte de l'immeuble : l'accès des pompiers est bloqué. »",
     "residentId": "roger",
     "mystery": false,
     "caseId": "",
     "marker": "colis",
-    "involves": "mamie",
     "urgence": 1,
     "ap": 1,
     "when": "day",
     "xpTrack": "mediation",
     "choices": [
-      {"label":"Organiser la sortie avec Mamie","money":-3,"reputation":5,"result":"Six voisins inscrits, Mamie est ravie. (-3 argent, +5 réputation)"},
-      {"label":"Juste afficher l'annonce au hall","money":0,"reputation":2,"result":"Deux voisins répondent. (+2 réputation)"},
-      {"label":"Annuler, personne n'est venu","money":0,"reputation":-2,"result":"Roger est déçu. (-2 réputation)"}
+      {"label":"Le déplacer dans la cour","money":0,"reputation":4,"result":"Accès secours dégagé. (+4 réputation)"},
+      {"label":"Prévenir l'association pour un autre stationnement","money":-1,"reputation":3,"result":"Nouveau créneau convenu. (-1 argent, +3 réputation)"},
+      {"label":"Laisser, c'est temporaire","money":0,"reputation":-4,"result":"En cas d'urgence, c'est grave. (-4 réputation)"}
     ]
   },
   {
@@ -134,8 +133,8 @@
   },
   {
     "id": "sarah_jeune_v2",
-    "title": "Atelier « confiance en soi » impayé",
-    "description": "Sarah : « Le couple du 2B devait payer mon atelier… ils ont disparu. »",
+    "title": "Affiches sauvages dans le hall",
+    "description": "Sarah : « Le couple du 2B a collé des affiches pour leur atelier dans le hall sans autorisation. »",
     "residentId": "sarah_jeune",
     "mystery": false,
     "caseId": "",
@@ -146,9 +145,9 @@
     "when": "day",
     "xpTrack": "mediation",
     "choices": [
-      {"label":"Proposer un échelonnement au couple","money":-2,"reputation":4,"result":"Ils paieront en deux fois. (-2 argent, +4 réputation)"},
-      {"label":"Exiger le paiement cash maintenant","money":5,"reputation":-3,"result":"Ils paient mais râlent. (+5 argent, -3 réputation)"},
-      {"label":"Abandonner la créance","money":0,"reputation":-3,"result":"Les autres voisins trouvent ça injuste. (-3 réputation)"}
+      {"label":"Les décoller et rappeler la règle","money":0,"reputation":4,"result":"Hall propre, règle rappelée. (+4 réputation)"},
+      {"label":"Les laisser, c'est de la pub utile","money":0,"reputation":-2,"result":"Le syndic n'est pas d'accord. (-2 réputation)"},
+      {"label":"Prévenir le syndic","money":-2,"reputation":2,"result":"Lettre envoyée. (-2 argent, +2 réputation)"}
     ]
   },
   {
@@ -172,8 +171,8 @@
   },
   {
     "id": "enzo_v1",
-    "title": "Gâteau raté offert à tous",
-    "description": "Enzo : « Mon gâteau du dimanche a raté… mais Minou l'adore. Je le mets dans le hall ? »",
+    "title": "Nourrir les chats dans le hall ?",
+    "description": "Enzo : « Minou, le chat de Mamie, traîne dans le hall. Puis-je y déposer de la nourriture pour lui ? »",
     "residentId": "enzo",
     "mystery": false,
     "caseId": "",
@@ -184,9 +183,9 @@
     "when": "day",
     "xpTrack": "mediation",
     "choices": [
-      {"label":"Offrir les parts à tout le monde quand même","money":-2,"reputation":4,"result":"Mamie adore, le goût est… spécial. (-2 argent, +4 réputation)"},
-      {"label":"Le garder pour Minou seulement","money":0,"reputation":1,"result":"Mamie comprend. (+1 réputation)"},
-      {"label":"Le jeter discrètement","money":0,"reputation":-2,"result":"Lucas a tout vu. (-2 réputation)"}
+      {"label":"Expliquer que c'est interdit dans les parties communes","money":0,"reputation":4,"result":"Règle comprise, hall propre. (+4 réputation)"},
+      {"label":"Proposer une gamelle dans la cour","money":0,"reputation":3,"result":"Minou mange dehors. (+3 réputation)"},
+      {"label":"Laisser faire","money":0,"reputation":-3,"result":"Des chats et des odeurs dans le hall. (-3 réputation)"}
     ]
   },
   {
@@ -210,8 +209,8 @@
   },
   {
     "id": "enzo_v3",
-    "title": "Dîner de palier",
-    "description": "Enzo : « Samedi soir, je cuisine pour tout le palier ! Qui vient ? »",
+    "title": "Mix dans le hall samedi soir",
+    "description": "Enzo : « Karim du dessous veut installer sa table de mix dans le hall samedi soir, « pour ambiancer ». »",
     "residentId": "enzo",
     "mystery": false,
     "caseId": "",
@@ -222,9 +221,9 @@
     "when": "night",
     "xpTrack": "mediation",
     "choices": [
-      {"label":"Cuisiner pour six voisins","money":-8,"reputation":6,"result":"Soirée réussie, Karim veut la recette. (-8 argent, +6 réputation)"},
-      {"label":"Juste un apéro dînatoire","money":-3,"reputation":3,"result":"Sympa mais léger. (-3 argent, +3 réputation)"},
-      {"label":"Annuler au dernier moment","money":0,"reputation":-4,"result":"Tout le palier est déçu. (-4 réputation)"}
+      {"label":"Refuser : le hall n'est pas une salle des fêtes","money":0,"reputation":5,"result":"Hall réservé aux passages, Karim compris. (+5 réputation)"},
+      {"label":"Autoriser avec volume limité et fin à 22h","money":0,"reputation":3,"result":"Soirée encadrée. (+3 réputation)"},
+      {"label":"Laisser faire","money":0,"reputation":-5,"result":"Plaintes du palier dès 21h. (-5 réputation)"}
     ]
   },
   {
@@ -305,8 +304,8 @@
   },
   {
     "id": "ines_v2",
-    "title": "Karim brûlé en mixant",
-    "description": "Inès : « Karim s'est brûlé la main sur sa table de mix, la nuit dernière. »",
+    "title": "Plombs qui sautent la nuit",
+    "description": "Inès : « La table de mix de Karim, au-dessus, fait sauter les plombs du palier presque chaque nuit. »",
     "residentId": "ines",
     "mystery": false,
     "caseId": "",
@@ -317,9 +316,9 @@
     "when": "night",
     "xpTrack": "mediation",
     "choices": [
-      {"label":"Soigner la brûlure et conseiller le repos","money":0,"reputation":4,"result":"Karim au lit, mais de bonne humeur. (+4 réputation)"},
-      {"label":"Lui prêter de la crème","money":-1,"reputation":2,"result":"Soigné à la va-vite. (-1 argent, +2 réputation)"},
-      {"label":"Ne pas se mêler de ses soirées","money":0,"reputation":-4,"result":"Karim râle contre le concierge. (-4 réputation)"}
+      {"label":"Faire vérifier l'installation par un électricien","money":-8,"reputation":5,"result":"Installation refaite aux normes. (-8 argent, +5 réputation)"},
+      {"label":"Lui demander de brancher ailleurs","money":0,"reputation":4,"result":"Il branche sur une autre ligne. (+4 réputation)"},
+      {"label":"Ignorer","money":0,"reputation":-6,"result":"Tout le palier dans le noir régulièrement. (-6 réputation)"}
     ]
   },
   {
