@@ -1,6 +1,6 @@
 import { GameManager } from '../core/GameManager';
 import { GameRules } from '../core/GameRules';
-import { UI } from '../ui/UI';
+import { callBridge } from '../ui/UiBridge';
 import { sfx, haptic } from '../audio';
 import type { CouncilProposalData, CouncilView } from '../core/types';
 
@@ -15,7 +15,7 @@ export class CouncilSystem {
     const income = GameRules.councilDailyIncome(gm.councilProposals, gm.council.owned);
     if (income > 0) {
       gm.applyDeltas(income, 0);
-      UI.instance.floatText('+' + income + ' 💰 (copro)', 'pos');
+      callBridge('floatText', '+' + income + ' 💰 (copro)', 'pos');
       gm.save();
     }
     if (this.isMeetingDue()) {
@@ -57,7 +57,7 @@ export class CouncilSystem {
     const p = gm.councilProposals.find((x) => x.id === id);
     if (!p || gm.council.owned.includes(id)) return;
     if (p.cost > gm.money) {
-      UI.instance.toast('Fonds insuffisants pour cette proposition.');
+      callBridge('toast', 'Fonds insuffisants pour cette proposition.');
       sfx.error();
       return;
     }
@@ -68,20 +68,20 @@ export class CouncilSystem {
         for (const r of gm.residents) gm.adjustTrust(r.id, p.trustAll);
       }
       gm.council.owned.push(p.id);
-      if (p.cost > 0) UI.instance.floatText('-' + p.cost + ' 💰', 'neg');
+      if (p.cost > 0) callBridge('floatText', '-' + p.cost + ' 💰', 'neg');
       if (p.reputation !== 0) {
-        UI.instance.floatText((p.reputation > 0 ? '+' : '') + p.reputation + ' ⭐', p.reputation > 0 ? 'pos' : 'neg');
+        callBridge('floatText', (p.reputation > 0 ? '+' : '') + p.reputation + ' ⭐', p.reputation > 0 ? 'pos' : 'neg');
       }
-      if (p.moneyPerDay > 0) UI.instance.floatText('+' + p.moneyPerDay + ' 💰/jour', 'pos');
+      if (p.moneyPerDay > 0) callBridge('floatText', '+' + p.moneyPerDay + ' 💰/jour', 'pos');
       sfx.success();
       haptic(15);
-      UI.instance.toast(p.accepted);
+      callBridge('toast', p.accepted);
     } else {
       gm.applyDeltas(0, -2);
-      UI.instance.floatText('-2 ⭐', 'neg');
+      callBridge('floatText', '-2 ⭐', 'neg');
       sfx.error();
       haptic([40, 40]);
-      UI.instance.toast(p.rejected);
+      callBridge('toast', p.rejected);
     }
     this.endMeeting();
   }

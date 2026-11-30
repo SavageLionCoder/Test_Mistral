@@ -1,14 +1,14 @@
-import * as THREE from 'three';
 import { GameManager } from './core/GameManager';
 import { GameRules } from './core/GameRules';
 import { TimeSystem } from './core/TimeSystem';
 import { SaveSystem } from './core/SaveSystem';
 import { ArtLoader } from './utils/ArtLoader';
-import { CameraController } from './utils/CameraController';
+import { WorldScene } from './world/WorldScene';
 import { InputRaycaster } from './utils/InputRaycaster';
 import { Building } from './world/Building';
 import { setWorldReducedMotion } from './world/Resident';
 import { QuestSystem } from './systems/QuestSystem';
+import type { PendingQuest } from './systems/QuestSystem';
 import { IncidentSystem } from './systems/IncidentSystem';
 import { CouncilSystem } from './systems/CouncilSystem';
 import { InvestigationController } from './systems/InvestigationController';
@@ -33,37 +33,9 @@ import type {
   CouncilProposalData,
   QuestData,
   ResidentData,
-  SkillTrackData
+  SkillTrackData,
+  TutorialStepData
 } from './core/types';
-
-function makeStarTexture(): THREE.CanvasTexture {
-  const c = document.createElement('canvas');
-  c.width = 64;
-  c.height = 64;
-  const ctx = c.getContext('2d')!;
-  const grad = ctx.createRadialGradient(32, 32, 0.5, 32, 32, 26);
-  grad.addColorStop(0, 'rgba(255,253,235,1)');
-  grad.addColorStop(0.22, 'rgba(255,240,185,0.65)');
-  grad.addColorStop(0.55, 'rgba(180,215,255,0.18)');
-  grad.addColorStop(1, 'rgba(180,215,255,0)');
-  ctx.fillStyle = grad;
-  ctx.fillRect(0, 0, 64, 64);
-
-  // Delicate tapered 4-point diamond star glint
-  ctx.fillStyle = 'rgba(255,255,248,0.92)';
-  ctx.beginPath();
-  ctx.moveTo(32, 6);
-  ctx.quadraticCurveTo(33.5, 30.5, 58, 32);
-  ctx.quadraticCurveTo(33.5, 33.5, 32, 58);
-  ctx.quadraticCurveTo(30.5, 33.5, 6, 32);
-  ctx.quadraticCurveTo(30.5, 30.5, 32, 6);
-  ctx.closePath();
-  ctx.fill();
-
-  const tex = new THREE.CanvasTexture(c);
-  tex.colorSpace = THREE.SRGBColorSpace;
-  return tex;
-}
 
 async function init(): Promise<void> {
   const app = document.getElementById('app') as HTMLElement;
@@ -74,106 +46,23 @@ async function init(): Promise<void> {
     '<img src="' + ArtLoader.base() + 'sprites/logo.png" alt="Le Concierge" /><p>Chargement des Lilas…</p>';
   app.appendChild(loading);
 
-  const renderer = new THREE.WebGLRenderer({ antialias: true, powerPreference: 'high-performance' });
-  renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
-  renderer.setSize(window.innerWidth, window.innerHeight);
-  renderer.outputColorSpace = THREE.SRGBColorSpace;
-  app.appendChild(renderer.domElement);
-
-  const scene = new THREE.Scene();
-  const skyColor = new THREE.Color(0x0d1b3e);
-  scene.background = skyColor;
-
-  const aspect = window.innerWidth / window.innerHeight;
-  const cam = new CameraController(aspect);
-  scene.add(cam.camera);
-
-  const ambLight = new THREE.AmbientLight(0xdce8ff, 0.92);
-  scene.add(ambLight);
-  const dirLight = new THREE.DirectionalLight(0xffe8b8, 1.15);
-  dirLight.position.set(3, 7, 8);
-  scene.add(dirLight);
-
-  // Full-bleed responsive Day / Dusk / Night Parisian cityscape layers (crossfaded smoothly!)
-  const [bgDayTex, bgDuskTex, bgNightTex] = await Promise.all([
-    ArtLoader.texture('background_day'),
-    ArtLoader.texture('background_dusk'),
-    ArtLoader.texture('background')
-  ]);
-  const bgDayMat = new THREE.MeshBasicMaterial({ map: bgDayTex, transparent: true, opacity: 0, depthWrite: false });
-  const bgDuskMat = new THREE.MeshBasicMaterial({ map: bgDuskTex, transparent: true, opacity: 0, depthWrite: false });
-  const bgNightMat = new THREE.MeshBasicMaterial({ map: bgNightTex, transparent: true, opacity: 1, depthWrite: false });
-
-  const bgGeo = new THREE.PlaneGeometry(1, 1);
-  const bgDay = new THREE.Mesh(bgGeo, bgDayMat);
-  const bgDusk = new THREE.Mesh(bgGeo, bgDuskMat);
-  const bgNight = new THREE.Mesh(bgGeo, bgNightMat);
-  bgDay.position.set(0, 0, -8.2);
-  bgDusk.position.set(0, 0, -8.1);
-  bgNight.position.set(0, 0, -8.0);
-  scene.add(bgDay, bgDusk, bgNight);
-
-  function fitBackground(): void {
-    const viewW = cam.halfW * 2;
-    const viewH = cam.halfH * 2;
-    const imgAspect = 16 / 9;
-    let bw = viewW;
-    let bh = bw / imgAspect;
-    if (bh < viewH) {
-      bh = viewH;
-      bw = bh * imgAspect;
-    }
-    const sx = bw * 1.06;
-    const sy = bh * 1.06;
-    const by = cam.camera.position.y * 0.55;
-    for (const m of [bgDay, bgDusk, bgNight]) {
-      m.scale.set(sx, sy, 1);
-      m.position.x = 0;
-      m.position.y = by;
-    }
-  }
-  fitBackground();
-
-  // Animated twinkling sky stars overlay (fades out cleanly during bright daytime!)
-  const starTex = makeStarTexture();
-  const stars: { sprite: THREE.Sprite; phase: number; speed: number; baseScale: number }[] = [];
-  const starGroup = new THREE.Group();
-  for (let i = 0; i < 36; i++) {
-    const mat = new THREE.SpriteMaterial({
-      map: starTex,
-      transparent: true,
-      opacity: 0.7,
-      blending: THREE.AdditiveBlending,
-      depthWrite: false
-    });
-    const sp = new THREE.Sprite(mat);
-    const sx = (Math.random() - 0.5) * 14;
-    const sy = 2.6 + Math.random() * 4.5;
-    sp.position.set(sx, sy, -6.5);
-    const baseScale = 0.14 + Math.random() * 0.24;
-    sp.scale.set(baseScale, baseScale, 1);
-    starGroup.add(sp);
-    stars.push({
-      sprite: sp,
-      phase: Math.random() * Math.PI * 2,
-      speed: 1.2 + Math.random() * 2.2,
-      baseScale
-    });
-  }
-  scene.add(starGroup);
+  const world = new WorldScene(app);
+  await world.loadBackground();
 
   const gm = new GameManager();
-  const [residents, questList, caseList, buildingData, councilList, contractList, skillList, poolList] =
+  const [residents, caseList, buildingData, councilList, contractList, skillList, poolList, questIndex, tutorialSteps] =
     await Promise.all([
       ArtLoader.data<ResidentData[]>('residents.json'),
-      ArtLoader.data<QuestData[]>('quests.json'),
       ArtLoader.data<CaseData[]>('cases.json'),
       ArtLoader.data<BuildingData>('building.json'),
       ArtLoader.data<CouncilProposalData[]>('council.json'),
       ArtLoader.data<ContractData[]>('contracts.json'),
       ArtLoader.data<SkillTrackData[]>('skills.json'),
-      ArtLoader.data<ResidentData[]>('residents_pool.json')
+      ArtLoader.data<ResidentData[]>('residents_pool.json'),
+      ArtLoader.data<string[]>('quests/index.json'),
+      ArtLoader.data<TutorialStepData[]>('tutorial.json')
     ]);
+  const questList = (await Promise.all(questIndex.map((f) => ArtLoader.data<QuestData[]>('quests/' + f)))).flat();
   gm.residents = residents;
   gm.quests = questList;
   gm.poolQuests = GameRules.poolQuests(questList);
@@ -184,7 +73,7 @@ async function init(): Promise<void> {
 
   const building = new Building();
   await building.build(buildingData, residents);
-  scene.add(building.group);
+  world.scene.add(building.group);
 
   const ui = new UI();
   ui.build(app);
@@ -192,7 +81,7 @@ async function init(): Promise<void> {
 
   const questSystem = new QuestSystem(building);
   const incidentSystem = new IncidentSystem(building, questSystem);
-  const investigation = new InvestigationController(cam, questSystem);
+  const investigation = new InvestigationController(world.cam, questSystem);
   const councilSystem = new CouncilSystem();
   const occupancy = new OccupancySystem(building, questSystem);
   occupancy.setPool(poolList);
@@ -221,7 +110,7 @@ async function init(): Promise<void> {
   setSfxEnabled(settings.sfx);
   setWorldReducedMotion(settings.reducedMotion);
 
-  const tutorial = new Tutorial(app);
+  const tutorial = new Tutorial(app, tutorialSteps);
 
   ui.init({
     onChoice: (p, c) => questSystem.resolveChoice(p, c),
@@ -423,6 +312,7 @@ async function init(): Promise<void> {
     ui.setTier(tier);
   };
 
+  gm.on('startInvestigation', (p) => investigation.begin(p as PendingQuest));
   gm.on('gauges', () => ui.refreshGauges(gm));
   gm.on('day', () => ui.setDay(gm.day, time.cycleWeights.phase));
   gm.on('evolution', syncEvolution);
@@ -442,16 +332,12 @@ async function init(): Promise<void> {
     ui.showGameOver(gm);
   });
 
-  new InputRaycaster(cam.camera, renderer.domElement, building.hitboxes(), (obj) => {
+  new InputRaycaster(world.cam.camera, world.renderer.domElement, building.hitboxes(), (obj) => {
     const apt = building.apartments.find((a) => a.hitbox === obj);
     if (apt) questSystem.openFromApartment(apt);
   });
 
-  window.addEventListener('resize', () => {
-    renderer.setSize(window.innerWidth, window.innerHeight);
-    cam.resize(window.innerWidth / window.innerHeight);
-    fitBackground();
-  });
+  window.addEventListener('resize', () => world.resize());
 
   // Écran titre par-dessus ; le jeu démarre en pause derrière, révélant l'immeuble illuminé.
   gm.setPaused(true);
@@ -497,15 +383,11 @@ async function init(): Promise<void> {
   }
 
   let lastPhase = time.cycleWeights.phase;
-  const clock = new THREE.Clock();
-  const cDaySky = new THREE.Color(0x2f80ed);
-  const cDuskSky = new THREE.Color(0x3a2f6e);
-  const cNightSky = new THREE.Color(0x0d1b3e);
 
   function animate(): void {
     requestAnimationFrame(animate);
-    const dt = Math.min(clock.getDelta(), 0.1);
-    const elapsed = clock.elapsedTime;
+    const dt = Math.min(world.clock.getDelta(), 0.1);
+    const elapsed = world.clock.elapsedTime;
     if (!gm.paused && !gm.gameOver) {
       const sdt = dt * gm.speed;
       time.update(sdt);
@@ -513,38 +395,11 @@ async function init(): Promise<void> {
       incidentSystem.update(sdt);
       occupancy.updatePhase(time.cycleWeights.phase);
     }
-    cam.update(dt);
+    world.cam.update(dt);
     building.animate(elapsed, dt);
 
-    // Continuous smooth Day / Dusk / Night background & scene lighting cycle
     const w = time.cycleWeights;
-    bgDayMat.opacity = w.day;
-    bgDuskMat.opacity = w.dusk;
-    bgNightMat.opacity = w.night;
-    bgDay.visible = w.day > 0.005;
-    bgDusk.visible = w.dusk > 0.005;
-    bgNight.visible = w.night > 0.005;
-
-    skyColor.setRGB(
-      cDaySky.r * w.day + cDuskSky.r * w.dusk + cNightSky.r * w.night,
-      cDaySky.g * w.day + cDuskSky.g * w.dusk + cNightSky.g * w.night,
-      cDaySky.b * w.day + cDuskSky.b * w.dusk + cNightSky.b * w.night
-    );
-
-    // Ambient & directional light shift with sun/moon cycle
-    ambLight.intensity = 0.85 * w.night + 0.96 * w.dusk + 1.15 * w.day;
-    ambLight.color.setRGB(
-      0.82 * w.night + 1.0 * w.dusk + 0.98 * w.day,
-      0.88 * w.night + 0.82 * w.dusk + 0.99 * w.day,
-      1.0 * w.night + 0.85 * w.dusk + 1.0 * w.day
-    );
-    dirLight.intensity = 1.05 * w.night + 1.18 * w.dusk + 1.32 * w.day;
-    dirLight.color.setRGB(
-      0.95 * w.night + 1.0 * w.dusk + 1.0 * w.day,
-      0.90 * w.night + 0.78 * w.dusk + 0.97 * w.day,
-      0.78 * w.night + 0.62 * w.dusk + 0.90 * w.day
-    );
-
+    world.updateCycle(w, settings.reducedMotion, elapsed);
     building.setCycleLighting(w.day, w.dusk, w.night);
 
     if (w.phase !== lastPhase) {
@@ -553,23 +408,9 @@ async function init(): Promise<void> {
     }
     ui.setDayProgress(time.progress, w.phase);
 
-    // Twinkling stars fade cleanly in at dusk/night and vanish during bright day
-    const starVis = Math.min(1, w.night + w.dusk * 0.35);
-    starGroup.visible = starVis > 0.02;
-    if (starGroup.visible) {
-      for (const st of stars) {
-        const pulse = settings.reducedMotion ? 0.75 : 0.55 + Math.sin(elapsed * st.speed + st.phase) * 0.45;
-        (st.sprite.material as THREE.SpriteMaterial).opacity = pulse * 0.85 * starVis;
-        if (!settings.reducedMotion) {
-          const sc = st.baseScale * (0.85 + pulse * 0.35);
-          st.sprite.scale.set(sc, sc, 1);
-        }
-      }
-    }
-
-    ui.updateBubbles(questSystem.queue, cam.camera, renderer.domElement);
+    ui.updateBubbles(questSystem.queue, world.cam.camera, world.renderer.domElement);
     ui.refreshAgendaProgress(time.progress, time.cycleWeights.phase, gm.day);
-    renderer.render(scene, cam.camera);
+    world.render();
   }
   animate();
 }

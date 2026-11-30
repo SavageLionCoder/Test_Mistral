@@ -5,19 +5,24 @@ import { QuestSystem } from '../src/systems/QuestSystem';
 import type { Building } from '../src/world/Building';
 import type { QuestData, ResidentData } from '../src/core/types';
 
-const uiMock = vi.hoisted(() => ({
-  instance: {
-    spawnCard: vi.fn(() => null),
-    spawnBubble: vi.fn(() => null),
-    removeCard: vi.fn(),
-    removeBubble: vi.fn(),
-    showSheet: vi.fn(),
-    hideSheet: vi.fn(),
-    toast: vi.fn(),
-    floatText: vi.fn()
-  }
+const uiBridgeMock = vi.hoisted(() => ({
+  spawnCard: vi.fn(() => null),
+  spawnBubble: vi.fn(() => null),
+  removeCard: vi.fn(),
+  removeBubble: vi.fn(),
+  showSheet: vi.fn(),
+  hideSheet: vi.fn(),
+  showInvestigation: vi.fn(),
+  hideInvestigation: vi.fn(),
+  toast: vi.fn(),
+  floatText: vi.fn(),
+  flash: vi.fn()
 }));
-vi.mock('../src/ui/UI', () => ({ UI: uiMock }));
+vi.mock('../src/ui/UiBridge', () => ({
+  uiBridge: uiBridgeMock,
+  callBridge: (k: keyof typeof uiBridgeMock, ...args: unknown[]) =>
+    (uiBridgeMock[k] as (...a: unknown[]) => unknown)(...args)
+}));
 vi.mock('../src/audio', () => ({
   sfx: { tap: vi.fn(), newQuest: vi.fn(), clue: vi.fn(), success: vi.fn(), win: vi.fn(), error: vi.fn(), gameover: vi.fn() },
   haptic: vi.fn(),
@@ -145,7 +150,7 @@ describe('QuestSystem (résolution et escalade)', () => {
     expect(qs.queue.length).toBe(0);
     expect(apts[0].activeQuest).toBeNull();
     expect(apts[0].residentObj.setMood).toHaveBeenCalledWith('happy');
-    expect(uiMock.instance.toast).toHaveBeenCalledWith('ok');
+    expect(uiBridgeMock.toast).toHaveBeenCalledWith('ok');
     qs.update(0.1);
     expect(qs.queue.length).toBe(1);
     expect(qs.queue[0].data.id).toBe('q2');

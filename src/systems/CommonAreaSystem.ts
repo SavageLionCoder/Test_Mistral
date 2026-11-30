@@ -1,7 +1,7 @@
 import { CONFIG } from '../core/GameConfig';
 import { GameManager } from '../core/GameManager';
 import { GameRules } from '../core/GameRules';
-import { UI } from '../ui/UI';
+import { callBridge } from '../ui/UiBridge';
 import { QuestSystem } from './QuestSystem';
 import { sfx, haptic } from '../audio';
 
@@ -30,7 +30,7 @@ export class CommonAreaSystem {
     }
     if (worst < 10) {
       gm.applyDeltas(0, -8);
-      UI.instance.toast('\u26a0\ufe0f Incident dans les parties communes (état critique) ! -8 \u2b50');
+      callBridge('toast', '\u26a0\ufe0f Incident dans les parties communes (état critique) ! -8 \u2b50');
       sfx.error();
       haptic([40, 40]);
     } else if (worst < CONFIG.commonWarnThreshold || Math.random() < CONFIG.inspectionChance) {
@@ -46,14 +46,14 @@ export class CommonAreaSystem {
     const gm = GameManager.instance;
     if (gm.commonAreas[areaId] === undefined) return false;
     if (!gm.spendAp(CONFIG.roundCostAp)) {
-      UI.instance.toast('Pas assez de points d\u2019action pour une ronde.');
+      callBridge('toast', 'Pas assez de points d\u2019action pour une ronde.');
       sfx.error();
       return false;
     }
     gm.applyDeltas(-CONFIG.roundCostMoney, 0);
     gm.commonAreas[areaId] = GameRules.clamp(gm.commonAreas[areaId] + CONFIG.roundRestore);
-    UI.instance.floatText('-' + CONFIG.roundCostMoney + ' \ud83d\udcb0', 'neg');
-    UI.instance.toast('Ronde effectuée : condition +' + CONFIG.roundRestore + '.');
+    callBridge('floatText', '-' + CONFIG.roundCostMoney + ' \ud83d\udcb0', 'neg');
+    callBridge('toast', 'Ronde effectuée : condition +' + CONFIG.roundRestore + '.');
     sfx.tap();
     haptic(10);
     gm.emit('common');

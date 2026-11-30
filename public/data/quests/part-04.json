@@ -1,0 +1,630 @@
+[
+  {
+    "id": "martin_v9",
+    "title": "Débat des poubelles",
+    "description": "Les Martin : « Au palier, Karim jette ses bouteilles dans le bac des papiers. Le tri est faux. »",
+    "residentId": "martin",
+    "mystery": false,
+    "caseId": "",
+    "marker": "dispute",
+    "involves": "karim",
+    "choices": [
+      {
+        "label": "Organiser une mini-réunion de tri",
+        "money": -1,
+        "reputation": 4,
+        "result": "Chacun a son bac bien étiqueté. (-1 argent, +4 réputation)"
+      },
+      {
+        "label": "Trier le bac de Karim vous-même",
+        "money": 0,
+        "reputation": 3,
+        "result": "Bac corrigé, Karim gêné. (+3 réputation)"
+      },
+      {
+        "label": "Laisser le bac faux",
+        "money": 0,
+        "reputation": -3,
+        "result": "Le concierge facturera le tri. (-3 réputation)"
+      }
+    ],
+    "urgence": 1,
+    "ap": 1,
+    "xpTrack": "bricolage"
+  },
+  {
+    "id": "martin_v10",
+    "title": "La soupe de Mamie",
+    "description": "Les Martin : « Mamie du dessus nous offre sa soupe tous les soirs. On ne sait pas comment refuser. »",
+    "residentId": "martin",
+    "mystery": false,
+    "caseId": "",
+    "marker": "dispute",
+    "involves": "mamie",
+    "choices": [
+      {
+        "label": "Accepter avec enthousiasme",
+        "money": -1,
+        "reputation": 5,
+        "result": "Mamie est aux anges, soupe délicieuse. (-1 argent, +5 réputation)"
+      },
+      {
+        "label": "Proposer d'en faire autant un soir sur deux",
+        "money": -2,
+        "reputation": 4,
+        "result": "Échange de soupes équitable. (-2 argent, +4 réputation)"
+      },
+      {
+        "label": "Refuser catégoriquement",
+        "money": 0,
+        "reputation": -3,
+        "result": "Mamie est vexée. (-3 réputation)"
+      }
+    ],
+    "urgence": 1,
+    "ap": 1,
+    "xpTrack": "bricolage"
+  },
+  {
+    "id": "martin_arc1_p1",
+    "title": "Rose pleure la nuit",
+    "description": "Les Martin : « Rose pleure toutes les nuits depuis une semaine. Nous sommes épuisés. »",
+    "residentId": "martin",
+    "mystery": false,
+    "caseId": "",
+    "marker": "dispute",
+    "chain": "martin_arc1",
+    "part": 1,
+    "parts": 5,
+    "choices": [
+      {
+        "label": "Leur conseiller un bruit blanc",
+        "money": -2,
+        "reputation": 4,
+        "result": "Rose dort mieux avec le ventilateur. (-2 argent, +4 réputation)"
+      },
+      {
+        "label": "Proposer de garder Rose une nuit",
+        "money": -1,
+        "reputation": 5,
+        "result": "Vous bercez Rose, elle s'endort en 5 minutes. (-1 argent, +5 réputation)"
+      },
+      {
+        "label": "Dire que c'est normal à cet âge",
+        "money": 0,
+        "reputation": -3,
+        "result": "Les Martin sont déçus. (-3 réputation)"
+      }
+    ],
+    "next": "martin_arc1_p2",
+    "urgence": 1,
+    "ap": 1,
+    "when": "night",
+    "xpTrack": "bricolage"
+  },
+  {
+    "id": "martin_arc1_p2",
+    "title": "La berceuse de Mamie",
+    "description": "Mamie du dessus descend avec sa vieille berceuse : « À mon époque, ça marchait. »",
+    "residentId": "martin",
+    "mystery": false,
+    "caseId": "",
+    "marker": "dispute",
+    "chain": "martin_arc1",
+    "part": 2,
+    "parts": 5,
+    "choices": [
+      {
+        "label": "L'accepter et remercier Mamie",
+        "money": 0,
+        "reputation": 5,
+        "result": "Rose s'endort... mais Mamie ne dort plus. (+5 réputation)"
+      },
+      {
+        "label": "Refuser poliment",
+        "money": 0,
+        "reputation": -2,
+        "result": "Mamie insiste quand même. (-2 réputation)"
+      },
+      {
+        "label": "Proposer à Mamie de venir à 21h, pas plus tard",
+        "money": 0,
+        "reputation": 4,
+        "result": "Créneau fixe, tout le monde dort mieux. (+4 réputation)"
+      }
+    ],
+    "next": "martin_arc1_p3",
+    "urgence": 1,
+    "ap": 1,
+    "xpTrack": "bricolage"
+  },
+  {
+    "id": "martin_arc1_p3",
+    "title": "Mamie ne dort plus",
+    "description": "La berceuse de Mamie fonctionne, mais elle passe ses nuits dans le fauteuil du salon des Martin.",
+    "residentId": "martin",
+    "mystery": false,
+    "caseId": "",
+    "marker": "dispute",
+    "chain": "martin_arc1",
+    "part": 3,
+    "parts": 5,
+    "choices": [
+      {
+        "label": "Lui offrir un vrai lit d'appoint",
+        "money": -10,
+        "reputation": 5,
+        "result": "Mamie dort enfin, Rose aussi. (-10 argent, +5 réputation)"
+      },
+      {
+        "label": "Lui dire de rentrer chez elle",
+        "money": 0,
+        "reputation": -3,
+        "result": "Mamie est blessée, Rose pleure encore. (-3 réputation)"
+      },
+      {
+        "label": "Installer un babyphone chez Mamie",
+        "money": -5,
+        "reputation": 4,
+        "result": "Elle entend Rose sans se lever. (-5 argent, +4 réputation)"
+      }
+    ],
+    "next": "martin_arc1_p4",
+    "urgence": 1,
+    "ap": 1,
+    "when": "night",
+    "xpTrack": "bricolage"
+  },
+  {
+    "id": "martin_arc1_p4",
+    "title": "Le compromis des bruits",
+    "description": "Les Martin installent un tapis de jeu insonorisant. Mamie du dessus râle que ça change rien.",
+    "residentId": "martin",
+    "mystery": false,
+    "caseId": "",
+    "marker": "dispute",
+    "chain": "martin_arc1",
+    "part": 4,
+    "parts": 5,
+    "choices": [
+      {
+        "label": "Médier entre les deux étages",
+        "money": -2,
+        "reputation": 5,
+        "result": "Accord signé : pas de course après 21h. (-2 argent, +5 réputation)"
+      },
+      {
+        "label": "Laisser la dispute s'éterniser",
+        "money": 0,
+        "reputation": -4,
+        "result": "Rose pleure, Mamie râle. (-4 réputation)"
+      },
+      {
+        "label": "Prendre parti pour Mamie",
+        "money": 0,
+        "reputation": -3,
+        "result": "Les Martin se sentent abandonnés. (-3 réputation)"
+      }
+    ],
+    "next": "martin_arc1_p5",
+    "urgence": 2,
+    "ap": 2,
+    "xpTrack": "mediation"
+  },
+  {
+    "id": "martin_arc1_p5",
+    "title": "Tout le monde dort",
+    "description": "Routine trouvée : berceuse à 21h, tapis insonorisant, silence après 22h. Rose fait ses nuits.",
+    "residentId": "martin",
+    "mystery": false,
+    "caseId": "",
+    "marker": "dispute",
+    "chain": "martin_arc1",
+    "part": 5,
+    "parts": 5,
+    "choices": [
+      {
+        "label": "Célébrer ça autour d'un goûter",
+        "money": -3,
+        "reputation": 6,
+        "result": "Goûter de victoire, tout le palier invité. (-3 argent, +6 réputation)"
+      },
+      {
+        "label": "Rédiger le « protocole Rose » affiché",
+        "money": 0,
+        "reputation": 4,
+        "result": "Le protocole est affiché dans le hall. (+4 réputation)"
+      },
+      {
+        "label": "Rien, c'est réglé",
+        "money": 0,
+        "reputation": 2,
+        "result": "Les Martin soufflent enfin. (+2 réputation)"
+      }
+    ],
+    "urgence": 1,
+    "ap": 1,
+    "when": "night",
+    "xpTrack": "bricolage"
+  },
+  {
+    "id": "martin_arc2_p1",
+    "title": "Camille au régime",
+    "description": "Les Martin : « Camille a décidé de maigrir. Le frigo est vide... sauf le tiroir du bas. »",
+    "residentId": "martin",
+    "mystery": false,
+    "caseId": "",
+    "marker": "facture",
+    "chain": "martin_arc2",
+    "part": 1,
+    "parts": 5,
+    "choices": [
+      {
+        "label": "L'encourager",
+        "money": 0,
+        "reputation": 3,
+        "result": "Camille est motivée. (+3 réputation)"
+      },
+      {
+        "label": "Cacher les gâteaux de Théo",
+        "money": -1,
+        "reputation": 4,
+        "result": "Théo les retrouve quand même. (-1 argent, +4 réputation)"
+      },
+      {
+        "label": "Manger une part avec elle",
+        "money": 0,
+        "reputation": -2,
+        "result": "La tentation gagne. (-2 réputation)"
+      }
+    ],
+    "next": "martin_arc2_p2",
+    "urgence": 1,
+    "ap": 1,
+    "xpTrack": "bricolage"
+  },
+  {
+    "id": "martin_arc2_p2",
+    "title": "Les gâteaux de minuit",
+    "description": "À 3h du matin, Théo se lève pour manger des gâteaux cachés dans le tiroir.",
+    "residentId": "martin",
+    "mystery": false,
+    "caseId": "",
+    "marker": "facture",
+    "chain": "martin_arc2",
+    "part": 2,
+    "parts": 5,
+    "choices": [
+      {
+        "label": "Le surprendre en pyjama et discuter",
+        "money": 0,
+        "reputation": 4,
+        "result": "Théo avoue tout, gêné. (+4 réputation)"
+      },
+      {
+        "label": "Lui cacher les gâteaux ailleurs",
+        "money": -1,
+        "reputation": 3,
+        "result": "Il les trouve sous le lit. (-1 argent, +3 réputation)"
+      },
+      {
+        "label": "Faire semblant de dormir",
+        "money": 0,
+        "reputation": -2,
+        "result": "La boîte est vide le lendemain. (-2 réputation)"
+      }
+    ],
+    "next": "martin_arc2_p3",
+    "urgence": 1,
+    "ap": 1,
+    "when": "night",
+    "xpTrack": "bricolage"
+  },
+  {
+    "id": "martin_arc2_p3",
+    "title": "La farine partout",
+    "description": "Théo a tenté de faire un gâteau « healthy » à 3h. La farine est partout dans la cuisine.",
+    "residentId": "martin",
+    "mystery": false,
+    "caseId": "",
+    "marker": "facture",
+    "chain": "martin_arc2",
+    "part": 3,
+    "parts": 5,
+    "choices": [
+      {
+        "label": "L'aider à nettoyer",
+        "money": -1,
+        "reputation": 5,
+        "result": "Cuisine nickel, et un gâteau raté mais drôle. (-1 argent, +5 réputation)"
+      },
+      {
+        "label": "Nettoyer seul sans rien dire",
+        "money": 0,
+        "reputation": 3,
+        "result": "Cuisine propre le matin. (+3 réputation)"
+      },
+      {
+        "label": "Laisser la farine",
+        "money": 0,
+        "reputation": -3,
+        "result": "Camille découvre le bazar. (-3 réputation)"
+      }
+    ],
+    "next": "martin_arc2_p4",
+    "urgence": 1,
+    "ap": 1,
+    "xpTrack": "bricolage"
+  },
+  {
+    "id": "martin_arc2_p4",
+    "title": "La discussion de couple",
+    "description": "Camille et Théo se disputent : régime ou pas ? Rose pleure dans son lit.",
+    "residentId": "martin",
+    "mystery": false,
+    "caseId": "",
+    "marker": "dispute",
+    "chain": "martin_arc2",
+    "part": 4,
+    "parts": 5,
+    "choices": [
+      {
+        "label": "Proposer un dîner équilibré pour tous",
+        "money": -4,
+        "reputation": 6,
+        "result": "Dîner sain et joyeux, crise oubliée. (-4 argent, +6 réputation)"
+      },
+      {
+        "label": "Prendre parti pour Camille",
+        "money": 0,
+        "reputation": -3,
+        "result": "Théo se sent jugé. (-3 réputation)"
+      },
+      {
+        "label": "Ne pas s'en mêler",
+        "money": 0,
+        "reputation": -3,
+        "result": "La dispute continue. (-3 réputation)"
+      }
+    ],
+    "next": "martin_arc2_p5",
+    "urgence": 2,
+    "ap": 2,
+    "xpTrack": "mediation"
+  },
+  {
+    "id": "martin_arc2_p5",
+    "title": "La nouvelle routine",
+    "description": "Un plan simple : légumes le soir, un carré de chocolat le dimanche. Tout le monde est d'accord.",
+    "residentId": "martin",
+    "mystery": false,
+    "caseId": "",
+    "marker": "facture",
+    "chain": "martin_arc2",
+    "part": 5,
+    "parts": 5,
+    "choices": [
+      {
+        "label": "Célébrer avec un brunch",
+        "money": -5,
+        "reputation": 6,
+        "result": "Brunch healthy, Rose a adoré. (-5 argent, +6 réputation)"
+      },
+      {
+        "label": "Rédiger le « pacte cuisine » affiché",
+        "money": 0,
+        "reputation": 4,
+        "result": "Pacte affiché dans la cuisine... et respecté. (+4 réputation)"
+      },
+      {
+        "label": "Rien, la paix est revenue",
+        "money": 0,
+        "reputation": 3,
+        "result": "Camille a perdu 2 kg. (+3 réputation)"
+      }
+    ],
+    "urgence": 1,
+    "ap": 1,
+    "xpTrack": "bricolage"
+  },
+  {
+    "id": "karim_v1",
+    "title": "Les Martin se plaignent",
+    "description": "Karim : « Les Martin, mes voisins de palier, disent que ma musique est trop forte. C'est du reggaeton, pas du bruit ! »",
+    "residentId": "karim",
+    "mystery": false,
+    "caseId": "",
+    "marker": "dispute",
+    "involves": "martin",
+    "choices": [
+      {
+        "label": "Baisser le volume après 22h",
+        "money": 0,
+        "reputation": 4,
+        "result": "Accord trouvé avec les Martin. (+4 réputation)"
+      },
+      {
+        "label": "Les inviter à écouter un morceau",
+        "money": -2,
+        "reputation": 5,
+        "result": "Les Martin deviennent fans. (-2 argent, +5 réputation)"
+      },
+      {
+        "label": "Monter le volume",
+        "money": 0,
+        "reputation": -5,
+        "result": "Les Martin appellent le syndic. (-5 réputation)"
+      }
+    ],
+    "urgence": 2,
+    "ap": 2,
+    "when": "night",
+    "xpTrack": "mediation"
+  },
+  {
+    "id": "karim_v2",
+    "title": "La perceuse du 2B",
+    "description": "Karim : « Le couple du 2B, au-dessus, perce le samedi à 8h. Je dors jusqu'à midi, moi ! »",
+    "residentId": "karim",
+    "mystery": false,
+    "caseId": "",
+    "marker": "dispute",
+    "involves": "couple1a",
+    "choices": [
+      {
+        "label": "Leur proposer des horaires de travaux",
+        "money": 0,
+        "reputation": 4,
+        "result": "Perceuse autorisée après 10h le samedi. (+4 réputation)"
+      },
+      {
+        "label": "Mettre mes boules Quiès",
+        "money": -2,
+        "reputation": 1,
+        "result": "Efficace. (-2 argent, +1 réputation)"
+      },
+      {
+        "label": "Percer aussi à 8h le dimanche",
+        "money": 0,
+        "reputation": -4,
+        "result": "Guerre des perceuses. (-4 réputation)"
+      }
+    ],
+    "urgence": 1,
+    "ap": 1,
+    "when": "day",
+    "xpTrack": "bricolage"
+  },
+  {
+    "id": "karim_v3",
+    "title": "Garder Rose un soir",
+    "description": "Karim : « Les Martin du palier me demandent de garder leur bébé Rose. J'ai le rythme, paraît-il. »",
+    "residentId": "karim",
+    "mystery": false,
+    "caseId": "",
+    "marker": "dispute",
+    "involves": "martin",
+    "choices": [
+      {
+        "label": "Accepter et passer une soirée tranquille",
+        "money": -2,
+        "reputation": 5,
+        "result": "Rose s'endort dans vos bras, les Martin sont reconnaissants. (-2 argent, +5 réputation)"
+      },
+      {
+        "label": "Refuser poliment",
+        "money": 0,
+        "reputation": -2,
+        "result": "Les Martin sont un peu déçus. (-2 réputation)"
+      },
+      {
+        "label": "Faire payer la garde",
+        "money": 8,
+        "reputation": -3,
+        "result": "Les Martin paient mais râlent. (+8 argent, -3 réputation)"
+      }
+    ],
+    "urgence": 1,
+    "ap": 1,
+    "xpTrack": "bricolage"
+  },
+  {
+    "id": "karim_v4",
+    "title": "Outils empruntés sans demander",
+    "description": "Karim : « Jonas, du 2B au-dessus, emprunte mes outils dans mon atelier... qui donne sur leur balcon ? »",
+    "residentId": "karim",
+    "mystery": false,
+    "caseId": "",
+    "marker": "dispute",
+    "involves": "couple1a",
+    "choices": [
+      {
+        "label": "Lui prêter contre un dîner",
+        "money": -1,
+        "reputation": 4,
+        "result": "Dîner sympa, outils rendus. (-1 argent, +4 réputation)"
+      },
+      {
+        "label": "Mettre un cadenas sur la caisse à outils",
+        "money": -3,
+        "reputation": 2,
+        "result": "Jonas emprunte quand même. (-3 argent, +2 réputation)"
+      },
+      {
+        "label": "Lui facturer chaque outil",
+        "money": 5,
+        "reputation": -3,
+        "result": "Jonas paie et boude. (+5 argent, -3 réputation)"
+      }
+    ],
+    "urgence": 1,
+    "ap": 1,
+    "xpTrack": "bricolage"
+  },
+  {
+    "id": "karim_v5",
+    "title": "Partage du Wi-Fi",
+    "description": "Karim : « Les Martin du palier veulent se brancher sur ma connexion. Le mot de passe fuite partout. »",
+    "residentId": "karim",
+    "mystery": false,
+    "caseId": "",
+    "marker": "facture",
+    "involves": "martin",
+    "choices": [
+      {
+        "label": "Créer un réseau invité dédié",
+        "money": -4,
+        "reputation": 5,
+        "result": "Wi-Fi invité sécurisé, tout le monde est content. (-4 argent, +5 réputation)"
+      },
+      {
+        "label": "Changer le mot de passe chaque semaine",
+        "money": 0,
+        "reputation": 2,
+        "result": "Les Martin oublient toujours le nouveau code. (+2 réputation)"
+      },
+      {
+        "label": "Leur faire payer la moitié de l'abonnement",
+        "money": 6,
+        "reputation": -2,
+        "result": "Ils paient, le débit baisse pour vous. (+6 argent, -2 réputation)"
+      }
+    ],
+    "urgence": 3,
+    "ap": 3,
+    "xpTrack": "bricolage"
+  },
+  {
+    "id": "karim_v6",
+    "title": "Linge qui goutte du 2B",
+    "description": "Karim : « Sarah, du 2B au-dessus, fait sécher son linge et ça goutte sur mon balcon. »",
+    "residentId": "karim",
+    "mystery": false,
+    "caseId": "",
+    "marker": "fuite",
+    "involves": "couple1a",
+    "choices": [
+      {
+        "label": "Lui offrir un étendoir intérieur",
+        "money": -4,
+        "reputation": 4,
+        "result": "Plus de gouttes, Sarah est ravie. (-4 argent, +4 réputation)"
+      },
+      {
+        "label": "Monter lui en parler",
+        "money": 0,
+        "reputation": 3,
+        "result": "Elle décale le linge. (+3 réputation)"
+      },
+      {
+        "label": "Laisser sécher vos affaires mouillées",
+        "money": 0,
+        "reputation": -2,
+        "result": "Vos vêtements sentent le savon du 2B. (-2 réputation)"
+      }
+    ],
+    "urgence": 1,
+    "ap": 1,
+    "xpTrack": "bricolage"
+  }
+]

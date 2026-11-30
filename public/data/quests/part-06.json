@@ -1,0 +1,627 @@
+[
+  {
+    "id": "mamie_v5",
+    "title": "Gâteaux pour un couple au régime",
+    "description": "Mamie : « J'ai offert mes gâteaux au couple du 2B... mais Sarah est au régime. »",
+    "residentId": "mamie",
+    "mystery": false,
+    "caseId": "",
+    "marker": "dispute",
+    "involves": "couple1a",
+    "choices": [
+      {
+        "label": "Manger les gâteaux avec eux quand même",
+        "money": -1,
+        "reputation": 4,
+        "result": "Cheat day assumé, tout le monde rit. (-1 argent, +4 réputation)"
+      },
+      {
+        "label": "Garder les gâteaux pour Minou",
+        "money": 0,
+        "reputation": 2,
+        "result": "Minou adore (le sucre, c'est pour vous). (+2 réputation)"
+      },
+      {
+        "label": "Insister pour qu'ils mangent",
+        "money": 0,
+        "reputation": -2,
+        "result": "Sarah est gênée. (-2 réputation)"
+      }
+    ],
+    "urgence": 1,
+    "ap": 1,
+    "xpTrack": "bricolage"
+  },
+  {
+    "id": "mamie_v6",
+    "title": "Les « signaux » de Céleste",
+    "description": "Mamie : « Céleste du dessus croit que je lui envoie des signaux extraterrestres avec ma télécommande. »",
+    "residentId": "mamie",
+    "mystery": false,
+    "caseId": "",
+    "marker": "telescope",
+    "involves": "celeste",
+    "choices": [
+      {
+        "label": "Lui expliquer que c'est la télé",
+        "money": 0,
+        "reputation": 4,
+        "result": "Céleste comprend, un peu vexée. (+4 réputation)"
+      },
+      {
+        "label": "Changer de chaîne en même temps qu'elle",
+        "money": 0,
+        "reputation": 2,
+        "result": "Elle croit à un complot. (+2 réputation)"
+      },
+      {
+        "label": "Laisser la télé allumée toute la nuit",
+        "money": 0,
+        "reputation": -3,
+        "result": "Céleste capte vraiment des « signaux ». (-3 réputation)"
+      }
+    ],
+    "urgence": 1,
+    "ap": 1,
+    "xpTrack": "bricolage"
+  },
+  {
+    "id": "mamie_v7",
+    "title": "Odeur de peinture du 2B",
+    "description": "Mamie : « Depuis la rénovation du 2B, à côté, ça sent la peinture dans tout le palier. »",
+    "residentId": "mamie",
+    "mystery": false,
+    "caseId": "",
+    "marker": "dispute",
+    "involves": "couple1a",
+    "choices": [
+      {
+        "label": "Leur offrir un purificateur d'air",
+        "money": -8,
+        "reputation": 5,
+        "result": "Air purifié, Mamie respire. (-8 argent, +5 réputation)"
+      },
+      {
+        "label": "Aérer le palier toute la journée",
+        "money": 0,
+        "reputation": 3,
+        "result": "L'odeur part lentement. (+3 réputation)"
+      },
+      {
+        "label": "Subir",
+        "money": 0,
+        "reputation": -3,
+        "result": "Mamie tousse. (-3 réputation)"
+      }
+    ],
+    "urgence": 1,
+    "ap": 1,
+    "xpTrack": "bricolage"
+  },
+  {
+    "id": "mamie_v8",
+    "title": "Lampe allumée toute la nuit",
+    "description": "Mamie : « La lampe de Céleste, au-dessus, reste allumée toute la nuit. Ma chambre est éclairée comme en plein jour. »",
+    "residentId": "mamie",
+    "mystery": false,
+    "caseId": "",
+    "marker": "telescope",
+    "involves": "celeste",
+    "choices": [
+      {
+        "label": "Lui offrir des rideaux occultants",
+        "money": -5,
+        "reputation": 5,
+        "result": "Mamie dort dans le noir complet. (-5 argent, +5 réputation)"
+      },
+      {
+        "label": "Lui demander d'éteindre après minuit",
+        "money": 0,
+        "reputation": 3,
+        "result": "Elle éteint à 1h. (+3 réputation)"
+      },
+      {
+        "label": "Dormir avec un masque",
+        "money": -2,
+        "reputation": 1,
+        "result": "Efficace. (-2 argent, +1 réputation)"
+      }
+    ],
+    "urgence": 1,
+    "ap": 1,
+    "when": "night",
+    "xpTrack": "bricolage"
+  },
+  {
+    "id": "mamie_v9",
+    "title": "Invitation à la soirée du 2B",
+    "description": "Mamie : « Le couple du 2B organise une soirée et... je ne sais pas si je suis invitée. »",
+    "residentId": "mamie",
+    "mystery": false,
+    "caseId": "",
+    "marker": "dispute",
+    "involves": "couple1a",
+    "choices": [
+      {
+        "label": "Lui demander franchement",
+        "money": 0,
+        "reputation": 4,
+        "result": "« Bien sûr, Mamie ! » Soirée mémorable. (+4 réputation)"
+      },
+      {
+        "label": "Y aller même sans invitation",
+        "money": -3,
+        "reputation": 3,
+        "result": "Accueil chaleureux mais gêné. (-3 argent, +3 réputation)"
+      },
+      {
+        "label": "Rester chez elle avec Minou",
+        "money": 0,
+        "reputation": 1,
+        "result": "Soirée calme. (+1 réputation)"
+      }
+    ],
+    "urgence": 1,
+    "ap": 1,
+    "xpTrack": "bricolage"
+  },
+  {
+    "id": "mamie_v10",
+    "title": "Trépied tombé dans l'escalier",
+    "description": "Mamie : « Le trépied de Céleste, du dessus, est tombé dans l'escalier cette nuit. J'ai failli tomber dessus ! »",
+    "residentId": "mamie",
+    "mystery": false,
+    "caseId": "",
+    "marker": "telescope",
+    "involves": "celeste",
+    "choices": [
+      {
+        "label": "Le ranger contre le mur du 3e",
+        "money": 0,
+        "reputation": 3,
+        "result": "Escalier sécurisé. (+3 réputation)"
+      },
+      {
+        "label": "Monter prévenir Céleste",
+        "money": 0,
+        "reputation": 4,
+        "result": "Elle installe un crochet au plafond. (+4 réputation)"
+      },
+      {
+        "label": "Laisser le trépied là",
+        "money": 0,
+        "reputation": -3,
+        "result": "Le prochain voisin trébuche. (-3 réputation)"
+      }
+    ],
+    "urgence": 1,
+    "ap": 1,
+    "when": "night",
+    "xpTrack": "bricolage"
+  },
+  {
+    "id": "mamie_arc1_p1",
+    "title": "Minou a disparu",
+    "description": "Mamie : « Minou n'est pas rentré de sa promenade. Il a dû monter... ou descendre. »",
+    "residentId": "mamie",
+    "mystery": false,
+    "caseId": "",
+    "marker": "chat",
+    "chain": "mamie_arc1",
+    "part": 1,
+    "parts": 5,
+    "choices": [
+      {
+        "label": "Chercher dans la cave",
+        "money": -1,
+        "reputation": 4,
+        "result": "Minou retrouvé derrière les vélos. (-1 argent, +4 réputation)"
+      },
+      {
+        "label": "Mettre des affiches dans le hall",
+        "money": 2,
+        "reputation": 3,
+        "result": "Des dizaines d'appels. (+2 argent, +3 réputation)"
+      },
+      {
+        "label": "Attendre qu'il rentre seul",
+        "money": 0,
+        "reputation": -3,
+        "result": "Mamie passe la nuit à l'attendre. (-3 réputation)"
+      }
+    ],
+    "next": "mamie_arc1_p2",
+    "urgence": 3,
+    "ap": 3,
+    "xpTrack": "bricolage"
+  },
+  {
+    "id": "mamie_arc1_p2",
+    "title": "Des affiches partout",
+    "description": "Les affiches « MINOU PERDU » sont collées dans tout l'immeuble. Même sur la boîte aux lettres.",
+    "residentId": "mamie",
+    "mystery": false,
+    "caseId": "",
+    "marker": "chat",
+    "chain": "mamie_arc1",
+    "part": 2,
+    "parts": 5,
+    "choices": [
+      {
+        "label": "Les laisser, mobiliser l'immeuble",
+        "money": -1,
+        "reputation": 5,
+        "result": "Tout le monde cherche Minou. (-1 argent, +5 réputation)"
+      },
+      {
+        "label": "Les retirer, c'est gênant",
+        "money": 0,
+        "reputation": -2,
+        "result": "Mamie insiste pour les garder. (-2 réputation)"
+      },
+      {
+        "label": "En rajouter dans l'ascenseur",
+        "money": 1,
+        "reputation": 2,
+        "result": "L'ascenseur est couvert d'affiches. (+1 argent, +2 réputation)"
+      }
+    ],
+    "next": "mamie_arc1_p3",
+    "urgence": 1,
+    "ap": 1,
+    "xpTrack": "mediation"
+  },
+  {
+    "id": "mamie_arc1_p3",
+    "title": "Croquettes vides près du 3e",
+    "description": "Un indice : le bol de croquettes de Mamie est vide, posé près de l'escalier du 3e étage.",
+    "residentId": "mamie",
+    "mystery": false,
+    "caseId": "",
+    "marker": "chat",
+    "chain": "mamie_arc1",
+    "part": 3,
+    "parts": 5,
+    "choices": [
+      {
+        "label": "Monter voir au 3e",
+        "money": 0,
+        "reputation": 4,
+        "result": "Minou est sur le palier du 3e, affamé. (+4 réputation)"
+      },
+      {
+        "label": "Laisser le bol là encore une nuit",
+        "money": 0,
+        "reputation": -2,
+        "result": "Minou ne revient pas au bol. (-2 réputation)"
+      },
+      {
+        "label": "Appeler la fourrière",
+        "money": -6,
+        "reputation": -2,
+        "result": "Minou n'est pas un chat errant. (-6 argent, -2 réputation)"
+      }
+    ],
+    "next": "mamie_arc1_p4",
+    "urgence": 1,
+    "ap": 1,
+    "xpTrack": "bricolage"
+  },
+  {
+    "id": "mamie_arc1_p4",
+    "title": "Minou chez Céleste",
+    "description": "Minou a été recueilli sur le balcon de Prof. Céleste, au 3e, en train d'observer les étoiles avec elle.",
+    "residentId": "mamie",
+    "mystery": false,
+    "caseId": "",
+    "marker": "telescope",
+    "chain": "mamie_arc1",
+    "part": 4,
+    "parts": 5,
+    "choices": [
+      {
+        "label": "Remonter chercher Minou",
+        "money": 0,
+        "reputation": 5,
+        "result": "Céleste rend Minou avec émotion. (+5 réputation)"
+      },
+      {
+        "label": "Laisser Minou encore une nuit chez elle",
+        "money": 0,
+        "reputation": -3,
+        "result": "Minou adore le balcon... Mamie aussi. (-3 réputation)"
+      },
+      {
+        "label": "Accuser Céleste de voler Minou",
+        "money": 0,
+        "reputation": -5,
+        "result": "Fausse accusation, Céleste est furieuse. (-5 réputation)"
+      }
+    ],
+    "next": "mamie_arc1_p5",
+    "urgence": 1,
+    "ap": 1,
+    "xpTrack": "bricolage"
+  },
+  {
+    "id": "mamie_arc1_p5",
+    "title": "Minou rentre, tout le monde fête ça",
+    "description": "Minou est rentré à la maison. Mamie offre un gâteau à Prof. Céleste pour la remercier.",
+    "residentId": "mamie",
+    "mystery": false,
+    "caseId": "",
+    "marker": "chat",
+    "chain": "mamie_arc1",
+    "part": 5,
+    "parts": 5,
+    "choices": [
+      {
+        "label": "Organiser un goûter de remerciement",
+        "money": -3,
+        "reputation": 6,
+        "result": "Goûter au 3e, nouvelle amitié Mamie-Céleste. (-3 argent, +6 réputation)"
+      },
+      {
+        "label": "Remercier simplement Céleste",
+        "money": 0,
+        "reputation": 4,
+        "result": "Céleste est touchée. (+4 réputation)"
+      },
+      {
+        "label": "Garder Minou enfermé désormais",
+        "money": 0,
+        "reputation": -2,
+        "result": "Minou miaule toute la nuit. (-2 réputation)"
+      }
+    ],
+    "urgence": 1,
+    "ap": 1,
+    "xpTrack": "bricolage"
+  },
+  {
+    "id": "mamie_arc2_p1",
+    "title": "Une marmite de soupe",
+    "description": "Mamie a fait une énorme marmite de soupe « pour tout l'immeuble ». Il est 18h.",
+    "residentId": "mamie",
+    "mystery": false,
+    "caseId": "",
+    "marker": "chat",
+    "chain": "mamie_arc2",
+    "part": 1,
+    "parts": 5,
+    "choices": [
+      {
+        "label": "L'aider à distribuer",
+        "money": -2,
+        "reputation": 5,
+        "result": "Toute la soupe est servie. (-2 argent, +5 réputation)"
+      },
+      {
+        "label": "Goûter un bol vous-même",
+        "money": 0,
+        "reputation": 3,
+        "result": "Délicieuse, comme d'habitude. (+3 réputation)"
+      },
+      {
+        "label": "Dire que vous n'avez pas faim",
+        "money": 0,
+        "reputation": -2,
+        "result": "Mamie est vexée. (-2 réputation)"
+      }
+    ],
+    "next": "mamie_arc2_p2",
+    "urgence": 1,
+    "ap": 1,
+    "xpTrack": "bricolage"
+  },
+  {
+    "id": "mamie_arc2_p2",
+    "title": "Distribution porte à porte",
+    "description": "Mamie frappe à toutes les portes avec sa louche. Le couple du 2B est au régime.",
+    "residentId": "mamie",
+    "mystery": false,
+    "caseId": "",
+    "marker": "dispute",
+    "chain": "mamie_arc2",
+    "part": 2,
+    "parts": 5,
+    "choices": [
+      {
+        "label": "Proposer un petit bol « pour le goût »",
+        "money": -1,
+        "reputation": 4,
+        "result": "Le couple du 2B cède. (-1 argent, +4 réputation)"
+      },
+      {
+        "label": "Respecter leur régime",
+        "money": 0,
+        "reputation": 3,
+        "result": "Mamie comprend. (+3 réputation)"
+      },
+      {
+        "label": "Insister avec la louche levée",
+        "money": 0,
+        "reputation": -3,
+        "result": "Le couple du 2B ferme la porte. (-3 réputation)"
+      }
+    ],
+    "next": "mamie_arc2_p3",
+    "urgence": 1,
+    "ap": 1,
+    "xpTrack": "bricolage"
+  },
+  {
+    "id": "mamie_arc2_p3",
+    "title": "La casserole dans l'escalier",
+    "description": "En montant l'escalier avec la casserole, Mamie trébuche. La soupe est partout.",
+    "residentId": "mamie",
+    "mystery": false,
+    "caseId": "",
+    "marker": "fuite",
+    "chain": "mamie_arc2",
+    "part": 3,
+    "parts": 5,
+    "choices": [
+      {
+        "label": "Aider à nettoyer immédiatement",
+        "money": -1,
+        "reputation": 5,
+        "result": "Escalier nettoyé en 20 minutes. (-1 argent, +5 réputation)"
+      },
+      {
+        "label": "Appeler le concierge pour le nettoyage",
+        "money": -5,
+        "reputation": 3,
+        "result": "Nettoyage pro, facture modérée. (-5 argent, +3 réputation)"
+      },
+      {
+        "label": "Laisser sécher",
+        "money": 0,
+        "reputation": -4,
+        "result": "L'escalier colle encore le lendemain. (-4 réputation)"
+      }
+    ],
+    "next": "mamie_arc2_p4",
+    "urgence": 1,
+    "ap": 1,
+    "xpTrack": "bricolage"
+  },
+  {
+    "id": "mamie_arc2_p4",
+    "title": "Tout le monde aide",
+    "description": "Les voisins descendent avec serpillières et balais. Mamie est touchée aux larmes.",
+    "residentId": "mamie",
+    "mystery": false,
+    "caseId": "",
+    "marker": "chat",
+    "chain": "mamie_arc2",
+    "part": 4,
+    "parts": 5,
+    "choices": [
+      {
+        "label": "Offrir un apéro pour remercier",
+        "money": -4,
+        "reputation": 6,
+        "result": "Apéro improvisé dans le hall, inoubliable. (-4 argent, +6 réputation)"
+      },
+      {
+        "label": "Remercier chacun individuellement",
+        "money": 0,
+        "reputation": 4,
+        "result": "Tout le monde se sent utile. (+4 réputation)"
+      },
+      {
+        "label": "Rien, c'était normal",
+        "money": 0,
+        "reputation": 2,
+        "result": "Mamie insiste quand même. (+2 réputation)"
+      }
+    ],
+    "next": "mamie_arc2_p5",
+    "urgence": 2,
+    "ap": 2,
+    "xpTrack": "mediation"
+  },
+  {
+    "id": "mamie_arc2_p5",
+    "title": "La soupe du dimanche",
+    "description": "Nouvelle tradition : le dimanche, Mamie fait la soupe et tout l'immeuble est invité au hall.",
+    "residentId": "mamie",
+    "mystery": false,
+    "caseId": "",
+    "marker": "chat",
+    "chain": "mamie_arc2",
+    "part": 5,
+    "parts": 5,
+    "choices": [
+      {
+        "label": "Participer à la première soupe du dimanche",
+        "money": -2,
+        "reputation": 6,
+        "result": "Tradition lancée, tout le monde revient. (-2 argent, +6 réputation)"
+      },
+      {
+        "label": "Mettre la tradition dans le règlement du hall",
+        "money": 0,
+        "reputation": 4,
+        "result": "Article « Soupe du dimanche » adopté. (+4 réputation)"
+      },
+      {
+        "label": "Juste goûter et repartir",
+        "money": 0,
+        "reputation": 3,
+        "result": "Mamie est contente quand même. (+3 réputation)"
+      }
+    ],
+    "urgence": 1,
+    "ap": 1,
+    "xpTrack": "bricolage"
+  },
+  {
+    "id": "couple1a_v1",
+    "title": "Mamie frappe au sol",
+    "description": "Le couple du 2B : « Mamie, notre voisine de palier, frappe au sol avec sa canne quand on fait un peu de bruit. »",
+    "residentId": "couple1a",
+    "mystery": false,
+    "caseId": "",
+    "marker": "dispute",
+    "involves": "mamie",
+    "choices": [
+      {
+        "label": "Aller lui parler avec des chaussons",
+        "money": 0,
+        "reputation": 4,
+        "result": "Mamie baisse le rythme des coups. (+4 réputation)"
+      },
+      {
+        "label": "Poser un tapis épais",
+        "money": -5,
+        "reputation": 5,
+        "result": "Plus de bruit, Mamie est ravie. (-5 argent, +5 réputation)"
+      },
+      {
+        "label": "Faire encore plus de bruit",
+        "money": 0,
+        "reputation": -4,
+        "result": "Mamie frappe plus fort. (-4 réputation)"
+      }
+    ],
+    "urgence": 2,
+    "ap": 2,
+    "xpTrack": "mediation"
+  },
+  {
+    "id": "couple1a_v2",
+    "title": "Perceuse de Léo à 7h",
+    "description": "Le couple du 2B : « Léo, au-dessus, perce à 7h le dimanche. Notre grasse matinée est ruinée. »",
+    "residentId": "couple1a",
+    "mystery": false,
+    "caseId": "",
+    "marker": "automate",
+    "involves": "leon",
+    "choices": [
+      {
+        "label": "Lui proposer de percer après 9h",
+        "money": 0,
+        "reputation": 4,
+        "result": "Accord trouvé. (+4 réputation)"
+      },
+      {
+        "label": "Se coucher plus tard le samedi",
+        "money": 0,
+        "reputation": 1,
+        "result": "Vous dormez quand même mal. (+1 réputation)"
+      },
+      {
+        "label": "Percer vous-même à 7h aussi",
+        "money": 0,
+        "reputation": -3,
+        "result": "Duel de perceuses. (-3 réputation)"
+      }
+    ],
+    "urgence": 1,
+    "ap": 1,
+    "when": "day",
+    "xpTrack": "bricolage"
+  }
+]

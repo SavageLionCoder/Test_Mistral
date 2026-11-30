@@ -26,7 +26,7 @@ jobs:
         uses: actions/setup-node@v4
         with:
           node-version: 20
-          # pas de cache: npm ici (pas de package-lock.json commité pour l'instant)
+          # pas de cache npm : le lockfile n'est volontairement pas commité (voir .gitignore + docs/CI_SETUP.md)
 
       - name: Java 17 (pour Gradle/APK)
         uses: actions/setup-java@v4
@@ -41,8 +41,8 @@ jobs:
           yes | "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" --licenses || true
           "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" "platforms;android-34" "build-tools;34.0.0" "platform-tools" || true
 
-      # npm install (pas de lockfile commité pour l'instant) ; plus tard: commiter
-      # package-lock.json (après un npm install local) et repasser à `npm ci`.
+      # npm install (le lockfile est volontairement ignoré, voir .gitignore) ; si l'on
+      # décide un jour de commiter package-lock.json, repasser ici à `npm ci`.
       - name: npm install
         run: npm install --no-audit --no-fund
 

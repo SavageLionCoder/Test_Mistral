@@ -1,0 +1,622 @@
+[
+  {
+    "id": "mme_dubois_arc1_p3",
+    "title": "Contre-affiche « LIBERTÉ »",
+    "description": "Lucas recolle son affiche avec « LIBERTÉ » écrit en gros par-dessus le rappel au règlement.",
+    "residentId": "mme_dubois",
+    "mystery": false,
+    "caseId": "",
+    "marker": "dispute",
+    "chain": "mme_dubois_arc1",
+    "part": 3,
+    "parts": 5,
+    "choices": [
+      {
+        "label": "Organiser une médiation",
+        "money": -2,
+        "reputation": 5,
+        "result": "Les deux affiches sont retirées, place à un vrai débat. (-2 argent, +5 réputation)"
+      },
+      {
+        "label": "Sanctionner Lucas",
+        "money": 3,
+        "reputation": -3,
+        "result": "Amende symbolique. Lucas boude. (+3 argent, -3 réputation)"
+      },
+      {
+        "label": "Laisser la guerre des affiches",
+        "money": 0,
+        "reputation": -4,
+        "result": "Le mur du hall est couvert de papier. (-4 réputation)"
+      }
+    ],
+    "next": "mme_dubois_arc1_p4",
+    "urgence": 1,
+    "ap": 1,
+    "xpTrack": "mediation"
+  },
+  {
+    "id": "mme_dubois_arc1_p4",
+    "title": "Tag sur le tableau d'affichage",
+    "description": "Quelqu'un a tagué le tableau d'affichage du hall. Mme Dubois mène l'enquête.",
+    "residentId": "mme_dubois",
+    "mystery": false,
+    "caseId": "",
+    "marker": "dispute",
+    "chain": "mme_dubois_arc1",
+    "part": 4,
+    "parts": 5,
+    "choices": [
+      {
+        "label": "Nettoyer et repeindre",
+        "money": -5,
+        "reputation": 3,
+        "result": "Tableau neuf, mais le tagueur rode. (-5 argent, +3 réputation)"
+      },
+      {
+        "label": "Installer un vrai tableau verrouillé",
+        "money": -8,
+        "reputation": 5,
+        "result": "Fini les tags. (-8 argent, +5 réputation)"
+      },
+      {
+        "label": "Ignorer le tag",
+        "money": 0,
+        "reputation": -4,
+        "result": "Le tag s'étend à tout le mur. (-4 réputation)"
+      }
+    ],
+    "next": "mme_dubois_arc1_p5",
+    "urgence": 1,
+    "ap": 1,
+    "xpTrack": "bricolage"
+  },
+  {
+    "id": "mme_dubois_arc1_p5",
+    "title": "Réunion de crise au hall",
+    "description": "Mme Dubois convoque tout l'immeuble : il faut un règlement affiché, mais accepté de tous.",
+    "residentId": "mme_dubois",
+    "mystery": false,
+    "caseId": "",
+    "marker": "dispute",
+    "chain": "mme_dubois_arc1",
+    "part": 5,
+    "parts": 5,
+    "choices": [
+      {
+        "label": "Rédiger le règlement à plusieurs",
+        "money": -3,
+        "reputation": 6,
+        "result": "Règlement co-écrit et voté à l'unanimité. (-3 argent, +6 réputation)"
+      },
+      {
+        "label": "Imposer le sien",
+        "money": 0,
+        "reputation": -3,
+        "result": "Règlement imposé, trois voisins mécontents. (-3 réputation)"
+      },
+      {
+        "label": "Annuler la réunion",
+        "money": 0,
+        "reputation": -2,
+        "result": "Le conflit couve toujours. (-2 réputation)"
+      }
+    ],
+    "urgence": 1,
+    "ap": 1,
+    "xpTrack": "bricolage"
+  },
+  {
+    "id": "mme_dubois_arc2_p1",
+    "title": "Une goutte au plafond",
+    "description": "Mme Dubois : « Une goutte est apparue au plafond de ma salle de bain. Au-dessus, ce sont les Martin. »",
+    "residentId": "mme_dubois",
+    "mystery": false,
+    "caseId": "",
+    "marker": "fuite",
+    "chain": "mme_dubois_arc2",
+    "part": 1,
+    "parts": 5,
+    "choices": [
+      {
+        "label": "Prévenir les Martin",
+        "money": -1,
+        "reputation": 3,
+        "result": "Ils vérifient leur machine à laver. (-1 argent, +3 réputation)"
+      },
+      {
+        "label": "Mettre un seau",
+        "money": 0,
+        "reputation": 1,
+        "result": "Le seau fait le job pour l'instant. (+1 réputation)"
+      },
+      {
+        "label": "Ignorer",
+        "money": 0,
+        "reputation": -3,
+        "result": "La goutte grossit. (-3 réputation)"
+      }
+    ],
+    "next": "mme_dubois_arc2_p2",
+    "urgence": 1,
+    "ap": 1,
+    "xpTrack": "bricolage"
+  },
+  {
+    "id": "mme_dubois_arc2_p2",
+    "title": "Une flaque au sol",
+    "description": "La fuite s'aggrave : une flaque d'eau s'étend dans la salle de bain de Mme Dubois.",
+    "residentId": "mme_dubois",
+    "mystery": false,
+    "caseId": "",
+    "marker": "fuite",
+    "chain": "mme_dubois_arc2",
+    "part": 2,
+    "parts": 5,
+    "choices": [
+      {
+        "label": "Appeler le plombier",
+        "money": -8,
+        "reputation": 4,
+        "result": "Fuite colmatée provisoirement. (-8 argent, +4 réputation)"
+      },
+      {
+        "label": "Monter frapper chez les Martin",
+        "money": -1,
+        "reputation": 3,
+        "result": "Ils ferment le robinet général. (-1 argent, +3 réputation)"
+      },
+      {
+        "label": "Éponger et attendre",
+        "money": 0,
+        "reputation": -4,
+        "result": "Le parquet gondole. (-4 réputation)"
+      }
+    ],
+    "next": "mme_dubois_arc2_p3",
+    "urgence": 3,
+    "ap": 3,
+    "xpTrack": "bricolage"
+  },
+  {
+    "id": "mme_dubois_arc2_p3",
+    "title": "Tache au plafond",
+    "description": "Le plâtre du plafond de Mme Dubois gonfle et jaunit. La fuite des Martin continue.",
+    "residentId": "mme_dubois",
+    "mystery": false,
+    "caseId": "",
+    "marker": "fuite",
+    "chain": "mme_dubois_arc2",
+    "part": 3,
+    "parts": 5,
+    "choices": [
+      {
+        "label": "Exiger une réparation immédiate",
+        "money": -3,
+        "reputation": 4,
+        "result": "Les Martin appellent un professionnel. (-3 argent, +4 réputation)"
+      },
+      {
+        "label": "Peindre par-dessus",
+        "money": -4,
+        "reputation": -2,
+        "result": "La tache ressort en deux jours. (-4 argent, -2 réputation)"
+      },
+      {
+        "label": "Partir en week-end et laisser couler",
+        "money": 0,
+        "reputation": -5,
+        "result": "À son retour, la salle de bain est inondée. (-5 réputation)"
+      }
+    ],
+    "next": "mme_dubois_arc2_p4",
+    "urgence": 3,
+    "ap": 3,
+    "xpTrack": "bricolage"
+  },
+  {
+    "id": "mme_dubois_arc2_p4",
+    "title": "Le plombier n'est pas venu",
+    "description": "Trois jours que le plombier devait passer chez les Martin. Toujours rien. L'eau continue.",
+    "residentId": "mme_dubois",
+    "mystery": false,
+    "caseId": "",
+    "marker": "fuite",
+    "chain": "mme_dubois_arc2",
+    "part": 4,
+    "parts": 5,
+    "choices": [
+      {
+        "label": "Relancer et monter sur place",
+        "money": -2,
+        "reputation": 4,
+        "result": "Le plombier arrive enfin, en retard. (-2 argent, +4 réputation)"
+      },
+      {
+        "label": "Payer un plombier en urgence",
+        "money": -12,
+        "reputation": 5,
+        "result": "Réparation express, facture salée. (-12 argent, +5 réputation)"
+      },
+      {
+        "label": "Attendre encore",
+        "money": 0,
+        "reputation": -6,
+        "result": "Le plafond menace de s'effondrer. (-6 réputation)"
+      }
+    ],
+    "next": "mme_dubois_arc2_p5",
+    "urgence": 1,
+    "ap": 1,
+    "xpTrack": "bricolage"
+  },
+  {
+    "id": "mme_dubois_arc2_p5",
+    "title": "Réparé et dédommagé",
+    "description": "Fuite réparée, plafond refait. Mme Dubois rédige un nouvel article sur les appareils ménagers.",
+    "residentId": "mme_dubois",
+    "mystery": false,
+    "caseId": "",
+    "marker": "fuite",
+    "chain": "mme_dubois_arc2",
+    "part": 5,
+    "parts": 5,
+    "choices": [
+      {
+        "label": "Faire payer la moitié aux Martin",
+        "money": 6,
+        "reputation": -2,
+        "result": "Les Martin remboursent en râlant. (+6 argent, -2 réputation)"
+      },
+      {
+        "label": "Offrir la réparation",
+        "money": -6,
+        "reputation": 5,
+        "result": "Les Martin sont reconnaissants et signent le règlement. (-6 argent, +5 réputation)"
+      },
+      {
+        "label": "Rédiger l'article 12 bis",
+        "money": 0,
+        "reputation": 4,
+        "result": "Tout l'immeuble vote la nouvelle règle. (+4 réputation)"
+      }
+    ],
+    "urgence": 3,
+    "ap": 3,
+    "xpTrack": "bricolage"
+  },
+  {
+    "id": "lucas_v1",
+    "title": "Mme Dubois rode à 6h",
+    "description": "Lucas : « Mme Dubois, ma voisine de palier, a commencé à ranger le hall à 6h du matin. Avec bruit. »",
+    "residentId": "lucas",
+    "mystery": false,
+    "caseId": "",
+    "marker": "dispute",
+    "involves": "mme_dubois",
+    "choices": [
+      {
+        "label": "Aller lui parler gentiment",
+        "money": 0,
+        "reputation": 3,
+        "result": "Elle décale ses horaires. (+3 réputation)"
+      },
+      {
+        "label": "Se rendormir avec des boules Quiès",
+        "money": -2,
+        "reputation": 1,
+        "result": "Efficace mais cher. (-2 argent, +1 réputation)"
+      },
+      {
+        "label": "Se plaindre au concierge",
+        "money": 0,
+        "reputation": -2,
+        "result": "Mme Dubois prend ça comme une attaque. (-2 réputation)"
+      }
+    ],
+    "urgence": 2,
+    "ap": 2,
+    "when": "day",
+    "xpTrack": "mediation"
+  },
+  {
+    "id": "lucas_v2",
+    "title": "DJ K-Rim répète jusqu'à 2h",
+    "description": "Lucas : « Karim, au-dessus, répète son mix jusqu'à 2h du matin. Mes partiels, eux, sont à 8h. »",
+    "residentId": "lucas",
+    "mystery": false,
+    "caseId": "",
+    "marker": "dispute",
+    "involves": "karim",
+    "choices": [
+      {
+        "label": "Monter lui demander de baisser",
+        "money": 0,
+        "reputation": 4,
+        "result": "Karim baisse le volume, un peu vexé. (+4 réputation)"
+      },
+      {
+        "label": "Lui offrir des cours de mixage en échange",
+        "money": -3,
+        "reputation": 5,
+        "result": "Deal : il mixe le jour, vous dormez la nuit. (-3 argent, +5 réputation)"
+      },
+      {
+        "label": "Mettre sa propre musique plus fort",
+        "money": 0,
+        "reputation": -4,
+        "result": "Duel sonore jusqu'à 4h. (-4 réputation)"
+      }
+    ],
+    "urgence": 1,
+    "ap": 1,
+    "when": "night",
+    "xpTrack": "bricolage"
+  },
+  {
+    "id": "lucas_v3",
+    "title": "Mot « SILENCE » sur sa porte",
+    "description": "Lucas : « Mme Dubois a collé un mot « SILENCE ! » sur ma porte. En majuscules. Souligné trois fois. »",
+    "residentId": "lucas",
+    "mystery": false,
+    "caseId": "",
+    "marker": "dispute",
+    "involves": "mme_dubois",
+    "choices": [
+      {
+        "label": "Lui répondre par un mot gentil",
+        "money": 0,
+        "reputation": 4,
+        "result": "Elle répond « MERCI ». Le mot disparaît. (+4 réputation)"
+      },
+      {
+        "label": "L'enlever discrètement",
+        "money": 0,
+        "reputation": -2,
+        "result": "Elle le recolle le lendemain. (-2 réputation)"
+      },
+      {
+        "label": "Ignorer",
+        "money": 0,
+        "reputation": -3,
+        "result": "Les mots s'accumulent sur la porte. (-3 réputation)"
+      }
+    ],
+    "urgence": 1,
+    "ap": 1,
+    "xpTrack": "bricolage"
+  },
+  {
+    "id": "lucas_v4",
+    "title": "Odeur de friture du 1er étage",
+    "description": "Lucas : « Depuis chez Karim, au-dessus, une odeur de friture envahit mon appartement. »",
+    "residentId": "lucas",
+    "mystery": false,
+    "caseId": "",
+    "marker": "dispute",
+    "involves": "karim",
+    "choices": [
+      {
+        "label": "Lui suggérer une hotte",
+        "money": -4,
+        "reputation": 4,
+        "result": "Karim installe une hotte aspirante. (-4 argent, +4 réputation)"
+      },
+      {
+        "label": "Aérer et faire semblant de rien",
+        "money": 0,
+        "reputation": 1,
+        "result": "L'odeur passe... revient le lendemain. (+1 réputation)"
+      },
+      {
+        "label": "Se plaindre officiellement",
+        "money": 0,
+        "reputation": -3,
+        "result": "Karim se sent surveillé. (-3 réputation)"
+      }
+    ],
+    "urgence": 1,
+    "ap": 1,
+    "xpTrack": "bricolage"
+  },
+  {
+    "id": "lucas_v5",
+    "title": "La perceuse de Mme Dubois",
+    "description": "Lucas : « Mme Dubois du palier veut récupérer la perceuse qu'elle m'a prêtée. Je m'en sers tous les jours ! »",
+    "residentId": "lucas",
+    "mystery": false,
+    "caseId": "",
+    "marker": "dispute",
+    "involves": "mme_dubois",
+    "choices": [
+      {
+        "label": "La lui rendre",
+        "money": 0,
+        "reputation": 3,
+        "result": "Elle lui offre des gâteaux en échange. (+3 réputation)"
+      },
+      {
+        "label": "Lui acheter la même",
+        "money": -15,
+        "reputation": 5,
+        "result": "Elle est ravie. (-15 argent, +5 réputation)"
+      },
+      {
+        "label": "La garder « encore une semaine »",
+        "money": 0,
+        "reputation": -3,
+        "result": "Mme Dubois frappe à la porte. (-3 réputation)"
+      }
+    ],
+    "urgence": 1,
+    "ap": 1,
+    "xpTrack": "bricolage"
+  },
+  {
+    "id": "lucas_v6",
+    "title": "Vélo de Karim dans l'escalier",
+    "description": "Lucas : « Le vélo de livraison de Karim, au-dessus, bloque la cage d'escalier. Je trébuche dessus. »",
+    "residentId": "lucas",
+    "mystery": false,
+    "caseId": "",
+    "marker": "dispute",
+    "involves": "karim",
+    "choices": [
+      {
+        "label": "Lui demander de le déplacer",
+        "money": 0,
+        "reputation": 3,
+        "result": "Vélo déplacé contre le mur. (+3 réputation)"
+      },
+      {
+        "label": "L'attacher ailleurs vous-même",
+        "money": -1,
+        "reputation": 2,
+        "result": "Solution temporaire. (-1 argent, +2 réputation)"
+      },
+      {
+        "label": "Laisser traîner",
+        "money": 0,
+        "reputation": -3,
+        "result": "Quelqu'un se fait mal. (-3 réputation)"
+      }
+    ],
+    "urgence": 1,
+    "ap": 1,
+    "when": "day",
+    "xpTrack": "bricolage"
+  },
+  {
+    "id": "lucas_v7",
+    "title": "Conflit de bacs à recyclage",
+    "description": "Lucas : « Mme Dubois du palier dit que je trie mal mes poubelles. Elle a vérifié mon bac. »",
+    "residentId": "lucas",
+    "mystery": false,
+    "caseId": "",
+    "marker": "dispute",
+    "involves": "mme_dubois",
+    "choices": [
+      {
+        "label": "Lui montrer le guide de tri",
+        "money": 0,
+        "reputation": 4,
+        "result": "Elle trie parfaitement désormais. (+4 réputation)"
+      },
+      {
+        "label": "Trier encore mieux que le guide",
+        "money": 0,
+        "reputation": 5,
+        "result": "Son bac est exemplaire. (+5 réputation)"
+      },
+      {
+        "label": "Continuer comme avant",
+        "money": 0,
+        "reputation": -3,
+        "result": "Nouvel avertissement collé sur le bac. (-3 réputation)"
+      }
+    ],
+    "urgence": 2,
+    "ap": 2,
+    "xpTrack": "mediation"
+  },
+  {
+    "id": "lucas_v8",
+    "title": "Colis livré chez Karim",
+    "description": "Lucas : « Mon colis a été livré chez Karim, au-dessus, « par erreur ». Encore. »",
+    "residentId": "lucas",
+    "mystery": false,
+    "caseId": "",
+    "marker": "colis",
+    "involves": "karim",
+    "choices": [
+      {
+        "label": "Aller le récupérer chez Karim",
+        "money": 0,
+        "reputation": 3,
+        "result": "Colis récupéré, Karim s'excuse. (+3 réputation)"
+      },
+      {
+        "label": "Se plaindre au livreur",
+        "money": 2,
+        "reputation": -2,
+        "result": "Le livreur jure que l'adresse était bonne. (+2 argent, -2 réputation)"
+      },
+      {
+        "label": "Laisser le colis chez Karim",
+        "money": 0,
+        "reputation": -4,
+        "result": "Le colis attend trois jours. (-4 réputation)"
+      }
+    ],
+    "urgence": 1,
+    "ap": 1,
+    "when": "day",
+    "xpTrack": "mediation"
+  },
+  {
+    "id": "lucas_v9",
+    "title": "Invités après 22h",
+    "description": "Lucas : « Mme Dubois du palier affirme que le règlement interdit les invités après 22h. »",
+    "residentId": "lucas",
+    "mystery": false,
+    "caseId": "",
+    "marker": "dispute",
+    "involves": "mme_dubois",
+    "choices": [
+      {
+        "label": "Vérifier le règlement avec elle",
+        "money": 0,
+        "reputation": 3,
+        "result": "L'article n'existe pas. Ouf. (+3 réputation)"
+      },
+      {
+        "label": "Inviter quand même, discrètement",
+        "money": 0,
+        "reputation": -2,
+        "result": "Mme Dubois a tout entendu. (-2 réputation)"
+      },
+      {
+        "label": "Faire la fête ailleurs",
+        "money": -5,
+        "reputation": 1,
+        "result": "Soirée réussie, hors de l'immeuble. (-5 argent, +1 réputation)"
+      }
+    ],
+    "urgence": 1,
+    "ap": 1,
+    "xpTrack": "bricolage"
+  },
+  {
+    "id": "lucas_v10",
+    "title": "Étagère dans le mur mitoyen",
+    "description": "Lucas : « Karim, au-dessus, a vissé une étagère dans le mur mitoyen. Tout vibre chez moi. »",
+    "residentId": "lucas",
+    "mystery": false,
+    "caseId": "",
+    "marker": "dispute",
+    "involves": "karim",
+    "choices": [
+      {
+        "label": "Lui demander de percer ailleurs",
+        "money": 0,
+        "reputation": 3,
+        "result": "Étagère déplacée, mur sauvé. (+3 réputation)"
+      },
+      {
+        "label": "Lui offrir des chevilles anti-vibration",
+        "money": -3,
+        "reputation": 4,
+        "result": "Plus aucune vibration. (-3 argent, +4 réputation)"
+      },
+      {
+        "label": "Visser aussi de votre côté",
+        "money": 0,
+        "reputation": -3,
+        "result": "Le mur devient une caisse de résonance. (-3 réputation)"
+      }
+    ],
+    "urgence": 1,
+    "ap": 1,
+    "xpTrack": "bricolage"
+  }
+]

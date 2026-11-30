@@ -1,6 +1,6 @@
 import { describe, it, expect } from 'vitest';
 import residentsJson from '../public/data/residents.json';
-import questsJson from '../public/data/quests.json';
+import { questsJson } from './helpers/quests';
 import casesJson from '../public/data/cases.json';
 import buildingJson from '../public/data/building.json';
 import { GameRules } from '../src/core/GameRules';
@@ -40,7 +40,7 @@ describe('residents.json : lore et tons', () => {
   });
 });
 
-describe('quests.json : structure generale', () => {
+describe('quests/ : structure generale', () => {
   it('ids uniques, residentId valide, marqueur existant', () => {
     const ids = quests.map((q) => q.id);
     expect(new Set(ids).size).toBe(ids.length);
@@ -66,7 +66,7 @@ describe('quests.json : structure generale', () => {
   });
 });
 
-describe('quests.json : 20 mini-quetes par personnage', () => {
+describe('quests/ : 20 mini-quetes par personnage', () => {
   it('10 quetes "voisin" (involves = palier ou dessus) et 10 quetes en arc (2 arcs x 5 parties)', () => {
     for (const r of residents) {
       const mine = quests.filter((q) => q.residentId === r.id);

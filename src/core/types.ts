@@ -158,6 +158,11 @@ export interface SkillTrackData {
   levels: SkillLevelData[];
 }
 
+export interface TutorialStepData {
+  title: string;
+  text: string;
+}
+
 export interface SaveData {
   v?: number;
   money: number;

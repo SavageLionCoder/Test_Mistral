@@ -1,7 +1,7 @@
 import { CONFIG } from '../core/GameConfig';
 import { GameManager } from '../core/GameManager';
 import { GameRules } from '../core/GameRules';
-import { UI } from '../ui/UI';
+import { callBridge } from '../ui/UiBridge';
 import { QuestSystem } from './QuestSystem';
 import { sfx, haptic } from '../audio';
 import type { SpecialistKind, XpTrack } from '../core/types';
@@ -28,15 +28,15 @@ export class SpecialistSystem {
   call(kind: SpecialistKind): boolean {
     const gm = GameManager.instance;
     if (gm.money < CONFIG.specialistCost) {
-      UI.instance.toast('Fonds insuffisants (' + CONFIG.specialistCost + ' \ud83d\udcb0 requis).');
+      callBridge('toast', 'Fonds insuffisants (' + CONFIG.specialistCost + ' \ud83d\udcb0 requis).');
       sfx.error();
       return false;
     }
     const delay = GameRules.randDays(CONFIG.specialistMinDelay, CONFIG.specialistMaxDelay);
     gm.applyDeltas(-CONFIG.specialistCost, 0);
     gm.specialists.push({ kind, arrivalDay: gm.day + delay });
-    UI.instance.floatText('-' + CONFIG.specialistCost + ' \ud83d\udcb0', 'neg');
-    UI.instance.toast(KIND_LABEL[kind] + ' appelé : intervention dans ' + delay + ' jour' + (delay > 1 ? 's' : '') + '.');
+    callBridge('floatText', '-' + CONFIG.specialistCost + ' \ud83d\udcb0', 'neg');
+    callBridge('toast', KIND_LABEL[kind] + ' appelé : intervention dans ' + delay + ' jour' + (delay > 1 ? 's' : '') + '.');
     sfx.tap();
     haptic(10);
     gm.save();
@@ -57,10 +57,10 @@ export class SpecialistSystem {
       const target = candidates[0];
       if (target) {
         const best = [...target.data.choices].sort((a, b) => b.reputation + b.money - (a.reputation + a.money))[0];
-        UI.instance.toast('\ud83d\udd27 ' + KIND_LABEL[s.kind] + ' est passé : « ' + target.data.title + ' » réglé (' + best.label + ').');
+        callBridge('toast', '\ud83d\udd27 ' + KIND_LABEL[s.kind] + ' est passé : « ' + target.data.title + ' » réglé (' + best.label + ').');
         this.quests.resolveChoice(target, best);
       } else {
-        UI.instance.toast('\ud83d\udd27 ' + KIND_LABEL[s.kind] + ' est passé... aucune doléance à traiter.');
+        callBridge('toast', '\ud83d\udd27 ' + KIND_LABEL[s.kind] + ' est passé... aucune doléance à traiter.');
       }
       sfx.win();
     }

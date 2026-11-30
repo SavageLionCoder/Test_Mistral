@@ -9,10 +9,9 @@ Ce fichier vit dans `docs/` : une modification purement documentaire ne déclenc
 
 - **Tout fichier source fait au plus 700 lignes** : `.ts`, `.css`, `.md`, et les JSON de `public/data/`.
 - Dès ~600 lignes, anticiper le découpage ; à 700 lignes, c'est un **blocage** : découper avant de merger.
-- On découpe en extrayant un module voisin avec une responsabilité claire (ex. sortir `ui/CouncilView.ts`
-  de `ui/UI.ts`), jamais en créant un "fichier fourre-tout".
-- Dette connue : `src/ui/UI.ts` dépasse la limite (~970 lignes) → le découper en vues
-  (fiche quête, loge agenda/téléphone, conseil, enquête, pause/réglages, game over) dans `src/ui/`.
+- On découpe en extrayant un module voisin avec une responsabilité claire (ex. `ui/LodgeView.ts`,
+  `ui/SheetView.ts` extraits de `ui/UI.ts`), jamais en créant un "fichier fourre-tout".
+- Cette limite est épinglée par un test : `tests/FileSize.test.ts` échoue si un fichier source dépasse 700 lignes.
 - Ne comptent pas : binaires (`public/sprites/*.png`, `releases/**`) et sorties générées (`dist/`, `android/`).
 
 ## 2. Architecture modulaire
@@ -37,6 +36,10 @@ tests/       *.test.ts (Vitest) — logique pure uniquement
 Règles de dépendances :
 
 - `core/` ne dépend **ni de Three.js, ni du DOM** : logique pure, exécutable et testable en Node (Vitest).
+  - Exception unique et assumée : les **helpers de persistance** (`SaveSystem`, `loadSettings`/`saveSettings`/`applySettings`
+    dans `GameConfig.ts`) accèdent au `localStorage`/`document` **uniquement derrière des gardes explicites**
+    (`typeof localStorage === 'undefined'`, `typeof document === 'undefined'`), pour que le module reste importable
+    et testable en Node. Aucune règle métier ne touche au DOM.
 - `systems/` et `ui/` dépendent de `core/` — **jamais l'inverse**.
 - `world/` et `utils/` sont les seuls modules autorisés à toucher Three.js.
 - `ui/` ne contient **aucune règle métier** : elle lit l'état via `GameManager`, appelle les systèmes,

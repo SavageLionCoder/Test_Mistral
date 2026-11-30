@@ -16,7 +16,7 @@ import type {
   XpTrack
 } from './types';
 
-type Handler = () => void;
+type Handler = (payload?: unknown) => void;
 
 export class GameManager {
   static instance: GameManager;
@@ -61,8 +61,8 @@ export class GameManager {
     (this.handlers[evt] ??= []).push(h);
   }
 
-  emit(evt: string): void {
-    (this.handlers[evt] ?? []).forEach((h) => h());
+  emit(evt: string, payload?: unknown): void {
+    (this.handlers[evt] ?? []).forEach((h) => h(payload));
   }
 
   getTrust(residentId: string): number {

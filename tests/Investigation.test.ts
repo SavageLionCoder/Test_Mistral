@@ -1,5 +1,4 @@
 import { describe, it, expect, beforeEach, afterEach, vi } from 'vitest';
-import * as THREE from 'three';
 import { GameManager } from '../src/core/GameManager';
 import { CONFIG } from '../src/core/GameConfig';
 import { InvestigationController } from '../src/systems/InvestigationController';
@@ -7,16 +6,24 @@ import type { CameraController } from '../src/utils/CameraController';
 import type { QuestSystem, PendingQuest } from '../src/systems/QuestSystem';
 import type { CaseData, QuestData } from '../src/core/types';
 
-const uiMock = vi.hoisted(() => ({
-  instance: {
-    showInvestigation: vi.fn(),
-    hideInvestigation: vi.fn(),
-    toast: vi.fn(),
-    floatText: vi.fn(),
-    flash: vi.fn()
-  }
+const uiBridgeMock = vi.hoisted(() => ({
+  spawnCard: vi.fn(() => null),
+  spawnBubble: vi.fn(() => null),
+  removeCard: vi.fn(),
+  removeBubble: vi.fn(),
+  showSheet: vi.fn(),
+  hideSheet: vi.fn(),
+  showInvestigation: vi.fn(),
+  hideInvestigation: vi.fn(),
+  toast: vi.fn(),
+  floatText: vi.fn(),
+  flash: vi.fn()
 }));
-vi.mock('../src/ui/UI', () => ({ UI: uiMock }));
+vi.mock('../src/ui/UiBridge', () => ({
+  uiBridge: uiBridgeMock,
+  callBridge: (k: keyof typeof uiBridgeMock, ...args: unknown[]) =>
+    (uiBridgeMock[k] as (...a: unknown[]) => unknown)(...args)
+}));
 vi.mock('../src/audio', () => ({
   sfx: { tap: vi.fn(), newQuest: vi.fn(), clue: vi.fn(), success: vi.fn(), win: vi.fn(), error: vi.fn(), gameover: vi.fn() },
   haptic: vi.fn(),
@@ -49,7 +56,7 @@ function makePending(caseId = 'colis_vole'): PendingQuest {
   const apartment: any = {
     resident: { id: 'lucas', name: 'Lucas' },
     residentObj: { setMood: vi.fn() },
-    group: new THREE.Group()
+    group: { position: { x: 1, y: 2, z: 0 } }
   };
   return { data, apartment, cardEl: null, bubbleEl: null };
 }
@@ -79,7 +86,7 @@ describe('InvestigationController (mode enquête guidé des mystères)', () => {
   it('begin ouvre le mode enquête et zoome la caméra sur la pièce', () => {
     const p = makePending();
     inv.begin(p);
-    expect(uiMock.instance.showInvestigation).toHaveBeenCalledWith(p, caseData, expect.any(Array));
+    expect(uiBridgeMock.showInvestigation).toHaveBeenCalledWith(p, caseData, expect.any(Array));
     expect(cam.zoomTo).toHaveBeenCalledTimes(1);
   });
 
@@ -114,7 +121,7 @@ describe('InvestigationController (mode enquête guidé des mystères)', () => {
     inv.begin(p);
     inv.resolve(0);
     expect(gm.reputation).toBe(CONFIG.startReputation - 5);
-    expect(uiMock.instance.toast).toHaveBeenCalledWith('Erreur de cas.');
+    expect(uiBridgeMock.toast).toHaveBeenCalledWith('Erreur de cas.');
   });
 
   it('resolve sans enquête en cours ne fait rien', () => {

@@ -1,8 +1,8 @@
 import { CONFIG } from '../core/GameConfig';
 import { GameManager } from '../core/GameManager';
 import { GameRules } from '../core/GameRules';
-import { UI } from '../ui/UI';
-import { Building } from '../world/Building';
+import { callBridge } from '../ui/UiBridge';
+import type { Building } from '../world/Building';
 import { QuestSystem } from './QuestSystem';
 import { sfx } from '../audio';
 import type { DayPhase } from '../core/TimeSystem';
@@ -61,7 +61,7 @@ export class OccupancySystem {
         const left = (cur.daysLeft ?? 1) - 1;
         if (left <= 0) {
           gm.setApartmentStatus(apt.index, 'present');
-          UI.instance.toast((apt.resident?.name ?? 'Le voisin') + ' est rentré de vacances.');
+          callBridge('toast', (apt.resident?.name ?? 'Le voisin') + ' est rentré de vacances.');
         } else {
           gm.setApartmentStatus(apt.index, 'vacation', left);
         }
@@ -70,7 +70,7 @@ export class OccupancySystem {
       if (apt.resident && Math.random() < CONFIG.vacationChance) {
         const days = GameRules.randDays(CONFIG.vacationMinDays, CONFIG.vacationMaxDays);
         gm.setApartmentStatus(apt.index, 'vacation', days);
-        UI.instance.toast(apt.resident.name + ' part en vacances (' + days + ' jours).');
+        callBridge('toast', apt.resident.name + ' part en vacances (' + days + ' jours).');
         sfx.newQuest();
         const kind = Math.random() < 0.5 ? 'arroser_plantes' : 'recuperer_courrier';
         this.quests.spawnSpecial(kind, apt, apt.resident.id);
@@ -89,7 +89,7 @@ export class OccupancySystem {
     const name = apt.resident?.name ?? 'Le voisin';
     const days = GameRules.randDays(CONFIG.vacantMinDays, CONFIG.vacantMaxDays);
     gm.setApartmentStatus(apt.index, 'vacant', days);
-    UI.instance.toast(name + ' a quitté l\u2019immeuble ! Appartement à louer (' + days + ' jours).');
+    callBridge('toast', name + ' a quitté l\u2019immeuble ! Appartement à louer (' + days + ' jours).');
     sfx.error();
   }
 
@@ -107,7 +107,7 @@ export class OccupancySystem {
     apt.resident = resident;
     gm.setApartmentStatus(apt.index, 'present');
     gm.save();
-    UI.instance.toast('\ud83c\udfe0 ' + resident.name + ' emménage dans l\u2019appartement ' + this.building.labelOf(apt) + ' !');
+    callBridge('toast', '\ud83c\udfe0 ' + resident.name + ' emménage dans l\u2019appartement ' + this.building.labelOf(apt) + ' !');
     sfx.win();
     this.quests.spawnSpecial('visite_appartement', apt, resident.id);
   }

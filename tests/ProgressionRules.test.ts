@@ -8,7 +8,7 @@ import poolJson from '../public/data/residents_pool.json';
 import residentsJson from '../public/data/residents.json';
 import casesJson from '../public/data/cases.json';
 import buildingJson from '../public/data/building.json';
-import questsJson from '../public/data/quests.json';
+import { questsJson } from './helpers/quests';
 import type {
   CaseData,
   ContractData,

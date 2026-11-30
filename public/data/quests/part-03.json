@@ -1,0 +1,635 @@
+[
+  {
+    "id": "lucas_arc1_p1",
+    "title": "Révisions de minuit",
+    "description": "Lucas : « Ce soir je révise toute la nuit pour mon partiel de demain. Café numéro 4. »",
+    "residentId": "lucas",
+    "mystery": false,
+    "caseId": "",
+    "marker": "dispute",
+    "chain": "lucas_arc1",
+    "part": 1,
+    "parts": 5,
+    "choices": [
+      {
+        "label": "L'encourager",
+        "money": 0,
+        "reputation": 3,
+        "result": "Il jure de se coucher tôt... à 2h. (+3 réputation)"
+      },
+      {
+        "label": "Lui prêter vos fiches",
+        "money": -1,
+        "reputation": 4,
+        "result": "Fiches annotées rendues avec gratitude. (-1 argent, +4 réputation)"
+      },
+      {
+        "label": "Lui rappeler que dormir aide",
+        "money": 0,
+        "reputation": 2,
+        "result": "Il rit, ignore le conseil. (+2 réputation)"
+      }
+    ],
+    "next": "lucas_arc1_p2",
+    "urgence": 1,
+    "ap": 1,
+    "when": "night",
+    "xpTrack": "bricolage"
+  },
+  {
+    "id": "lucas_arc1_p2",
+    "title": "Réveil oublié",
+    "description": "Lucas s'est endormi sur son lit de fiches, réveil oublié. Il se réveille en sursaut.",
+    "residentId": "lucas",
+    "mystery": false,
+    "caseId": "",
+    "marker": "dispute",
+    "chain": "lucas_arc1",
+    "part": 2,
+    "parts": 5,
+    "choices": [
+      {
+        "label": "L'appeler en urgence",
+        "money": 0,
+        "reputation": 4,
+        "result": "Il arrive à l'amphi avec 10 minutes de retard. (+4 réputation)"
+      },
+      {
+        "label": "Lui envoyer un message",
+        "money": 0,
+        "reputation": 2,
+        "result": "Trop tard, il dort toujours. (+2 réputation)"
+      },
+      {
+        "label": "Le laisser dormir",
+        "money": 0,
+        "reputation": -3,
+        "result": "Il rate le partiel. (-3 réputation)"
+      }
+    ],
+    "next": "lucas_arc1_p3",
+    "urgence": 1,
+    "ap": 1,
+    "xpTrack": "bricolage"
+  },
+  {
+    "id": "lucas_arc1_p3",
+    "title": "Retard à l'amphi",
+    "description": "Lucas court dans le couloir de la fac, sac en bandoulière, café renversé sur sa chemise.",
+    "residentId": "lucas",
+    "mystery": false,
+    "caseId": "",
+    "marker": "dispute",
+    "chain": "lucas_arc1",
+    "part": 3,
+    "parts": 5,
+    "choices": [
+      {
+        "label": "Lui prêter une chemise",
+        "money": -2,
+        "reputation": 4,
+        "result": "Chemise propre, examen sauvé. (-2 argent, +4 réputation)"
+      },
+      {
+        "label": "Lui souhaiter bonne chance",
+        "money": 0,
+        "reputation": 2,
+        "result": "Il entre en classe essoufflé. (+2 réputation)"
+      },
+      {
+        "label": "Rire de sa tenue",
+        "money": 0,
+        "reputation": -3,
+        "result": "Il vous en voudra toute la semaine. (-3 réputation)"
+      }
+    ],
+    "next": "lucas_arc1_p4",
+    "urgence": 2,
+    "ap": 2,
+    "when": "day",
+    "xpTrack": "mediation"
+  },
+  {
+    "id": "lucas_arc1_p4",
+    "title": "Suspicion de triche",
+    "description": "Le surveillant trouve le téléphone de Lucas sur sa table pendant l'examen.",
+    "residentId": "lucas",
+    "mystery": false,
+    "caseId": "",
+    "marker": "dispute",
+    "chain": "lucas_arc1",
+    "part": 4,
+    "parts": 5,
+    "choices": [
+      {
+        "label": "Témoigner qu'il l'a oublié",
+        "money": 0,
+        "reputation": 5,
+        "result": "Lucas est blanchi, vous êtes son héros. (+5 réputation)"
+      },
+      {
+        "label": "Rester silencieux",
+        "money": 0,
+        "reputation": -4,
+        "result": "Lucas est convoqué. Il vous regarde bizarrement. (-4 réputation)"
+      },
+      {
+        "label": "Dire qu'il triche souvent",
+        "money": 2,
+        "reputation": -5,
+        "result": "Faux témoignage. L'amphi entier vous juge. (+2 argent, -5 réputation)"
+      }
+    ],
+    "next": "lucas_arc1_p5",
+    "urgence": 1,
+    "ap": 1,
+    "xpTrack": "bricolage"
+  },
+  {
+    "id": "lucas_arc1_p5",
+    "title": "Rattrapage réussi",
+    "description": "Lucas a réussi son rattrapage haut la main. Toute la promo en parle.",
+    "residentId": "lucas",
+    "mystery": false,
+    "caseId": "",
+    "marker": "dispute",
+    "chain": "lucas_arc1",
+    "part": 5,
+    "parts": 5,
+    "choices": [
+      {
+        "label": "Organiser une petite fête",
+        "money": -4,
+        "reputation": 6,
+        "result": "Lucas devient la légende de l'amphi. (-4 argent, +6 réputation)"
+      },
+      {
+        "label": "Le féliciter simplement",
+        "money": 0,
+        "reputation": 4,
+        "result": "Il offre une tournée de cafés. (+4 réputation)"
+      },
+      {
+        "label": "Être jaloux",
+        "money": 0,
+        "reputation": -2,
+        "result": "Vous évitez Lucas un moment. (-2 réputation)"
+      }
+    ],
+    "urgence": 1,
+    "ap": 1,
+    "xpTrack": "bricolage"
+  },
+  {
+    "id": "lucas_arc2_p1",
+    "title": "Colis jamais arrivé",
+    "description": "Lucas : « Mon colis n'est jamais arrivé. Pourtant le suivi dit « en route ». »",
+    "residentId": "lucas",
+    "mystery": false,
+    "caseId": "",
+    "marker": "colis",
+    "chain": "lucas_arc2",
+    "part": 1,
+    "parts": 5,
+    "choices": [
+      {
+        "label": "Vérifier le suivi avec lui",
+        "money": 0,
+        "reputation": 2,
+        "result": "Colis bloqué à la plateforme depuis 2 jours. (+2 réputation)"
+      },
+      {
+        "label": "Contacter le vendeur",
+        "money": -1,
+        "reputation": 3,
+        "result": "Le vendeur renvoie un colis. (-1 argent, +3 réputation)"
+      },
+      {
+        "label": "Laisser tomber",
+        "money": 0,
+        "reputation": -3,
+        "result": "Lucas attend encore. (-3 réputation)"
+      }
+    ],
+    "next": "lucas_arc2_p2",
+    "urgence": 1,
+    "ap": 1,
+    "when": "day",
+    "xpTrack": "mediation"
+  },
+  {
+    "id": "lucas_arc2_p2",
+    "title": "Livré... mais où ?",
+    "description": "Le suivi indique « livré ». Rien dans le hall, rien chez Lucas.",
+    "residentId": "lucas",
+    "mystery": false,
+    "caseId": "",
+    "marker": "colis",
+    "chain": "lucas_arc2",
+    "part": 2,
+    "parts": 5,
+    "choices": [
+      {
+        "label": "Demander au concierge du hall",
+        "money": 0,
+        "reputation": 3,
+        "result": "Rien vu. Le doute s'installe. (+3 réputation)"
+      },
+      {
+        "label": "Fouiller la cage à vélos",
+        "money": -1,
+        "reputation": 4,
+        "result": "Colis retrouvé derrière un vélo. (-1 argent, +4 réputation)"
+      },
+      {
+        "label": "Accuser le livreur",
+        "money": 0,
+        "reputation": -3,
+        "result": "Le livreur nie en bloc. (-3 réputation)"
+      }
+    ],
+    "next": "lucas_arc2_p3",
+    "urgence": 1,
+    "ap": 1,
+    "when": "day",
+    "xpTrack": "bricolage"
+  },
+  {
+    "id": "lucas_arc2_p3",
+    "title": "Livré chez le voisin du dessus",
+    "description": "Le livreur jure avoir déposé le colis chez le voisin du dessus, Karim.",
+    "residentId": "lucas",
+    "mystery": false,
+    "caseId": "",
+    "marker": "colis",
+    "chain": "lucas_arc2",
+    "part": 3,
+    "parts": 5,
+    "choices": [
+      {
+        "label": "Monter voir Karim",
+        "money": 0,
+        "reputation": 4,
+        "result": "Karim rend le colis, confus. (+4 réputation)"
+      },
+      {
+        "label": "Laisser le colis chez Karim",
+        "money": 0,
+        "reputation": -2,
+        "result": "Lucas récupère son colis 3 jours plus tard. (-2 réputation)"
+      },
+      {
+        "label": "Se disputer avec Karim",
+        "money": 0,
+        "reputation": -4,
+        "result": "Fausse piste, le colis était ailleurs. (-4 réputation)"
+      }
+    ],
+    "next": "lucas_arc2_p4",
+    "urgence": 2,
+    "ap": 2,
+    "when": "day",
+    "xpTrack": "mediation"
+  },
+  {
+    "id": "lucas_arc2_p4",
+    "title": "Le vrai coupable du hall",
+    "description": "En fouillant bien, le colis était dans la boîte aux lettres, mal fermée.",
+    "residentId": "lucas",
+    "mystery": false,
+    "caseId": "",
+    "marker": "colis",
+    "chain": "lucas_arc2",
+    "part": 4,
+    "parts": 5,
+    "choices": [
+      {
+        "label": "Le rendre à Lucas avec le sourire",
+        "money": 0,
+        "reputation": 5,
+        "result": "Lucas est hilare et gêné. (+5 réputation)"
+      },
+      {
+        "label": "Dire que c'est le livreur",
+        "money": 0,
+        "reputation": -2,
+        "result": "Le livreur sera innocenté plus tard. (-2 réputation)"
+      },
+      {
+        "label": "Garder le colis « par erreur »",
+        "money": 0,
+        "reputation": -6,
+        "result": "Vol caractérisé. Lucas vous déteste. (-6 réputation)"
+      }
+    ],
+    "next": "lucas_arc2_p5",
+    "urgence": 1,
+    "ap": 1,
+    "when": "day",
+    "xpTrack": "mediation"
+  },
+  {
+    "id": "lucas_arc2_p5",
+    "title": "Remboursé et réconcilié",
+    "description": "Le vendeur rembourse, et Lucas offre un café à Karim pour se réconcilier.",
+    "residentId": "lucas",
+    "mystery": false,
+    "caseId": "",
+    "marker": "colis",
+    "chain": "lucas_arc2",
+    "part": 5,
+    "parts": 5,
+    "choices": [
+      {
+        "label": "Offrir le café vous-même",
+        "money": -2,
+        "reputation": 5,
+        "result": "Table ronde au hall, tout le monde est invité. (-2 argent, +5 réputation)"
+      },
+      {
+        "label": "Féliciter Lucas",
+        "money": 0,
+        "reputation": 3,
+        "result": "Lucas rayonne. (+3 réputation)"
+      },
+      {
+        "label": "Rien faire",
+        "money": 0,
+        "reputation": 1,
+        "result": "Petit moment sympa quand même. (+1 réputation)"
+      }
+    ],
+    "urgence": 1,
+    "ap": 1,
+    "xpTrack": "bricolage"
+  },
+  {
+    "id": "martin_v1",
+    "title": "Basses à travers le mur",
+    "description": "Les Martin : « Karim, notre voisin de palier, passe ses basses à fond. Rose se réveille en sursaut. »",
+    "residentId": "martin",
+    "mystery": false,
+    "caseId": "",
+    "marker": "dispute",
+    "involves": "karim",
+    "choices": [
+      {
+        "label": "Aller frapper chez Karim",
+        "money": 0,
+        "reputation": 3,
+        "result": "Le volume baisse. (+3 réputation)"
+      },
+      {
+        "label": "Offrir un casque à Karim",
+        "money": -8,
+        "reputation": 5,
+        "result": "Rose dort, Karim mixe au casque. (-8 argent, +5 réputation)"
+      },
+      {
+        "label": "Subir en silence",
+        "money": 0,
+        "reputation": -4,
+        "result": "Trois nuits blanches pour les Martin. (-4 réputation)"
+      }
+    ],
+    "urgence": 2,
+    "ap": 2,
+    "when": "night",
+    "xpTrack": "mediation"
+  },
+  {
+    "id": "martin_v2",
+    "title": "La télé de Mamie à fond",
+    "description": "Les Martin : « Mamie du dessus met sa télé à fond le soir. On entend les feuilletons. »",
+    "residentId": "martin",
+    "mystery": false,
+    "caseId": "",
+    "marker": "dispute",
+    "involves": "mamie",
+    "choices": [
+      {
+        "label": "Lui offrir un casque TV sans fil",
+        "money": -6,
+        "reputation": 5,
+        "result": "Mamie adore, elle vous adore. (-6 argent, +5 réputation)"
+      },
+      {
+        "label": "Lui demander de baisser",
+        "money": 0,
+        "reputation": 3,
+        "result": "Volume réduit, feuilletons toujours audibles. (+3 réputation)"
+      },
+      {
+        "label": "Monter avec Rose pour la distraire",
+        "money": -1,
+        "reputation": 4,
+        "result": "Mamie adore Rose. Soirée paisible. (-1 argent, +4 réputation)"
+      }
+    ],
+    "urgence": 1,
+    "ap": 1,
+    "when": "night",
+    "xpTrack": "bricolage"
+  },
+  {
+    "id": "martin_v3",
+    "title": "Perceuse empruntée par Karim",
+    "description": "Les Martin : « Karim du palier emprunte notre perceuse tous les week-ends et ne la rend jamais à l'heure. »",
+    "residentId": "martin",
+    "mystery": false,
+    "caseId": "",
+    "marker": "dispute",
+    "involves": "karim",
+    "choices": [
+      {
+        "label": "Lui prêter la leur contre un gâteau",
+        "money": -1,
+        "reputation": 4,
+        "result": "Deal gagnant-gagnant. (-1 argent, +4 réputation)"
+      },
+      {
+        "label": "Lui acheter sa propre perceuse",
+        "money": -12,
+        "reputation": 5,
+        "result": "Karim est équipé, plus de conflits. (-12 argent, +5 réputation)"
+      },
+      {
+        "label": "Refuser désormais",
+        "money": 0,
+        "reputation": -3,
+        "result": "Karim perce quand même, « pour 5 minutes ». (-3 réputation)"
+      }
+    ],
+    "urgence": 1,
+    "ap": 1,
+    "xpTrack": "bricolage"
+  },
+  {
+    "id": "martin_v4",
+    "title": "Minou sur le paillasson",
+    "description": "Les Martin : « Minou, le chat de Mamie du dessus, griffe notre paillasson et y fait ses griffes. »",
+    "residentId": "martin",
+    "mystery": false,
+    "caseId": "",
+    "marker": "chat",
+    "involves": "mamie",
+    "choices": [
+      {
+        "label": "Offrir un griffoir aux Martin",
+        "money": -5,
+        "reputation": 4,
+        "result": "Minou adopte le griffoir, paillasson sauvé. (-5 argent, +4 réputation)"
+      },
+      {
+        "label": "Parler à Mamie",
+        "money": 0,
+        "reputation": 3,
+        "result": "Elle met un deuxième paillasson dehors. (+3 réputation)"
+      },
+      {
+        "label": "Chasser Minou à chaque fois",
+        "money": 0,
+        "reputation": -2,
+        "result": "Minou revient, plus vicieux. (-2 réputation)"
+      }
+    ],
+    "urgence": 1,
+    "ap": 1,
+    "xpTrack": "mediation"
+  },
+  {
+    "id": "martin_v5",
+    "title": "Colis de Karim chez nous",
+    "description": "Les Martin : « Encore un colis de Karim livré chez nous, au palier. Le livreur se trompe souvent. »",
+    "residentId": "martin",
+    "mystery": false,
+    "caseId": "",
+    "marker": "colis",
+    "involves": "karim",
+    "choices": [
+      {
+        "label": "Rendre le colis à Karim",
+        "money": 0,
+        "reputation": 3,
+        "result": "Colis rendu, Karim s'excuse. (+3 réputation)"
+      },
+      {
+        "label": "Garder le colis en attendant",
+        "money": 0,
+        "reputation": -2,
+        "result": "Le colis moisit dans l'entrée. (-2 réputation)"
+      },
+      {
+        "label": "Refuser le prochain colis",
+        "money": 0,
+        "reputation": -3,
+        "result": "Le livreur laisse le colis sur le trottoir. (-3 réputation)"
+      }
+    ],
+    "urgence": 1,
+    "ap": 1,
+    "when": "day",
+    "xpTrack": "mediation"
+  },
+  {
+    "id": "martin_v6",
+    "title": "Arrosage du dessus",
+    "description": "Les Martin : « Mamie arrose ses plantes du 2A et l'eau coule sur notre balcon, au 1er. »",
+    "residentId": "martin",
+    "mystery": false,
+    "caseId": "",
+    "marker": "fuite",
+    "involves": "mamie",
+    "choices": [
+      {
+        "label": "Lui offrir un bac de récupération",
+        "money": -3,
+        "reputation": 4,
+        "result": "Plus une goutte sur le balcon. (-3 argent, +4 réputation)"
+      },
+      {
+        "label": "Monter lui en parler",
+        "money": 0,
+        "reputation": 3,
+        "result": "Elle arrose le matin, moins d'eau. (+3 réputation)"
+      },
+      {
+        "label": "Laisser sécher",
+        "money": 0,
+        "reputation": -3,
+        "result": "Le linge des Martin est trempé. (-3 réputation)"
+      }
+    ],
+    "urgence": 1,
+    "ap": 1,
+    "xpTrack": "bricolage"
+  },
+  {
+    "id": "martin_v7",
+    "title": "Soirée foot chez Karim",
+    "description": "Les Martin : « Karim du palier a invité tout le monde pour le match. On entend les buts à travers le mur. »",
+    "residentId": "martin",
+    "mystery": false,
+    "caseId": "",
+    "marker": "dispute",
+    "involves": "karim",
+    "choices": [
+      {
+        "label": "Les inviter à regarder avec eux",
+        "money": -3,
+        "reputation": 5,
+        "result": "Soirée foot réussie, Rose dort dans le salon. (-3 argent, +5 réputation)"
+      },
+      {
+        "label": "Leur demander de baisser",
+        "money": 0,
+        "reputation": 3,
+        "result": "Match audible mais supportable. (+3 réputation)"
+      },
+      {
+        "label": "Mettre la télé plus fort",
+        "money": 0,
+        "reputation": -3,
+        "result": "Guerre des décibels. (-3 réputation)"
+      }
+    ],
+    "urgence": 1,
+    "ap": 1,
+    "when": "night",
+    "xpTrack": "bricolage"
+  },
+  {
+    "id": "martin_v8",
+    "title": "Chute à 6h du matin",
+    "description": "Les Martin : « À 6h précises, quelque chose tombe chez Mamie, au-dessus. Tous les jours. »",
+    "residentId": "martin",
+    "mystery": false,
+    "caseId": "",
+    "marker": "dispute",
+    "involves": "mamie",
+    "choices": [
+      {
+        "label": "Monter voir ce que c'est",
+        "money": 0,
+        "reputation": 4,
+        "result": "C'est sa canne qu'elle pose trop fort. Mamie fait attention. (+4 réputation)"
+      },
+      {
+        "label": "S'y habituer",
+        "money": 0,
+        "reputation": 1,
+        "result": "Rose se réveille quand même. (+1 réputation)"
+      },
+      {
+        "label": "Se plaindre par écrit",
+        "money": 0,
+        "reputation": -2,
+        "result": "Mamie est vexée, le bruit continue. (-2 réputation)"
+      }
+    ],
+    "urgence": 1,
+    "ap": 1,
+    "when": "day",
+    "xpTrack": "bricolage"
+  }
+]

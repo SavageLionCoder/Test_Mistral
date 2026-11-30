@@ -1,0 +1,14 @@
+[
+  {
+    "title": "Bienvenue, concierge ! 👋",
+    "text": "Une doléance arrive en bas de l'écran (ou sur l'immeuble). Touchez la carte ou l'appartement pour la lire."
+  },
+  {
+    "title": "Choisissez bien ⚖️",
+    "text": "Chaque choix affiche son impact avant de cliquer : 💰 argent, ⭐ réputation. La réputation ou l’argent à 0 = game over."
+  },
+  {
+    "title": "Les mystères 🔍",
+    "text": "Un « ? » violet = enquête. Bouton Enq. (loupe) : zoomez, inspectez les 3 indices, puis désignez le coupable parmi 3 suspects."
+  }
+]
