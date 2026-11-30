@@ -1,6 +1,7 @@
 name: Web CI + APK (commit dans releases/)
 
 # Repo privé : minutes décomptées -> build sur main (merge) / manuel uniquement, jamais sur les PR.
+# (retrigger 2026-11-30 : le run précédent a échoué sur Maven Central HTTP 429, cause infra)
 on:
   push:
     branches: [main]
