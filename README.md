@@ -186,7 +186,7 @@ tests/                  tests Vitest (règles, systèmes, sauvegarde, live-updat
 tests/helpers/          quests.ts (reassemble public/data/quests/part-*.json pour les tests)
 tools/gen_sprites.py    sprites pixel art d'origine, sous-ensemble (Python stdlib)
 docs/                   LE_CONCIERGE.md (vision/décisions), UI_UX.md (inventaire), CODING_RULES.md (règles + TDD), REGRESSIONS.md (journal),
-                        architecture modulaire), CI_SETUP.md, LIVE_UPDATE.md, SPRITES.md
+                        QUESTS.md (schéma des quêtes, lecture IA), CI_SETUP.md, LIVE_UPDATE.md, SPRITES.md
 .github/workflows/      web.yml (CI web + APK auto versionné par n° de build)
 releases/               apk/concierge-<build>.apk (5 derniers, buildés par la CI), bundle.zip, version.json
 ```
@@ -201,3 +201,4 @@ releases/               apk/concierge-<build>.apk (5 derniers, buildés par la C
 - [docs/CI_SETUP.md](docs/CI_SETUP.md) — détail du workflow CI (étapes, artifacts, APK auto versionné)
 - [docs/LIVE_UPDATE.md](docs/LIVE_UPDATE.md) — mise à jour auto de l'app (bundle web + APK) depuis `releases/`
 - [docs/SPRITES.md](docs/SPRITES.md) — les 38 textures et comment les remplacer / étendre l'immeuble
+- [docs/QUESTS.md](docs/QUESTS.md) — schéma des quêtes `public/data/quests/` (champ par champ, enums, arcs, mystères, liens croisés, checklists) + test de contrat `tests/QuestSchema.test.ts`
