@@ -263,6 +263,8 @@ describe('LodgeView (loge du concierge)', () => {
     expect(q('btn-reveal-clue').classList.contains('hidden')).toBe(false);
     (q('btn-reveal-clue') as HTMLButtonElement).click();
     expect(cb.onRevealClue).toHaveBeenCalledTimes(1);
+    (q('btn-lodge-investigate') as HTMLButtonElement).click();
+    expect(cb.onMagnifier).toHaveBeenCalledTimes(1);
     ui.setClues([], false);
     ui.switchTab('clues');
     expect(q('cl-empty').classList.contains('hidden')).toBe(false);

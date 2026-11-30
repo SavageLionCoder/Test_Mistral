@@ -55,7 +55,7 @@ export class UI {
 
     for (const id of [
       'bubbles-layer', 'float-layer', 'flash', 'hud', 'g-money', 'g-rep', 'g-upkeep', 'day', 'tier-badge', 'day-progress-fill',
-      'btn-pause', 'btn-speed', 'btn-magnifier', 'cta-badge', 'lobby', 'empty-state', 'queue',
+      'btn-pause', 'btn-speed', 'btn-lodge-investigate', 'inv-lodge-badge', 'lobby', 'empty-state', 'queue',
       'sheet-backdrop', 'sheet', 'btn-sheet-close', 'sh-portrait', 'sh-portrait-img', 'sh-name', 'sh-trust',
       'sh-lore', 'sh-title', 'sh-desc', 'sh-choices', 'btn-investigate',
       'investigation', 'btn-inv-close', 'inv-briefing', 'inv-count', 'inv-clues', 'inv-info', 'inv-note', 'inv-suspects',
@@ -119,7 +119,6 @@ export class UI {
     };
     (this.el['btn-speed'] as HTMLButtonElement).onclick = () => cb.onSpeed();
     (this.el['btn-concierge'] as HTMLButtonElement).onclick = () => cb.onConcierge(this.lodge.openTab ?? 'agenda');
-    (this.el['btn-magnifier'] as HTMLButtonElement).onclick = () => cb.onMagnifier();
     this.sheet.init(cb);
     this.lodge.init(cb);
     this.investigation.init(cb);
@@ -175,8 +174,8 @@ export class UI {
   }
 
   refreshMysteries(mysteryCount: number): void {
-    const btn = this.el['btn-magnifier'];
-    const badge = this.el['cta-badge'];
+    const btn = this.el['btn-lodge-investigate'];
+    const badge = this.el['inv-lodge-badge'];
     btn.classList.toggle('has-mystery', mysteryCount > 0);
     btn.classList.toggle('no-mystery', mysteryCount <= 0);
     badge.classList.toggle('hidden', mysteryCount <= 0);
