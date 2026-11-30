@@ -212,3 +212,58 @@ describe('CouncilSystem (exclusion à 0 d’amitié + sponsor)', () => {
     expect(gm.getLiked('r2')).toBe(CONFIG.gaugeStart - CONFIG.likedSponsorRejected);
   });
 });
+
+describe('CouncilSystem (travaux en niveaux : prérequis + agenda filtré)', () => {
+  const workProposal = (id: string, element: 'escalier' | 'toit', level: number): CouncilProposalData => ({
+    id,
+    kind: 'improvement',
+    title: id,
+    description: '',
+    cost: 10,
+    reputation: 1,
+    moneyPerDay: 0,
+    calm: false,
+    trustAll: 0,
+    accepted: 'ok ' + id,
+    rejected: 'ko ' + id,
+    work: { element, level, asset: 'asset_' + id }
+  });
+
+  beforeEach(() => {
+    gm.councilProposals = [
+      workProposal('escalier_n1', 'escalier', 1),
+      workProposal('escalier_n2', 'escalier', 2),
+      workProposal('escalier_n3', 'escalier', 3),
+      workProposal('toit_n1', 'toit', 1)
+    ];
+    gm.day = 4;
+  });
+
+  it('propose un niveau 2 sans le niveau 1 : refusé avec toast, rien n’est adopté, réunion toujours active', () => {
+    cs.propose('escalier_n2');
+    expect(gm.council.owned).toEqual([]);
+    expect(gm.money).toBe(100);
+    expect(gm.council.lastMeetingDay).toBe(0);
+    expect(uiBridgeMock.toast).toHaveBeenCalledWith(expect.stringContaining('niveau 1'));
+  });
+
+  it('propose le niveau 1 puis le niveau 2 : adoptés au vote, workLevels reflète la progression', () => {
+    vi.spyOn(Math, 'random').mockReturnValue(0);
+    cs.propose('escalier_n1');
+    expect(gm.council.owned).toEqual(['escalier_n1']);
+    gm.day = 8;
+    cs.propose('escalier_n2');
+    expect(gm.council.owned).toContain('escalier_n2');
+    expect(GameRules.workLevels(gm.councilProposals, gm.council.owned).escalier).toBe(2);
+  });
+
+  it('agenda : ne tire que des propositions proposables (niveaux verrouillés exclus tant que le précédent n’est pas adopté)', () => {
+    const v = cs.view();
+    expect(v.proposals.length).toBe(2); // escalier_n1 + toit_n1 uniquement
+    expect(v.proposals.map((p) => p.id).sort()).toEqual(['escalier_n1', 'toit_n1']);
+    gm.council.owned = ['escalier_n1'];
+    const cs2 = new CouncilSystem();
+    const v2 = cs2.view();
+    expect(v2.proposals.map((p) => p.id).sort()).toEqual(['escalier_n2', 'toit_n1']);
+  });
+});

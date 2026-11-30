@@ -8,7 +8,7 @@ import casesJson from '../public/data/cases.json';
 import councilJson from '../public/data/council.json';
 import buildingJson from '../public/data/building.json';
 import maintenanceJson from '../public/data/maintenance.json';
-import type { BuildingData, CaseData, CouncilProposalData, MaintenanceTaskData, QuestData, ResidentData } from '../src/core/types';
+import type { BuildingData, CaseData, CouncilProposalData, MaintenanceTaskData, QuestData, ResidentData, WorkElement } from '../src/core/types';
 
 const root = resolve(dirname(fileURLToPath(import.meta.url)), '..');
 const sprite = (name: string): boolean => existsSync(resolve(root, 'public/sprites', name + '.png'));
@@ -68,11 +68,18 @@ describe('cases.json (2 mystères d’enquête)', () => {
   });
 });
 
-describe('council.json (8 propositions du conseil syndical)', () => {
-  it('4 améliorations + 4 règles, ids uniques, champs valides, règle apaisante et revenu présents', () => {
-    expect(council.length).toBe(8);
-    expect(council.filter((p) => p.kind === 'improvement').length).toBe(4);
+describe('council.json (16 propositions : 4 règles + 12 travaux en 3 niveaux)', () => {
+  it('4 règles + 12 travaux (4 éléments x niveaux 1..3), ids uniques, champs valides, règle apaisante et revenu présents', () => {
+    expect(council.length).toBe(16);
     expect(council.filter((p) => p.kind === 'rule').length).toBe(4);
+    const works = council.filter((p) => p.work);
+    expect(works.length).toBe(12);
+    expect(works.every((p) => p.kind === 'improvement')).toBe(true);
+    const elements: WorkElement[] = ['escalier', 'lumieres', 'toit', 'isolation'];
+    for (const el of elements) {
+      const levels = works.filter((p) => p.work!.element === el).map((p) => p.work!.level).sort((a, b) => a - b);
+      expect(levels, el).toEqual([1, 2, 3]);
+    }
     const ids = council.map((p) => p.id);
     expect(new Set(ids).size).toBe(ids.length);
     for (const p of council) {
@@ -86,6 +93,24 @@ describe('council.json (8 propositions du conseil syndical)', () => {
     }
     expect(council.some((p) => p.calm)).toBe(true);
     expect(council.some((p) => p.moneyPerDay > 0)).toBe(true);
+    // coûts strictement croissants par niveau dans chaque élément
+    for (const el of elements) {
+      const byLevel = works.filter((p) => p.work!.element === el).sort((a, b) => a.work!.level - b.work!.level);
+      expect(byLevel[1].cost).toBeGreaterThan(byLevel[0].cost);
+      expect(byLevel[2].cost).toBeGreaterThan(byLevel[1].cost);
+    }
+  });
+
+  it('chaque travail visuel a un sprite d’asset présent ; isolation sans asset (pas d’impact visuel)', () => {
+    for (const p of council) {
+      if (!p.work) continue;
+      if (p.work.element === 'isolation') {
+        expect(p.work.asset, p.id).toBeUndefined();
+      } else {
+        expect(p.work.asset, p.id).toBeTruthy();
+        expect(sprite(p.work.asset!), p.work.asset).toBe(true);
+      }
+    }
   });
 });
 

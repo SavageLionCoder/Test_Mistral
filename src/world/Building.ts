@@ -1,8 +1,9 @@
 import * as THREE from 'three';
 import { Apartment, ROOM_D, ROOM_H, ROOM_W } from './Apartment';
+import { BuildingWorks, makeGlowSprite } from './BuildingWorks';
 import { ArtLoader } from '../utils/ArtLoader';
 import { GameRules } from '../core/GameRules';
-import type { BuildingData, BuildingTier, ResidentData } from '../core/types';
+import type { BuildingData, BuildingTier, CouncilProposalData, ResidentData, WorkElement } from '../core/types';
 
 const HALL_W = 1.04;
 const SLAB_T = 0.11;
@@ -10,32 +11,6 @@ const DIV_T = 0.09;
 const WALL_T = 0.14;
 const FLOOR_STEP = ROOM_H + SLAB_T;
 const BASE_Y = -2.35;
-
-function makeGlowSprite(r: number, g: number, b: number, size: number, opacity = 0.75): THREE.Sprite {
-  const c = document.createElement('canvas');
-  c.width = 128;
-  c.height = 128;
-  const ctx = c.getContext('2d')!;
-  const grad = ctx.createRadialGradient(64, 64, 4, 64, 64, 60);
-  grad.addColorStop(0, `rgba(${r},${g},${b},0.95)`);
-  grad.addColorStop(0.35, `rgba(${r},${g},${b},0.42)`);
-  grad.addColorStop(1, `rgba(${r},${g},${b},0)`);
-  ctx.fillStyle = grad;
-  ctx.fillRect(0, 0, 128, 128);
-  const tex = new THREE.CanvasTexture(c);
-  tex.colorSpace = THREE.SRGBColorSpace;
-  const mat = new THREE.SpriteMaterial({
-    map: tex,
-    transparent: true,
-    opacity,
-    blending: THREE.AdditiveBlending,
-    depthWrite: false
-  });
-  const sp = new THREE.Sprite(mat);
-  sp.scale.set(size, size, 1);
-  sp.renderOrder = 11;
-  return sp;
-}
 
 export class Building {
   group = new THREE.Group();
@@ -57,8 +32,9 @@ export class Building {
   private lobbyLanternGlow: THREE.Sprite | null = null;
   private currentTier: BuildingTier = 1;
   private nightIntensity = 1;
+  private works = new BuildingWorks();
 
-  async build(data: BuildingData, residents: ResidentData[]): Promise<void> {
+  async build(data: BuildingData, residents: ResidentData[], councilProposals: CouncilProposalData[] = []): Promise<void> {
     const cols = Math.max(1, data.columns);
     const floors = Math.max(1, data.floors);
     const stairAfterCol = Math.max(0, Math.floor(cols / 2) - 1);
@@ -136,6 +112,7 @@ export class Building {
       ArtLoader.texture('lobby_ground'),
       ArtLoader.texture('lobby_stair')
     ]);
+    const panels: THREE.Mesh[] = [];
     for (let f = 0; f < floors; f++) {
       const fy = BASE_Y + SLAB_T + ROOM_H / 2 + f * FLOOR_STEP;
       const tex = f === 0 ? groundTex : stairTex;
@@ -146,6 +123,7 @@ export class Building {
       panel.position.set(stairX, fy, -ROOM_D * 0.44);
       panel.renderOrder = 2;
       this.group.add(panel);
+      panels.push(panel);
     }
 
     // Warm golden glow lantern over concierge entrance
@@ -179,7 +157,30 @@ export class Building {
     // 6. Sidewalk, Glowing Parisian Streetlamps, Bushes & Crosswalk Street
     this.buildStreetStage(totalW);
 
+    // 7. Travaux du conseil syndical (impact visuel des niveaux adoptés)
+    await this.works.build(
+      {
+        panels,
+        stairX,
+        totalW,
+        topY,
+        baseY: BASE_Y,
+        slabT: SLAB_T,
+        hallW: HALL_W,
+        roomH: ROOM_H,
+        roomD: ROOM_D,
+        floors
+      },
+      councilProposals
+    );
+    this.group.add(this.works.group);
+
     this.setTier(1);
+  }
+
+  /** Niveaux des travaux adoptés au conseil -> impact visuel (indépendant du palier d'évolution). */
+  applyWorks(levels: Record<WorkElement, number>): void {
+    this.works.apply(levels);
   }
 
   private buildRooftop(totalW: number, topY: number, stairX: number): void {
@@ -513,6 +514,8 @@ export class Building {
       const base = this.currentTier === 0 ? 0.2 : this.currentTier >= 3 ? 0.8 : 0.55;
       m.opacity = base * (0.2 + glowFactor * 0.8);
     }
+
+    this.works.setGlow(glowFactor);
   }
 
   apartmentOfResident(id: string): Apartment | null {
@@ -533,6 +536,7 @@ export class Building {
 
   animate(t: number, dt = 0.016): void {
     for (const apt of this.apartments) apt.animate(t, dt);
+    this.works.animate(t);
     // Gentle warm flicker on streetlamps
     this.lampHalos.forEach((h, i) => {
       const s = 1.42 + Math.sin(t * 2.1 + i * 2.3) * 0.07;

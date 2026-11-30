@@ -2,7 +2,7 @@ import { ArtLoader } from '../utils/ArtLoader';
 import { GameManager } from '../core/GameManager';
 import { GameRules } from '../core/GameRules';
 import { CONFIG, SPECIALIST_KIND_META, SPECIALIST_TIER_META } from '../core/GameConfig';
-import { COUNCIL_KIND_META, PHASE_META, PHASE_ORDER } from './ux';
+import { COUNCIL_KIND_META, PHASE_META, PHASE_ORDER, WORK_ELEMENT_META } from './ux';
 import { deltaSpan, tagSpan } from './domHelpers';
 import type { ApartmentStatus, CouncilProposalData, CouncilView, SpecialistKind, SpecialistSave, SpecialistTier } from '../core/types';
 import type { DayPhase } from '../core/TimeSystem';
@@ -207,6 +207,10 @@ export class LodgeView {
     if (p.moneyPerDay > 0) effects.appendChild(deltaSpan(p.moneyPerDay, '💰/jour', false));
     if (p.calm) effects.appendChild(tagSpan('😌 doléances moins vives'));
     if (p.trustAll > 0) effects.appendChild(tagSpan('🤝 +' + p.trustAll + ' confiance des voisins'));
+    if (p.work) {
+      const meta = WORK_ELEMENT_META[p.work.element];
+      effects.appendChild(tagSpan(meta.icon + ' ' + meta.label + ' niv. ' + p.work.level + '/3'));
+    }
     info.append(title, desc, effects);
     const go = document.createElement('span');
     go.className = 'cs-go';

@@ -83,6 +83,11 @@ export class CouncilSystem {
     if (id.startsWith('exclusion_')) return this.proposeExclusion(id.slice('exclusion_'.length));
     const p = gm.councilProposals.find((x) => x.id === id);
     if (!p || gm.council.owned.includes(id)) return;
+    if (p.work && !GameRules.canProposeWork(gm.councilProposals, gm.council.owned, id)) {
+      callBridge('toast', 'Travaux en niveaux : votez d\u2019abord le niveau ' + (p.work.level - 1) + ' de cet \u00e9l\u00e9ment.');
+      sfx.error();
+      return;
+    }
     if (p.cost > gm.money) {
       callBridge('toast', 'Fonds insuffisants pour cette proposition.');
       sfx.error();
@@ -156,7 +161,9 @@ export class CouncilSystem {
 
   private drawAgenda(): string[] {
     const gm = GameManager.instance;
-    const pool = gm.councilProposals.filter((p) => !gm.council.owned.includes(p.id));
+    const pool = gm.councilProposals.filter(
+      (p) => !gm.council.owned.includes(p.id) && GameRules.canProposeWork(gm.councilProposals, gm.council.owned, p.id)
+    );
     return [...pool].sort(() => Math.random() - 0.5).slice(0, 3).map((p) => p.id);
   }
 

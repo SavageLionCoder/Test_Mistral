@@ -79,7 +79,7 @@ async function init(): Promise<void> {
   const skillTracks = skillList;
 
   const building = new Building();
-  await building.build(buildingData, residents);
+  await building.build(buildingData, residents, councilList);
   world.scene.add(building.group);
 
   const ui = new UI();
@@ -390,6 +390,7 @@ async function init(): Promise<void> {
   const syncEvolution = () => {
     const tier = gm.getBuildingTier();
     building.applyEvolution(tier, (id) => gm.getTrust(id));
+    building.applyWorks(GameRules.workLevels(gm.councilProposals, gm.council.owned));
     ui.setTier(tier);
   };
 
