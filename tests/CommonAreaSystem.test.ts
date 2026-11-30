@@ -3,7 +3,7 @@ import { GameManager } from '../src/core/GameManager';
 import { CONFIG } from '../src/core/GameConfig';
 import { CommonAreaSystem } from '../src/systems/CommonAreaSystem';
 import type { QuestSystem } from '../src/systems/QuestSystem';
-import type { BuildingData } from '../src/core/types';
+import type { BuildingData, MaintenanceTaskData, QuestData } from '../src/core/types';
 
 const uiBridgeMock = vi.hoisted(() => ({
   spawnCard: vi.fn(() => null),
@@ -29,6 +29,11 @@ vi.mock('../src/audio', () => ({
   setSfxEnabled: vi.fn()
 }));
 
+const TASKS: MaintenanceTaskData[] = [
+  { id: 'balayer', icon: '🧹', name: 'Balayer le hall', description: 'd', areaId: 'hall', ap: 1, money: 0, restore: 20, xp: 1 },
+  { id: 'grand_menage', icon: '✨', name: 'Grand ménage', description: 'd', areaId: '*', allAreas: true, ap: 3, money: 4, restore: 15, xp: 3 }
+];
+
 let gm: GameManager;
 let quests: QuestSystem;
 let cas: CommonAreaSystem;
@@ -48,8 +53,10 @@ beforeEach(() => {
       { id: 'cave', name: 'Cave', condition: 80 }
     ]
   } as BuildingData;
-  quests = { queue: [], spawnSpecial: vi.fn() } as unknown as QuestSystem;
+  quests = { queue: [], spawnSpecial: vi.fn(), spawnQuest: vi.fn() } as unknown as QuestSystem;
   cas = new CommonAreaSystem(quests);
+  cas.setTasks(TASKS);
+  vi.spyOn(Math, 'random').mockReturnValue(0);
 });
 afterEach(() => {
   vi.unstubAllGlobals();
@@ -69,7 +76,30 @@ describe('CommonAreaSystem', () => {
     cas.onNewDay();
     expect(gm.commonAreas.hall).toBe(50 - CONFIG.commonDecayPerDay);
     expect(gm.commonAreas.cave).toBe(80 - CONFIG.commonDecayPerDay);
-    expect(events).toEqual(['common']);
+    expect(events).toContain('common');
+  });
+
+  it('onNewDay : spawn d’une tâche d’entretien dans la file (comme une quête)', () => {
+    cas.init();
+    cas.onNewDay();
+    expect(quests.spawnQuest).toHaveBeenCalledTimes(1);
+    const q = (quests.spawnQuest as ReturnType<typeof vi.fn>).mock.calls[0][0] as QuestData;
+    expect(q.maintenance).toBe('balayer'); // random 0 => 1re tâche éligible (hall 48 < 100, pas < 30)
+    expect(q.id).toContain('maint_balayer');
+    expect(q.choices.length).toBe(2);
+  });
+
+  it('onNewDay : pas de spawn si une tâche d’entretien est déjà en attente', () => {
+    cas.init();
+    (quests as any).queue = [{ data: { id: 'maint_balayer_j1', maintenance: 'balayer' } }];
+    cas.onNewDay();
+    expect(quests.spawnQuest).not.toHaveBeenCalled();
+  });
+
+  it('onNewDay : pas de spawn si aucune zone enregistrée (rien à entretenir)', () => {
+    gm.commonAreas = {};
+    cas.onNewDay();
+    expect(quests.spawnQuest).not.toHaveBeenCalled();
   });
 
   it('onNewDay : condition critique (< 10) => -8 réputation + toast + haptique', () => {
@@ -89,19 +119,13 @@ describe('CommonAreaSystem', () => {
     expect(quests.spawnSpecial).toHaveBeenCalledTimes(1);
   });
 
-  it('onNewDay : chance d’inspection même au-dessus du seuil (random < inspectionChance)', () => {
-    vi.spyOn(Math, 'random').mockReturnValue(0); // < 0.25
-    gm.commonAreas = { hall: 90 };
-    cas.onNewDay();
-    expect(quests.spawnSpecial).toHaveBeenCalledWith('etat_des_lieux');
-  });
-
   it('onNewDay : rien en game over', () => {
     gm.commonAreas = { hall: 5 };
     gm.gameOver = true;
     cas.onNewDay();
     expect(gm.commonAreas.hall).toBe(5);
     expect(gm.reputation).toBe(CONFIG.startReputation);
+    expect(quests.spawnQuest).not.toHaveBeenCalled();
   });
 
   it('doRound : zone inconnue => false ; PA insuffisants => false + toast', () => {
@@ -122,5 +146,51 @@ describe('CommonAreaSystem', () => {
     expect(cas.doRound('hall')).toBe(true);
     expect(gm.commonAreas.hall).toBe(100); // clamp
     expect(uiBridgeMock.toast).toHaveBeenCalledWith(expect.stringContaining('Ronde effectuée'));
+  });
+
+  it('onMaintenanceResolved(didIt=true) : restaure la zone cible, +XP bricolage, émet common', () => {
+    gm.commonAreas = { hall: 50, cave: 80 };
+    const events: string[] = [];
+    gm.on('common', () => events.push('common'));
+    cas.onMaintenanceResolved('balayer', true);
+    expect(gm.commonAreas.hall).toBe(70);
+    expect(gm.commonAreas.cave).toBe(80); // zone non ciblée inchangée
+    expect(gm.skills.bricolage).toBe(1);
+    expect(events).toEqual(['common']);
+    expect(uiBridgeMock.toast).toHaveBeenCalledWith(expect.stringContaining('Balayer le hall'));
+  });
+
+  it('onMaintenanceResolved(didIt=true) sur tâche globale : restaure toutes les zones (clamp 100)', () => {
+    gm.commonAreas = { hall: 95, cave: 40 };
+    cas.onMaintenanceResolved('grand_menage', true);
+    expect(gm.commonAreas.hall).toBe(100);
+    expect(gm.commonAreas.cave).toBe(55);
+    expect(gm.skills.bricolage).toBe(3);
+  });
+
+  it('onMaintenanceResolved(didIt=false) : pénalité de dégradation sur la zone', () => {
+    gm.commonAreas = { hall: 50, cave: 80 };
+    cas.onMaintenanceResolved('balayer', false);
+    expect(gm.commonAreas.hall).toBe(50 - CONFIG.maintenanceMissPenalty);
+    expect(gm.commonAreas.cave).toBe(80);
+    expect(gm.skills.bricolage).toBe(0); // pas d’XP si on ignore
+    expect(uiBridgeMock.toast).toHaveBeenCalledWith(expect.stringContaining('dégrade'));
+  });
+
+  it('onMaintenanceMissed (quête expirée) : pénalité + toast + sfx erreur + émet common', () => {
+    gm.commonAreas = { hall: 50 };
+    const events: string[] = [];
+    gm.on('common', () => events.push('common'));
+    cas.onMaintenanceMissed('balayer');
+    expect(gm.commonAreas.hall).toBe(50 - CONFIG.maintenanceMissPenalty);
+    expect(events).toEqual(['common']);
+    expect(uiBridgeMock.toast).toHaveBeenCalledWith(expect.stringContaining('dégrade'));
+  });
+
+  it('onMaintenanceResolved/Missed : tâche inconnue => no-op', () => {
+    gm.commonAreas = { hall: 50 };
+    cas.onMaintenanceResolved('inconnue', true);
+    cas.onMaintenanceMissed('inconnue');
+    expect(gm.commonAreas.hall).toBe(50);
   });
 });

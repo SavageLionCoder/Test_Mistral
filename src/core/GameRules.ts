@@ -4,6 +4,7 @@ import type {
   ApartmentStatus,
   BuildingTier,
   CouncilProposalData,
+  MaintenanceTaskData,
   QuestChoice,
   QuestData,
   ResidentData,
@@ -356,5 +357,44 @@ export class GameRules {
 
   static commonNeedsInspection(condition: number): boolean {
     return condition < CONFIG.commonWarnThreshold;
+  }
+
+  // ----- Entretien de l'immeuble -----
+
+  /** État général d'entretien de l'immeuble (0-100) : moyenne arrondie des conditions des parties communes. */
+  static buildingUpkeep(areas: Record<string, number>): number {
+    const vals = Object.values(areas);
+    if (!vals.length) return 100;
+    const avg = vals.reduce((s, v) => s + v, 0) / vals.length;
+    return GameRules.clamp(Math.round(avg));
+  }
+
+  /** Plafond de tâches d'entretien traitées par le concierge lui-même dans la journée. */
+  static canDoMaintenance(doneToday: number, max = CONFIG.maintenanceMaxPerDay): boolean {
+    return doneToday < max;
+  }
+
+  /**
+   * Prochaine tâche d'entretien à proposer (en quête) : zones < 100 éligibles, en priorité
+   * celles sous le seuil d'alerte ; tâche globale éligible si au moins une zone < 100.
+   */
+  static pickMaintenanceTask(
+    tasks: MaintenanceTaskData[],
+    areas: Record<string, number>,
+    warn = CONFIG.commonWarnThreshold
+  ): MaintenanceTaskData | undefined {
+    const eligible = tasks.filter((t) => {
+      if (t.allAreas) return Object.values(areas).some((v) => v < 100);
+      const c = areas[t.areaId];
+      return c !== undefined && c < 100;
+    });
+    if (!eligible.length) return undefined;
+    const urgent = eligible.filter((t) => {
+      if (t.allAreas) return Object.values(areas).some((v) => v < warn);
+      const c = areas[t.areaId];
+      return c !== undefined && c < warn;
+    });
+    const pool = urgent.length ? urgent : eligible;
+    return pool[Math.floor(Math.random() * pool.length)];
   }
 }

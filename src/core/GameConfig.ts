@@ -34,6 +34,10 @@ export const CONFIG = {
   roundCostAp: 2,
   roundCostMoney: 3,
   roundRestore: 40,
+  maintenanceMaxPerDay: 2,
+  maintenanceMissPenalty: 15,
+  cleaningCompanyCost: 30,
+  cleaningCompanyRestore: 40,
   inspectionChance: 0.25,
   liesReputationBelow: 30,
   skillXpThresholds: [5, 12, 20]
@@ -42,7 +46,8 @@ export const CONFIG = {
 export const SPECIALIST_KIND_META: Record<SpecialistKind, { label: string; icon: string }> = {
   plombier: { label: 'Plombier', icon: '\ud83d\udd27' },
   serrurier: { label: 'Serrurier', icon: '\ud83d\udddd\ufe0f' },
-  detective: { label: 'Détective privé', icon: '\ud83d\udd75\ufe0f' }
+  detective: { label: 'Détective privé', icon: '\ud83d\udd75\ufe0f' },
+  nettoyage: { label: 'Société de nettoyage', icon: '\ud83c\udfe2' }
 };
 
 export const SPECIALIST_TIER_META: Record<SpecialistTier, { label: string; icon: string; hint: string }> = {

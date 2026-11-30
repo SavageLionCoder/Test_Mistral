@@ -213,7 +213,9 @@ describe('LodgeView (loge du concierge)', () => {
     ui.showImmeuble({
       apartments: [{ label: 'A1', name: 'Lucas', status: 'vacant', trust: -1, hasQuest: true }],
       areas: [{ id: 'hall', name: 'Hall', condition: 20 }],
-      skills: [{ id: 'bricolage', name: 'Bricolage', icon: '🔨', level: 1, xp: 5, nextXp: 12, nextLabel: 'Niv 2' }]
+      skills: [{ id: 'bricolage', name: 'Bricolage', icon: '🔨', level: 1, xp: 5, nextXp: 12, nextLabel: 'Niv 2' }],
+      maintenanceDone: 0,
+      maintenanceMax: 2
     });
     expect(q('pane-immeuble').classList.contains('hidden')).toBe(false);
     expect(q('im-day').textContent).toBe('J1');
@@ -225,6 +227,14 @@ describe('LodgeView (loge du concierge)', () => {
     (q('im-areas').querySelector('.round-btn') as HTMLButtonElement).click();
     expect(cb.onRound).toHaveBeenCalledWith('hall');
     expect((q('im-skills').children[0] as HTMLElement).textContent).toContain('niv. 1');
+  });
+
+  it('onglet immeuble : compteur d’entretien du jour « X/2 » (les tâches arrivent comme des quêtes)', () => {
+    ui.showImmeuble({ apartments: [], areas: [], skills: [], maintenanceDone: 1, maintenanceMax: 2 });
+    expect(q('im-maint').textContent).toContain('1/2');
+    expect(q('im-maint').textContent).toContain('2'); // max affiché
+    ui.showImmeuble({ apartments: [], areas: [], skills: [], maintenanceDone: 2, maintenanceMax: 2 });
+    expect(q('im-maint').textContent).toContain('2/2');
   });
 
   it('contrats : offres cliquables, contrat actif avec progression, état vide', () => {

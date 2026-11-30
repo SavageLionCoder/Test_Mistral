@@ -307,6 +307,8 @@ export class LodgeView {
       row.append(name, bar, btn);
       areas.appendChild(row);
     }
+    this.el['im-maint'].textContent =
+      '🧹 Entretien aujourd’hui : ' + vm.maintenanceDone + '/' + vm.maintenanceMax + ' tâches traitées — les autres se reportent ou se délèguent (société de nettoyage, Standard).';
     const skills = this.el['im-skills'];
     skills.innerHTML = '';
     for (const sk of vm.skills) {

@@ -59,12 +59,15 @@ export class SheetView {
       (statusLabel[status] ?? status);
     const postponeBtn = this.el['btn-postpone'] as HTMLButtonElement;
     postponeBtn.classList.remove('hidden');
-    const canPostpone = GameRules.canPostpone(trustVal) || gm.skillLevel('mediation') >= 3;
+    const isMaintenance = q.maintenance !== undefined;
+    const canPostpone = isMaintenance || GameRules.canPostpone(trustVal) || gm.skillLevel('mediation') >= 3;
     postponeBtn.disabled = !canPostpone || !!p.postponed;
     postponeBtn.title = p.postponed
       ? 'Déjà reportée'
       : canPostpone
-        ? 'Reporter la quête au lendemain (la confiance du voisin le permet)'
+        ? isMaintenance
+          ? 'Reporter la tâche d’entretien au lendemain'
+          : 'Reporter la quête au lendemain (la confiance du voisin le permet)'
         : 'Impossible sans la confiance du voisin (≥ 1 ★) — ou Médiateur niv. 3';
 
     this.el['sh-title'].textContent = questLabel(q);

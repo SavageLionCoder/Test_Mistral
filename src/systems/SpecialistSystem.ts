@@ -10,7 +10,8 @@ import type { SpecialistKind, SpecialistSave, SpecialistTier, XpTrack } from '..
 const KIND_TRACK: Record<SpecialistKind, XpTrack> = {
   plombier: 'bricolage',
   serrurier: 'bricolage',
-  detective: 'enquete'
+  detective: 'enquete',
+  nettoyage: 'bricolage'
 };
 
 /**
@@ -24,7 +25,7 @@ export class SpecialistSystem {
 
   call(kind: SpecialistKind, tier: SpecialistTier = 'standard', questId?: string): boolean {
     const gm = GameManager.instance;
-    const cost = GameRules.specialistTierCost(tier);
+    const cost = kind === 'nettoyage' ? CONFIG.cleaningCompanyCost : GameRules.specialistTierCost(tier);
     if (gm.money < cost) {
       callBridge('toast', 'Fonds insuffisants (' + cost + ' \ud83d\udcb0 requis).');
       sfx.error();
@@ -59,7 +60,18 @@ export class SpecialistSystem {
     const due = gm.specialists.filter((s) => s.arrivalDay <= gm.day);
     if (!due.length) return;
     gm.specialists = gm.specialists.filter((s) => s.arrivalDay > gm.day);
-    for (const s of due) this.intervene(s);
+    for (const s of due) {
+      if (s.kind === 'nettoyage') {
+        for (const id of Object.keys(gm.commonAreas)) {
+          gm.commonAreas[id] = GameRules.clamp(gm.commonAreas[id] + CONFIG.cleaningCompanyRestore);
+        }
+        callBridge('toast', '🏢 Société de nettoyage passée : +' + CONFIG.cleaningCompanyRestore + ' 🧹 partout dans l’immeuble.');
+        gm.emit('common');
+        sfx.win();
+        continue;
+      }
+      this.intervene(s);
+    }
     sfx.win();
     gm.save();
   }

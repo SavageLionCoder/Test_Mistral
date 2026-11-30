@@ -31,6 +31,7 @@ import type {
   CaseData,
   ContractData,
   CouncilProposalData,
+  MaintenanceTaskData,
   QuestData,
   ResidentData,
   SkillTrackData,
@@ -50,7 +51,7 @@ async function init(): Promise<void> {
   await world.loadBackground();
 
   const gm = new GameManager();
-  const [residents, caseList, buildingData, councilList, contractList, skillList, poolList, questIndex, tutorialSteps] =
+  const [residents, caseList, buildingData, councilList, contractList, skillList, poolList, questIndex, tutorialSteps, maintenanceList] =
     await Promise.all([
       ArtLoader.data<ResidentData[]>('residents.json'),
       ArtLoader.data<CaseData[]>('cases.json'),
@@ -60,7 +61,8 @@ async function init(): Promise<void> {
       ArtLoader.data<SkillTrackData[]>('skills.json'),
       ArtLoader.data<ResidentData[]>('residents_pool.json'),
       ArtLoader.data<string[]>('quests/index.json'),
-      ArtLoader.data<TutorialStepData[]>('tutorial.json')
+      ArtLoader.data<TutorialStepData[]>('tutorial.json'),
+      ArtLoader.data<MaintenanceTaskData[]>('maintenance.json')
     ]);
   const questList = (await Promise.all(questIndex.map((f) => ArtLoader.data<QuestData[]>('quests/' + f)))).flat();
   gm.residents = residents;
@@ -91,6 +93,7 @@ async function init(): Promise<void> {
   const alliances = new AllianceSystem();
   const specialists = new SpecialistSystem(questSystem);
   const commonAreas = new CommonAreaSystem(questSystem);
+  commonAreas.setTasks(maintenanceList);
   councilSystem.blocBonus = () => alliances.blocBonus();
   const time = new TimeSystem(() => {
     gm.nextDay();
@@ -276,7 +279,7 @@ async function init(): Promise<void> {
         nextLabel: next ? next.label : null
       };
     });
-    return { apartments, areas, skills };
+    return { apartments, areas, skills, maintenanceDone: gm.maintenanceDoneToday, maintenanceMax: CONFIG.maintenanceMaxPerDay };
   }
 
   function refreshConciergeBadge(): void {
@@ -297,10 +300,15 @@ async function init(): Promise<void> {
     ui.refreshMysteries(mysteries);
     ui.refreshLodgeItems(lodgeItems());
     refreshConciergeBadge();
+    refreshImmeubleIfOpen();
     if (mysteries > 0) tutorial.onMysteryQueued();
   };
   questSystem.onFirstQuest = () => tutorial.onFirstQuest();
   questSystem.onQuestResolved = (p, c) => {
+    if (p.data.maintenance) {
+      if (c === null) commonAreas.onMaintenanceMissed(p.data.maintenance);
+      else commonAreas.onMaintenanceResolved(p.data.maintenance, c === p.data.choices[0]);
+    }
     alliances.onQuestResolved(p, c);
     contracts.onQuestResolved();
     if (p.data.id === 'cambriolage' && c) {
@@ -334,7 +342,11 @@ async function init(): Promise<void> {
   gm.on('clues', () => ui.setClues(gm.clues, gm.skillLevel('enquete') >= 3));
   gm.on('skills', refreshImmeubleIfOpen);
   gm.on('occupancy', refreshImmeubleIfOpen);
-  gm.on('common', refreshImmeubleIfOpen);
+  gm.on('maintenance', refreshImmeubleIfOpen);
+  gm.on('common', () => {
+    refreshImmeubleIfOpen();
+    ui.refreshGauges(gm);
+  });
   gm.on('gameover', () => {
     sfx.gameover();
     haptic([80, 60, 80, 60, 120]);

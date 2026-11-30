@@ -28,7 +28,7 @@ résolues en mode **enquête**. Un seul immeuble actif à la fois ; d'autres dé
 | # | Décision | Impact Three.js |
 |---|---|---|
 | 1 | Moteur | **Three.js (dernier r1xx) + Vite + TypeScript** ; APK via Capacitor si besoin |
-| 2 | Scope MVP | 8 appartements (2×4 : RDC + 3 étages, dont 2 atypiques) avec **lore/ton par résident**, **167 quêtes** (10 mini-quêtes par voisin de palier/dessus + 2 arcs de 5 parties suivies par résident), 2 cas d'enquête, 2 jauges (argent, réputation — la jauge de suspicion a été retirée) + confiance par voisin |
+| 2 | Scope MVP | 8 appartements (2×4 : RDC + 3 étages, dont 2 atypiques) avec **lore/ton par résident**, **167 quêtes** (10 mini-quêtes par voisin de palier/dessus + 2 arcs de 5 parties suivies par résident), 2 cas d'enquête, 3 jauges (argent, réputation, 🧹 entretien de l'immeuble — la jauge de suspicion a été retirée) + confiance par voisin |
 | 3 | Visuels | Sprites PNG existants (`public/sprites/`) chargés comme textures sur des planes/`THREE.Sprite` ; look 3D low-poly cartoon (boxes) en complément. Direction artistique de la capture conservée, transposée en 3D |
 | 4 | Rythme | Temps réel + pause auto à l'ouverture d'une carte (boucle `requestAnimationFrame`, `clock` stoppé = pause) |
 | 5 | Enquête MVP | 1 cas complet : zoom caméra (lerp `OrthographicCamera`), 3 indices cliquables via **Raycaster**, 3 suspects |
@@ -65,7 +65,7 @@ Boucle complète : **chargement** → **écran titre** → **tutoriel** (1re par
   sauvegarde), Nouvelle partie, Réglages. Le jeu tourne en pause derrière (immeuble illuminé, cycle jour/nuit).
 - **Tutoriel** (`src/ui/Tutorial.ts`) : 3 étapes contextuelles déclenchées aux bons moments (doléance →
   choix à impact affiché → mystère/enquête), marqué vu dans `localStorage` (`leconcierge_tuto`).
-- **HUD** (`src/ui/UI.ts`) : 2 jauges (💰 argent / ⭐ réputation) avec flèche de tendance ▲/▼, fine barre
+- **HUD** (`src/ui/UI.ts`) : 3 jauges (💰 argent / ⭐ réputation / 🧹 entretien de l'immeuble = moyenne des parties communes) avec flèche de tendance ▲/▼, fine barre
   de progression de la journée sous le HUD (couleur selon la phase), compteur de jour avec icône de phase,
   badge de palier de l'immeuble, pilule ⚡ **PA**, bouton 🧹 **panneau Concierge** (onglets
   Agenda / Standard / Conseil / Immeuble / Indices), file de quêtes en bas
@@ -89,7 +89,7 @@ Boucle complète : **chargement** → **écran titre** → **tutoriel** (1re par
 package.json  vite.config.ts  tsconfig.json  index.html  capacitor.config.ts
 public/sprites/*.png          (38 textures : 3 panoramas, façade, logo, hall/paliers, 8 rooms,
                                8 résidents, 8 portraits, 7 marqueurs)
-public/data/*.json            (contenu : residents ×8 avec lore, quests/ ×167 en part-*.json, cases ×2, council ×8, contracts, skills, residents_pool, tutorial, building 2×4)
+public/data/*.json            (contenu : residents ×8 avec lore, quests/ ×167 en part-*.json, cases ×2, council ×8, contracts, skills, maintenance ×10, residents_pool, tutorial, building 2×4)
 src/main.ts                   (bootstrap : chargement, scène, boucle, écrans titre/tutoriel, live update)
 src/audio.ts                  (sfx WebAudio + haptique)
 src/updater.ts                (live update self-hosted v6)
@@ -317,3 +317,14 @@ L'historique git conserve les commits précédents si besoin de revenir en arri�
   depuis la vue Standard, à l'arrivée le spécialiste traite la quête liée (ou la plus urgente du domaine),
   panneau « Planning des interventions (4 prochains jours) » dans l'Agenda. Sauvegarde rétrocompatible.
   **354 tests au total.**
+- **PR #23 — entretien de l'immeuble en quêtes** : 3ᵉ jauge HUD 🧹 `g-upkeep` (moyenne des conditions des
+  parties communes via `GameRules.buildingUpkeep`, mise à jour sur l'événement `common`). Les **tâches d'entretien**
+  (`public/data/maintenance.json` : balayage, vitres, porte, plantes, paliers, ampoule, poubelles de cave, nettoyage cave, toit, grand
+  ménage global) **arrivent chaque jour dans la file comme des quêtes** (`maintenanceQuest` + `QuestSystem.spawnQuest`, une seule en
+  attente) : **reportables au lendemain sans condition** (`QuestSystem.postpone`), mais **max `CONFIG.maintenanceMaxPerDay` = 2
+  traitées soi-même par jour** (`GameRules.canDoMaintenance` + `GameManager.maintenanceDoneToday`, compteur X/2 dans l'onglet 🏠
+  Immeuble) ; une tâche **ignorée ou expirée dégrade** la zone (-`CONFIG.maintenanceMissPenalty` 🧹,
+  `CommonAreaSystem.onMaintenanceResolved/onMaintenanceMissed`). Si le concierge ne suffit pas : **société de nettoyage** via le
+  Standard (`SpecialistKind 'nettoyage'`, -`CONFIG.cleaningCompanyCost` 💰, arrivée 1-4 j, +`CONFIG.cleaningCompanyRestore` 🧹 partout
+  à l'arrivée). Faire une tâche rapporte de l'XP **bricolage**. Tests : `tests/MaintenanceRules.test.ts` + ajouts dans `QuestFlows`,
+  `CommonAreaSystem`, `SpecialistSystem`, `GameData`, `UiCore`, `UiLodge` — **34 fichiers / 346 tests.**

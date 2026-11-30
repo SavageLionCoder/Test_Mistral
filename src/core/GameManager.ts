@@ -46,6 +46,8 @@ export class GameManager {
   questSpawnedOn: Record<string, number> = {};
   arcsStarted: string[] = [];
   arcToday: Record<string, number> = {};
+  maintenanceDay = 0;
+  maintenanceDoneToday = 0;
 
   building!: BuildingData;
   residents: ResidentData[] = [];
@@ -170,10 +172,18 @@ export class GameManager {
     this.actionPoints = CONFIG.actionPointsPerDay;
     this.questSpawnedOn = {};
     this.arcToday = {};
+    this.maintenanceDay = this.day;
+    this.maintenanceDoneToday = 0;
     this.emit('day');
     this.emit('ap');
     this.emit('evolution');
     this.save();
+  }
+
+  /** Incrémente le compteur de tâches d'entretien traitées aujourd'hui (plafond CONFIG.maintenanceMaxPerDay). */
+  registerMaintenanceDone(): void {
+    this.maintenanceDoneToday++;
+    this.emit('maintenance');
   }
 
   save(): void {
@@ -201,7 +211,9 @@ export class GameManager {
       freeSkillUsedDay: this.freeSkillUsedDay,
       questSpawnedOn: { ...this.questSpawnedOn },
       arcsStarted: [...this.arcsStarted],
-      arcToday: { ...this.arcToday }
+      arcToday: { ...this.arcToday },
+      maintenanceDay: this.maintenanceDay,
+      maintenanceDoneToday: this.maintenanceDoneToday
     });
   }
 
@@ -237,6 +249,8 @@ export class GameManager {
     this.questSpawnedOn = d.questSpawnedOn ? { ...d.questSpawnedOn } : {};
     this.arcsStarted = d.arcsStarted ? [...d.arcsStarted] : [];
     this.arcToday = d.arcToday ? { ...d.arcToday } : {};
+    this.maintenanceDay = d.maintenanceDay ?? 0;
+    this.maintenanceDoneToday = this.maintenanceDay === this.day ? d.maintenanceDoneToday ?? 0 : 0;
     this.emit('gauges');
     this.emit('day');
     this.emit('ap');

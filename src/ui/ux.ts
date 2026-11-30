@@ -2,7 +2,7 @@ import { GameRules } from '../core/GameRules';
 import type { DayPhase } from '../core/TimeSystem';
 import type { BuildingTier, CouncilProposalKind, QuestData } from '../core/types';
 
-export const GAUGE_ICONS: Record<string, string> = { 'g-money': '💰', 'g-rep': '⭐' };
+export const GAUGE_ICONS: Record<string, string> = { 'g-money': '💰', 'g-rep': '⭐', 'g-upkeep': '🧹' };
 
 export const TIER_NAMES: Record<BuildingTier, string> = {
   0: 'Crise',
@@ -84,6 +84,8 @@ export function gaugeTrend(v: number, prevV: number): GaugeTrend {
 export function isGaugeCritical(v: number): boolean {
   return v < 20;
 }
+
+
 
 /** Largeur clampée [0, 100] de la barre de progression de la journée. */
 export function dayProgressWidth(p: number): number {

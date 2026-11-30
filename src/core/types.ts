@@ -46,6 +46,8 @@ export interface QuestData {
   cascade?: string;
   xpTrack?: XpTrack;
   specialist?: SpecialistKind;
+  /** id de la tâche d'entretien (maintenance.json) si c'est une tâche d'immeuble ; choices[0] = « la faire soi-même ». */
+  maintenance?: string;
   choices: QuestChoice[];
 }
 
@@ -69,6 +71,19 @@ export interface CommonAreaData {
   id: string;
   name: string;
   condition: number;
+}
+
+export interface MaintenanceTaskData {
+  id: string;
+  icon: string;
+  name: string;
+  description: string;
+  areaId: string;
+  allAreas?: boolean;
+  ap: number;
+  money: number;
+  restore: number;
+  xp: number;
 }
 
 export interface BuildingData {
@@ -140,7 +155,7 @@ export interface ContractSave {
   active: { id: string; weekStart: number; progress: number } | null;
 }
 
-export type SpecialistKind = 'plombier' | 'serrurier' | 'detective';
+export type SpecialistKind = 'plombier' | 'serrurier' | 'detective' | 'nettoyage';
 
 export type SpecialistTier = 'eco' | 'standard' | 'urgence';
 
@@ -189,4 +204,6 @@ export interface SaveData {
   questSpawnedOn?: Record<string, number>;
   arcsStarted?: string[];
   arcToday?: Record<string, number>;
+  maintenanceDay?: number;
+  maintenanceDoneToday?: number;
 }

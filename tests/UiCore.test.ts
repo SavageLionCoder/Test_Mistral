@@ -127,6 +127,19 @@ describe('UI.build/init + HUD', () => {
     expect(q('tier-badge').textContent).toBe(TIER_NAMES[gm.getBuildingTier()]);
   });
 
+  it('refreshGauges : jauge d’entretien g-upkeep = moyenne des parties communes, critique si basse', () => {
+    gm.commonAreas = { hall: 80, paliers: 60, cave: 70, toit: 60 };
+    ui.refreshGauges(gm);
+    expect((q('g-upkeep').querySelector('.label') as HTMLElement).textContent).toBe(GAUGE_ICONS['g-upkeep'] + ' 68');
+    expect((q('g-upkeep').querySelector('.fill') as HTMLElement).style.width).toBe('68%');
+    expect(q('g-upkeep').classList.contains('critical')).toBe(false);
+    expect(q('g-upkeep').getAttribute('aria-valuenow')).toBe('68');
+    gm.commonAreas = { hall: 5 };
+    ui.refreshGauges(gm);
+    expect(q('g-upkeep').classList.contains('critical')).toBe(true);
+    expect((q('g-upkeep').querySelector('.label') as HTMLElement).textContent).toBe(GAUGE_ICONS['g-upkeep'] + ' 5');
+  });
+
   it('setDay / setDayProgress / refreshPause / refreshSpeed / refreshMysteries / setHudVisible / setEmpty', () => {
     ui.setDay(3, 'day');
     expect(q('day').textContent).toContain('J3');

@@ -5,6 +5,7 @@ export const ROOT_HTML = `<div id="bubbles-layer"></div>
         <div class="hud-gauges">
           <div class="gauge" id="g-money" role="progressbar" aria-label="Argent" aria-valuemin="0" aria-valuemax="100" aria-valuenow="50"><div class="fill"></div><div class="label"></div><div class="trend"></div></div>
           <div class="gauge" id="g-rep" role="progressbar" aria-label="Réputation" aria-valuemin="0" aria-valuemax="100" aria-valuenow="50"><div class="fill"></div><div class="label"></div><div class="trend"></div></div>
+          <div class="gauge" id="g-upkeep" role="progressbar" aria-label="Entretien de l’immeuble" aria-valuemin="0" aria-valuemax="100" aria-valuenow="100"><div class="fill"></div><div class="label"></div><div class="trend"></div></div>
         </div>
         <div class="hud-meta">
           <div id="day-pill"><span id="day">🌙 J1</span><span id="tier-badge">Niv. 1</span></div>
@@ -123,6 +124,8 @@ export const ROOT_HTML = `<div id="bubbles-layer"></div>
         <div id="im-apts"></div>
         <div class="lodge-section">Parties communes (ronde : -2 PA, -3 💰, +40)</div>
         <div id="im-areas"></div>
+        <div class="lodge-section">Entretien de l’immeuble (tâches dans la file, max 2/jour)</div>
+        <div id="im-maint" class="im-maint"></div>
         <div class="lodge-section">Compétences du concierge</div>
         <div id="im-skills"></div>
       </div>

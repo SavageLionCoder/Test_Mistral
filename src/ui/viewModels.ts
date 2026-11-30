@@ -58,6 +58,8 @@ export interface AreaView {
   condition: number;
 }
 
+
+
 export interface SkillView {
   id: XpTrack;
   name: string;
@@ -72,6 +74,8 @@ export interface ImmeubleView {
   apartments: AptView[];
   areas: AreaView[];
   skills: SkillView[];
+  maintenanceDone: number;
+  maintenanceMax: number;
 }
 
 export interface PlanningDayView {

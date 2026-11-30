@@ -3,8 +3,10 @@
 **Le Concierge** est un jeu de gestion/simulation 3D jouable dans le navigateur (et en APK Android) :
 vous êtes le concierge de l'immeuble « Les Lilas », un petit bâtiment résidentiel affiché en maquette 3D
 en coupe (cutaway) de 2 colonnes × 4 niveaux (RDC + 3 étages, 8 appartements dont 2 atypiques).
-Vous gérez les doléances des **8 voisins** en temps réel, entre deux jauges qui décident
-de votre survie : **argent** et **réputation**.
+Vous gérez les doléances des **8 voisins** en temps réel, entre trois jauges : **argent** et
+**réputation** qui décident de votre survie, et **🧹 l'entretien de l'immeuble** qui se dégrade
+petit à petit : des **tâches d'entretien arrivent dans la file comme des quêtes** (reportables au lendemain,
+max **2 traitées par jour** — sinon l'immeuble se dégrade), ou via une **société de nettoyage** appelée au Standard (chère).
 
 Stack : **Three.js (WebGL) + Vite + TypeScript** ; APK Android via **Capacitor**. Zéro licence, zéro secret CI.
 
@@ -58,7 +60,10 @@ Stack : **Three.js (WebGL) + Vite + TypeScript** ; APK Android via **Capacitor**
   un **indice persistant** dans l'onglet 🔍 ; accusation possible à tout moment mais risquée sans assez d'indices ; faux
   témoignages si réputation < 30) ; **compétences** du concierge (3 pistes × 3 niveaux, XP par type de quête, `skills.json`, passifs
   uniquement) ; **parties communes** (hall, paliers, cave, toit) dont la condition décroît chaque jour et qu'on remonte par des
-  **rondes** (−2 PA, −3 💰, +40) avant l'incident.
+  **rondes** (−2 PA, −3 💰, +40) avant l'incident, ou par des **tâches d'entretien** (`maintenance.json` : balayage, vitres, porte, plantes, paliers, ampoule,
+  poubelles de cave, toit, grand ménage) qui **arrivent chaque jour dans la file comme des quêtes** : on peut les **reporter au lendemain**,
+  mais on ne peut en **traiter que 2 par jour** soi-même (compteur X/2 dans l'onglet 🏠 Immeuble) — une tâche ignorée ou expirée
+  fait **dégrader** la zone concernée (-15 🧹) et rapporte de l'XP **bricolage** si on la fait soi-même ; la jauge 🧹 du HUD affiche l'état général.
 - **Évolution** : chaque voisin a une confiance (−2 … +3) qui pilote son humeur 3D (heureux / mécontent) ;
   l'immeuble évolue visuellement par **paliers** — Crise → Niv. 1 → Rénové → Prestige — selon réputation,
   jours tenus et quêtes résolues.
@@ -77,7 +82,7 @@ mini-quêtes liées au voisin de palier/du dessus via `involves`, et arcs suivis
 `chain`/`part`/`next`), `cases.json` (**2 cas d'enquête** : briefing, 3 indices, 3 suspects, coupable,
 récompenses), `council.json` (**8 propositions du conseil syndical** : 4 améliorations 🔧 + 4 règles de
 copro 📜), `contracts.json` (**contrats du syndic** : 3 objectifs proposés tous les 7 jours),
-`skills.json` (compétences 3×3), `residents_pool.json` (nouveaux voisins possibles), `building.json` (immeuble **2×4 = 8 appartements**, RDC + 3 étages dont 2 atypiques :
+`skills.json` (compétences 3×3), `maintenance.json` (**10 tâches d'entretien** proposées comme des quêtes : zone cible, coûts PA/argent, restauration, XP bricolage), `residents_pool.json` (nouveaux voisins possibles), `building.json` (immeuble **2×4 = 8 appartements**, RDC + 3 étages dont 2 atypiques :
 observatoire de Prof. Céleste et atelier de Léon l'inventeur).
 
 ## Lancer le jeu en local

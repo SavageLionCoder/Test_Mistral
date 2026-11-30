@@ -134,6 +134,7 @@ button { position: relative; overflow: hidden; font-family: inherit; }
 }
 #g-money .fill { background: linear-gradient(90deg, #e59f24, #ffd45e); }
 #g-rep .fill { background: linear-gradient(90deg, #25a571, #55e3a4); }
+#g-upkeep .fill { background: linear-gradient(90deg, #2b8fd4, #6fd3ff); }
 
 .hud-meta {
   display: flex;
