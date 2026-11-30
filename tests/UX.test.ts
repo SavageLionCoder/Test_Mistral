@@ -1,4 +1,5 @@
 import { describe, it, expect } from 'vitest';
+import { TimeSystem } from '../src/core/TimeSystem';
 import {
   BUBBLE_BOTTOM_MARGIN,
   BUBBLE_FALLBACK_SIZE,
@@ -13,6 +14,7 @@ import {
   TIER_NAMES,
   bubbleBadgeText,
   bubbleBarWidth,
+  clockText,
   computeBubblePos,
   dayProgressWidth,
   deltaInfo,
@@ -136,6 +138,30 @@ describe('UX — journée : phases et barre de progression', () => {
     expect(DAY_TIMELINE_MARKS.map((m) => m.hour)).toEqual([6, 12, 18]);
     expect(DAY_TIMELINE_MARKS.map((m) => m.label)).toEqual(['6h', 'Midi', '18h']);
     expect(DAY_TIMELINE_MARKS.map((m) => m.progress)).toEqual([0, 0.25, 0.5]);
+  });
+});
+
+describe('UX — horloge de la pilule HUD (haut à droite)', () => {
+  it('formate « HHhMM » sur 24 h : 6h à p=0, midi à 25 %, 18h à 50 %, minuit à 75 %', () => {
+    expect(clockText(0)).toBe('06h00');
+    expect(clockText(0.25)).toBe('12h00');
+    expect(clockText(0.5)).toBe('18h00');
+    expect(clockText(0.75)).toBe('00h00');
+    expect(clockText(0.72)).toBe('23h17');
+  });
+
+  it('couvre les 24 heures exactement et reste cohérente avec le cycle jour/nuit', () => {
+    const hours = new Set<number>();
+    for (let h = 0; h < 24; h++) {
+      const txt = clockText(TimeSystem.progressAtHour(h));
+      expect(txt).toBe(String(h).padStart(2, '0') + 'h00');
+      hours.add(Number(txt.slice(0, 2)));
+    }
+    expect(hours.size).toBe(24);
+    expect(TimeSystem.computeCycleWeights(TimeSystem.progressAtHour(6)).phase).toBe('dawn');
+    expect(TimeSystem.computeCycleWeights(TimeSystem.progressAtHour(12)).phase).toBe('day');
+    expect(TimeSystem.computeCycleWeights(TimeSystem.progressAtHour(18) + 1e-9).dusk).toBeGreaterThan(0);
+    expect(TimeSystem.computeCycleWeights(TimeSystem.progressAtHour(0)).phase).toBe('night');
   });
 });
 

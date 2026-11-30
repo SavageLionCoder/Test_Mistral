@@ -93,6 +93,14 @@ export function dayProgressWidth(p: number): number {
   return Math.max(0, Math.min(100, p * 100));
 }
 
+/** Heure affichée « HHhMM » (24 h) à la progression p : répartie sur les 24 h, aube à 6 h, arrondie à la minute (cf. TimeSystem.hourAt). */
+export function clockText(p: number): string {
+  const totalMin = Math.round(TimeSystem.hourAt(p) * 60) % (24 * 60);
+  const hh = Math.floor(totalMin / 60);
+  const mm = totalMin % 60;
+  return String(hh).padStart(2, '0') + 'h' + String(mm).padStart(2, '0');
+}
+
 export interface TimelineMark {
   hour: number;
   progress: number;

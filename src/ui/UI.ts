@@ -16,9 +16,9 @@ import {
   BUBBLE_FALLBACK_SIZE,
   BUBBLE_MIN_Y,
   GAUGE_ICONS,
-  TIER_NAMES,
   bubbleBadgeText,
   bubbleBarWidth,
+  clockText,
   computeBubblePos,
   DAY_TIMELINE_MARKS,
   dayProgressWidth,
@@ -30,7 +30,7 @@ import {
   phaseIcon,
   questLabel
 } from './ux';
-import type { BuildingTier, CaseData, CouncilView, QuestData } from '../core/types';
+import type { CaseData, CouncilView, QuestData } from '../core/types';
 import type { PendingQuest } from '../systems/QuestSystem';
 import type { DayPhase } from '../core/TimeSystem';
 import type { AdminTab, AgendaView, ContractView, ImmeubleView, LodgeItem, LodgeTab, PlanningDayView, UICallbacks } from './viewModels';
@@ -58,7 +58,7 @@ export class UI {
     root.insertAdjacentHTML('beforeend', ROOT_HTML);
 
     for (const id of [
-      'bubbles-layer', 'float-layer', 'flash', 'hud', 'g-money', 'g-rep', 'g-upkeep', 'day', 'tier-badge', 'day-progress', 'day-progress-fill',
+      'bubbles-layer', 'float-layer', 'flash', 'hud', 'g-money', 'g-rep', 'g-upkeep', 'clock', 'day-progress', 'day-progress-fill',
       'btn-pause', 'btn-speed', 'btn-lodge-investigate', 'inv-lodge-badge', 'lobby', 'empty-state', 'queue',
       'sheet-backdrop', 'sheet', 'btn-sheet-close', 'sh-portrait', 'sh-portrait-img', 'sh-name', 'sh-trust',
       'sh-morale-fill', 'sh-morale-val', 'sh-liked-fill', 'sh-liked-val',
@@ -158,7 +158,6 @@ export class UI {
     this.setGauge('g-rep', gm.reputation, this.prev.reputation);
     this.setGauge('g-upkeep', upkeep, this.prev.upkeep);
     this.prev = { money: gm.money, reputation: gm.reputation, upkeep };
-    this.setTier(gm.getBuildingTier());
   }
 
   private setGauge(id: string, v: number, prevV: number): void {
@@ -172,20 +171,14 @@ export class UI {
     g.setAttribute('aria-valuenow', String(Math.max(0, Math.min(100, Math.round(v)))));
     g.classList.toggle('critical', isGaugeCritical(v));
   }
-  setDay(d: number, phase: DayPhase = 'night'): void {
-    this.el['day'].textContent = phaseIcon(phase) + 'J' + d;
+  setClock(p: number, phase: DayPhase = 'night'): void {
+    this.el['clock'].textContent = phaseIcon(phase) + clockText(p);
   }
 
   setDayProgress(p: number, phase: DayPhase): void {
     const fill = this.el['day-progress-fill'];
     fill.style.width = dayProgressWidth(p) + '%';
     fill.className = 'phase-' + phase;
-  }
-
-  setTier(tier: BuildingTier): void {
-    const b = this.el['tier-badge'];
-    b.textContent = TIER_NAMES[tier];
-    b.className = 'tier-' + tier;
   }
 
   refreshPause(gm: GameManager): void {
