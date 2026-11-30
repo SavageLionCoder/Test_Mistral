@@ -15,9 +15,9 @@ Stack : **Three.js (WebGL) + Vite + TypeScript** ; APK Android via **Capacitor**
 - Le temps passe en continu : un **jour dure 180 s** avec un **cycle jour/nuit complet** — aube → jour
   ensoleillé → crépuscule → nuit étoilée — les 3 panoramas (`background_day/dusk/night`) sont fondus en
   continu et les lumières 3D suivent ; la frise de la journée (barre du HUD et agenda) est graduée
-  **6h / midi / 18h**, calée sur ce cycle (aube à 6h, crépuscule à 18h) ; au changement de jour, **30 % de chance de pluie**. Une
-  **nouvelle quête arrive toutes les ~18 s** (5 maximum en file d'attente, et **moins souvent la nuit** :
-  intervalle doublé), signalée par un marqueur
+  **6h / midi / 18h**, calée sur ce cycle (aube à 6h, crépuscule à 18h) ; au changement de jour, **30 % de chance de pluie**. Les
+  **nouvelles quêtes sont réparties sur toute la journée** (délai aléatoire 50–150 % du créneau 180 s / 5 ≈ 36 s,
+  **doublé la nuit** ; 5 maximum en file d'attente), signalées par un marqueur
   au-dessus de l'appartement et une carte en bas de l'écran. Certaines quêtes ne sortent **que le jour ou que la nuit**
   (champ `when` dans `public/data/quests/`), un voisin au travail ne génère que des urgences, et un voisin **en vacances**
   ne génère que des quêtes de vacances (plantes, courrier, cambriolage).
@@ -84,7 +84,7 @@ Stack : **Three.js (WebGL) + Vite + TypeScript** ; APK Android via **Capacitor**
   jours tenus et quêtes résolues.
 - **Écrans** : chargement → **titre** (Continuer / Nouvelle partie / Réglages, record affiché ; le jeu
   tourne en pause derrière, immeuble illuminé) → **tutoriel** en 3 étapes à la première partie → jeu.
-  HUD : **pause**, **vitesse ×2**, **loupe**, pilule ⚡ **PA**, et bouton 🧹 **panneau Concierge** en bas de l'écran.
+  HUD : **pause**, **vitesse ×1/×5**, **loupe**, pilule ⚡ **PA**, et bouton 🧹 **panneau Concierge** en bas de l'écran.
   Menu pause : Reprendre / Réglages / Quitter vers le titre. **Réglages** : effets sonores, vibrations,
   taille de texte (S/M/L), réduction des mouvements (respecte `prefers-reduced-motion`), et ligne
   « Télécharger l'APK » si un build plus récent est publié.
@@ -112,7 +112,7 @@ npm run dev        # serveur Vite avec hot reload -> http://localhost:5173
 Autres commandes utiles :
 
 ```bash
-npm test           # tests Vitest — 38 fichiers / 447 tests (règles, systèmes, UI/UX, admin, social, responsive, sauvegarde, données JSON, world, utils)
+npm test           # tests Vitest — 38 fichiers / 466 tests (règles, systèmes, UI/UX, admin, social, responsive, sauvegarde, données JSON, world, utils)
 npm run test:coverage  # vitest + coverage v8 : seuil 80 % par partie de src/ (exit 1 si non atteint, voir docs/COVERAGE_AUDIT.md)
 npm run typecheck  # tsc --noEmit
 npm run build      # typecheck + build Vite -> dist/ (site statique)

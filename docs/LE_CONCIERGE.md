@@ -186,6 +186,11 @@ images IA : même nom de fichier. Voir [SPRITES.md](SPRITES.md).
 20. ✅ Moral 🫠 / amitié ❤️ des voisins, exclusion à 0, absents masqués en 3D (PR #28, 437 tests).
 21. ✅ HUD réorganisé : pause/vitesse en bas, ENQUÊTER dans la loge, pilule PA avec les jauges (PR #29, 441 tests).
 22. ✅ 20 résidents (pool de 12), affinités, 36 quêtes perso du pool (PR #30, 447 tests).
+23. ✅ Vitesse ×1/×5 (bouton bascule, PR #31).
+24. ✅ Vue admin complète : moral/amitié par résident, pool, file détaillée (ordre/criticité/report/urgence), conseil J+4 (PR #32, 458 tests).
+25. ✅ Spawns de quêtes répartis sur toute la journée (créneau dayDuration/maxQueue × 0.5–1.5, doublé la nuit) au lieu d'une rafale en début de jour (PR #33, 461 tests).
+26. ✅ Frise chronologique graduée 6h / Midi / 18h sur la barre de journée (HUD + agenda), calée sur le cycle jour/nuit via `TimeSystem.hourAt`/`progressAtHour` (PR #35, 466 tests ; PR #34 fermée, remplacée par #35).
+27. ✅ Quêtes hors périmètre concierge réorientées vers le foyer interne et les discussions inter-résidents (PR #36, 466 tests).
 13. ✅ Absences prises en compte partout (vacances/travail bloquent les quêtes sur tous les chemins de spawn, quêtes retirées au départ d'un voisin), coût de réponse 0-2 PA selon la valence (quêtes + accusations), anti-répétition : 1 quête/jour max, arcs uniques, max 2 quêtes d'arc/jour (340 tests).
 
 Sprints UI/UX livrés : **P0** lisibilité/décisions (impacts pré-affichés, flèches de tendance),
@@ -377,3 +382,24 @@ L'historique git conserve les commits précédents si besoin de revenir en arri�
   métier, ton, horaire, âge, richesse et **affinités** [-3,3] alimentant `GameRules.baseAffinity` et les alliances
   (qui pèsent sur les votes du conseil). **36 quêtes personnalisées** du pool (`pool_quests_a/b.json`, 3 par
   résident), spawn à l'arrivée du résident. Contrat imposé par `tests/PoolContent.test.ts`. **447 tests.**
+
+- **PR #31 — bouton vitesse ×2 → ×5** : le bouton vitesse du bas (`#cta-bar`) bascule désormais entre
+  **×1 et ×5** (`gm.setSpeed(gm.speed > 1 ? 1 : 5)` dans `main.ts`), classe `active` + `aria-pressed`.
+- **PR #32 — vue admin complète** : l'overlay admin 🛠️ gagne le détail par résident
+  (**moral** 🫠 / **amitié** ❤️ + baseline + statut), le **pool** de résidents candidats, une
+  **file d'attente détaillée** (ordre, criticité, report, urgence, appartement) et l'onglet **Conseil** enrichi
+  (intervalle J+4, réunions tenues, revenu/jour, facteur d'escalade, propositions avec sponsor, exclusions votées).
+  `AdminStats.build` étendu (pur, `src/core/AdminStats.ts`) + `AdminView` + wiring `main.ts` (payload admin :
+  floors, poolResidents, poolResidentQuests, file détaillée, phase, dayProgress). 11 nouveaux tests → **458 tests**.
+- **PR #33 — spawns de quêtes répartis sur toute la journée** : `GameRules.questNextDelay` tire le délai
+  entre 50 % et 150 % du créneau `dayDuration / maxQueue` (≈ 36 s, doublé la nuit), réinitialisé à chaque
+  changement de jour — plus de rafale de quêtes dans la première minute. +3 tests → **461 tests**.
+- **PR #35 — frise chronologique graduée 6h / Midi / 18h** : la barre de progression de la journée (HUD
+  `#day-progress` et agenda `#ag-marks`) affiche des repères `.tl-mark` (tick + label) calés sur le cycle
+  jour/nuit via `TimeSystem.DAY_START_HOUR = 6`, `hourAt` / `progressAtHour` et `DAY_TIMELINE_MARKS` dans `ux.ts`
+  (injectés par `UI.renderTimelineMarks`). +5 tests → **466 tests**.
+  (La PR #34, première version de la même frise 6h/12h/18h, a été fermée comme remplacée par #35.)
+- **PR #36 — quêtes hors périmètre concierge réorientées** : les quêtes qui sortaient du rôle du concierge
+  (emprunts entre voisins, objets perdus hors immeuble…) sont réécrites dans le **foyer interne** (loge,
+  palier, parties communes) ou en **discussions inter-résidents** de l'immeuble — 11 fichiers JSON de
+  `public/data/` réécrits, quêtes toujours 162, schéma inchangé. **466 tests.**
