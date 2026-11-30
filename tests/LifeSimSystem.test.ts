@@ -234,3 +234,23 @@ describe('LifeSimSystem : persistance', () => {
     expect(gm2.getResidentLife('r1').rest).toBe(CONFIG.lifeRestStart);
   });
 });
+
+describe('LifeSimSystem : appartements sans résident (étage verrouillé / vacant)', () => {
+  it('aucun tick de vie, aucun bruit, aucun événement de carrière, aucun mécontentement', () => {
+    vi.spyOn(Math, 'random').mockReturnValue(0.99);
+    const aptL = makeApt(2, resident('rL', { kind: 'work', title: 'Employé' }));
+    const aptV = makeApt(3, resident('rV', { kind: 'work', title: 'Employé' }));
+    gm.setApartmentStatus(2, 'locked');
+    gm.setApartmentStatus(3, 'vacant', 4);
+    const life2 = new LifeSimSystem({ apartments: [...apts, aptL, aptV] } as unknown as Building, quests);
+    life2.update(24 * HOUR); // une journée complète de ticks horaires
+    expect(gm.getResidentLife('rL').rest).toBe(CONFIG.lifeRestStart); // inchangé : aucun tick
+    expect(gm.getResidentLife('rV').rest).toBe(CONFIG.lifeRestStart);
+    expect(gm.life.building.noise['2']).toBeUndefined(); // pas de bruit calculé
+    expect(gm.life.building.noise['3']).toBeUndefined();
+    expect(quests.spawnSpecial).not.toHaveBeenCalledWith(expect.anything(), aptL, 'rL');
+    expect(quests.spawnSpecial).not.toHaveBeenCalledWith(expect.anything(), aptV, 'rV');
+    expect(gm.getMorale('rL')).toBe(CONFIG.gaugeStart); // aucun mécontentement
+    expect(gm.getMorale('rV')).toBe(CONFIG.gaugeStart);
+  });
+});

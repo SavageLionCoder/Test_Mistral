@@ -19,6 +19,8 @@ export interface PendingQuest {
   postponed?: boolean;
   /** jour de réception (pour la décroissance du bonus de réputation des quêtes planifiées). */
   receivedDay?: number;
+  /** Choix de résolution sélectionné dans la fiche (sélecteur radio) : appliqué à l'exécution du créneau planifié. */
+  chosenChoice?: QuestChoice;
 }
 
 /** Options de résolution : skipHours = créneau déjà réservé (exécution planifiée), daysDelayed/selfDone = bonus ajustés. */
@@ -136,12 +138,12 @@ export class QuestSystem {
     return status === 'vacant' || status === 'vacation';
   }
 
-  /** Le voisin bloque-t-il une quête maintenant (absent, ou au travail sans urgence) ? Sans appartement connu : non (repli). */
+  /** Le voisin bloque-t-il une quête maintenant (absent, étage verrouillé sans résident installé, ou au travail sans urgence) ? Sans appartement connu : non (repli). */
   private blocksSpawnNow(residentId: string, urgence: number): boolean {
     const apt = this.building.apartmentOfResident(residentId);
     if (!apt) return false;
     const status = GameManager.instance.getApartmentStatus(apt.index);
-    if (status === 'vacant' || status === 'vacation') return true;
+    if (status === 'vacant' || status === 'vacation' || status === 'locked') return true;
     if (status === 'work') return urgence < 3;
     return false;
   }
@@ -206,11 +208,13 @@ export class QuestSystem {
     return null;
   }
 
-  /** Spawn forcé sur un appartement précis (quêtes spéciales : cascades, vacances, communs...). */
+  /** Spawn forcé sur un appartement précis (quêtes spéciales : cascades, vacances, communs...). Jamais sur un appartement vide ou un étage verrouillé (pas de résident installé). */
   spawnAt(q: QuestData, apt: Apartment): boolean {
     const gm = GameManager.instance;
     if (this.queue.length >= CONFIG.maxQueue) return false;
     if (apt.activeQuest) return false;
+    const status = gm.getApartmentStatus(apt.index);
+    if (!apt.resident || status === 'vacant' || status === 'locked') return false;
     if (GameRules.questSpawnedOnDay(gm.questSpawnedOn, q.id, gm.day)) return false;
     void apt.setQuest(q);
     gm.questSpawnedOn[q.id] = gm.day;
@@ -347,6 +351,18 @@ export class QuestSystem {
     }
   }
 
+  /** Choix du joueur (s\u00e9lecteur radio de la fiche) : qu\u00eate \u00e0 heures > 0 => planification forc\u00e9e
+   *  (le choix est m\u00e9moris\u00e9, la qu\u00eate reste en file et sera appliqu\u00e9e \u00e0 l'ex\u00e9cution du cr\u00e9neau) ;
+   *  qu\u00eate de 0h => r\u00e9solution imm\u00e9diate. Retourne true si la planification est forc\u00e9e. */
+  choose(p: PendingQuest, c: QuestChoice): boolean {
+    if (!p.data.mystery && GameRules.questHours(p.data) > 0) {
+      p.chosenChoice = c;
+      return true;
+    }
+    this.resolveChoice(p, c);
+    return false;
+  }
+
   /** Planifie la qu\u00eate dans un cr\u00e9neau de l'agenda (d\u00e9l\u00e9gu\u00e9 au ScheduleSystem) ; la fiche se ferme, la qu\u00eate reste en file. */
   plan(p: PendingQuest, day: number, slotId?: PlanningSlotId): boolean {
     if (!this.scheduler) return false;
@@ -425,8 +441,11 @@ export class QuestSystem {
     if (gm.skillLevel('mediation') >= 2) dr += 2;
     gm.applyDeltas(0, dr);
     const resId = apt.resident?.id;
-    if (resId && !GameRules.pardonneEscalade(gm.getTrust(resId))) gm.adjustTrust(resId, -1);
-    if (resId) gm.adjustMorale(resId, CONFIG.moraleEscalate);
+    const status = gm.getApartmentStatus(apt.index);
+    if (resId && status !== 'vacant' && status !== 'locked') {
+      if (!GameRules.pardonneEscalade(gm.getTrust(resId))) gm.adjustTrust(resId, -1);
+      gm.adjustMorale(resId, CONFIG.moraleEscalate);
+    }
     sfx.error();
     haptic([40, 40]);
     callBridge('floatText', dr + ' \u2b50', 'neg');
@@ -465,6 +484,7 @@ export class QuestSystem {
 
   finish(p: PendingQuest): void {
     this.queue = this.queue.filter((x) => x !== p);
+    p.chosenChoice = undefined;
     this.scheduler?.remove(p.data.id);
     void p.apartment?.setQuest(null);
     if (p.cardEl) callBridge('removeCard', p.cardEl);

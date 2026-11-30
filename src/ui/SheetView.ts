@@ -118,10 +118,21 @@ export class SheetView {
     loreEl.className = 'lore' + (res?.tone ? ' tone-' + res.tone : '') + (res?.lore ? '' : ' hidden');
     const choicesEl = this.el['sh-choices'];
     choicesEl.innerHTML = '';
-    q.choices.forEach((c) => {
+    const validateBtn = this.el['btn-validate'] as HTMLButtonElement;
+    q.choices.forEach((c, i) => {
       if (q.mystery) return;
-      const b = document.createElement('button');
-      b.className = 'choice';
+      const lab = document.createElement('label');
+      lab.className = 'choice';
+      const radio = document.createElement('input');
+      radio.type = 'radio';
+      radio.name = 'sh-choice';
+      radio.value = String(i);
+      radio.className = 'choice-radio';
+      radio.onchange = () => {
+        for (const el of Array.from(choicesEl.querySelectorAll('.choice'))) el.classList.remove('selected');
+        lab.classList.add('selected');
+        validateBtn.disabled = false;
+      };
       const label = document.createElement('div');
       label.className = 'choice-label';
       label.textContent = c.label;
@@ -129,10 +140,16 @@ export class SheetView {
       deltas.className = 'delta-line';
       deltas.appendChild(deltaSpan(c.money, '💰', false));
       deltas.appendChild(deltaSpan(c.reputation, '⭐', false));
-      b.append(label, deltas);
-      b.onclick = () => this.cb.onChoice(p, c);
-      choicesEl.appendChild(b);
+      lab.append(radio, label, deltas);
+      choicesEl.appendChild(lab);
     });
+    const hasChoices = !q.mystery && q.choices.length > 0;
+    validateBtn.classList.toggle('hidden', !hasChoices);
+    validateBtn.disabled = true;
+    validateBtn.onclick = () => {
+      const sel = choicesEl.querySelector('input[name="sh-choice"]:checked') as HTMLInputElement | null;
+      if (sel) this.cb.onChoice(p, q.choices[Number(sel.value)]);
+    };
     const invBtn = this.el['btn-investigate'] as HTMLButtonElement;
     invBtn.classList.toggle('hidden', !q.mystery);
     invBtn.onclick = () => this.cb.onInvestigate(p);

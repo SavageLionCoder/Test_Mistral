@@ -24,9 +24,13 @@ Total : **10h/jour** (`CONFIG.planningSlots`).
 
 À l'ouverture de la fiche d'une quête :
 
-- **Les 3 choix** = traiter maintenant : la quête est résolue immédiatement, mais ses
-  `hours` doivent tenir dans le **créneau courant** ; si le créneau courant est plein (ou
-  s'il est nuit), la résolution est bloquée et il faut **planifier** la quête.
+- **Les choix = sélecteur radio** (`input[type=radio]` dans `#sh-choices`) **+ bouton « ✔ Valider ce choix »**
+  (`#btn-validate`, désactivé tant qu'aucun choix n'est sélectionné) : à la validation, une quête à
+  `hours` > 0 est **forcément planifiée** — la loge s'ouvre en mode « choisir un jour » et le choix
+  sélectionné est mémorisé (`PendingQuest.chosenChoice` → `ScheduledEntry.choiceIndex`), puis appliqué
+  à l'exécution du créneau au lieu du meilleur choix automatique. Une quête de **0h** est résolue
+  immédiatement. Pour aujourd'hui, seuls les **créneaux encore à venir** sont planifiables
+  (`GameRules.slotIsUpcoming`) : la nuit, aucun créneau d'aujourd'hui n'est proposé.
 - **📅 Planifier dans l'agenda…** : la loge s'ouvre en mode « choisir un jour » ; on clique
   l'en-tête d'un **jour** (J..J+4) et le **premier créneau de ce jour ayant assez d'heures
   restantes** est attribué automatiquement. Si aucun créneau du jour ne convient : soit on
@@ -39,9 +43,10 @@ Total : **10h/jour** (`CONFIG.planningSlots`).
 
 ## 3. Exécution et bonus de vitesse
 
-- À l'arrivée d'un créneau (détection dans la boucle de jeu, temps normal à la vitesse
-  choisie par le joueur), les quêtes planifiées dessus sont **résolues automatiquement**
-  avec le meilleur choix (`GameRules.bestChoice`). Les mystères ne sont pas auto-résolus.
+- À l'arrivée d'un créneau (détection dans la boucle de jeu, une seule fois par (jour, créneau),
+  même si la transition a eu lieu en pause), les quêtes planifiées dessus sont **résolues automatiquement**
+  avec le choix choisi par le joueur (`ScheduledEntry.choiceIndex`) ou, à défaut, le meilleur choix
+  (`GameRules.bestChoice`). Les mystères ne sont pas auto-résolus.
 - **Bonus de vitesse** (`GameRules.reputationAfterDelay`, `CONFIG.speedBonusByDelay`) :
   ajouté au bonus de réputation **positif** du choix selon le retard entre réception
   (`receivedDay`) et résolution : **+3 ⭑ le jour même, +2 à J+1, +1 à J+2, 0 ensuite**.

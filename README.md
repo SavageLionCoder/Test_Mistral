@@ -64,7 +64,7 @@ Stack : **Three.js (WebGL) + Vite + TypeScript** ; APK Android via **Capacitor**
   sociale + statut, pool de résidents candidats, parties communes, entretien du jour, spécialistes
   prévus, contrat actif avec progression, compétences, cas d’enquête, indices, alliances, crédit,
   tâches d'entretien), et **👤 Personnages** (fiche par personnage connu — résident installé ou candidat du pool : portrait, lore, métier, ton, moral/amitié, affinités, quêtes liées, sponsor au conseil, habite ou non l'immeuble), et **📅 Planning** (grille J..J+4 × créneaux, heures planifiées, entrées en retard ⏰). Les propositions du conseil portent un tag **🔨 élément niv.X** pour les travaux visuels, et chaque fiche 👤 Personnages affiche la ligne de vie (😴 repos · 💼 carrière · ⚠️ · 🐀 · 🥷). Au titre, l'admin affiche l'état de la sauvegarde ; en jeu, l'état live.
-- **Mécaniques de profondeur** : **points d'action** (⚡ 12/jour dans le HUD ; chaque quête coût 1-3 PA selon son **urgence** 🔥 ;
+- **Mécaniques de profondeur** : **points d'action** (⚡ 12/jour (rondes, contrats, enquêtes) ; chaque quête coût 1-3 PA selon son **urgence** 🔥 ;
   à 0 PA, « Reporter à demain » n'est possible que si le voisin a confiance ≥ 1 ★, sinon la quête échoue avec malus et peut **se propager en
   cascade** le lendemain, ex. fuite vers l'appartement du dessous) ; **économie** (charges 4/jour, loyer 3/jour/appartement
   loué — retenu si confiance ≤ −1 → quête « loyer impayé » ; crédit de 30 remboursé 3/jour) ; **alliances dynamiques** entre voisins

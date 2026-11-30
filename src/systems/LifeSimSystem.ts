@@ -51,7 +51,7 @@ export class LifeSimSystem {
     const columns = gm.building?.columns || 2;
     const upkeep = GameRules.buildingUpkeep(gm.commonAreas);
     for (const apt of this.building.apartments) {
-      if (!apt.resident) continue;
+      if (!apt.resident || this.isEmptyApt(apt)) continue;
       const below = apt.index - columns >= 0 ? this.building.apartments[apt.index - columns] : undefined;
       const life = gm.getResidentLife(apt.resident.id);
       gm.life.building.noise[String(apt.index)] = LifeRules.apartmentNoise({
@@ -65,7 +65,7 @@ export class LifeSimSystem {
     }
     for (const apt of this.building.apartments) {
       const res = apt.resident;
-      if (!res) continue;
+      if (!res || this.isEmptyApt(apt)) continue;
       const status = gm.getApartmentStatus(apt.index);
       const noise = gm.life.building.noise[String(apt.index)] ?? 0;
       const life = gm.getResidentLife(res.id);
@@ -83,11 +83,17 @@ export class LifeSimSystem {
     if (hour === CONFIG.lifeShadySpawnHour) this.nightShadyVisits();
   }
 
+  /** Appartement sans résident vivant (vide ou étage verrouillé) : aucun événement de vie, aucun mécontentement. */
+  private isEmptyApt(apt: Apartment): boolean {
+    const status = GameManager.instance.getApartmentStatus(apt.index);
+    return status === 'vacant' || status === 'locked';
+  }
+
   /** Bilan de carrière une fois par jour et par résident (à l'heure de son activité). */
   private careerCheck(apt: Apartment, hour: number): void {
     const gm = GameManager.instance;
     const res = apt.resident;
-    if (!res) return;
+    if (!res || this.isEmptyApt(apt)) return;
     const life = gm.getResidentLife(res.id);
     const kind = life.career <= -2 ? 'unemployed' : res.occupation?.kind ?? 'home';
     const checkHour =
@@ -175,7 +181,7 @@ export class LifeSimSystem {
     let wealthSum = 0;
     let n = 0;
     for (const apt of this.building.apartments) {
-      if (!apt.resident) continue;
+      if (!apt.resident || this.isEmptyApt(apt)) continue;
       moraleSum += gm.getMorale(apt.resident.id);
       wealthSum += LifeRules.wealthScore(apt.resident.wealth);
       n++;
@@ -203,7 +209,7 @@ export class LifeSimSystem {
     gm.life.building.security = GameRules.clamp(gm.life.building.security + CONFIG.lifeSecurityRestorePerDay - noisePenalty);
     for (const apt of this.building.apartments) {
       const res = apt.resident;
-      if (!res || gm.getApartmentStatus(apt.index) === 'vacant') continue;
+      if (!res || this.isEmptyApt(apt)) continue;
       if (LifeRules.shouldLeaveForLabel(label, res, gm.getMorale(res.id)) && Math.random() < CONFIG.lifeTaudisLeaveChance) {
         this.onVoluntaryLeave?.(res.id);
       }
@@ -212,7 +218,7 @@ export class LifeSimSystem {
     const columns = gm.building?.columns || 2;
     if ((label === 'taudis' || label === 'delabre') && Math.random() < CONFIG.lifeInfestOriginChanceTaudis) {
       const candidates = apts.filter(
-        (a) => a.resident && gm.getApartmentStatus(a.index) !== 'vacant' && !gm.getResidentLife(a.resident.id).infested
+        (a) => a.resident && !this.isEmptyApt(a) && !gm.getResidentLife(a.resident.id).infested
       );
       const apt = candidates[Math.floor(Math.random() * candidates.length)];
       if (apt) this.startInfestation(apt);
@@ -223,7 +229,7 @@ export class LifeSimSystem {
       if (Math.random() >= CONFIG.lifeInfestSpreadChance) continue;
       const neighbors = LifeRules.verticalNeighbors(apt.index, columns, apts.length)
         .map((i) => apts[i])
-        .filter((a) => a.resident && !gm.getResidentLife(a.resident!.id).infested);
+        .filter((a) => a.resident && !this.isEmptyApt(a) && !gm.getResidentLife(a.resident!.id).infested);
       const target = neighbors[Math.floor(Math.random() * neighbors.length)];
       if (target) this.startInfestation(target);
     }
@@ -234,7 +240,7 @@ export class LifeSimSystem {
   private startInfestation(apt: Apartment): void {
     const gm = GameManager.instance;
     const res = apt.resident;
-    if (!res) return;
+    if (!res || this.isEmptyApt(apt)) return;
     gm.setResidentLife(res.id, { ...gm.getResidentLife(res.id), infested: true });
     gm.adjustMorale(res.id, -5);
     const areas = Object.keys(gm.commonAreas);

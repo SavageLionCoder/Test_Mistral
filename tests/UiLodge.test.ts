@@ -3,6 +3,7 @@ import { describe, it, expect, beforeEach, afterEach, vi } from 'vitest';
 import { UI } from '../src/ui/UI';
 import { GameManager } from '../src/core/GameManager';
 import { CONFIG } from '../src/core/GameConfig';
+import { TimeSystem } from '../src/core/TimeSystem';
 import { TitleScreen } from '../src/ui/TitleScreen';
 import { Tutorial } from '../src/ui/Tutorial';
 import { deltaSpan, tagSpan } from '../src/ui/domHelpers';
@@ -115,19 +116,11 @@ describe('LodgeView (loge du concierge)', () => {
     expect(q('ag-items').children.length).toBe(1);
     expect(q('ag-empty').classList.contains('hidden')).toBe(true);
     expect(q('ag-day').textContent).toContain('J1');
-    expect((q('ag-progress-fill') as HTMLElement).style.width).toBe('50%');
+    expect(q('ag-progress-fill')).toBeNull(); // barre de progression supprimée de l'agenda
+    expect(q('ag-marks')).toBeNull();
     expect(q('ag-routines').children.length).toBeGreaterThan(3);
     (q('ag-items').children[0] as HTMLElement).click();
     expect(cb.onLodgeOpen).toHaveBeenCalledWith(it1.quest);
-  });
-
-  it('frise de l’agenda : repères 6h / Midi / 18h à 0 / 25 / 50 % sous la barre .ag-progress', () => {
-    const marks = Array.from(q('ag-marks').querySelectorAll('.tl-mark')) as HTMLElement[];
-    expect(marks.length).toBe(3);
-    expect(marks.map((m) => m.style.left)).toEqual(['0%', '25%', '50%']);
-    expect(marks.map((m) => m.dataset.hour)).toEqual(['6', '12', '18']);
-    expect(marks.map((m) => (m.querySelector('.tl-label') as HTMLElement).textContent)).toEqual(['6h', 'Midi', '18h']);
-    expect(q('ag-marks').parentElement!.classList.contains('ag-timeline')).toBe(true);
   });
 
   it('switchTab : un seul panneau visible à la fois ; phone affiche appels + spécialistes + crédit', () => {
@@ -252,6 +245,26 @@ describe('LodgeView (loge du concierge)', () => {
     ui.clearSchedulePick();
     expect(q('ag-pick-hint').classList.contains('hidden')).toBe(true);
     expect(q('ag-planning').querySelectorAll('.ag-grid-day.pickable').length).toBe(0);
+  });
+
+  it('agenda mode pick de nuit (23h) : le jour courant n’est plus cliquable (créneaux passés), demain oui ; cellules passées estompées', () => {
+    const it1 = item('q1');
+    ui.showAgenda({ day: 1, phase: 'night', progress: TimeSystem.progressAtHour(23), planning: planningWith(2), overdue: [] }, [it1]);
+    ui.beginSchedulePick(it1.quest);
+    expect(q('ag-planning').querySelector('.ag-grid-day.pickable[data-day="1"]')).toBeNull();
+    expect(q('ag-planning').querySelector('.ag-grid-day.pickable[data-day="2"]')).toBeTruthy();
+    expect(q('ag-planning').querySelectorAll('.ag-grid-cell[data-day="1"].past').length).toBe(CONFIG.planningSlots.length);
+    expect(q('ag-planning').querySelectorAll('.ag-grid-cell[data-day="2"].past').length).toBe(0);
+    ui.clearSchedulePick();
+  });
+
+  it('agenda mode pick en journée (12h, entre matin et après-midi) : J1 cliquable (aprem/soir à venir)', () => {
+    const it1 = item('q1');
+    ui.showAgenda({ day: 1, phase: 'day', progress: TimeSystem.progressAtHour(12), planning: planningWith(2), overdue: [] }, [it1]);
+    ui.beginSchedulePick(it1.quest);
+    expect(q('ag-planning').querySelector('.ag-grid-day.pickable[data-day="1"]')).toBeTruthy();
+    expect(q('ag-planning').querySelectorAll('.ag-grid-cell[data-day="1"].past').length).toBe(1); // seul le matin est passé
+    ui.clearSchedulePick();
   });
 
   it('agenda : créneau plein non cliquable en mode pick ; chip cliquable -> onLodgeOpen, ✕ -> onUnschedule ; retard affiché', () => {
@@ -397,7 +410,7 @@ describe('LodgeView (loge du concierge)', () => {
     expect(q('lodge').classList.contains('hidden')).toBe(true);
   });
 
-  it('onglets : clic sur un .ltab change de panneau ; badges concierge + PA', () => {
+  it('onglets : clic sur un .ltab change de panneau ; badge concierge (plus de pilule PA dans le HUD)', () => {
     ui.showLodge('agenda');
     const tabs = root.querySelectorAll('.ltab');
     expect(tabs.length).toBe(5);
@@ -406,12 +419,8 @@ describe('LodgeView (loge du concierge)', () => {
     expect(q('pane-immeuble').classList.contains('hidden')).toBe(false);
     ui.refreshConciergeBadge(true);
     expect(q('concierge-badge').classList.contains('hidden')).toBe(false);
-    ui.refreshAp(gm);
-    expect(q('ap-val').textContent).toBe(String(gm.actionPoints));
-    expect(q('ap-pill').classList.contains('critical')).toBe(false);
-    gm.actionPoints = 2;
-    ui.refreshAp(gm);
-    expect(q('ap-pill').classList.contains('critical')).toBe(true);
+    expect(q('ap-pill')).toBeNull();
+    expect(q('ap-val')).toBeNull();
   });
 });
 

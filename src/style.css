@@ -196,32 +196,6 @@ button { position: relative; overflow: hidden; font-family: inherit; }
   border-color: rgba(255, 232, 160, 0.6);
 }
 
-/* Fine barre d'avancement de la journée : plein écran, collée sous le HUD */
-#day-progress {
-  position: absolute;
-  left: 0;
-  right: 0;
-  bottom: 0;
-  height: 3px;
-  background: rgba(6, 10, 26, 0.55);
-  pointer-events: none;
-}
-#day-progress-fill {
-  height: 100%;
-  width: 0%;
-  border-radius: 0 2px 2px 0;
-  background: linear-gradient(90deg, var(--amber), var(--gold));
-  box-shadow: 0 0 6px rgba(255, 209, 102, 0.65);
-}
-#day-progress-fill.phase-dawn { background: linear-gradient(90deg, #7f6ae8, #ffb36e); box-shadow: 0 0 6px rgba(255, 179, 110, 0.6); }
-#day-progress-fill.phase-day { background: linear-gradient(90deg, var(--amber-deep), var(--gold)); box-shadow: 0 0 6px rgba(255, 209, 102, 0.8); }
-#day-progress-fill.phase-dusk { background: linear-gradient(90deg, #ff6a3d, #b06ae8); box-shadow: 0 0 6px rgba(255, 122, 89, 0.65); }
-#day-progress-fill.phase-night { background: linear-gradient(90deg, #3d5bd6, #8fb0ff); box-shadow: 0 0 6px rgba(143, 176, 255, 0.65); }
-#day-progress .tl-mark { position: absolute; top: 0; bottom: 0; }
-#day-progress .tl-tick { position: absolute; left: 0; top: -2px; width: 1px; height: 7px; background: rgba(255, 255, 255, 0.85); box-shadow: 0 0 3px rgba(0, 0, 0, 0.7); }
-#day-progress .tl-label { position: absolute; left: 0; top: 5px; transform: translateX(-50%); font-size: 0.55rem; font-weight: 800; color: rgba(255, 255, 255, 0.92); text-shadow: 0 1px 2px rgba(0, 0, 0, 0.85); white-space: nowrap; }
-#day-progress .tl-mark.tl-start .tl-label { transform: none; }
-
 /* Bulles flottantes blanches (exactement comme la maquette !) */
 #bubbles-layer {
   position: fixed;

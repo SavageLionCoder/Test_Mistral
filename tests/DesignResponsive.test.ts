@@ -187,20 +187,14 @@ describe('Design — composants UI/UX présents dans le CSS', () => {
       '.gauge.critical',
       '#day-pill',
       '#clock',
-      '#day-progress',
-      '#day-progress-fill',
-      '#day-progress .tl-mark',
-      '#day-progress .tl-tick',
-      '#day-progress .tl-label',
       '.hbtn',
       '.hbtn.active',
       '.cta-badge'
     ]) {
       expect(css).toContain(sel);
     }
-    for (const ph of ['dawn', 'day', 'dusk', 'night']) {
-      expect(css).toContain(`#day-progress-fill.phase-${ph}`);
-    }
+    // plus de barre de progression de la journée sous le HUD
+    expect(css).not.toContain('#day-progress');
   });
 
   it('monde 2D projeté : bulles de quête (états urgent/mystère) + file du bas (cartes)', () => {
@@ -257,12 +251,6 @@ describe('Design — composants UI/UX présents dans le CSS', () => {
       '.lodge-pill',
       '.lodge-section',
       '.lodge-empty',
-      '.ag-timeline',
-      '.ag-progress',
-      '.ag-marks',
-      '.ag-marks .tl-mark',
-      '.ag-marks .tl-tick',
-      '.ag-marks .tl-label',
       '.ag-routine',
       '.ag-routine.current',
       '.ag-row',
@@ -338,7 +326,7 @@ describe('Design — stabilité verticale et cibles tactiles (audit UX P0-P2)', 
   });
 });
 
-describe('Réorganisation HUD/lobby (pause & vitesse en bas, PA en haut, enquête dans la loge)', () => {
+describe('Réorganisation HUD/lobby (pause & vitesse en bas, enquête dans la loge)', () => {
   it('barre du bas #cta-bar en space-between : pause à gauche, CONCIERGE au centre, vitesse à droite', () => {
     const m = css.match(/#cta-bar \{[^}]*\}/);
     expect(m).not.toBeNull();
@@ -346,8 +334,8 @@ describe('Réorganisation HUD/lobby (pause & vitesse en bas, PA en haut, enquêt
     expect(css).toContain('.cta-side');
   });
 
-  it('pilule PA/énergie (#ap-pill) dans la ligne des jauges, à côté de g-upkeep', () => {
-    expect(css).toContain('.hud-gauges #ap-pill');
+  it('plus de pilule PA/énergie (#ap-pill) dans le HUD : ni HTML ni CSS', () => {
+    expect(css).not.toContain('#ap-pill');
   });
 
   it('plus de .hud-actions dans le HUD ; bouton ENQUÊTER intégré à la loge (#inv-lodge-wrap)', () => {

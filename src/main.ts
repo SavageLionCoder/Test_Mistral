@@ -148,7 +148,15 @@ async function init(): Promise<void> {
   const tutorial = new Tutorial(app, tutorialSteps);
 
   ui.init({
-    onChoice: (p, c) => questSystem.resolveChoice(p, c),
+    onChoice: (p, c) => {
+      // S\u00e9lecteur radio + planification forc\u00e9e (qu\u00eate \u00e0 heures > 0) : le choix est m\u00e9moris\u00e9 puis appliqu\u00e9 au cr\u00e9neau.
+      if (questSystem.choose(p, c)) {
+        pickTarget = p;
+        questSystem.dismissSheet();
+        openLodge('agenda');
+        ui.beginSchedulePick(p);
+      }
+    },
     onInvestigate: (p) => questSystem.startInvestigation(p),
     onCancelInvestigation: () => investigation.cancel(),
     onDismissSheet: () => questSystem.dismissSheet(),
@@ -544,7 +552,6 @@ async function init(): Promise<void> {
     refreshImmeubleIfOpen();
   });
   gm.on('clean', () => refreshImmeubleIfOpen());
-  gm.on('ap', () => ui.refreshAp(gm));
   gm.on('schedule', () => {
     ui.setPlanning(planningView());
     refreshConciergeBadge();
@@ -639,7 +646,6 @@ async function init(): Promise<void> {
     councilSystem.syncEscalation();
     occupancy.init();
     commonAreas.init();
-    ui.refreshAp(gm);
     ui.setContract(contractView());
     ui.setClues(gm.clues, gm.skillLevel('enquete') >= 3);
     refreshConciergeBadge();
@@ -650,6 +656,7 @@ async function init(): Promise<void> {
 
   let lastPhase = time.cycleWeights.phase;
   let lastSlot: PlanningSlotId | null = null;
+  let lastFiredSlot = '';
 
   function animate(): void {
     requestAnimationFrame(animate);
@@ -671,15 +678,16 @@ async function init(): Promise<void> {
     building.setCycleLighting(w.day, w.dusk, w.night);
 
     ui.setClock(time.progress, w.phase);
-    ui.setDayProgress(time.progress, w.phase);
 
     ui.updateBubbles(questSystem.queue, world.cam.camera, world.renderer.domElement);
     ui.refreshAgendaProgress(time.progress, time.cycleWeights.phase, gm.day);
     scheduler.setNow(gm.day, TimeSystem.hourAt(time.progress));
     const slotNow = GameRules.currentSlotId(time.progress);
-    if (slotNow !== lastSlot) {
-      lastSlot = slotNow;
-      if (slotNow && !gm.paused && !gm.gameOver) scheduler.onSlotReached(gm.day, slotNow);
+    if (slotNow !== lastSlot) lastSlot = slotNow;
+    // Chaque (jour, créneau) n'est exécuté qu'une fois, même si la transition a eu lieu en pause.
+    if (slotNow && !gm.paused && !gm.gameOver && lastFiredSlot !== gm.day + ':' + slotNow) {
+      lastFiredSlot = gm.day + ':' + slotNow;
+      scheduler.onSlotReached(gm.day, slotNow);
     }
     world.render();
   }

@@ -20,8 +20,6 @@ import {
   bubbleBarWidth,
   clockText,
   computeBubblePos,
-  DAY_TIMELINE_MARKS,
-  dayProgressWidth,
   gaugeFillWidth,
   gaugeTrend,
   isGaugeCritical,
@@ -58,7 +56,7 @@ export class UI {
     root.insertAdjacentHTML('beforeend', ROOT_HTML);
 
     for (const id of [
-      'bubbles-layer', 'float-layer', 'flash', 'hud', 'g-money', 'g-rep', 'g-upkeep', 'clock', 'tier-badge', 'day-progress', 'day-progress-fill',
+      'bubbles-layer', 'float-layer', 'flash', 'hud', 'g-money', 'g-rep', 'g-upkeep', 'clock', 'tier-badge',
       'btn-pause', 'btn-speed', 'btn-lodge-investigate', 'inv-lodge-badge', 'lobby', 'empty-state', 'queue',
       'sheet-backdrop', 'sheet', 'btn-sheet-close', 'sh-portrait', 'sh-portrait-img', 'sh-name', 'sh-trust',
       'sh-morale-fill', 'sh-morale-val', 'sh-liked-fill', 'sh-liked-val', 'sh-life',
@@ -67,8 +65,8 @@ export class UI {
       'gameover', 'over-logo', 'over-medal', 'over-text', 'over-best', 'btn-restart', 'btn-title',
       'pause-backdrop', 'pausemenu', 'btn-resume', 'btn-settings-pause', 'btn-quit',
       'settings', 'set-sfx', 'set-haptics', 'set-textsize', 'set-motion', 'set-update', 'btn-settings-close',
-      'ap-pill', 'ap-val', 'btn-concierge', 'concierge-badge', 'lodge-backdrop', 'lodge', 'btn-lodge-close', 'lodge-tabs',
-      'agenda', 'ag-day', 'ag-marks', 'ag-progress-fill', 'ag-routines', 'ag-items', 'ag-items-title', 'ag-empty', 'ag-contract', 'ag-planning', 'ag-pick-hint', 'ag-spec',
+      'btn-concierge', 'concierge-badge', 'lodge-backdrop', 'lodge', 'btn-lodge-close', 'lodge-tabs',
+      'agenda', 'ag-day', 'ag-routines', 'ag-items', 'ag-items-title', 'ag-empty', 'ag-contract', 'ag-planning', 'ag-pick-hint', 'ag-spec',
       'phone', 'ph-count', 'ph-items', 'ph-empty', 'ph-spec', 'ph-spec-tiers', 'ph-quests', 'ph-quests-title', 'ph-spec-pending', 'btn-loan',
       'council', 'cs-pill', 'cs-next', 'cs-hint', 'cs-proposals-title', 'cs-proposals',
       'cs-proposals-empty', 'cs-rules-title', 'cs-rules', 'cs-improvements-title', 'cs-improvements',
@@ -78,7 +76,7 @@ export class UI {
       'btn-admin-pause',
       'admin-backdrop', 'admin', 'btn-admin-close', 'admin-tabs', 'adm-meta', 'adm-gauges', 'adm-quests', 'adm-council', 'adm-characters', 'adm-misc',
       'pane-immeuble', 'pane-clues', 'im-apts', 'im-areas', 'im-skills', 'im-day', 'im-maint', 'cl-list', 'cl-empty', 'cl-count', 'btn-reveal-clue',
-      'sh-meta', 'btn-postpone', 'sh-plan-actions', 'btn-plan', 'btn-selfdone', 'btn-refuse',
+      'sh-meta', 'btn-postpone', 'btn-validate', 'sh-plan-actions', 'btn-plan', 'btn-selfdone', 'btn-refuse',
       'btn-admin-pause',
       'admin-backdrop', 'admin', 'btn-admin-close', 'admin-tabs', 'adm-meta', 'adm-gauges', 'adm-quests', 'adm-council', 'adm-misc', 'adm-planning',
       'toast'
@@ -86,8 +84,6 @@ export class UI {
       this.el[id] = root.querySelector('#' + id) as HTMLElement;
     }
     this.el['over-logo'].setAttribute('src', ArtLoader.base() + 'sprites/logo.png');
-    this.renderTimelineMarks(this.el['day-progress']);
-    this.renderTimelineMarks(this.el['ag-marks']);
     this.bindRipples(root);
     this.sheet = new SheetView(this.el, { hideLodge: () => this.hideLodge(), onOpened: () => this.onSheetOpened?.() });
     this.lodge = new LodgeView(this.el);
@@ -108,22 +104,6 @@ export class UI {
       flash: (color) => this.flash(color)
     };
     Object.assign(uiBridge, bridge);
-  }
-
-  private renderTimelineMarks(container: HTMLElement): void {
-    for (const m of DAY_TIMELINE_MARKS) {
-      const mark = document.createElement('div');
-      mark.className = 'tl-mark' + (m.progress === 0 ? ' tl-start' : '');
-      mark.style.left = dayProgressWidth(m.progress) + '%';
-      mark.dataset.hour = String(m.hour);
-      const tick = document.createElement('span');
-      tick.className = 'tl-tick';
-      const label = document.createElement('span');
-      label.className = 'tl-label';
-      label.textContent = m.label;
-      mark.append(tick, label);
-      container.appendChild(mark);
-    }
   }
 
   private bindRipples(root: HTMLElement): void {
@@ -179,12 +159,6 @@ export class UI {
   }
   setClock(p: number, phase: DayPhase = 'night'): void {
     this.el['clock'].textContent = phaseIcon(phase) + clockText(p);
-  }
-
-  setDayProgress(p: number, phase: DayPhase): void {
-    const fill = this.el['day-progress-fill'];
-    fill.style.width = dayProgressWidth(p) + '%';
-    fill.className = 'phase-' + phase;
   }
 
   setTier(tier: BuildingTier): void {
@@ -414,10 +388,6 @@ export class UI {
 
   refreshCouncil(vm: CouncilView): void {
     this.lodge.refreshCouncil(vm);
-  }
-
-  refreshAp(gm: GameManager): void {
-    this.lodge.refreshAp(gm);
   }
 
   showInvestigation(p: PendingQuest, c: CaseData | null, suspectLabels?: string[]): void {

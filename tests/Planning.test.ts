@@ -168,6 +168,18 @@ describe('GameRules — planning (créneaux, durées, décroissance)', () => {
     expect(grid.days[0].slots[2].remaining).toBe(0);
     expect(grid.days[2].slots[1].entries.map((e) => e.questId)).toEqual(['q3']);
   });
+
+  it('slotIsUpcoming / slotIsPast : créneaux encore à venir vs déjà passés à une heure donnée', () => {
+    expect(GameRules.slotIsUpcoming(6, 'matin')).toBe(true);
+    expect(GameRules.slotIsUpcoming(9, 'matin')).toBe(false); // créneau en cours
+    expect(GameRules.slotIsUpcoming(12, 'aprem')).toBe(true); // aprem encore à venir à 12h
+    expect(GameRules.slotIsUpcoming(15, 'aprem')).toBe(false); // aprem en cours à 15h
+    expect(GameRules.slotIsUpcoming(23, 'soir')).toBe(false); // nuit
+    expect(GameRules.slotIsPast(12, 'matin')).toBe(true);
+    expect(GameRules.slotIsPast(10, 'matin')).toBe(false);
+    expect(GameRules.slotIsPast(21, 'soir')).toBe(true);
+    expect(GameRules.slotIsPast(20, 'soir')).toBe(false);
+  });
 });
 
 let gm: GameManager;
@@ -389,6 +401,45 @@ describe('ScheduleSystem — planifier / placer / exécuter', () => {
     expect(qs.queue.length).toBe(0);
     expect(gm.reputation).toBe(rep0 - CONFIG.refuseMalus);
     expect(uiBridgeMock.toast).toHaveBeenCalledWith(expect.stringContaining('refusée'));
+  });
+
+  it('plan aujourd’hui : seuls les créneaux encore à venir sont proposés (de jour comme de nuit)', () => {
+    spawnNow('q1'); // 1h
+    sched.setNow(1, 12); // entre matin (7h-11h, passé) et aprem (13h-17h)
+    expect(sched.plan('q1', 1)).toBe(true);
+    expect(sched.entryFor('q1')!.slot).toBe('aprem'); // pas le matin déjà passé
+    spawnNow('q2', 1); // 4h (urgence 3)
+    expect(sched.plan('q2', 1, 'matin')).toBe(false); // créneau passé refusé explicitement
+    expect(sched.entryFor('q2')).toBeUndefined();
+    sched.setNow(1, 23); // la nuit : plus aucun créneau restant aujourd’hui
+    expect(sched.plan('q2', 1)).toBe(false);
+    expect(sched.plan('q2', 1, 'soir')).toBe(false);
+    expect(sched.plan('q2', 2)).toBe(true); // demain OK
+    expect(sched.entryFor('q2')!.slot).toBe('matin');
+  });
+
+  it('choose : quête à heures > 0 => planification forcée (choix mémorisé, appliqué à l’exécution) ; 0h => résolution immédiate', () => {
+    spawnNow('q1'); // 1h, choix A +5 ⭐ / B -3 ⭐
+    const p = qs.queue[0];
+    expect(qs.choose(p, p.data.choices[1])).toBe(true); // planification forcée
+    expect(p.chosenChoice).toBe(p.data.choices[1]);
+    expect(qs.queue.length).toBe(1); // pas résolue tout de suite
+    expect(gm.questsResolved).toBe(0);
+    expect(sched.plan('q1', 2, 'matin')).toBe(true);
+    expect(sched.entryFor('q1')!.choiceIndex).toBe(1); // choix mémorisé dans l’entrée planifiée
+    gm.day = 2;
+    const rep0 = gm.reputation;
+    sched.onSlotReached(2, 'matin');
+    expect(gm.reputation).toBe(rep0 - 3); // le choix B est appliqué (pas le meilleur choix A)
+    expect(qs.queue.length).toBe(0);
+    expect(gm.questsResolved).toBe(1);
+    // quête de 0h (médiation ap 1) : résolution immédiate
+    gm.quests.push(quest('q0', { ap: 1, urgence: 1, xpTrack: 'mediation' }));
+    qs.spawnAt(gm.questById('q0')!, apts[1]);
+    const p0 = qs.queue[0];
+    expect(qs.choose(p0, p0.data.choices[0])).toBe(false);
+    expect(gm.questsResolved).toBe(2);
+    expect(p0.chosenChoice).toBeUndefined();
   });
 
 });
