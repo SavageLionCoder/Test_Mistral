@@ -67,7 +67,7 @@ export class UI {
       'gameover', 'over-logo', 'over-medal', 'over-text', 'over-best', 'btn-restart', 'btn-title',
       'pause-backdrop', 'pausemenu', 'btn-resume', 'btn-settings-pause', 'btn-quit',
       'settings', 'set-sfx', 'set-haptics', 'set-textsize', 'set-motion', 'set-update', 'btn-settings-close',
-      'ap-pill', 'ap-val', 'btn-concierge', 'concierge-badge', 'lodge-backdrop', 'lodge', 'btn-lodge-close', 'lodge-tabs',
+      'btn-concierge', 'concierge-badge', 'lodge-backdrop', 'lodge', 'btn-lodge-close', 'lodge-tabs',
       'agenda', 'ag-day', 'ag-marks', 'ag-progress-fill', 'ag-routines', 'ag-items', 'ag-items-title', 'ag-empty', 'ag-contract', 'ag-planning', 'ag-pick-hint', 'ag-spec',
       'phone', 'ph-count', 'ph-items', 'ph-empty', 'ph-spec', 'ph-spec-tiers', 'ph-quests', 'ph-quests-title', 'ph-spec-pending', 'btn-loan',
       'council', 'cs-pill', 'cs-next', 'cs-hint', 'cs-proposals-title', 'cs-proposals',
@@ -78,7 +78,7 @@ export class UI {
       'btn-admin-pause',
       'admin-backdrop', 'admin', 'btn-admin-close', 'admin-tabs', 'adm-meta', 'adm-gauges', 'adm-quests', 'adm-council', 'adm-characters', 'adm-misc',
       'pane-immeuble', 'pane-clues', 'im-apts', 'im-areas', 'im-skills', 'im-day', 'im-maint', 'cl-list', 'cl-empty', 'cl-count', 'btn-reveal-clue',
-      'sh-meta', 'btn-postpone', 'sh-plan-actions', 'btn-plan', 'btn-selfdone', 'btn-refuse',
+      'sh-meta', 'btn-postpone', 'btn-validate', 'sh-plan-actions', 'btn-plan', 'btn-selfdone', 'btn-refuse',
       'btn-admin-pause',
       'admin-backdrop', 'admin', 'btn-admin-close', 'admin-tabs', 'adm-meta', 'adm-gauges', 'adm-quests', 'adm-council', 'adm-misc', 'adm-planning',
       'toast'
@@ -414,10 +414,6 @@ export class UI {
 
   refreshCouncil(vm: CouncilView): void {
     this.lodge.refreshCouncil(vm);
-  }
-
-  refreshAp(gm: GameManager): void {
-    this.lodge.refreshAp(gm);
   }
 
   showInvestigation(p: PendingQuest, c: CaseData | null, suspectLabels?: string[]): void {

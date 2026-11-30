@@ -126,12 +126,14 @@ describe('UI.build/init + HUD', () => {
     expect(cb.onConcierge).toHaveBeenCalledWith('agenda');
   });
 
-  it('structure : pause/vitesse en bas dans #cta-bar, pilule PA dans la ligne des jauges, plus de bouton loupe hors loge', () => {
+  it('structure : pause/vitesse en bas dans #cta-bar, plus de pilule PA/énergie dans le HUD, plus de bouton loupe hors loge', () => {
     expect(q('cta-bar').contains(q('btn-pause'))).toBe(true);
     expect(q('cta-bar').contains(q('btn-speed'))).toBe(true);
     expect(q('hud').contains(q('btn-pause'))).toBe(false);
     expect(q('hud').contains(q('btn-speed'))).toBe(false);
-    expect(root.querySelector('.hud-gauges')!.contains(q('ap-pill'))).toBe(true);
+    expect(q('ap-pill')).toBeNull();
+    expect(q('ap-val')).toBeNull();
+    expect(root.querySelector('.hud-gauges')!.contains(q('g-upkeep'))).toBe(true);
     expect(q('btn-magnifier')).toBeNull();
     expect(q('btn-lodge-investigate')).not.toBeNull();
     expect(q('pane-clues').contains(q('btn-lodge-investigate'))).toBe(true);
@@ -236,7 +238,7 @@ describe('UI (cartes et bulles de quêtes)', () => {
 });
 
 describe('UI (fiche quête via SheetView)', () => {
-  it('showSheet : portrait, confiance, urgence/PA, choix cliquables, bouton postpone', () => {
+  it('showSheet : portrait, confiance, urgence/PA, sélecteur radio des choix + bouton valider, bouton postpone', () => {
     const p = pending(quest('q1'));
     ui.showSheet(p, 'Lucas');
     expect(q('sheet').classList.contains('hidden')).toBe(false);
@@ -245,8 +247,28 @@ describe('UI (fiche quête via SheetView)', () => {
     expect(q('sh-choices').children.length).toBe(2);
     expect(q('btn-investigate').classList.contains('hidden')).toBe(true); // pas un mystère
     expect((q('btn-postpone') as HTMLButtonElement).disabled).toBe(true); // confiance 0 < 1
-    (q('sh-choices').children[0] as HTMLElement).click();
+    const radios = q('sh-choices').querySelectorAll('input[type="radio"]');
+    expect(radios.length).toBe(2);
+    expect((q('btn-validate') as HTMLButtonElement).disabled).toBe(true); // rien de sélectionné
+    (radios[0] as HTMLInputElement).click();
+    expect((q('sh-choices').children[0] as HTMLElement).classList.contains('selected')).toBe(true);
+    expect((q('btn-validate') as HTMLButtonElement).disabled).toBe(false);
+    (q('btn-validate') as HTMLButtonElement).click();
     expect(cb.onChoice).toHaveBeenCalledWith(p, p.data.choices[0]);
+    // sélecteur radio : un seul choix à la fois
+    (radios[1] as HTMLInputElement).click();
+    expect((radios[0] as HTMLInputElement).checked).toBe(false);
+    expect((radios[1] as HTMLInputElement).checked).toBe(true);
+    (q('btn-validate') as HTMLButtonElement).click();
+    expect(cb.onChoice).toHaveBeenCalledWith(p, p.data.choices[1]);
+    // valider sans sélection ne fait rien
+    ui.showSheet(p, 'Lucas');
+    const vbtn = q('btn-validate') as HTMLButtonElement;
+    expect(vbtn.disabled).toBe(true);
+    vbtn.disabled = false; // clic forcé pour couvrir le garde-fou
+    expect(cb.onChoice).toHaveBeenCalledTimes(2);
+    vbtn.click();
+    expect(cb.onChoice).toHaveBeenCalledTimes(2); // inchangé : aucun choix sélectionné
     gm.adjustTrust('r1', 1);
     ui.showSheet(p, 'Lucas');
     expect((q('btn-postpone') as HTMLButtonElement).disabled).toBe(false);
@@ -259,10 +281,10 @@ describe('UI (fiche quête via SheetView)', () => {
     ui.showSheet(p, 'Lucas');
     expect(q('sh-meta').textContent).toContain('⏱ 1h');
     expect(q('sh-choices').children[0].textContent).not.toContain('PA');
-    expect((q('sh-choices').children[0] as HTMLButtonElement).disabled).toBe(false);
+    expect((q('sh-choices').children[0].querySelector('input') as HTMLInputElement).disabled).toBe(false);
     gm.actionPoints = 0;
     ui.showSheet(p, 'Lucas');
-    expect((q('sh-choices').children[0] as HTMLButtonElement).disabled).toBe(false); // plus de désactivation par PA
+    expect((q('sh-choices').children[0].querySelector('input') as HTMLInputElement).disabled).toBe(false); // plus de désactivation par PA
     const pm = pending(quest('myst', { mystery: true, caseId: 'c1', ap: 3 }));
     ui.showSheet(pm, 'Lucas');
     expect(q('sh-meta').textContent).toContain('3 PA'); // l'enquête coûte encore des PA
@@ -272,6 +294,7 @@ describe('UI (fiche quête via SheetView)', () => {
     const p = pending(quest('myst', { mystery: true, caseId: 'c1' }));
     ui.showSheet(p, 'Lucas');
     expect(q('sh-choices').children.length).toBe(0);
+    expect(q('btn-validate').classList.contains('hidden')).toBe(true); // pas de choix sur un mystère
     expect(q('btn-investigate').classList.contains('hidden')).toBe(false);
     (q('btn-investigate') as HTMLButtonElement).click();
     expect(cb.onInvestigate).toHaveBeenCalledWith(p);

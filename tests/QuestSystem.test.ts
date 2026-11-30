@@ -332,4 +332,31 @@ describe('QuestSystem (anti-répétition : 1 quête/jour, arc unique, max 2 quê
     qs.update(CONFIG.questInterval); // plus rien : q1 (vacances) et q3 (travail, urgence 1) exclus
     expect(qs.queue.length).toBe(2);
   });
+
+  it('étage verrouillé (pas de résident installé) : aucune quête n’y spawn, même en spawn forcé', () => {
+    gm.quests = [quest('qA', { residentId: 'r3' }), quest('qB', { residentId: 'r1' })];
+    gm.poolQuests = gm.quests;
+    for (let i = 2; i < apts.length; i++) gm.setApartmentStatus(i, 'locked');
+    qs.update(CONFIG.questInterval); // random = 0 -> qB (seul éligible : qA sur étage verrouillé)
+    expect(qs.queue.length).toBe(1);
+    expect(qs.queue[0].data.id).toBe('qB');
+    expect(qs.queue[0].apartment).toBe(apts[0]);
+    expect(qs.spawnAt(gm.questById('qA')!, apts[2])).toBe(false); // spawn forcé interdit sur étage verrouillé
+    expect(qs.queue.length).toBe(1);
+  });
+
+  it('appartement vide (vacant) : spawnAt refusé ; escalade sans malus de moral (pas de mécontentement)', () => {
+    gm.setApartmentStatus(0, 'vacant', 3);
+    expect(qs.spawnAt(gm.questById('q1')!, apts[0])).toBe(false);
+    expect(qs.queue.length).toBe(0);
+    gm.setApartmentStatus(0, 'present');
+    qs.update(CONFIG.questInterval); // q1 spawn sur apts[0]
+    expect(qs.queue.length).toBe(1);
+    gm.setApartmentStatus(0, 'vacant', 3); // l'appartement devient vide avec la quête en cours
+    const rep0 = gm.reputation;
+    qs.escalate(apts[0]);
+    expect(qs.queue.length).toBe(0); // la quête est retirée
+    expect(gm.reputation).toBe(rep0 - 5); // malus de réputation global conservé
+    expect(gm.getMorale('r1')).toBe(CONFIG.gaugeStart); // mais aucun mécontentement sur un appartement vide
+  });
 });

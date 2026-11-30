@@ -100,6 +100,19 @@
   transition: transform 0.12s;
 }
 .choice:active { transform: scale(0.98); }
+.choice-radio { margin-right: 0.5rem; accent-color: #25945e; vertical-align: middle; }
+.choice .choice-label { display: inline; }
+.choice.selected {
+  border-color: #25945e;
+  background: linear-gradient(180deg, #eafbef, #cdeeda);
+  box-shadow: 0 0 0 2px rgba(37, 148, 94, 0.25);
+}
+.postpone-btn.validate {
+  background: linear-gradient(180deg, #43c685, #25945e);
+  border: none;
+  color: #fff;
+  font-size: 1rem;
+}
 .choice-label { display: block; }
 .delta-line { display: flex; gap: 0.45rem; margin-top: 0.3rem; flex-wrap: wrap; }
 .delta { font-size: 0.78rem; font-weight: 800; padding: 0.12rem 0.46rem; border-radius: 0.5rem; background: rgba(255, 255, 255, 0.72); }

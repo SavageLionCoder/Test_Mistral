@@ -126,7 +126,8 @@ export class OccupancySystem {
     const gm = GameManager.instance;
     if (gm.gameOver) return;
     const apt = this.building.apartments.find((a) => a.resident?.id === residentId);
-    if (!apt || gm.getApartmentStatus(apt.index) === 'vacant') return;
+    const status = apt ? gm.getApartmentStatus(apt.index) : 'vacant';
+    if (!apt || status === 'vacant' || status === 'locked') return;
     const name = apt.resident?.name ?? 'Le voisin';
     this.depart(apt, 'a quitté l\u2019immeuble (moral à 0)', name + ' a quitté l\u2019immeuble (moral à 0) ! Appartement à louer');
   }
@@ -136,7 +137,8 @@ export class OccupancySystem {
     const gm = GameManager.instance;
     if (gm.gameOver) return;
     const apt = this.building.apartments.find((a) => a.resident?.id === residentId);
-    if (!apt || gm.getApartmentStatus(apt.index) === 'vacant') return;
+    const status = apt ? gm.getApartmentStatus(apt.index) : 'vacant';
+    if (!apt || status === 'vacant' || status === 'locked') return;
     const name = apt.resident?.name ?? 'Le voisin';
     this.depart(apt, 'a été exclu par le conseil syndical', name + ' a été exclu par le conseil syndical ! Appartement à louer');
   }
@@ -146,7 +148,8 @@ export class OccupancySystem {
     const gm = GameManager.instance;
     if (gm.gameOver) return;
     const apt = this.building.apartments.find((a) => a.resident?.id === residentId);
-    if (!apt || gm.getApartmentStatus(apt.index) === 'vacant') return;
+    const status = apt ? gm.getApartmentStatus(apt.index) : 'vacant';
+    if (!apt || status === 'vacant' || status === 'locked') return;
     const name = apt.resident?.name ?? 'Le voisin';
     this.depart(apt, 'a quitté l’immeuble (trop dégradé)', name + ' a quitté l’immeuble : il ne supporte plus le taudis ! Appartement à louer');
   }
@@ -198,7 +201,8 @@ export class OccupancySystem {
     const columns = gm.building?.columns || 2;
     for (const apt of this.building.apartments) {
       if (!apt.resident) continue;
-      if (gm.getApartmentStatus(apt.index) === 'vacant') continue;
+      const status = gm.getApartmentStatus(apt.index);
+      if (status === 'vacant' || status === 'locked') continue;
       const others = gm.residents.filter((r) => r.id !== apt.resident!.id);
       const baseline = GameRules.socialBaseline(apt.resident, others, gm.alliances, columns);
       const drift = GameRules.socialDriftDelta(gm.getLiked(apt.resident.id), baseline);

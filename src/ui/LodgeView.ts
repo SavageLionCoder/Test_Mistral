@@ -115,7 +115,7 @@ export class LodgeView {
 
   setPlanning(planning: PlanningDayView[]): void {
     if (this.lastAgenda) this.lastAgenda.vm = { ...this.lastAgenda.vm, planning };
-    if (this.lodgeTab === 'agenda' && this.lastAgenda) this.renderPlanning(this.lastAgenda.vm.planning, this.lastAgenda.vm.overdue);
+    if (this.lodgeTab === 'agenda' && this.lastAgenda) this.renderPlanning(this.lastAgenda.vm.planning, this.lastAgenda.vm.overdue, this.lastAgenda.vm.progress);
   }
 
   /** Mode \u00ab choisir un cr\u00e9neau \u00bb apr\u00e8s le bouton \u00ab Planifier\u2026 \u00bb de la fiche. */
@@ -164,11 +164,6 @@ export class LodgeView {
 
   refreshConciergeBadge(attn: boolean): void {
     this.el['concierge-badge'].classList.toggle('hidden', !attn);
-  }
-
-  refreshAp(gm: GameManager): void {
-    this.el['ap-val'].textContent = String(gm.actionPoints);
-    this.el['ap-pill'].classList.toggle('critical', gm.actionPoints <= 3);
   }
 
   refreshCouncil(vm: CouncilView): void {
@@ -536,14 +531,14 @@ export class LodgeView {
       routines.appendChild(row);
     }
     this.renderAgendaItems(items);
-    this.renderPlanning(vm.planning, vm.overdue ?? []);
+    this.renderPlanning(vm.planning, vm.overdue ?? [], vm.progress);
     this.renderSpecialists(vm.planning);
   }
 
   /** Planning des interventions sur les 4 prochains jours (J+1..J+4). */
   /** Grille de l'emploi du temps (jours x cr\u00e9neaux) \u2014 d\u00e9l\u00e9gu\u00e9e \u00e0 PlanningView. */
-  private renderPlanning(planning: PlanningDayView[], overdue: ScheduleEntryView[]): void {
-    this.planning.render(planning, overdue);
+  private renderPlanning(planning: PlanningDayView[], overdue: ScheduleEntryView[], progress = 0): void {
+    this.planning.render(planning, overdue, progress);
   }
 
   /** Interventions de sp\u00e9cialistes pr\u00e9vues, par jour. */

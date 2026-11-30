@@ -579,6 +579,17 @@ export class GameRules {
     return null;
   }
 
+  /** Créneau encore à venir à l'heure donnée (début strictement après) : seul planifiable pour aujourd'hui. */
+  static slotIsUpcoming(hour: number, slotId: PlanningSlotId, slots: PlanningSlotDef[] = CONFIG.planningSlots): boolean {
+    return GameRules.slotDef(slotId, slots).startHour > hour + 1e-9;
+  }
+
+  /** Créneau déjà terminé à l'heure donnée (fin <= heure) : passé aujourd'hui. */
+  static slotIsPast(hour: number, slotId: PlanningSlotId, slots: PlanningSlotDef[] = CONFIG.planningSlots): boolean {
+    const s = GameRules.slotDef(slotId, slots);
+    return s.startHour + s.hours <= hour + 1e-9;
+  }
+
   static slotDef(slotId: PlanningSlotId, slots: PlanningSlotDef[] = CONFIG.planningSlots): PlanningSlotDef {
     return slots.find((s) => s.id === slotId) ?? slots[0];
   }

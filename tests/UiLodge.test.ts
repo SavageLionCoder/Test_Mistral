@@ -3,6 +3,7 @@ import { describe, it, expect, beforeEach, afterEach, vi } from 'vitest';
 import { UI } from '../src/ui/UI';
 import { GameManager } from '../src/core/GameManager';
 import { CONFIG } from '../src/core/GameConfig';
+import { TimeSystem } from '../src/core/TimeSystem';
 import { TitleScreen } from '../src/ui/TitleScreen';
 import { Tutorial } from '../src/ui/Tutorial';
 import { deltaSpan, tagSpan } from '../src/ui/domHelpers';
@@ -254,6 +255,26 @@ describe('LodgeView (loge du concierge)', () => {
     expect(q('ag-planning').querySelectorAll('.ag-grid-day.pickable').length).toBe(0);
   });
 
+  it('agenda mode pick de nuit (23h) : le jour courant n’est plus cliquable (créneaux passés), demain oui ; cellules passées estompées', () => {
+    const it1 = item('q1');
+    ui.showAgenda({ day: 1, phase: 'night', progress: TimeSystem.progressAtHour(23), planning: planningWith(2), overdue: [] }, [it1]);
+    ui.beginSchedulePick(it1.quest);
+    expect(q('ag-planning').querySelector('.ag-grid-day.pickable[data-day="1"]')).toBeNull();
+    expect(q('ag-planning').querySelector('.ag-grid-day.pickable[data-day="2"]')).toBeTruthy();
+    expect(q('ag-planning').querySelectorAll('.ag-grid-cell[data-day="1"].past').length).toBe(CONFIG.planningSlots.length);
+    expect(q('ag-planning').querySelectorAll('.ag-grid-cell[data-day="2"].past').length).toBe(0);
+    ui.clearSchedulePick();
+  });
+
+  it('agenda mode pick en journée (12h, entre matin et après-midi) : J1 cliquable (aprem/soir à venir)', () => {
+    const it1 = item('q1');
+    ui.showAgenda({ day: 1, phase: 'day', progress: TimeSystem.progressAtHour(12), planning: planningWith(2), overdue: [] }, [it1]);
+    ui.beginSchedulePick(it1.quest);
+    expect(q('ag-planning').querySelector('.ag-grid-day.pickable[data-day="1"]')).toBeTruthy();
+    expect(q('ag-planning').querySelectorAll('.ag-grid-cell[data-day="1"].past').length).toBe(1); // seul le matin est passé
+    ui.clearSchedulePick();
+  });
+
   it('agenda : créneau plein non cliquable en mode pick ; chip cliquable -> onLodgeOpen, ✕ -> onUnschedule ; retard affiché', () => {
     const itF = item('fuite');
     const full = entryView({ hours: 4 });
@@ -397,7 +418,7 @@ describe('LodgeView (loge du concierge)', () => {
     expect(q('lodge').classList.contains('hidden')).toBe(true);
   });
 
-  it('onglets : clic sur un .ltab change de panneau ; badges concierge + PA', () => {
+  it('onglets : clic sur un .ltab change de panneau ; badge concierge (plus de pilule PA dans le HUD)', () => {
     ui.showLodge('agenda');
     const tabs = root.querySelectorAll('.ltab');
     expect(tabs.length).toBe(5);
@@ -406,12 +427,8 @@ describe('LodgeView (loge du concierge)', () => {
     expect(q('pane-immeuble').classList.contains('hidden')).toBe(false);
     ui.refreshConciergeBadge(true);
     expect(q('concierge-badge').classList.contains('hidden')).toBe(false);
-    ui.refreshAp(gm);
-    expect(q('ap-val').textContent).toBe(String(gm.actionPoints));
-    expect(q('ap-pill').classList.contains('critical')).toBe(false);
-    gm.actionPoints = 2;
-    ui.refreshAp(gm);
-    expect(q('ap-pill').classList.contains('critical')).toBe(true);
+    expect(q('ap-pill')).toBeNull();
+    expect(q('ap-val')).toBeNull();
   });
 });
 

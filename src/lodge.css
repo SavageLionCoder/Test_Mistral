@@ -324,6 +324,7 @@
   box-shadow: 0 0 0 2px rgba(244, 197, 99, 0.35);
   background: #fff3d0;
 }
+.ag-grid-cell.past { opacity: 0.35; }
 .ag-grid-cell.full .ag-cell-hours { color: #c0392b; }
 .ag-cell-hours { font-size: 0.62rem; font-weight: 800; color: var(--ink-muted); }
 .ag-cell-hours.over { color: #c0392b; }

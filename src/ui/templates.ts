@@ -6,7 +6,6 @@ export const ROOT_HTML = `<div id="bubbles-layer"></div>
           <div class="gauge" id="g-money" role="progressbar" aria-label="Argent" aria-valuemin="0" aria-valuemax="100" aria-valuenow="50"><div class="fill"></div><div class="label"></div><div class="trend"></div></div>
           <div class="gauge" id="g-rep" role="progressbar" aria-label="Réputation" aria-valuemin="0" aria-valuemax="100" aria-valuenow="50"><div class="fill"></div><div class="label"></div><div class="trend"></div></div>
           <div class="gauge" id="g-upkeep" role="progressbar" aria-label="Entretien de l’immeuble" aria-valuemin="0" aria-valuemax="100" aria-valuenow="100"><div class="fill"></div><div class="label"></div><div class="trend"></div></div>
-          <div id="ap-pill" title="Points d’action restants aujourd’hui">⚡ <span id="ap-val">12</span></div>
         </div>
         <div class="hud-meta">
           <div id="day-pill" title="Heure de l’immeuble"><span id="clock">🌙 06h00</span><span id="tier-badge">Niv. 1</span></div>
@@ -55,6 +54,7 @@ export const ROOT_HTML = `<div id="bubbles-layer"></div>
         <div id="sh-meta" class="sh-meta"></div>
         <p class="desc" id="sh-desc"></p>
         <div id="sh-choices"></div>
+        <button id="btn-validate" class="postpone-btn validate hidden" disabled>\u2714 Valider ce choix</button>
         <div id="sh-plan-actions">
           <button id="btn-plan" class="postpone-btn">📅 Planifier dans l’agenda…</button>
           <button id="btn-selfdone" class="postpone-btn hidden">🔧 Le faire moi-même</button>

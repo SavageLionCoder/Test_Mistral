@@ -165,7 +165,6 @@ export class GameManager {
   spendAp(n: number): boolean {
     if (this.actionPoints < n) return false;
     this.actionPoints -= n;
-    this.emit('ap');
     return true;
   }
 
@@ -228,7 +227,6 @@ export class GameManager {
     this.maintenanceDay = this.day;
     this.maintenanceDoneToday = 0;
     this.emit('day');
-    this.emit('ap');
     this.emit('evolution');
     this.save();
   }
@@ -328,7 +326,6 @@ export class GameManager {
       : { residents: {}, building: LifeRules.defaultBuildingLife() };
     this.emit('gauges');
     this.emit('day');
-    this.emit('ap');
     this.emit('evolution');
     this.emit('residents');
     this.emit('council');

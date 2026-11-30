@@ -1,22 +1,4 @@
-/* ===== V1/V2/V3 : panneau Concierge, PA, onglets, immeuble, contrats, indices ===== */
-#ap-pill {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  gap: 0.2rem;
-  height: 2.75rem;
-  padding: 0 0.55rem;
-  border-radius: 999px;
-  background: var(--glass-bg);
-  border: 1px solid var(--glass-border);
-  color: var(--gold);
-  font-weight: 800;
-  font-size: 0.82rem;
-}
-.hud-gauges #ap-pill { flex: 0 1 auto; min-width: 3.4rem; }
-#ap-pill.critical { color: var(--coral); border-color: rgba(255, 92, 92, 0.5); animation: pulse 1.2s infinite; }
-@keyframes pulse { 50% { opacity: 0.55; } }
-
+/* ===== V1/V2/V3 : panneau Concierge, onglets, immeuble, contrats, indices ===== */
 .concierge-cta {
   background: linear-gradient(180deg, #5ad0a0 0%, #2fa878 55%, #1f8a5e 100%);
   border-color: rgba(220, 255, 235, 0.9);
