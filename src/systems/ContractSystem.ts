@@ -5,7 +5,7 @@ import { sfx, haptic } from '../audio';
 import type { ContractData } from '../core/types';
 
 /**
- * Contrats du syndic : tous les 7 jours (jour de conseil), 3 objectifs sont proposés,
+ * Contrats du syndic : au jour de conseil (tous les CONFIG.councilInterval jours), 3 objectifs sont proposés,
  * le joueur en choisit 1. Évalué à la réunion suivante : réussi = récompense, raté = malus.
  */
 export class ContractSystem {

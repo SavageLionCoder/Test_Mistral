@@ -195,17 +195,17 @@ describe('LodgeView (loge du concierge)', () => {
       id: 'p1', kind: 'rule', title: 'Règle calme', description: 'd', cost: 10, reputation: 2,
       moneyPerDay: 0, calm: true, trustAll: 1, accepted: 'a', rejected: 'r'
     };
-    ui.showCouncil({ day: 7, nextMeetingDay: 14, meetingActive: true, money: 50, proposals: [p1], rules: [p1], improvements: [] });
+    ui.showCouncil({ day: 4, nextMeetingDay: 8, meetingActive: true, money: 50, proposals: [p1], rules: [p1], improvements: [] });
     expect(q('council').classList.contains('hidden')).toBe(false);
-    expect(q('cs-pill').textContent).toContain('J7');
+    expect(q('cs-pill').textContent).toContain('J4');
     expect(q('cs-proposals').children.length).toBe(1);
     expect(q('cs-rules').children.length).toBe(1);
     const row = q('cs-proposals').children[0] as HTMLButtonElement;
     expect(row.disabled).toBe(false);
     row.click();
     expect(cb.onCouncilPropose).toHaveBeenCalledWith('p1');
-    ui.showCouncil({ day: 8, nextMeetingDay: 14, meetingActive: false, money: 5, proposals: [], rules: [], improvements: [] });
-    expect(q('cs-pill').textContent).toContain('J14');
+    ui.showCouncil({ day: 5, nextMeetingDay: 8, meetingActive: false, money: 5, proposals: [], rules: [], improvements: [] });
+    expect(q('cs-pill').textContent).toContain('J8');
     expect(q('cs-proposals-empty').classList.contains('hidden')).toBe(true);
   });
 

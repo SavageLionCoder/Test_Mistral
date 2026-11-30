@@ -1,7 +1,7 @@
 import { ArtLoader } from '../utils/ArtLoader';
 import { GameManager } from '../core/GameManager';
 import { GameRules } from '../core/GameRules';
-import { SPECIALIST_KIND_META, SPECIALIST_TIER_META } from '../core/GameConfig';
+import { CONFIG, SPECIALIST_KIND_META, SPECIALIST_TIER_META } from '../core/GameConfig';
 import { COUNCIL_KIND_META, PHASE_META, PHASE_ORDER } from './ux';
 import { deltaSpan, tagSpan } from './domHelpers';
 import type { ApartmentStatus, CouncilProposalData, CouncilView, SpecialistKind, SpecialistSave, SpecialistTier } from '../core/types';
@@ -156,10 +156,12 @@ export class LodgeView {
     this.renderCouncil(vm);
   }
   private renderCouncil(vm: CouncilView): void {
+    const interval = CONFIG.councilInterval;
+    const examples = [interval, interval * 2, interval * 3].map((d) => 'J' + d).join(', ');
     this.el['cs-pill'].textContent = vm.meetingActive ? 'Réunion J' + vm.day : 'Prochaine : J' + vm.nextMeetingDay;
     this.el['cs-next'].textContent = vm.meetingActive
       ? "Le conseil se réunit aujourd'hui : proposez une résolution, le vote dépend de votre réputation et de la confiance des voisins."
-      : 'Réunion tous les 7 jours (J7, J14, J21…). Prochaine réunion : jour ' + vm.nextMeetingDay + '.';
+      : 'Réunion tous les ' + interval + ' jours (' + examples + '…). Prochaine réunion : jour ' + vm.nextMeetingDay + '.';
     this.el['cs-hint'].classList.toggle('hidden', vm.meetingActive);
     const pTitle = this.el['cs-proposals-title'];
     const pList = this.el['cs-proposals'];

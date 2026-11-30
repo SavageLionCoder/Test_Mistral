@@ -65,7 +65,7 @@ afterEach(() => {
   vi.restoreAllMocks();
 });
 
-describe('ContractSystem (proposition hebdomadaire au jour du conseil)', () => {
+describe('ContractSystem (proposition au jour du conseil)', () => {
   it('jour hors conseil (J1) : rien ne se passe', () => {
     gm.day = 1;
     cs.onNewDay();
@@ -73,9 +73,9 @@ describe('ContractSystem (proposition hebdomadaire au jour du conseil)', () => {
     expect(uiBridgeMock.toast).not.toHaveBeenCalled();
   });
 
-  it('jour de conseil (J7) : 3 contrats proposés, mélangés, triés au hasard', () => {
+  it('jour de conseil (J4) : 3 contrats proposés, mélangés, triés au hasard', () => {
     vi.spyOn(Math, 'random').mockReturnValue(0.4);
-    gm.day = 7;
+    gm.day = 4;
     const changed = vi.fn();
     cs.onChanged = changed;
     cs.onNewDay();
@@ -86,14 +86,14 @@ describe('ContractSystem (proposition hebdomadaire au jour du conseil)', () => {
   });
 
   it('ne repropose pas si des contrats sont déjà offerts ou actifs', () => {
-    gm.day = 7;
+    gm.day = 4;
     gm.contract.offered = ['c1'];
     cs.onNewDay();
     expect(gm.contract.offered).toEqual(['c1']);
   });
 
   it('rien en game over', () => {
-    gm.day = 7;
+    gm.day = 4;
     gm.gameOver = true;
     cs.onNewDay();
     expect(gm.contract.offered).toEqual([]);
@@ -102,39 +102,39 @@ describe('ContractSystem (proposition hebdomadaire au jour du conseil)', () => {
 
 describe('ContractSystem (choix, progression, évaluation)', () => {
   it('choose : refuse un contrat non proposé, accepte un contrat proposé', () => {
-    gm.day = 7;
+    gm.day = 4;
     cs.choose('c1'); // pas encore proposé
     expect(gm.contract.active).toBeNull();
     gm.contract.offered = ['c1', 'c2'];
     gm.questsResolved = 5;
     cs.choose('c1');
-    expect(gm.contract.active).toEqual({ id: 'c1', weekStart: 7, progress: 0 });
+    expect(gm.contract.active).toEqual({ id: 'c1', weekStart: 4, progress: 0 });
     expect(gm.contract.offered).toEqual([]);
     expect(uiBridgeMock.toast).toHaveBeenCalledWith('Contrat accepté : Contrat c1');
   });
 
   it('currentProgress : 0 sans contrat actif, sinon progression selon le type de cible', () => {
     expect(cs.currentProgress()).toBe(0);
-    gm.day = 7;
+    gm.day = 4;
     gm.contract.offered = ['c1'];
     gm.questsResolved = 5;
     cs.choose('c1');
     gm.questsResolved = 8;
     expect(cs.currentProgress()).toBe(3); // 8 - 5
-    gm.contract.active = { id: 'c2', weekStart: 7, progress: 0 };
+    gm.contract.active = { id: 'c2', weekStart: 4, progress: 0 };
     gm.reputation = 60;
     expect(cs.currentProgress()).toBe(60);
-    gm.contract.active = { id: 'c3', weekStart: 7, progress: 0 };
+    gm.contract.active = { id: 'c3', weekStart: 4, progress: 0 };
     expect(cs.currentProgress()).toBe(gm.money);
-    gm.contract.active = { id: 'c4', weekStart: 7, progress: 0 };
+    gm.contract.active = { id: 'c4', weekStart: 4, progress: 0 };
     gm.investigationsResolved = 2;
     expect(cs.currentProgress()).toBe(2);
-    gm.contract.active = { id: 'inconnu', weekStart: 7, progress: 0 };
+    gm.contract.active = { id: 'inconnu', weekStart: 4, progress: 0 };
     expect(cs.currentProgress()).toBe(0);
   });
 
   it('onQuestResolved met à jour la progression du contrat actif', () => {
-    gm.day = 7;
+    gm.day = 4;
     gm.contract.offered = ['c1'];
     gm.questsResolved = 5;
     cs.choose('c1');
@@ -146,13 +146,13 @@ describe('ContractSystem (choix, progression, évaluation)', () => {
     expect(changed).toHaveBeenCalledTimes(1);
   });
 
-  it('évaluation J14 : contrat réussi => récompenses ; raté => malus de réputation', () => {
-    gm.day = 7;
+  it('évaluation J8 : contrat réussi => récompenses ; raté => malus de réputation', () => {
+    gm.day = 4;
     gm.contract.offered = ['c1'];
     gm.questsResolved = 5;
     cs.choose('c1');
     gm.questsResolved = 8; // progress 3 >= 2 => réussi
-    gm.day = 14;
+    gm.day = 8;
     cs.onNewDay();
     expect(gm.money).toBe(CONFIG.startMoney + 10);
     expect(gm.reputation).toBe(CONFIG.startReputation + 5);
@@ -160,13 +160,13 @@ describe('ContractSystem (choix, progression, évaluation)', () => {
     expect(uiBridgeMock.toast).toHaveBeenCalledWith(expect.stringContaining('Contrat réussi'));
   });
 
-  it('évaluation J14 : contrat raté => -3 réputation, contrat actif cleared', () => {
-    gm.day = 7;
+  it('évaluation J8 : contrat raté => -3 réputation, contrat actif cleared', () => {
+    gm.day = 4;
     gm.contract.offered = ['c1'];
     gm.questsResolved = 5;
     cs.choose('c1');
     gm.questsResolved = 6; // progress 1 < 2
-    gm.day = 14;
+    gm.day = 8;
     cs.onNewDay();
     expect(gm.reputation).toBe(CONFIG.startReputation - 3);
     expect(gm.contract.active).toBeNull();
@@ -174,9 +174,9 @@ describe('ContractSystem (choix, progression, évaluation)', () => {
   });
 
   it('évaluation : contrat actif dont la définition a disparu => active cleared sans récompense', () => {
-    gm.day = 7;
-    gm.contract.active = { id: 'supprimé', weekStart: 7, progress: 0 };
-    gm.day = 14;
+    gm.day = 4;
+    gm.contract.active = { id: 'supprimé', weekStart: 4, progress: 0 };
+    gm.day = 8;
     cs.onNewDay();
     expect(gm.contract.active).toBeNull();
     expect(gm.money).toBe(CONFIG.startMoney);

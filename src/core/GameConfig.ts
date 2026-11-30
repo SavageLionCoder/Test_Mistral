@@ -4,7 +4,7 @@ export const CONFIG = {
   dayDuration: 180,
   questInterval: 18,
   nightQuestIntervalMultiplier: 2,
-  councilInterval: 7,
+  councilInterval: 4,
   maxQueue: 5,
   maxArcQuestsPerDay: 2,
   startMoney: 50,

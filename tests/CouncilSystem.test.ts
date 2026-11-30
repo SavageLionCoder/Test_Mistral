@@ -62,29 +62,29 @@ afterEach(() => {
 });
 
 describe('CouncilSystem (conseil syndical)', () => {
-  it('réunion due tous les 7 jours (J7, J14…) et pas si déjà tenue ce jour', () => {
-    gm.day = 6;
+  it('réunion due tous les 4 jours (J4, J8…) et pas si déjà tenue ce jour', () => {
+    gm.day = 3;
     expect(cs.isMeetingDue()).toBe(false);
-    gm.day = 7;
+    gm.day = 4;
     expect(cs.isMeetingDue()).toBe(true);
-    gm.council.lastMeetingDay = 7;
+    gm.council.lastMeetingDay = 4;
     expect(cs.isMeetingDue()).toBe(false);
-    gm.day = 14;
+    gm.day = 8;
     expect(cs.isMeetingDue()).toBe(true);
   });
 
   it('view : réunion active -> 3 propositions tirées au sort + prochaine réunion', () => {
-    gm.day = 7;
+    gm.day = 4;
     const v = cs.view();
     expect(v.meetingActive).toBe(true);
     expect(v.proposals.length).toBe(3);
-    expect(v.nextMeetingDay).toBe(14);
-    gm.day = 8;
-    gm.council.lastMeetingDay = 7;
+    expect(v.nextMeetingDay).toBe(8);
+    gm.day = 5;
+    gm.council.lastMeetingDay = 4;
     const v2 = cs.view();
     expect(v2.meetingActive).toBe(false);
     expect(v2.proposals).toEqual([]);
-    expect(v2.nextMeetingDay).toBe(14);
+    expect(v2.nextMeetingDay).toBe(8);
   });
 
   it('view liste les règles et améliorations adoptées (persistées)', () => {
@@ -103,10 +103,10 @@ describe('CouncilSystem (conseil syndical)', () => {
     expect(gm.money).toBe(93);
   });
 
-  it('onNewDay déclenche la réunion le jour J7 (callback + agenda de 3)', () => {
+  it('onNewDay déclenche la réunion le jour J4 (callback + agenda de 3)', () => {
     const due = vi.fn();
     cs.onMeetingDue = due;
-    gm.day = 7;
+    gm.day = 4;
     cs.onNewDay();
     expect(due).toHaveBeenCalledTimes(1);
     expect(cs.view().proposals.length).toBe(3);
@@ -114,32 +114,32 @@ describe('CouncilSystem (conseil syndical)', () => {
 
   it('propose acceptée (vote favorable) : coût, réputation, confiance de tous, owned, réunion close', () => {
     vi.spyOn(Math, 'random').mockReturnValue(0);
-    gm.day = 7;
+    gm.day = 4;
     cs.propose('a');
     expect(gm.council.owned).toContain('a');
     expect(gm.money).toBe(90);
     expect(gm.reputation).toBe(55);
     expect(gm.getTrust('r1')).toBe(1);
     expect(gm.getTrust('r2')).toBe(1);
-    expect(gm.council.lastMeetingDay).toBe(7);
+    expect(gm.council.lastMeetingDay).toBe(4);
     expect(gm.council.meetingsHeld).toBe(1);
     expect(uiBridgeMock.toast).toHaveBeenCalledWith('ok a');
   });
 
   it('propose rejetée (vote défavorable) : -2 réputation, pas de coût, pas adopted', () => {
     vi.spyOn(Math, 'random').mockReturnValue(0.999);
-    gm.day = 7;
+    gm.day = 4;
     cs.propose('a');
     expect(gm.council.owned).not.toContain('a');
     expect(gm.money).toBe(100);
     expect(gm.reputation).toBe(48);
-    expect(gm.council.lastMeetingDay).toBe(7);
+    expect(gm.council.lastMeetingDay).toBe(4);
     expect(uiBridgeMock.toast).toHaveBeenCalledWith('ko a');
   });
 
   it('propose sans fonds suffisants : rien ne change + toast', () => {
     gm.money = 5;
-    gm.day = 7;
+    gm.day = 4;
     cs.propose('a');
     expect(gm.money).toBe(5);
     expect(gm.reputation).toBe(50);
@@ -149,17 +149,17 @@ describe('CouncilSystem (conseil syndical)', () => {
 
   it('propose une proposition déjà adoptée : ignoré', () => {
     gm.council.owned = ['a'];
-    gm.day = 7;
+    gm.day = 4;
     cs.propose('a');
     expect(gm.money).toBe(100);
     expect(gm.council.meetingsHeld).toBe(0);
   });
 
   it('endMeeting enregistre la réunion tenue et resynchronise le facteur d’escalade', () => {
-    gm.day = 7;
+    gm.day = 4;
     gm.council.owned = ['b', 'c'];
     cs.endMeeting();
-    expect(gm.council.lastMeetingDay).toBe(7);
+    expect(gm.council.lastMeetingDay).toBe(4);
     expect(gm.council.meetingsHeld).toBe(1);
     expect(gm.escalationFactor).toBeCloseTo(GameRules.escalationFactor(2), 5);
     expect(cs.isMeetingDue()).toBe(false);

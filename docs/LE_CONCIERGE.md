@@ -94,7 +94,7 @@ src/main.ts                   (bootstrap : chargement, scène, boucle, écrans t
 src/audio.ts                  (sfx WebAudio + haptique)
 src/updater.ts                (live update self-hosted v6)
 src/core/    GameConfig (+Settings), GameRules (pur, testé), GameManager, SaveSystem (+record), TimeSystem
-src/systems/ QuestSystem, IncidentSystem, InvestigationController, CouncilSystem (conseil syndical J7+)
+src/systems/ QuestSystem, IncidentSystem, InvestigationController, CouncilSystem (conseil syndical J4+)
 src/world/   Building (paliers), Apartment, Resident (humeurs)
 src/ui/      TitleScreen, Tutorial, ux.ts, templates.ts, viewModels.ts, domHelpers.ts, SheetView/LodgeView/InvestigationView/OverlaysView,
              UiBridge (pont systems→UI, casse les cycles), UI (orchestrateur, API inchangée pour main.ts)
@@ -246,7 +246,7 @@ L'historique git conserve les commits précédents si besoin de revenir en arri�
   champ `marker`. Nouveaux tests `tests/QuestData.test.ts` (14 tests au total).
 - **PR #11 — conseil syndical, 3ᵉ vue de la loge** : bouton HUD 🏛️ (badge « ! » quand une réunion est en
   attente) + bottom sheet `lodge-sheet` dédiée, même pattern que 📅 agenda et 📞 téléphone. Réunion
-  **tous les 7 jours** (`CONFIG.councilInterval` = 7 → J7, J14, J21…) : à chaque nouveau jour de réunion,
+  **tous les 4 jours** (`CONFIG.councilInterval` = 4 → J4, J8, J12…) : à chaque nouveau jour de réunion,
   `CouncilSystem.onNewDay()` ouvre automatiquement la loge en pause avec 3 propositions tirées au sort
   dans `public/data/council.json` (améliorations 🔧 de l'immeuble ou règles de copro 📜). Vote :
   `GameRules.councilAcceptChance(réputation, confiance moyenne des voisins)` ; effets persistés dans
@@ -261,7 +261,7 @@ L'historique git conserve les commits précédents si besoin de revenir en arri�
   coût `ap`/`urgence` par quête, pilule ⚡ dans le HUD), reporter conditionné à la confiance (`GameRules.canPostpone`), cascades
   (`cascade` + quêtes spéciales dans `src/core/specialQuests.ts`), occupancy (`OccupancySystem` : horaires fixes `schedule`,
   vacances 3-5 j, vacance 3-10 j puis nouveau voisin depuis `residents_pool.json`), contrats du syndic (`ContractSystem`,
-  `contracts.json` : 3 proposés / 1 choisi tous les 7 jours). V2 : économie (`EconomySystem` : charges, loyers selon confiance,
+  `contracts.json` : 3 proposés / 1 choisi tous les 4 jours). V2 : économie (`EconomySystem` : charges, loyers selon confiance,
   crédit), alliances dynamiques (`AllianceSystem` + `GameRules.biggestBloc` → bonus de vote au conseil), spécialistes par
   téléphone (`SpecialistSystem`, paliers éco/standard/urgence : le prix fixe le délai — urgence = dans la journée —, interventions planifiées visibles dans l’agenda sur les 4 prochains jours, appels liables à une quête via le champ `specialist`). V3 : mystère global (`clues` persistants, `accusationSuccessChance`, faux
   témoignages si réputation < 30), compétences 3×3 passives (`skills.json`, XP par `xpTrack`), parties communes
