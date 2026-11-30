@@ -207,12 +207,14 @@ export const ROOT_HTML = `<div id="bubbles-layer"></div>
           <button class="atab" data-tab="gauges" aria-label="Jauges" title="Jauges">📊 Jauges</button>
           <button class="atab" data-tab="quests" aria-label="Quêtes" title="Quêtes">📋 Quêtes</button>
           <button class="atab" data-tab="council" aria-label="Conseil syndical" title="Conseil syndical">🏛️ Conseil</button>
+          <button class="atab" data-tab="characters" aria-label="Personnages" title="Personnages">👤 Personnages</button>
           <button class="atab" data-tab="misc" aria-label="Autres éléments" title="Autres éléments">🧩 Autres</button>
         </div>
         <div class="admin-body">
           <div id="adm-gauges" class="admin-pane hidden"></div>
           <div id="adm-quests" class="admin-pane hidden"></div>
           <div id="adm-council" class="admin-pane hidden"></div>
+          <div id="adm-characters" class="admin-pane hidden"></div>
           <div id="adm-misc" class="admin-pane hidden"></div>
         </div>
       </div>

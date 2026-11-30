@@ -31,7 +31,7 @@ export interface UICallbacks {
   onAdminClose: () => void;
 }
 
-export type AdminTab = 'gauges' | 'quests' | 'council' | 'misc';
+export type AdminTab = 'gauges' | 'quests' | 'council' | 'characters' | 'misc';
 
 export interface LodgeItem {
   quest: PendingQuest;

@@ -1,6 +1,15 @@
 import { CONFIG } from './GameConfig';
 import { GameRules } from './GameRules';
+import { AdminCharacters } from './AdminCharacters';
+import type { AdminCharacterRow } from './AdminCharacters';
 import type { GameManager } from './GameManager';
+
+export type {
+  AdminCharacterAffinity,
+  AdminCharacterQuestRow,
+  AdminCharacterRow,
+  AdminCharacterSponsorRow
+} from './AdminCharacters';
 import type { DayPhase } from './TimeSystem';
 import type {
   ApartmentSave,
@@ -288,6 +297,8 @@ export interface AdminViewModel {
   queue: AdminQueueItem[];
   arcs: { started: string[]; today: Record<string, number> };
   council: AdminCouncilSection;
+  /** visualisateur de personnages : un fiche par personnage (résidents + pool) */
+  characters: AdminCharacterRow[];
   misc: AdminMiscSection;
 }
 
@@ -593,6 +604,11 @@ export class AdminStats {
     };
   }
 
+  /** Visualisateur de personnages (résidents installés + pool) — voir core/AdminCharacters. */
+  static characterRows(snap: AdminSnapshot, data: AdminData): AdminCharacterRow[] {
+    return AdminCharacters.characterRows(snap, data);
+  }
+
   static build(snap: AdminSnapshot, data: AdminData): AdminViewModel {
     return {
       meta: {
@@ -612,6 +628,7 @@ export class AdminStats {
       queue: data.queue ?? [],
       arcs: { started: [...snap.arcsStarted], today: { ...snap.arcToday } },
       council: AdminStats.councilSection(snap, data),
+      characters: AdminCharacters.characterRows(snap, data),
       misc: AdminStats.miscSection(snap, data)
     };
   }

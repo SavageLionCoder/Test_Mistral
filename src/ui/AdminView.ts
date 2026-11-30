@@ -2,6 +2,7 @@ import { SPECIALIST_KIND_META, SPECIALIST_TIER_META } from '../core/GameConfig';
 import { COUNCIL_KIND_META, PHASE_META, TIER_NAMES, trustPill } from './ux';
 import { deltaSpan, tagSpan } from './domHelpers';
 import type {
+  AdminCharacterRow,
   AdminCouncilProposalRow,
   AdminGauge,
   AdminQuestRow,
@@ -17,9 +18,27 @@ const STATUS_LABEL: Record<string, string> = {
   vacant: '🚪 vacant'
 };
 
+const SCHEDULE_LABEL: Record<string, string> = {
+  day: 'travaille le jour',
+  night: 'travaille la nuit',
+  home: 'à la maison'
+};
+
+const WEALTH_LABEL: Record<string, string> = {
+  poor: 'pauvre',
+  mid: 'aisé',
+  rich: 'riche'
+};
+
+const TONE_LABEL: Record<string, string> = {
+  normal: 'normal',
+  comique: 'comique',
+  absurde: 'absurde'
+};
+
 /**
  * Panneau admin (ouvert depuis le menu titre ou le menu pause) : affiche le modèle
- * `AdminViewModel` (core/AdminStats) en 4 onglets — jauges, quêtes, conseil, autres.
+ * `AdminViewModel` (core/AdminStats) en 5 onglets — jauges, quêtes, conseil, personnages, autres.
  * Aucune règle métier ici : que du rendu DOM.
  */
 export class AdminView {
@@ -48,6 +67,7 @@ export class AdminView {
     this.renderGauges();
     this.renderQuests();
     this.renderCouncil();
+    this.renderCharacters();
     this.renderMisc();
     this.el['admin-backdrop'].classList.remove('hidden');
     this.el['admin'].classList.remove('hidden');
@@ -65,7 +85,7 @@ export class AdminView {
 
   switchTab(tab: AdminTab): void {
     this.tab = tab;
-    for (const pane of ['adm-gauges', 'adm-quests', 'adm-council', 'adm-misc']) this.el[pane].classList.add('hidden');
+    for (const pane of ['adm-gauges', 'adm-quests', 'adm-council', 'adm-characters', 'adm-misc']) this.el[pane].classList.add('hidden');
     for (const b of Array.from(this.el['admin-tabs'].querySelectorAll('.atab'))) {
       const on = (b as HTMLElement).dataset.tab === tab;
       b.classList.toggle('active', on);
@@ -276,6 +296,109 @@ export class AdminView {
     if (p.trustAll > 0) effects.appendChild(tagSpan('🤝 +' + p.trustAll + ' confiance de tous'));
     row.append(head, desc, effects);
     return row;
+  }
+
+  /** Visualisateur de personnages : une fiche par personnage (résidents installés + pool). */
+  private renderCharacters(): void {
+    const vm = this.vm;
+    if (!vm) return;
+    const pane = this.el['adm-characters'];
+    pane.innerHTML = '';
+    const residents = vm.characters.filter((c) => c.livesInBuilding).length;
+    const pool = vm.characters.length - residents;
+    pane.appendChild(this.section(
+      'Personnages (' + vm.characters.length + ') — ' + residents + ' habitent l’immeuble · ' + pool + ' hors de l’immeuble (pool)'
+    ));
+    if (!vm.characters.length) pane.appendChild(this.empty('Aucun personnage.'));
+    for (const c of vm.characters) pane.appendChild(this.characterCard(c));
+  }
+
+  private characterCard(c: AdminCharacterRow): HTMLElement {
+    const card = document.createElement('div');
+    card.className = 'adm-row adm-char' + (c.livesInBuilding ? '' : ' pool');
+
+    const head = document.createElement('div');
+    head.className = 'adm-row-title adm-char-head';
+    const dot = document.createElement('span');
+    dot.className = 'adm-char-dot';
+    dot.style.background = c.color;
+    head.appendChild(dot);
+    const name = document.createElement('span');
+    name.textContent = c.name;
+    head.appendChild(name);
+    const live = document.createElement('span');
+    live.className = 'adm-kind' + (c.livesInBuilding ? ' lives' : ' out');
+    live.textContent = c.livesInBuilding ? '🏠 habite l’immeuble · ' + c.apartment : '📦 n’habite pas l’immeuble (pool)';
+    head.appendChild(live);
+    card.appendChild(head);
+
+    const sub = document.createElement('div');
+    sub.className = 'adm-row-sub';
+    const bits: string[] = [];
+    if (c.status) {
+      bits.push(STATUS_LABEL[c.status] ?? c.status);
+      if (c.daysLeft !== null) bits.push(c.daysLeft + ' j restant(s)');
+    }
+    if (c.age !== null) bits.push(c.age + ' ans');
+    if (c.wealth) bits.push(WEALTH_LABEL[c.wealth] ?? c.wealth);
+    if (c.schedule) bits.push(SCHEDULE_LABEL[c.schedule] ?? c.schedule);
+    bits.push('ton ' + (TONE_LABEL[c.tone] ?? c.tone));
+    if (c.livesInBuilding) {
+      const pill = trustPill(c.trust);
+      sub.textContent = bits.join(' · ');
+      const tp = document.createElement('span');
+      tp.className = 'trust-pill ' + pill.cls;
+      tp.textContent = pill.stars + pill.label;
+      sub.appendChild(tp);
+    } else {
+      sub.textContent = bits.join(' · ');
+    }
+    card.appendChild(sub);
+
+    if (c.lore) {
+      const lore = document.createElement('div');
+      lore.className = 'adm-row-sub adm-lore';
+      lore.textContent = c.lore;
+      card.appendChild(lore);
+    }
+
+    if (c.livesInBuilding) {
+      card.appendChild(this.miniGauge('😊 moral ' + c.morale + ' — ' + c.moraleLabel, c.morale, c.morale < 20));
+      card.appendChild(this.miniGauge('🤝 aimé ' + c.liked + ' — ' + c.likedLabel + ' (baseline ' + c.baseline + ')', c.liked, c.liked <= 0));
+    }
+
+    const tags = document.createElement('div');
+    tags.className = 'adm-tags';
+    for (const a of c.affinities) tags.appendChild(tagSpan('affinité ' + a.name + ' : ' + (a.value > 0 ? '+' : '') + a.value));
+    for (const al of c.alliances) tags.appendChild(tagSpan('🤝 ' + al.with + ' : ' + (al.value > 0 ? '+' : '') + al.value));
+    for (const s of c.sponsored) tags.appendChild(tagSpan('📜 porte « ' + s.title + ' »'));
+    for (const s of c.suspectIn) tags.appendChild(tagSpan('🔍 suspect dans ' + s));
+    if (c.livesInBuilding && c.liked <= 0) tags.appendChild(tagSpan('⚠️ détesté : exclusion au prochain conseil'));
+    if (tags.children.length) card.appendChild(tags);
+
+    if (c.quests.length) {
+      const qTitle = document.createElement('div');
+      qTitle.className = 'adm-row-sub adm-char-quests-title';
+      qTitle.textContent = 'Quêtes liées (' + c.quests.length + ')';
+      card.appendChild(qTitle);
+      const qBox = document.createElement('div');
+      qBox.className = 'adm-char-quests';
+      for (const q of c.quests) {
+        const row = document.createElement('div');
+        row.className = 'adm-row-sub adm-char-quest' + (q.mystery ? ' mystery' : '');
+        row.textContent = (q.own ? '⭐ ' : 'implique ') + q.title + (q.mystery ? ' 🔍' : '') + ' · ' + q.when;
+        const qTags = document.createElement('span');
+        const marks: string[] = [];
+        if (q.inQueue) marks.push('📥 en file');
+        if (q.spawnedToday) marks.push('📅 sortie aujourd’hui');
+        if (q.arcStarted) marks.push('🔗 arc lancé');
+        if (marks.length) qTags.textContent = ' — ' + marks.join(' · ');
+        row.appendChild(qTags);
+        qBox.appendChild(row);
+      }
+      card.appendChild(qBox);
+    }
+    return card;
   }
 
   private renderMisc(): void {
