@@ -82,6 +82,7 @@ describe('UX — jauges du HUD (argent / réputation)', () => {
   it('icônes de jauges', () => {
     expect(GAUGE_ICONS['g-money']).toBe('💰');
     expect(GAUGE_ICONS['g-rep']).toBe('⭐');
+    expect(GAUGE_ICONS['g-upkeep']).toBe('🧹');
   });
 
   it('remplissage : 0 à jauge vide, minimum visible 6 %, sinon la valeur', () => {

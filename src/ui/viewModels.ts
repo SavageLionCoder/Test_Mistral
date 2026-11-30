@@ -21,6 +21,7 @@ export interface UICallbacks {
   onPostpone: (p: PendingQuest) => void;
   onContractChoose: (id: string) => void;
   onRound: (areaId: string) => void;
+  onMaintenance: (taskId: string) => void;
   onCallSpecialist: (kind: SpecialistKind) => void;
   onTakeLoan: () => void;
   onRevealClue: () => void;
@@ -58,6 +59,18 @@ export interface AreaView {
   condition: number;
 }
 
+export interface MaintenanceView {
+  id: string;
+  icon: string;
+  name: string;
+  areaName: string;
+  ap: number;
+  money: number;
+  restore: number;
+  canDo: boolean;
+  reason?: string;
+}
+
 export interface SkillView {
   id: XpTrack;
   name: string;
@@ -72,6 +85,8 @@ export interface ImmeubleView {
   apartments: AptView[];
   areas: AreaView[];
   skills: SkillView[];
+  freeTime: boolean;
+  tasks: MaintenanceView[];
 }
 
 export interface AgendaView {

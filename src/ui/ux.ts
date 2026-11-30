@@ -1,8 +1,9 @@
 import { GameRules } from '../core/GameRules';
+import { CONFIG } from '../core/GameConfig';
 import type { DayPhase } from '../core/TimeSystem';
 import type { BuildingTier, CouncilProposalKind, QuestData } from '../core/types';
 
-export const GAUGE_ICONS: Record<string, string> = { 'g-money': '💰', 'g-rep': '⭐' };
+export const GAUGE_ICONS: Record<string, string> = { 'g-money': '💰', 'g-rep': '⭐', 'g-upkeep': '🧹' };
 
 export const TIER_NAMES: Record<BuildingTier, string> = {
   0: 'Crise',
@@ -83,6 +84,13 @@ export function gaugeTrend(v: number, prevV: number): GaugeTrend {
 /** Seuil d'alerte visuelle d'une jauge (pulse rouge). */
 export function isGaugeCritical(v: number): boolean {
   return v < 20;
+}
+
+/** Ligne de statut « temps libre » de l'onglet Immeuble : bonus affiché quand aucune quête n'est en attente. */
+export function freeTimeLabel(freeTime: boolean, bonus = CONFIG.freeTimeRestoreBonus): string {
+  return freeTime
+    ? '⏳ Temps libre : aucune quête en attente — bonus +' + bonus + ' sur les tâches'
+    : '🕒 Quêtes en attente : pas de temps libre pour l’entretien.';
 }
 
 /** Largeur clampée [0, 100] de la barre de progression de la journée. */

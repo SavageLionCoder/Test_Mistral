@@ -7,7 +7,8 @@ import { questsJson } from './helpers/quests';
 import casesJson from '../public/data/cases.json';
 import councilJson from '../public/data/council.json';
 import buildingJson from '../public/data/building.json';
-import type { BuildingData, CaseData, CouncilProposalData, QuestData, ResidentData } from '../src/core/types';
+import maintenanceJson from '../public/data/maintenance.json';
+import type { BuildingData, CaseData, CouncilProposalData, MaintenanceTaskData, QuestData, ResidentData } from '../src/core/types';
 
 const root = resolve(dirname(fileURLToPath(import.meta.url)), '..');
 const sprite = (name: string): boolean => existsSync(resolve(root, 'public/sprites', name + '.png'));
@@ -17,6 +18,7 @@ const quests = questsJson as unknown as QuestData[];
 const cases = casesJson as unknown as CaseData[];
 const council = councilJson as unknown as CouncilProposalData[];
 const building = buildingJson as unknown as BuildingData;
+const maintenance = maintenanceJson as unknown as MaintenanceTaskData[];
 
 describe('building.json (immeuble 2 colonnes x 4 niveaux)', () => {
   it('8 appartements, et résidents/cas référencés cohérents', () => {
@@ -84,6 +86,30 @@ describe('council.json (8 propositions du conseil syndical)', () => {
     }
     expect(council.some((p) => p.calm)).toBe(true);
     expect(council.some((p) => p.moneyPerDay > 0)).toBe(true);
+  });
+});
+
+describe('maintenance.json (tâches d’entretien du concierge)', () => {
+  it('ids uniques, zones cibles valides, coûts cohérents, chaque zone couverte + 1 tâche globale', () => {
+    expect(maintenance.length).toBeGreaterThanOrEqual(6);
+    const ids = maintenance.map((t) => t.id);
+    expect(new Set(ids).size).toBe(ids.length);
+    const areaIds = new Set((building.commonAreas ?? []).map((a) => a.id));
+    for (const t of maintenance) {
+      expect(t.icon.length).toBeGreaterThan(0);
+      expect(t.name.length).toBeGreaterThan(0);
+      expect(t.description.length).toBeGreaterThan(0);
+      if (t.allAreas) expect(t.areaId).toBe('*');
+      else expect(areaIds.has(t.areaId), t.areaId).toBe(true);
+      expect(t.ap).toBeGreaterThanOrEqual(1);
+      expect(t.money).toBeGreaterThanOrEqual(0);
+      expect(t.restore).toBeGreaterThan(0);
+      expect(t.xp).toBeGreaterThanOrEqual(1);
+    }
+    expect(maintenance.some((t) => t.allAreas)).toBe(true);
+    for (const a of building.commonAreas ?? []) {
+      expect(maintenance.some((t) => !t.allAreas && t.areaId === a.id), a.id).toBe(true);
+    }
   });
 });
 

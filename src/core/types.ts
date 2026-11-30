@@ -70,6 +70,19 @@ export interface CommonAreaData {
   condition: number;
 }
 
+export interface MaintenanceTaskData {
+  id: string;
+  icon: string;
+  name: string;
+  description: string;
+  areaId: string;
+  allAreas?: boolean;
+  ap: number;
+  money: number;
+  restore: number;
+  xp: number;
+}
+
 export interface BuildingData {
   id: string;
   name: string;

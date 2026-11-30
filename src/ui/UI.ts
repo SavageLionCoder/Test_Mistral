@@ -1,5 +1,6 @@
 import { ArtLoader } from '../utils/ArtLoader';
 import { GameManager } from '../core/GameManager';
+import { GameRules } from '../core/GameRules';
 import { projectToScreen } from '../utils/ScreenProject';
 import type { CameraLike } from '../utils/ScreenProject';
 import { uiBridge } from './UiBridge';
@@ -31,14 +32,14 @@ import type { PendingQuest } from '../systems/QuestSystem';
 import type { DayPhase } from '../core/TimeSystem';
 import type { AgendaView, ContractView, ImmeubleView, LodgeItem, LodgeTab, UICallbacks } from './viewModels';
 
-export type { AgendaView, AptView, AreaView, ContractView, ImmeubleView, LodgeItem, LodgeTab, SkillView, UICallbacks } from './viewModels';
+export type { AgendaView, AptView, AreaView, ContractView, ImmeubleView, LodgeItem, LodgeTab, MaintenanceView, SkillView, UICallbacks } from './viewModels';
 
 export class UI {
   static instance: UI;
 
   private cb!: UICallbacks;
   private el = {} as Record<string, HTMLElement>;
-  private prev = { money: 50, reputation: 50 };
+  private prev = { money: 50, reputation: 50, upkeep: 100 };
   public onSheetOpened: (() => void) | null = null;
   private sheet!: SheetView;
   private lodge!: LodgeView;
@@ -53,7 +54,7 @@ export class UI {
     root.insertAdjacentHTML('beforeend', ROOT_HTML);
 
     for (const id of [
-      'bubbles-layer', 'float-layer', 'flash', 'hud', 'g-money', 'g-rep', 'day', 'tier-badge', 'day-progress-fill',
+      'bubbles-layer', 'float-layer', 'flash', 'hud', 'g-money', 'g-rep', 'g-upkeep', 'day', 'tier-badge', 'day-progress-fill',
       'btn-pause', 'btn-speed', 'btn-magnifier', 'cta-badge', 'lobby', 'empty-state', 'queue',
       'sheet-backdrop', 'sheet', 'btn-sheet-close', 'sh-portrait', 'sh-portrait-img', 'sh-name', 'sh-trust',
       'sh-lore', 'sh-title', 'sh-desc', 'sh-choices', 'btn-investigate',
@@ -66,7 +67,7 @@ export class UI {
       'phone', 'ph-count', 'ph-items', 'ph-empty', 'ph-spec-pending', 'btn-loan',
       'council', 'cs-pill', 'cs-next', 'cs-hint', 'cs-proposals-title', 'cs-proposals',
       'cs-proposals-empty', 'cs-rules-title', 'cs-rules', 'cs-improvements-title', 'cs-improvements',
-      'pane-immeuble', 'pane-clues', 'im-apts', 'im-areas', 'im-skills', 'im-day', 'cl-list', 'cl-empty', 'cl-count', 'btn-reveal-clue',
+      'pane-immeuble', 'pane-clues', 'im-apts', 'im-areas', 'im-skills', 'im-day', 'im-freetime', 'im-tasks', 'cl-list', 'cl-empty', 'cl-count', 'btn-reveal-clue',
       'sh-meta', 'btn-postpone',
       'toast'
     ]) {
@@ -126,9 +127,11 @@ export class UI {
   }
 
   refreshGauges(gm: GameManager): void {
+    const upkeep = GameRules.buildingUpkeep(gm.commonAreas);
     this.setGauge('g-money', gm.money, this.prev.money);
     this.setGauge('g-rep', gm.reputation, this.prev.reputation);
-    this.prev = { money: gm.money, reputation: gm.reputation };
+    this.setGauge('g-upkeep', upkeep, this.prev.upkeep);
+    this.prev = { money: gm.money, reputation: gm.reputation, upkeep };
     this.setTier(gm.getBuildingTier());
   }
 

@@ -19,7 +19,7 @@ import { AllianceSystem } from './systems/AllianceSystem';
 import { SpecialistSystem } from './systems/SpecialistSystem';
 import { CommonAreaSystem } from './systems/CommonAreaSystem';
 import { UI } from './ui/UI';
-import type { AptView, AreaView, ContractView, ImmeubleView, LodgeItem, LodgeTab, SkillView } from './ui/UI';
+import type { AptView, AreaView, ContractView, ImmeubleView, LodgeItem, LodgeTab, MaintenanceView, SkillView } from './ui/UI';
 import { TitleScreen } from './ui/TitleScreen';
 import { Tutorial } from './ui/Tutorial';
 import { initLiveUpdate } from './updater';
@@ -31,6 +31,7 @@ import type {
   CaseData,
   ContractData,
   CouncilProposalData,
+  MaintenanceTaskData,
   QuestData,
   ResidentData,
   SkillTrackData,
@@ -50,7 +51,7 @@ async function init(): Promise<void> {
   await world.loadBackground();
 
   const gm = new GameManager();
-  const [residents, caseList, buildingData, councilList, contractList, skillList, poolList, questIndex, tutorialSteps] =
+  const [residents, caseList, buildingData, councilList, contractList, skillList, poolList, questIndex, tutorialSteps, maintenanceList] =
     await Promise.all([
       ArtLoader.data<ResidentData[]>('residents.json'),
       ArtLoader.data<CaseData[]>('cases.json'),
@@ -60,7 +61,8 @@ async function init(): Promise<void> {
       ArtLoader.data<SkillTrackData[]>('skills.json'),
       ArtLoader.data<ResidentData[]>('residents_pool.json'),
       ArtLoader.data<string[]>('quests/index.json'),
-      ArtLoader.data<TutorialStepData[]>('tutorial.json')
+      ArtLoader.data<TutorialStepData[]>('tutorial.json'),
+      ArtLoader.data<MaintenanceTaskData[]>('maintenance.json')
     ]);
   const questList = (await Promise.all(questIndex.map((f) => ArtLoader.data<QuestData[]>('quests/' + f)))).flat();
   gm.residents = residents;
@@ -91,6 +93,7 @@ async function init(): Promise<void> {
   const alliances = new AllianceSystem();
   const specialists = new SpecialistSystem(questSystem);
   const commonAreas = new CommonAreaSystem(questSystem);
+  commonAreas.setTasks(maintenanceList);
   councilSystem.blocBonus = () => alliances.blocBonus();
   const time = new TimeSystem(() => {
     gm.nextDay();
@@ -166,6 +169,9 @@ async function init(): Promise<void> {
     },
     onRound: (areaId) => {
       if (commonAreas.doRound(areaId)) ui.showImmeuble(immeubleView());
+    },
+    onMaintenance: (taskId) => {
+      if (commonAreas.doTask(taskId, GameRules.hasFreeTime(questSystem.queue.length))) ui.showImmeuble(immeubleView());
     },
     onCallSpecialist: (kind) => {
       if (specialists.call(kind)) ui.showPhone(lodgeItems());
@@ -268,7 +274,20 @@ async function init(): Promise<void> {
         nextLabel: next ? next.label : null
       };
     });
-    return { apartments, areas, skills };
+    const freeTime = GameRules.hasFreeTime(questSystem.queue.length);
+    const areaName = (id: string): string => gm.building.commonAreas?.find((a) => a.id === id)?.name ?? id;
+    const tasks: MaintenanceView[] = commonAreas.taskList.map((t) => ({
+      id: t.id,
+      icon: t.icon,
+      name: t.name,
+      areaName: t.allAreas ? 'Tout l’immeuble' : areaName(t.areaId),
+      ap: t.ap,
+      money: t.money,
+      restore: GameRules.taskRestore(t.restore, freeTime),
+      canDo: gm.actionPoints >= t.ap && gm.money >= t.money,
+      reason: gm.actionPoints < t.ap ? 'PA insuffisants' : gm.money < t.money ? 'Fonds insuffisants' : undefined
+    }));
+    return { apartments, areas, skills, freeTime, tasks };
   }
 
   function refreshConciergeBadge(): void {
@@ -289,6 +308,7 @@ async function init(): Promise<void> {
     ui.refreshMysteries(mysteries);
     ui.refreshLodgeItems(lodgeItems());
     refreshConciergeBadge();
+    refreshImmeubleIfOpen();
     if (mysteries > 0) tutorial.onMysteryQueued();
   };
   questSystem.onFirstQuest = () => tutorial.onFirstQuest();
@@ -326,7 +346,10 @@ async function init(): Promise<void> {
   gm.on('clues', () => ui.setClues(gm.clues, gm.skillLevel('enquete') >= 3));
   gm.on('skills', refreshImmeubleIfOpen);
   gm.on('occupancy', refreshImmeubleIfOpen);
-  gm.on('common', refreshImmeubleIfOpen);
+  gm.on('common', () => {
+    refreshImmeubleIfOpen();
+    ui.refreshGauges(gm);
+  });
   gm.on('gameover', () => {
     sfx.gameover();
     haptic([80, 60, 80, 60, 120]);

@@ -284,4 +284,24 @@ export class GameRules {
   static commonNeedsInspection(condition: number): boolean {
     return condition < CONFIG.commonWarnThreshold;
   }
+
+  // ----- Entretien de l'immeuble -----
+
+  /** État général d'entretien de l'immeuble (0-100) : moyenne arrondie des conditions des parties communes. */
+  static buildingUpkeep(areas: Record<string, number>): number {
+    const vals = Object.values(areas);
+    if (!vals.length) return 100;
+    const avg = vals.reduce((s, v) => s + v, 0) / vals.length;
+    return GameRules.clamp(Math.round(avg));
+  }
+
+  /** Le concierge a du temps libre quand aucune quête n'est en attente. */
+  static hasFreeTime(queueLength: number): boolean {
+    return queueLength === 0;
+  }
+
+  /** Restauration d'une tâche d'entretien : bonus quand le concierge a du temps libre (aucune quête). */
+  static taskRestore(base: number, freeTime: boolean, bonus = CONFIG.freeTimeRestoreBonus): number {
+    return freeTime ? base + bonus : base;
+  }
 }

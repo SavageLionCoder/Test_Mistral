@@ -43,6 +43,7 @@ function makeCallbacks(): UICallbacks {
     onPostpone: vi.fn(),
     onContractChoose: vi.fn(),
     onRound: vi.fn(),
+    onMaintenance: vi.fn(),
     onCallSpecialist: vi.fn(),
     onTakeLoan: vi.fn(),
     onRevealClue: vi.fn(),
@@ -160,7 +161,9 @@ describe('LodgeView (loge du concierge)', () => {
     ui.showImmeuble({
       apartments: [{ label: 'A1', name: 'Lucas', status: 'vacant', trust: -1, hasQuest: true }],
       areas: [{ id: 'hall', name: 'Hall', condition: 20 }],
-      skills: [{ id: 'bricolage', name: 'Bricolage', icon: '🔨', level: 1, xp: 5, nextXp: 12, nextLabel: 'Niv 2' }]
+      skills: [{ id: 'bricolage', name: 'Bricolage', icon: '🔨', level: 1, xp: 5, nextXp: 12, nextLabel: 'Niv 2' }],
+      freeTime: false,
+      tasks: []
     });
     expect(q('pane-immeuble').classList.contains('hidden')).toBe(false);
     expect(q('im-day').textContent).toBe('J1');
@@ -172,6 +175,34 @@ describe('LodgeView (loge du concierge)', () => {
     (q('im-areas').querySelector('.round-btn') as HTMLButtonElement).click();
     expect(cb.onRound).toHaveBeenCalledWith('hall');
     expect((q('im-skills').children[0] as HTMLElement).textContent).toContain('niv. 1');
+  });
+
+  it('onglet immeuble : tâches d’entretien + pastille temps libre, clic -> onMaintenance, désactivé si coût trop haut', () => {
+    ui.showImmeuble({
+      apartments: [],
+      areas: [],
+      skills: [],
+      freeTime: true,
+      tasks: [
+        { id: 'balayer', icon: '🧹', name: 'Balayer le hall', areaName: 'Hall', ap: 1, money: 0, restore: 30, canDo: true },
+        { id: 'grand_menage', icon: '✨', name: 'Grand ménage', areaName: 'Tout l’immeuble', ap: 3, money: 4, restore: 25, canDo: false, reason: 'PA insuffisants' }
+      ]
+    });
+    expect(q('im-freetime').textContent).toContain('Temps libre');
+    expect(q('im-freetime').classList.contains('free')).toBe(true);
+    expect(q('im-tasks').children.length).toBe(2);
+    const btns = q('im-tasks').querySelectorAll('.task-btn') as NodeListOf<HTMLButtonElement>;
+    expect(btns[0].disabled).toBe(false);
+    expect(btns[0].textContent).toContain('-1 PA');
+    expect(btns[0].textContent).toContain('+30');
+    expect(btns[1].disabled).toBe(true);
+    expect(btns[1].title).toBe('PA insuffisants');
+    btns[0].click();
+    expect(cb.onMaintenance).toHaveBeenCalledWith('balayer');
+    ui.showImmeuble({ apartments: [], areas: [], skills: [], freeTime: false, tasks: [] });
+    expect(q('im-freetime').textContent).toContain('attente');
+    expect(q('im-freetime').classList.contains('free')).toBe(false);
+    expect(q('im-tasks').children.length).toBe(0);
   });
 
   it('contrats : offres cliquables, contrat actif avec progression, état vide', () => {

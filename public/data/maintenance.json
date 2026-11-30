@@ -1,0 +1,113 @@
+[
+  {
+    "id": "balayer_hall",
+    "icon": "🧹",
+    "name": "Balayer le hall",
+    "description": "Passer le balai et la serpillière dans le hall d'entrée : la poussière s'accumule vite.",
+    "areaId": "hall",
+    "ap": 1,
+    "money": 0,
+    "restore": 18,
+    "xp": 1
+  },
+  {
+    "id": "nettoyer_vitres_hall",
+    "icon": "🪟",
+    "name": "Nettoyer les vitres du hall",
+    "description": "Vitres de la porte et du palier du RDC, traces de doigts et pluie.",
+    "areaId": "hall",
+    "ap": 2,
+    "money": 1,
+    "restore": 26,
+    "xp": 2
+  },
+  {
+    "id": "graisser_porte_entree",
+    "icon": "🚪",
+    "name": "Graisser la porte d'entrée",
+    "description": "Elle grince et les voisins râlent : un peu de graisse sur les gonds.",
+    "areaId": "hall",
+    "ap": 1,
+    "money": 1,
+    "restore": 10,
+    "xp": 2
+  },
+  {
+    "id": "arroser_plantes_hall",
+    "icon": "🪴",
+    "name": "Arroser les plantes du hall",
+    "description": "Les plantes vertes du hall ont soif, elles font la déco de l'immeuble.",
+    "areaId": "hall",
+    "ap": 1,
+    "money": 0,
+    "restore": 8,
+    "xp": 1
+  },
+  {
+    "id": "laver_paliers",
+    "icon": "🪣",
+    "name": "Laver les paliers",
+    "description": "Seau d'eau savonneuse et balai-brosse pour les paliers des étages.",
+    "areaId": "paliers",
+    "ap": 1,
+    "money": 1,
+    "restore": 20,
+    "xp": 1
+  },
+  {
+    "id": "changer_ampoule_escalier",
+    "icon": "💡",
+    "name": "Changer une ampoule de l'escalier",
+    "description": "Un palier est dans le noir, les voisins trébuchent le soir.",
+    "areaId": "paliers",
+    "ap": 1,
+    "money": 2,
+    "restore": 12,
+    "xp": 2
+  },
+  {
+    "id": "vider_poubelles_cave",
+    "icon": "🗑️",
+    "name": "Vider les poubelles de la cave",
+    "description": "Les sacs poubelles du local à vélos débordent et attirent les odeurs.",
+    "areaId": "cave",
+    "ap": 1,
+    "money": 0,
+    "restore": 20,
+    "xp": 1
+  },
+  {
+    "id": "nettoyer_cave",
+    "icon": "🧽",
+    "name": "Nettoyer la cave",
+    "description": "Couloirs de cave, traces d'humidité et toiles d'araignée : grand nettoyage.",
+    "areaId": "cave",
+    "ap": 2,
+    "money": 1,
+    "restore": 24,
+    "xp": 2
+  },
+  {
+    "id": "ramasser_feuilles_toit",
+    "icon": "🍂",
+    "name": "Ramasser les feuilles sur le toit",
+    "description": "La terrasse est couverte de feuilles mortes qui bouchent les écoulements.",
+    "areaId": "toit",
+    "ap": 1,
+    "money": 0,
+    "restore": 18,
+    "xp": 1
+  },
+  {
+    "id": "grand_menage_immeuble",
+    "icon": "✨",
+    "name": "Grand ménage de l'immeuble",
+    "description": "Tout l'immeuble y passe : hall, paliers, cave et toit. Grosse journée de ménage.",
+    "areaId": "*",
+    "allAreas": true,
+    "ap": 3,
+    "money": 4,
+    "restore": 15,
+    "xp": 3
+  }
+]
