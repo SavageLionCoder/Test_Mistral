@@ -50,6 +50,10 @@ function makeCallbacks(): UICallbacks {
     onLodgeClose: vi.fn(),
     onLodgeOpen: vi.fn(),
     onCancelInvestigation: vi.fn(),
+    onPlan: vi.fn(),
+    onSchedulePick: vi.fn(),
+    onUnschedule: vi.fn(),
+    onSelfDone: vi.fn(),
     onAdmin: vi.fn(),
     onAdminClose: vi.fn()
   };
@@ -287,6 +291,21 @@ describe('UI (fiche quête via SheetView)', () => {
     expect(cb.onDismissSheet).toHaveBeenCalledTimes(2);
   });
 });
+
+  it('showSheet : boutons \u00ab Planifier dans l\u2019agenda \u00bb et \u00ab Le faire moi-m\u00eame \u00bb (qu\u00eate sp\u00e9cialiste)', () => {
+    const p = pending(quest('fuite', { specialist: 'plombier' }));
+    ui.showSheet(p, 'Lucas');
+    expect(q('sh-meta').textContent).toContain('\u23f1 1h');
+    expect((q('btn-plan') as HTMLButtonElement).classList.contains('hidden')).toBe(false);
+    expect(q('btn-selfdone').classList.contains('hidden')).toBe(false);
+    expect(q('btn-selfdone').textContent).toContain('\u00d7' + CONFIG.selfDoneSatisfactionFactor);
+    (q('btn-plan') as HTMLButtonElement).click();
+    expect(cb.onPlan).toHaveBeenCalledWith(p);
+    (q('btn-selfdone') as HTMLButtonElement).click();
+    expect(cb.onSelfDone).toHaveBeenCalledWith(p);
+    ui.showSheet(pending(quest('q1')), 'Lucas');
+    expect(q('btn-selfdone').classList.contains('hidden')).toBe(true);
+  });
 
 describe('UI (overlays : toast, floatText, flash, game over, pause, réglages)', () => {
   it('toast / floatText / flash', () => {

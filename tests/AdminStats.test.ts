@@ -75,6 +75,7 @@ function makeData(over: Partial<AdminData> = {}): AdminData {
     phase: 'day',
     dayProgress: 0.5,
     blocBonus: 1,
+    schedule: [{ questId: 'q2', day: 8, slot: 'matin' as const, hours: 2, receivedDay: 7 }],
     ...over
   };
 }
@@ -109,6 +110,7 @@ function makeSnap(over: Partial<AdminSnapshot> = {}): AdminSnapshot {
     arcToday: { arc1: 1 },
     maintenanceDoneToday: 1,
     freeSkillUsedDay: 7,
+    schedule: [],
     contractActive: null,
     paused: true,
     ...over
@@ -497,5 +499,37 @@ describe('AdminStats — visualisateur de personnages', () => {
     const vm = AdminStats.build(makeSnap(), makeData());
     expect(vm.characters.length).toBe(3);
     expect(vm.characters.filter((c) => c.livesInBuilding).length).toBe(2);
+  });
+});
+
+describe('AdminStats \u2014 onglet Planning (emploi du temps)', () => {
+  it('build : grille jours x cr\u00e9neaux, entr\u00e9e planifi\u00e9e, retard, jauge \u00ab emploi du temps \u00bb', () => {
+    const snap = makeSnap({
+      schedule: [
+        { questId: 'q2', day: 8, slot: 'matin', hours: 2, receivedDay: 6 },
+        { questId: 'q1', day: 6, slot: 'soir', hours: 2, receivedDay: 5 }
+      ]
+    });
+    const vm = AdminStats.build(snap, makeData());
+    expect(vm.planning.slots.map((s) => s.id)).toEqual(['matin', 'aprem', 'soir']);
+    expect(vm.planning.days.length).toBe(CONFIG.planningDays + 1);
+    const d8 = vm.planning.days.find((d) => d.day === 8)!;
+    const matin = d8.slots.find((s) => s.id === 'matin')!;
+    expect(matin.used).toBe(2);
+    expect(matin.remaining).toBe(2);
+    expect(matin.entries[0]).toMatchObject({ questId: 'q2', hours: 2, daysDelayed: 1, overdue: false });
+    expect(vm.planning.overdue.length).toBe(1);
+    expect(vm.planning.overdue[0]).toMatchObject({ questId: 'q1', daysDelayed: 2, overdue: true });
+    const g = vm.gauges.find((x) => x.id === 'planning')!;
+    expect(g).toBeDefined();
+    expect(g.value).toBe('0/10h');
+  });
+
+  it('build : jauge emploi du temps compte les heures planifi\u00e9es aujourd\u2019hui', () => {
+    const snap = makeSnap({ day: 7, schedule: [{ questId: 'q2', day: 7, slot: 'matin', hours: 3, receivedDay: 7 }] });
+    const vm = AdminStats.build(snap, makeData());
+    const g = vm.gauges.find((x) => x.id === 'planning')!;
+    expect(g.value).toBe('3/10h');
+    expect(g.fill).toBe(30);
   });
 });

@@ -2,6 +2,7 @@
 import { describe, it, expect, beforeEach, afterEach, vi } from 'vitest';
 import { UI } from '../src/ui/UI';
 import { GameManager } from '../src/core/GameManager';
+import { CONFIG } from '../src/core/GameConfig';
 import { AdminStats } from '../src/core/AdminStats';
 import type { AdminData, AdminSnapshot } from '../src/core/AdminStats';
 import { TitleScreen } from '../src/ui/TitleScreen';
@@ -57,6 +58,10 @@ function makeCallbacks(): UICallbacks {
     onLodgeClose: vi.fn(),
     onLodgeOpen: vi.fn(),
     onCancelInvestigation: vi.fn(),
+    onPlan: vi.fn(),
+    onSchedulePick: vi.fn(),
+    onUnschedule: vi.fn(),
+    onSelfDone: vi.fn(),
     onAdmin: vi.fn(),
     onAdminClose: vi.fn()
   };
@@ -121,6 +126,7 @@ function snap(over: Partial<AdminSnapshot> = {}): AdminSnapshot {
     freeSkillUsedDay: 0,
     buildingLevel: 2,
     cleanliness: 30,
+    schedule: [],
     paused: true,
     best: 5,
     speed: 1,
@@ -169,6 +175,19 @@ describe('AdminView (panneau admin)', () => {
     const moneyRow = Array.from(q('adm-gauges').querySelectorAll('.adm-gauge')).find((r) => r.textContent!.includes('Argent')) as HTMLElement;
     expect(moneyRow.classList.contains('critical')).toBe(true); // 12 < 20
     expect(moneyRow.querySelector('.adm-gauge-value')!.textContent).toBe('12');
+  });
+
+  it('onglet admin planning : grille jours x cr\u00e9neaux + entr\u00e9e planifi\u00e9e + jauge emploi du temps', () => {
+    const vm = AdminStats.build(snap({ schedule: [{ questId: 'q2', day: 8, slot: 'matin', hours: 2, receivedDay: 7 }] }), { ...data, schedule: [{ questId: 'q2', day: 8, slot: 'matin', hours: 2, receivedDay: 7 }] });
+    ui.showAdmin(vm);
+    ui.switchAdminTab('planning');
+    expect(q('adm-planning').classList.contains('hidden')).toBe(false);
+    expect(q('adm-gauges').classList.contains('hidden')).toBe(true);
+    expect(q('adm-planning').textContent).toContain('Emploi du temps');
+    expect(q('adm-planning').querySelectorAll('.adm-grid-row').length).toBe(1 + CONFIG.planningSlots.length);
+    expect(q('adm-planning').textContent).toContain('Colis vol\u00e9');
+    const g = vm.gauges.find((x) => x.id === 'planning')!;
+    expect(g).toBeDefined();
   });
 
   it('switchAdminTab : un seul panneau visible à la fois', () => {

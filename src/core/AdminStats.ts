@@ -2,6 +2,8 @@ import { CONFIG } from './GameConfig';
 import { GameRules } from './GameRules';
 import { AdminCharacters } from './AdminCharacters';
 import type { AdminCharacterRow } from './AdminCharacters';
+import { buildPlanningSection } from './AdminPlanning';
+import type { AdminPlanningSection } from './AdminPlanning';
 import type { GameManager } from './GameManager';
 
 export type {
@@ -24,6 +26,7 @@ import type {
   QuestData,
   ResidentData,
   SaveData,
+  ScheduledEntry,
   SkillTrackData,
   SpecialistKind,
   SpecialistSave,
@@ -67,6 +70,7 @@ export interface AdminSnapshot {
   freeSkillUsedDay: number;
   buildingLevel: number;
   cleanliness: number;
+  schedule: ScheduledEntry[];
   best: number;
   speed: number;
   gameOver: boolean;
@@ -105,6 +109,8 @@ export interface AdminData {
   maintenance: MaintenanceTaskData[];
   /** file d’attente courante (détail : ordre, criticité, report…) */
   queue?: AdminQueueItem[];
+  /** quêtes planifiées dans l'agenda (jour + créneau), pour l'onglet Planning */
+  schedule?: ScheduledEntry[];
   /** bonus de bloc du conseil (AllianceSystem), 0 hors partie. */
   blocBonus?: number;
   /** phase courante du cycle jour/nuit (runtime, non persistée) */
@@ -302,6 +308,7 @@ export interface AdminViewModel {
   /** visualisateur de personnages : un fiche par personnage (résidents + pool) */
   characters: AdminCharacterRow[];
   misc: AdminMiscSection;
+  planning: AdminPlanningSection;
 }
 
 const GAUGE_CRITICAL = 20;
@@ -336,6 +343,7 @@ export class AdminStats {
       freeSkillUsedDay: gm.freeSkillUsedDay,
       buildingLevel: gm.buildingLevel,
       cleanliness: gm.cleanliness,
+      schedule: gm.schedule.map((e) => ({ ...e })),
       best,
       speed: gm.speed,
       gameOver: gm.gameOver,
@@ -382,6 +390,7 @@ export class AdminStats {
       freeSkillUsedDay: save?.freeSkillUsedDay ?? 0,
       buildingLevel,
       cleanliness: GameRules.clampClean(save?.cleanliness ?? CONFIG.cleanlinessStart, buildingLevel),
+      schedule: save?.schedule ? save.schedule.map((e) => ({ ...e })) : [],
       best,
       speed: 1,
       gameOver: false,
@@ -408,6 +417,8 @@ export class AdminStats {
     const escalation = GameRules.escalationFactor(calmOwned);
     const apMax = CONFIG.actionPointsPerDay;
     const maintMax = CONFIG.maintenanceMaxPerDay;
+    const usedToday = CONFIG.planningSlots.reduce((s, sl) => s + GameRules.hoursUsedInSlot(snap.schedule, snap.day, sl.id), 0);
+    const totalToday = CONFIG.planningSlots.reduce((s, sl) => s + sl.hours, 0);
     const moraleVals = data.residents.map((r) => snap.morale[r.id] ?? CONFIG.gaugeStart);
     const likedVals = data.residents.map((r) => snap.liked[r.id] ?? CONFIG.gaugeStart);
     const avg = (vals: number[]): { avg: number; min: number } =>
@@ -426,6 +437,11 @@ export class AdminStats {
       {
         id: 'ap', icon: '⚡', label: 'Points d’action', value: snap.actionPoints + '/' + apMax,
         fill: Math.round((snap.actionPoints / apMax) * 100), critical: snap.actionPoints <= 3
+      },
+      {
+        id: 'planning', icon: '📅', label: 'Emploi du temps aujourd’hui',
+        value: usedToday + '/' + totalToday + 'h',
+        fill: totalToday ? Math.round((usedToday / totalToday) * 100) : null, critical: totalToday - usedToday <= 0
       },
       {
         id: 'moraleAvg', icon: '😊', label: 'Moral moyen des voisins', value: String(morale.avg),
@@ -647,7 +663,8 @@ export class AdminStats {
       arcs: { started: [...snap.arcsStarted], today: { ...snap.arcToday } },
       council: AdminStats.councilSection(snap, data),
       characters: AdminCharacters.characterRows(snap, data),
-      misc: AdminStats.miscSection(snap, data)
+      misc: AdminStats.miscSection(snap, data),
+      planning: buildPlanningSection(snap.schedule, snap.day, data, snap.specialists)
     };
   }
 }

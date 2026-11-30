@@ -30,7 +30,7 @@ const ID_RE = /^[a-z0-9]+([-_][a-z0-9]+)*$/;
 const QUEST_KEYS = new Set([
   'id', 'title', 'description', 'residentId', 'mystery', 'caseId', 'choices',
   'marker', 'involves', 'chain', 'part', 'parts', 'next',
-  'urgence', 'ap', 'when', 'cascade', 'xpTrack', 'specialist', 'maintenance'
+  'urgence', 'ap', 'when', 'cascade', 'xpTrack', 'specialist', 'maintenance', 'hours'
 ]);
 const XP_TRACKS = ['bricolage', 'mediation', 'enquete'];
 const SPECIALISTS = ['plombier', 'serrurier', 'detective', 'nettoyage'];
@@ -52,6 +52,7 @@ function expectQuestShape(q: QuestData, label: string): void {
   expect(Array.isArray(q.choices), label).toBe(true);
   expect([1, 2, 3], label).toContain(q.urgence);
   expect(Number.isInteger(q.ap) && q.ap! >= 1, label).toBe(true);
+  if (q.hours !== undefined) expect(Number.isInteger(q.hours) && q.hours >= 0 && q.hours <= 4, `${label} : hours doit être un entier 0..4`).toBe(true);
   if (q.xpTrack !== undefined) expect(XP_TRACKS, label).toContain(q.xpTrack);
   if (q.when !== undefined) expect(WHENS, label).toContain(q.when);
   if (q.specialist !== undefined) expect(SPECIALISTS, label).toContain(q.specialist);

@@ -12,6 +12,7 @@ import type {
   CouncilSave,
   QuestData,
   ResidentData,
+  ScheduledEntry,
   SpecialistSave,
   XpTrack
 } from './types';
@@ -52,6 +53,8 @@ export class GameManager {
   maintenanceDoneToday = 0;
   buildingLevel = 1;
   cleanliness = CONFIG.cleanlinessStart;
+  /** Quêtes placées dans l'agenda (jour + créneau), en attente d'exécution. */
+  schedule: ScheduledEntry[] = [];
 
   building!: BuildingData;
   residents: ResidentData[] = [];
@@ -252,7 +255,8 @@ export class GameManager {
       maintenanceDoneToday: this.maintenanceDoneToday,
       buildingLevel: this.buildingLevel,
       cleanliness: this.cleanliness,
-      residentsSave: this.residents.map((r) => ({ ...r }))
+      residentsSave: this.residents.map((r) => ({ ...r })),
+      schedule: this.schedule.map((e) => ({ ...e }))
     });
   }
 
@@ -295,6 +299,7 @@ export class GameManager {
     this.buildingLevel = d.buildingLevel ?? GameRules.migratedLevel(d.apartments ?? {}, this.building?.columns ?? 2);
     this.cleanliness = GameRules.clampClean(d.cleanliness ?? CONFIG.cleanlinessStart, this.buildingLevel);
     if (d.residentsSave?.length) this.residents = d.residentsSave.map((r) => ({ ...r }));
+    this.schedule = d.schedule ? d.schedule.map((e) => ({ ...e })) : [];
     this.emit('gauges');
     this.emit('day');
     this.emit('ap');

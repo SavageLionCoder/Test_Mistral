@@ -1,5 +1,5 @@
 import type { Settings } from '../core/GameConfig';
-import type { ApartmentStatus, ContractData, QuestChoice, SpecialistKind, SpecialistSave, SpecialistTier, XpTrack } from '../core/types';
+import type { ApartmentStatus, ContractData, PlanningSlotId, QuestChoice, SpecialistKind, SpecialistSave, SpecialistTier, XpTrack } from '../core/types';
 import type { PendingQuest } from '../systems/QuestSystem';
 import type { NextLevelInfo } from '../systems/BuildingLevelSystem';
 import type { DayPhase } from '../core/TimeSystem';
@@ -30,9 +30,13 @@ export interface UICallbacks {
   onLodgeOpen: (p: PendingQuest) => void;
   onAdmin: () => void;
   onAdminClose: () => void;
+  onPlan: (p: PendingQuest) => void;
+  onSchedulePick: (day: number, slot: PlanningSlotId) => void;
+  onUnschedule: (questId: string) => void;
+  onSelfDone: (p: PendingQuest) => void;
 }
 
-export type AdminTab = 'gauges' | 'quests' | 'council' | 'characters' | 'misc';
+export type AdminTab = 'gauges' | 'quests' | 'council' | 'characters' | 'misc' | 'planning';
 
 export interface LodgeItem {
   quest: PendingQuest;
@@ -92,9 +96,41 @@ export interface ImmeubleView {
   nextLevel: NextLevelInfo | null;
 }
 
+/** Entrée planifiée affichée dans la grille agenda (et l'admin). */
+export interface ScheduleEntryView {
+  questId: string;
+  title: string;
+  who: string;
+  day: number;
+  slot: PlanningSlotId;
+  slotLabel: string;
+  hours: number;
+  receivedDay: number;
+  daysDelayed: number;
+  /** bonus de réputation du meilleur choix après décroissance, null si quête inconnue */
+  repAfterDelay: number | null;
+  overdue: boolean;
+}
+
+/** Cellule (jour × créneau) de la grille agenda façon Outlook. */
+export interface PlanningSlotCellView {
+  id: PlanningSlotId;
+  label: string;
+  icon: string;
+  startHour: number;
+  capacity: number;
+  used: number;
+  remaining: number;
+  current: boolean;
+  entries: ScheduleEntryView[];
+}
+
+/** Colonne d'un jour dans la grille : créneaux + interventions de spécialistes. */
 export interface PlanningDayView {
   day: number;
-  items: SpecialistSave[];
+  isToday: boolean;
+  specialists: SpecialistSave[];
+  slots: PlanningSlotCellView[];
 }
 
 export interface AgendaView {
@@ -102,4 +138,6 @@ export interface AgendaView {
   phase: DayPhase;
   progress: number;
   planning: PlanningDayView[];
+  /** quêtes planifiées pour un jour passé (en retard) */
+  overdue: ScheduleEntryView[];
 }

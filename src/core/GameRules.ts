@@ -1,15 +1,19 @@
 import { CONFIG } from './GameConfig';
-import type { DayPhase } from './TimeSystem';
+import { TimeSystem, type DayPhase } from './TimeSystem';
 import type {
   ApartmentSave,
   ApartmentStatus,
   BuildingTier,
   CouncilProposalData,
   MaintenanceTaskData,
+  PlanningGrid,
+  PlanningSlotDef,
+  PlanningSlotId,
   QuestChoice,
   QuestData,
   ResidentData,
   Schedule,
+  ScheduledEntry,
   SpecialistSave,
   SpecialistTier,
   XpTrack
@@ -533,5 +537,117 @@ export class GameRules {
       }
     }
     return GameRules.clampLevel(topFloor + 1);
+  }
+
+  // ----- Planning : agenda façon Outlook (créneaux 4h matin / 4h après-midi / 2h soir) -----
+
+  /** Durée d'une action en heures (0 = simple discussion, 4 = très compliqué). Champ `hours` prioritaire, sinon dérivé de ap/urgence. */
+  static questHours(q: QuestData): number {
+    if (q.hours !== undefined) return Math.max(0, Math.min(4, Math.round(q.hours)));
+    const ap = GameRules.questApCost(q);
+    if (ap <= 1 && (q.xpTrack ?? '') === 'mediation') return 0;
+    return Math.min(4, ap + ((q.urgence ?? 1) >= 3 ? 1 : 0));
+  }
+
+  /** Créneau contenant l'heure de jeu donnée, null hors créneaux (nuit). */
+  static slotOfHour(hour: number, slots: PlanningSlotDef[] = CONFIG.planningSlots): PlanningSlotId | null {
+    const eps = 1e-9;
+    for (const s of slots) {
+      if (hour >= s.startHour - eps && hour < s.startHour + s.hours - eps) return s.id;
+    }
+    return null;
+  }
+
+  static slotDef(slotId: PlanningSlotId, slots: PlanningSlotDef[] = CONFIG.planningSlots): PlanningSlotDef {
+    return slots.find((s) => s.id === slotId) ?? slots[0];
+  }
+
+  static slotCapacity(slotId: PlanningSlotId, slots: PlanningSlotDef[] = CONFIG.planningSlots): number {
+    return GameRules.slotDef(slotId, slots).hours;
+  }
+
+  /** Créneau courant à la progression p de la journée (heure de jeu = TimeSystem.hourAt). */
+  static currentSlotId(progress: number, slots: PlanningSlotDef[] = CONFIG.planningSlots): PlanningSlotId | null {
+    return GameRules.slotOfHour(TimeSystem.hourAt(progress), slots);
+  }
+
+  /** Heures déjà occupées dans (day, slot) par les entrées planifiées. */
+  static hoursUsedInSlot(schedule: ScheduledEntry[], day: number, slotId: PlanningSlotId): number {
+    return schedule.filter((e) => e.day === day && e.slot === slotId).reduce((sum, e) => sum + e.hours, 0);
+  }
+
+  static slotRemaining(schedule: ScheduledEntry[], day: number, slotId: PlanningSlotId, slots: PlanningSlotDef[] = CONFIG.planningSlots): number {
+    return GameRules.slotCapacity(slotId, slots) - GameRules.hoursUsedInSlot(schedule, day, slotId);
+  }
+
+  /** `hours` tient dans le créneau (les actions de 0h ne consomment rien). */
+  static canFitSlot(schedule: ScheduledEntry[], day: number, slotId: PlanningSlotId, hours: number, slots: PlanningSlotDef[] = CONFIG.planningSlots): boolean {
+    return hours <= 0 || GameRules.slotRemaining(schedule, day, slotId, slots) >= hours;
+  }
+
+  /** Créneaux ordonnés à partir de (fromDay, fromSlot inclus), sur `horizon` jours. */
+  static slotSequence(fromDay: number, fromSlotId: PlanningSlotId | null, horizon: number, slots: PlanningSlotDef[] = CONFIG.planningSlots): { day: number; slot: PlanningSlotId }[] {
+    const out: { day: number; slot: PlanningSlotId }[] = [];
+    for (let d = fromDay; d <= fromDay + horizon; d++) {
+      for (const s of slots) {
+        if (d === fromDay && fromSlotId !== null && slots.findIndex((x) => x.id === fromSlotId) > slots.findIndex((x) => x.id === s.id)) continue;
+        out.push({ day: d, slot: s.id });
+      }
+    }
+    return out;
+  }
+
+  /** Premier créneau à partir de (fromDay, fromSlot) pouvant accueillir `hours` sur l'horizon ; null si aucun (ou hours = 0). */
+  static findSlotFor(
+    schedule: ScheduledEntry[],
+    fromDay: number,
+    fromSlotId: PlanningSlotId | null,
+    hours: number,
+    horizon: number,
+    slots: PlanningSlotDef[] = CONFIG.planningSlots
+  ): { day: number; slot: PlanningSlotId } | null {
+    if (hours <= 0) return null;
+    for (const c of GameRules.slotSequence(fromDay, fromSlotId, horizon, slots)) {
+      if (GameRules.canFitSlot(schedule, c.day, c.slot, hours, slots)) return c;
+    }
+    return null;
+  }
+
+  /** Jours écoulés entre la réception de la quête et sa résolution. */
+  static daysDelayed(receivedDay: number, day: number): number {
+    return Math.max(0, day - receivedDay);
+  }
+
+  /** Bonus de réputation après délai : -repDecayPerDay par jour de retard, plancher 0 (les malus ne s'adoucissent pas). */
+  static reputationAfterDelay(rep: number, daysDelayed: number, perDay: number = CONFIG.repDecayPerDay): number {
+    if (rep <= 0) return rep;
+    return Math.max(0, rep - daysDelayed * perDay);
+  }
+
+  /** Satisfaction réduite quand on fait soi-même une tâche d'artisan (fraction du bonus conservée). */
+  static selfDoneReputation(rep: number, factor: number = CONFIG.selfDoneSatisfactionFactor): number {
+    if (rep <= 0) return rep;
+    return Math.floor(rep * factor);
+  }
+
+  /** Meilleur choix d'une quête (max réputation + argent) : exécuté automatiquement à l'arrivée d'un créneau planifié. */
+  static bestChoice(choices: QuestChoice[]): QuestChoice {
+    return [...choices].sort((a, b) => b.reputation + b.money - (a.reputation + a.money))[0];
+  }
+
+  /** Grille de l'agenda : jours × créneaux avec entrées, heures occupées et restantes. */
+  static planningGrid(schedule: ScheduledEntry[], currentDay: number, horizon: number, slots: PlanningSlotDef[] = CONFIG.planningSlots): PlanningGrid {
+    const days: PlanningGrid['days'] = [];
+    for (let d = currentDay; d <= currentDay + horizon; d++) {
+      days.push({
+        day: d,
+        slots: slots.map((s) => {
+          const entries = schedule.filter((e) => e.day === d && e.slot === s.id);
+          const used = entries.reduce((sum, e) => sum + e.hours, 0);
+          return { id: s.id, capacity: s.hours, used, remaining: s.hours - used, entries };
+        })
+      });
+    }
+    return { days };
   }
 }

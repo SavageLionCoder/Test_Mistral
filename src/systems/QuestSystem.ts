@@ -7,7 +7,8 @@ import { specialQuest } from '../core/specialQuests';
 import { sfx, haptic } from '../audio';
 import type { DayPhase } from '../core/TimeSystem';
 import type { Apartment } from '../world/Apartment';
-import type { QuestChoice, QuestData } from '../core/types';
+import type { PlanningSlotId, QuestChoice, QuestData } from '../core/types';
+import type { ScheduleSystem } from './ScheduleSystem';
 
 export interface PendingQuest {
   data: QuestData;
@@ -15,6 +16,15 @@ export interface PendingQuest {
   cardEl: HTMLElement | null;
   bubbleEl: HTMLElement | null;
   postponed?: boolean;
+  /** jour de réception (pour la décroissance du bonus de réputation des quêtes planifiées). */
+  receivedDay?: number;
+}
+
+/** Options de résolution : skipHours = créneau déjà réservé (exécution planifiée), daysDelayed/selfDone = bonus ajustés. */
+export interface ResolveOpts {
+  skipHours?: boolean;
+  daysDelayed?: number;
+  selfDone?: boolean;
 }
 
 interface ScheduledFollowup {
@@ -35,6 +45,8 @@ export class QuestSystem {
   private followupsNextDay: ScheduledFollowup[] = [];
   private phase: DayPhase = 'day';
   private phaseQueue: { q: QuestData; apt?: Apartment; residentId?: string }[] = [];
+  /** Emploi du temps (agenda) : injection depuis main pour éviter une dépendance circulaire. */
+  scheduler: ScheduleSystem | null = null;
 
   constructor(private building: Building) {}
 
@@ -202,7 +214,7 @@ export class QuestSystem {
       if (!gm.arcsStarted.includes(q.chain)) gm.arcsStarted.push(q.chain);
       gm.arcToday[q.chain] = (gm.arcToday[q.chain] ?? 0) + 1;
     }
-    const pending: PendingQuest = { data: q, apartment: apt, cardEl: null, bubbleEl: null };
+    const pending: PendingQuest = { data: q, apartment: apt, cardEl: null, bubbleEl: null, receivedDay: gm.day };
     const who = apt.resident?.name ?? '?';
     const resId = apt.resident?.id ?? q.residentId;
     pending.cardEl = callBridge('spawnCard', q, who, () => this.open(pending));
@@ -268,48 +280,62 @@ export class QuestSystem {
     return cost;
   }
 
-  resolveChoice(p: PendingQuest, c: QuestChoice): void {
+  resolveChoice(p: PendingQuest, c: QuestChoice, opts: ResolveOpts = {}): void {
     const gm = GameManager.instance;
     const isMaintenanceDo = p.data.maintenance !== undefined && c === p.data.choices[0];
     if (isMaintenanceDo && !GameRules.canDoMaintenance(gm.maintenanceDoneToday)) {
       callBridge(
         'toast',
-        'Maximum ' + CONFIG.maintenanceMaxPerDay + ' tâches d\u2019entretien par jour : reportez-la ou appelez une société de nettoyage (Standard).'
+        'Maximum ' + CONFIG.maintenanceMaxPerDay + ' t\u00e2ches d\u2019entretien par jour : reportez-la ou appelez une soci\u00e9t\u00e9 de nettoyage (Standard).'
       );
       sfx.error();
       return;
     }
     const cost = this.choiceCostFor(p.data, c);
     if (!gm.spendAp(cost)) {
-      callBridge('toast', `Pas assez de points d'action (${cost} PA requis, ${gm.actionPoints} restants) : reporter ou laisser échelonner.`);
+      callBridge('toast', `Pas assez de points d'action (${cost} PA requis, ${gm.actionPoints} restants) : reporter ou laisser \u00e9chelonner.`);
       sfx.error();
       return;
     }
-    let money = c.money;
+    if (!opts.skipHours) {
+      const placed = this.scheduler?.placeNow(p.data.id) ?? null;
+      if (placed?.overflow) {
+        const s = GameRules.slotDef(placed.slot);
+        callBridge('toast', '\u23f1 Cr\u00e9neaux pleins : \u00ab ' + p.data.title + ' \u00bb d\u00e9borde sur ' + s.label + ' J' + placed.day + ' (' + GameRules.questHours(p.data) + 'h).');
+      }
+    }
+    let eff = c;
+    if (opts.selfDone || (opts.daysDelayed ?? 0) > 0) {
+      let rep = c.reputation;
+      if (opts.selfDone) rep = GameRules.selfDoneReputation(rep);
+      rep = GameRules.reputationAfterDelay(rep, opts.daysDelayed ?? 0);
+      eff = { ...c, reputation: rep };
+    }
+    let money = eff.money;
     if (money < 0 && (p.data.xpTrack ?? 'bricolage') === 'bricolage' && gm.skillLevel('bricolage') >= 1) money += 1;
-    gm.applyDeltas(money, c.reputation);
+    gm.applyDeltas(money, eff.reputation);
     gm.questsResolved++;
     if (isMaintenanceDo) gm.registerMaintenanceDone();
     if (p.data.xpTrack) gm.addXp(p.data.xpTrack, 1);
 
     const resId = p.apartment?.resident?.id;
     if (resId) {
-      let dt = c.reputation > 0 ? 1 : c.reputation < 0 ? -1 : 0;
+      let dt = eff.reputation > 0 ? 1 : eff.reputation < 0 ? -1 : 0;
       if ((p.data.xpTrack ?? '') === 'mediation' && gm.skillLevel('mediation') >= 1 && dt > 0) dt += 1;
       if (dt !== 0) gm.adjustTrust(resId, dt);
-      const dm = c.reputation > 0 ? CONFIG.moraleQuestGood : c.reputation < 0 ? -CONFIG.moraleQuestBad : 0;
+      const dm = eff.reputation > 0 ? CONFIG.moraleQuestGood : eff.reputation < 0 ? -CONFIG.moraleQuestBad : 0;
       if (dm !== 0) gm.adjustMorale(resId, dm);
     }
 
-    const allNegative = money < 0 && c.reputation < 0;
+    const allNegative = money < 0 && eff.reputation < 0;
     if (allNegative) sfx.error();
     else sfx.success();
     haptic(15);
-    this.showDeltas({ ...c, money });
-    p.apartment?.residentObj?.setMood(c.reputation < 0 ? 'angry' : 'happy');
-    callBridge('toast', c.result);
+    this.showDeltas({ ...eff, money });
+    p.apartment?.residentObj?.setMood(eff.reputation < 0 ? 'angry' : 'happy');
+    callBridge('toast', eff.result);
     callBridge('hideSheet');
-    this.onQuestResolved?.(p, c);
+    this.onQuestResolved?.(p, eff);
     this.finish(p);
     const nextId = p.data.next;
     if (nextId) {
@@ -317,6 +343,26 @@ export class QuestSystem {
       if (next) this.followups.push(next);
     }
   }
+
+  /** Planifie la qu\u00eate dans un cr\u00e9neau de l'agenda (d\u00e9l\u00e9gu\u00e9 au ScheduleSystem) ; la fiche se ferme, la qu\u00eate reste en file. */
+  plan(p: PendingQuest, day: number, slotId: PlanningSlotId): boolean {
+    if (!this.scheduler) return false;
+    const ok = this.scheduler.plan(p.data.id, day, slotId);
+    if (ok) {
+      callBridge('hideSheet');
+      GameManager.instance.setPaused(false);
+    }
+    return ok;
+  }
+
+  /** T\u00e2che d'artisan (plomberie\u2026) faite soi-m\u00eame : meilleur choix, bonus de r\u00e9putation r\u00e9duit, heures prises dans le cr\u00e9neau courant. */
+  resolveSelfDone(p: PendingQuest): void {
+    const hours = GameRules.questHours(p.data);
+    const best = GameRules.bestChoice(p.data.choices);
+    callBridge('toast', '\ud83d\udd27 \u00ab ' + p.data.title + ' \u00bb fait par vous-m\u00eame : ' + hours + 'h dans l\u2019emploi du temps, satisfaction r\u00e9duite (bonus \u2b51 \u00d7' + CONFIG.selfDoneSatisfactionFactor + ').');
+    this.resolveChoice(p, best, { selfDone: true });
+  }
+
 
   /** Reporter la quête au lendemain : possible si le voisin nous fait confiance (ou skill médiateur niv. 3). */
   postpone(p: PendingQuest): void {
@@ -397,6 +443,7 @@ export class QuestSystem {
 
   finish(p: PendingQuest): void {
     this.queue = this.queue.filter((x) => x !== p);
+    this.scheduler?.remove(p.data.id);
     void p.apartment?.setQuest(null);
     if (p.cardEl) callBridge('removeCard', p.cardEl);
     if (p.bubbleEl) callBridge('removeBubble', p.bubbleEl);

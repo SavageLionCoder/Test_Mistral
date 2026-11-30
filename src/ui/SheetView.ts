@@ -1,6 +1,7 @@
 import { ArtLoader } from '../utils/ArtLoader';
 import { GameManager } from '../core/GameManager';
 import { GameRules } from '../core/GameRules';
+import { CONFIG } from '../core/GameConfig';
 import { deltaSpan } from './domHelpers';
 import { gaugeFillWidth, isGaugeCritical, questLabel, trustPill } from './ux';
 import type { PendingQuest } from '../systems/QuestSystem';
@@ -21,6 +22,12 @@ export class SheetView {
     this.cb = cb;
     (this.el['btn-postpone'] as HTMLButtonElement).onclick = () => {
       if (this.currentPending) this.cb.onPostpone(this.currentPending);
+    };
+    (this.el['btn-plan'] as HTMLButtonElement).onclick = () => {
+      if (this.currentPending) this.cb.onPlan(this.currentPending);
+    };
+    (this.el['btn-selfdone'] as HTMLButtonElement).onclick = () => {
+      if (this.currentPending) this.cb.onSelfDone(this.currentPending);
     };
     (this.el['btn-sheet-close'] as HTMLButtonElement).onclick = () => cb.onDismissSheet();
     this.el['sheet-backdrop'].onclick = () => cb.onDismissSheet();
@@ -62,7 +69,8 @@ export class SheetView {
       urg +
       ' · ' +
       (q.mystery ? '⚡ ' + questCost + ' PA (enquête)' : 'réponse ⚡ 0-2 PA') +
-      ' · voisin ' +
+      ' \u00b7 \u23f1 ' + GameRules.questHours(q) + 'h' +
+      ' \u00b7 voisin ' +
       (statusLabel[status] ?? status);
     const postponeBtn = this.el['btn-postpone'] as HTMLButtonElement;
     postponeBtn.classList.remove('hidden');
@@ -77,6 +85,17 @@ export class SheetView {
           : 'Reporter la quête au lendemain (la confiance du voisin le permet)'
         : 'Impossible sans la confiance du voisin (≥ 1 ★) — ou Médiateur niv. 3';
 
+    const hours = GameRules.questHours(q);
+    const planBtn = this.el['btn-plan'] as HTMLButtonElement;
+    planBtn.textContent = '\ud83d\udcc5 Planifier dans l\u2019agenda (' + hours + 'h)\u2026';
+    planBtn.title = 'Placer la qu\u00eate dans un cr\u00e9neau d\u2019un des prochains jours : le bonus de r\u00e9putation fond avec le retard (-' + CONFIG.repDecayPerDay + ' \u2b51/jour).';
+    const selfBtn = this.el['btn-selfdone'] as HTMLButtonElement;
+    const canSelf = !!q.specialist && !q.mystery;
+    selfBtn.classList.toggle('hidden', !canSelf);
+    if (canSelf) {
+      selfBtn.textContent = '\ud83d\udd27 Le faire moi-m\u00eame (' + hours + 'h \u00b7 \u2b51 \u00d7' + CONFIG.selfDoneSatisfactionFactor + ')';
+      selfBtn.title = 'T\u00e2che d\u2019artisan faite par vous : occupe ' + hours + 'h dans l\u2019emploi du temps, satisfaction r\u00e9duite (bonus \u2b51 \u00d7' + CONFIG.selfDoneSatisfactionFactor + '). Alternative : appeler un sp\u00e9cialiste depuis l\u2019onglet Standard (payant, d\u00e9lai selon le palier).';
+    }
     this.el['sh-title'].textContent = questLabel(q);
     this.el['sh-desc'].textContent = q.description;
     const loreEl = this.el['sh-lore'];

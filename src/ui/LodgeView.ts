@@ -6,7 +6,9 @@ import { COUNCIL_KIND_META, PHASE_META, PHASE_ORDER } from './ux';
 import { deltaSpan, tagSpan } from './domHelpers';
 import type { ApartmentStatus, CouncilProposalData, CouncilView, SpecialistKind, SpecialistSave, SpecialistTier } from '../core/types';
 import type { DayPhase } from '../core/TimeSystem';
-import type { AgendaView, ContractView, ImmeubleView, LodgeItem, LodgeTab, PlanningDayView, UICallbacks } from './viewModels';
+import { PlanningView } from './PlanningView';
+import type { AgendaView, ContractView, ImmeubleView, LodgeItem, LodgeTab, PlanningDayView, ScheduleEntryView, UICallbacks } from './viewModels';
+import type { PendingQuest } from '../systems/QuestSystem';
 
 export class LodgeView {
   private cb!: UICallbacks;
@@ -20,7 +22,11 @@ export class LodgeView {
   private canReveal = false;
   private specTier: SpecialistTier = 'standard';
 
-  constructor(private el: Record<string, HTMLElement>) {}
+  private planning: PlanningView;
+
+  constructor(private el: Record<string, HTMLElement>) {
+    this.planning = new PlanningView(el, () => this.cb, () => this.lastItems ?? []);
+  }
 
   init(cb: UICallbacks): void {
     this.cb = cb;
@@ -109,14 +115,28 @@ export class LodgeView {
 
   setPlanning(planning: PlanningDayView[]): void {
     if (this.lastAgenda) this.lastAgenda.vm = { ...this.lastAgenda.vm, planning };
-    if (this.lodgeTab === 'agenda') this.renderPlanning(planning);
+    if (this.lodgeTab === 'agenda' && this.lastAgenda) this.renderPlanning(this.lastAgenda.vm.planning, this.lastAgenda.vm.overdue);
   }
+
+  /** Mode \u00ab choisir un cr\u00e9neau \u00bb apr\u00e8s le bouton \u00ab Planifier\u2026 \u00bb de la fiche. */
+  beginSchedulePick(p: PendingQuest): void {
+    this.planning.beginPick(p);
+    if (this.lodgeTab === 'agenda' && this.lastAgenda) this.renderAgenda(this.lastAgenda.vm, this.lastAgenda.items);
+  }
+
+  clearSchedulePick(): void {
+    this.planning.clearPick();
+    if (this.lodgeTab === 'agenda' && this.lastAgenda) this.renderAgenda(this.lastAgenda.vm, this.lastAgenda.items);
+  }
+
 
   hideLodge(): void {
     this.lodgeTab = null;
+    this.planning.clearPick();
     this.el['lodge'].classList.add('hidden');
     this.el['lodge-backdrop'].classList.add('hidden');
   }
+
 
   isLodgeOpen(): boolean {
     return this.lodgeTab !== null;
@@ -506,35 +526,40 @@ export class LodgeView {
       routines.appendChild(row);
     }
     this.renderAgendaItems(items);
-    this.renderPlanning(vm.planning);
+    this.renderPlanning(vm.planning, vm.overdue ?? []);
+    this.renderSpecialists(vm.planning);
   }
 
   /** Planning des interventions sur les 4 prochains jours (J+1..J+4). */
-  private renderPlanning(planning: PlanningDayView[]): void {
+  /** Grille de l'emploi du temps (jours x cr\u00e9neaux) \u2014 d\u00e9l\u00e9gu\u00e9e \u00e0 PlanningView. */
+  private renderPlanning(planning: PlanningDayView[], overdue: ScheduleEntryView[]): void {
+    this.planning.render(planning, overdue);
+  }
+
+  /** Interventions de sp\u00e9cialistes pr\u00e9vues, par jour. */
+  private renderSpecialists(planning: PlanningDayView[]): void {
     const gm = GameManager.instance;
-    const box = this.el['ag-planning'];
+    const box = this.el['ag-spec'];
     box.innerHTML = '';
     for (const d of planning) {
       const row = document.createElement('div');
       row.className = 'ag-plan-day';
       const label = document.createElement('span');
       label.className = 'ag-plan-day-label';
-      label.textContent = 'J' + d.day + (d.day === gm.day + 1 ? ' \u00b7 demain' : '');
+      label.textContent = 'J' + d.day + (d.day === gm.day ? ' \u00b7 aujourd\u2019hui' : d.day === gm.day + 1 ? ' \u00b7 demain' : '');
       row.appendChild(label);
-      if (!d.items.length) {
+      if (!d.specialists.length) {
         const empty = document.createElement('span');
         empty.className = 'ag-plan-empty';
         empty.textContent = '\u2014';
         row.appendChild(empty);
       }
-      for (const s of d.items) {
-        row.appendChild(this.buildPlanningChip(s));
-      }
+      for (const s of d.specialists) row.appendChild(this.buildSpecChip(s));
       box.appendChild(row);
     }
   }
 
-  private buildPlanningChip(s: SpecialistSave): HTMLElement {
+  private buildSpecChip(s: SpecialistSave): HTMLElement {
     const gm = GameManager.instance;
     const kindMeta = SPECIALIST_KIND_META[s.kind];
     const tierMeta = SPECIALIST_TIER_META[s.tier ?? 'standard'];
@@ -545,6 +570,7 @@ export class LodgeView {
     chip.title = 'Intervention J' + s.arrivalDay + ' \u00b7 palier ' + tierMeta.label;
     return chip;
   }
+
 
   private renderAgendaItems(items: LodgeItem[]): void {
     this.el['ag-items-title'].textContent = 'Rendez-vous (' + items.length + ')';
