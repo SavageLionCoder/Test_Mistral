@@ -24,6 +24,7 @@ import {
   medalFor,
   phaseIcon,
   questLabel,
+  timelineMarks,
   titleHtml,
   trustPill
 } from '../src/ui/ux';
@@ -129,6 +130,13 @@ describe('UX — journée : phases et barre de progression', () => {
     expect(dayProgressWidth(1)).toBe(100);
     expect(dayProgressWidth(-0.2)).toBe(0);
     expect(dayProgressWidth(1.4)).toBe(100);
+  });
+
+  it('frise chronologique : repères 6h / 12h / 18h aux positions 0 / 25 / 50 %', () => {
+    const marks = timelineMarks();
+    expect(marks.map((m) => m.hour)).toEqual([6, 12, 18]);
+    expect(marks.map((m) => m.label)).toEqual(['6h', '12h', '18h']);
+    expect(marks.map((m) => m.left)).toEqual([0, 25, 50]);
   });
 });
 

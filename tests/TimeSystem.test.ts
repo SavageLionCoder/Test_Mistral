@@ -82,3 +82,32 @@ describe('TimeSystem.update (boucle de temps, jour de 180 s)', () => {
     expect(ts2.raining).toBe(false);
   });
 });
+
+describe('TimeSystem — frise chronologique (progression ↔ heure)', () => {
+  it('ancrage : p = 0 ↔ 6h, 12h ↔ 0.25, 18h ↔ 0.5, et aller-retour cohérent', () => {
+    expect(TimeSystem.DAY_START_HOUR).toBe(6);
+    expect(TimeSystem.hourToProgress(6)).toBe(0);
+    expect(TimeSystem.hourToProgress(12)).toBeCloseTo(0.25, 10);
+    expect(TimeSystem.hourToProgress(18)).toBeCloseTo(0.5, 10);
+    expect(TimeSystem.progressToHour(0)).toBe(6);
+    expect(TimeSystem.progressToHour(0.25)).toBeCloseTo(12, 10);
+    expect(TimeSystem.progressToHour(0.5)).toBeCloseTo(18, 10);
+    for (let h = 0; h < 24; h += 0.5) {
+      expect(TimeSystem.progressToHour(TimeSystem.hourToProgress(h))).toBeCloseTo(h, 10);
+    }
+  });
+
+  it('cohérent avec le cycle jour/nuit : 6h aube, 12h plein jour, 18h début du crépuscule, 23h nuit', () => {
+    expect(TimeSystem.computeCycleWeights(TimeSystem.hourToProgress(6)).phase).toBe('dawn');
+    const midi = TimeSystem.computeCycleWeights(TimeSystem.hourToProgress(12));
+    expect(midi.phase).toBe('day');
+    expect(midi.day).toBe(1);
+    const soir = TimeSystem.computeCycleWeights(TimeSystem.hourToProgress(18) + 0.03);
+    expect(soir.dusk).toBeGreaterThan(0);
+    expect(soir.day).toBeLessThan(1);
+    expect(TimeSystem.computeCycleWeights(TimeSystem.hourToProgress(23)).phase).toBe('night');
+    const ts = new TimeSystem(() => {});
+    expect(TimeSystem.progressToHour(ts.progress)).toBeCloseTo(23.28, 2);
+    expect(ts.isNight).toBe(true);
+  });
+});

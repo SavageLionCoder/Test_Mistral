@@ -111,6 +111,9 @@ describe('LodgeView (loge du concierge)', () => {
     expect(q('ag-empty').classList.contains('hidden')).toBe(true);
     expect(q('ag-day').textContent).toContain('J1');
     expect((q('ag-progress-fill') as HTMLElement).style.width).toBe('50%');
+    const marks = Array.from(q('ag-progress-marks').querySelectorAll('.tl-mark')) as HTMLElement[];
+    expect(marks.map((m) => m.style.left)).toEqual(['0%', '25%', '50%']);
+    expect(marks.map((m) => m.querySelector('.tl-label')?.textContent)).toEqual(['6h', '12h', '18h']);
     expect(q('ag-routines').children.length).toBeGreaterThan(3);
     (q('ag-items').children[0] as HTMLElement).click();
     expect(cb.onLodgeOpen).toHaveBeenCalledWith(it1.quest);

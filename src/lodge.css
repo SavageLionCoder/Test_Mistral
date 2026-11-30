@@ -49,7 +49,6 @@
   border-radius: 99px;
   background: rgba(24, 34, 58, 0.12);
   overflow: hidden;
-  margin-bottom: 0.4rem;
 }
 .ag-progress-fill {
   height: 100%;
@@ -58,6 +57,15 @@
   background: linear-gradient(90deg, #f59e0b, #ffd166);
   transition: width 0.3s linear;
 }
+/* Repères horaires de la frise (6h, 12h, 18h) : tiret ancré sous la barre + libellé */
+.ag-progress-marks {
+  position: relative;
+  height: 1.05rem;
+  margin: -6px 0 0.4rem;
+  pointer-events: none;
+}
+.ag-progress-marks .tl-tick { top: 0; height: 9px; background: rgba(122, 77, 18, 0.55); }
+.ag-progress-marks .tl-label { top: 9px; font-size: 0.62rem; color: #7a4d12; }
 .lodge-section {
   font-size: 0.7rem;
   font-weight: 900;

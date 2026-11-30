@@ -181,6 +181,15 @@ describe('UI.build/init + HUD', () => {
     ui.setEmpty(true);
     expect(q('empty-state').classList.contains('hidden')).toBe(false);
   });
+
+  it('frise chronologique du HUD : repères 6h / 12h / 18h à 0 / 25 / 50 %', () => {
+    const marks = Array.from(q('day-progress-marks').querySelectorAll('.tl-mark')) as HTMLElement[];
+    expect(marks.length).toBe(3);
+    expect(marks.map((m) => m.style.left)).toEqual(['0%', '25%', '50%']);
+    expect(marks.map((m) => m.querySelector('.tl-label')?.textContent)).toEqual(['6h', '12h', '18h']);
+    expect(marks[0].classList.contains('tl-start')).toBe(true);
+    expect(marks[0].querySelector('.tl-tick')).toBeTruthy();
+  });
 });
 
 describe('UI (cartes et bulles de quêtes)', () => {

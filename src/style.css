@@ -68,7 +68,7 @@ button { position: relative; overflow: hidden; font-family: inherit; }
   top: 0;
   left: 0;
   right: 0;
-  padding: max(0.45rem, env(safe-area-inset-top)) max(0.6rem, env(safe-area-inset-right)) 0.45rem max(0.6rem, env(safe-area-inset-left));
+  padding: max(0.45rem, env(safe-area-inset-top)) max(0.6rem, env(safe-area-inset-right)) 0.95rem max(0.6rem, env(safe-area-inset-left));
   display: flex;
   flex-wrap: wrap;
   align-items: center;
@@ -212,6 +212,24 @@ button { position: relative; overflow: hidden; font-family: inherit; }
 #day-progress-fill.phase-day { background: linear-gradient(90deg, var(--amber-deep), var(--gold)); box-shadow: 0 0 6px rgba(255, 209, 102, 0.8); }
 #day-progress-fill.phase-dusk { background: linear-gradient(90deg, #ff6a3d, #b06ae8); box-shadow: 0 0 6px rgba(255, 122, 89, 0.65); }
 #day-progress-fill.phase-night { background: linear-gradient(90deg, #3d5bd6, #8fb0ff); box-shadow: 0 0 6px rgba(143, 176, 255, 0.65); }
+
+/* Repères horaires de la frise (6h, 12h, 18h) : tiret sur la barre + libellé au-dessus */
+#day-progress-marks { position: absolute; inset: 0; }
+.tl-mark { position: absolute; top: 0; width: 0; }
+.tl-tick { position: absolute; left: -0.5px; width: 1px; background: rgba(255, 255, 255, 0.55); }
+.tl-label {
+  position: absolute;
+  left: 0;
+  transform: translateX(-50%);
+  font-size: 0.58rem;
+  font-weight: 800;
+  letter-spacing: 0.02em;
+  white-space: nowrap;
+  pointer-events: none;
+}
+.tl-mark.tl-start .tl-label { transform: none; left: 2px; }
+#day-progress .tl-tick { top: -2px; height: 7px; }
+#day-progress .tl-label { bottom: calc(100% + 2px); color: #dbe8ff; text-shadow: 0 1px 3px rgba(0, 0, 0, 0.85); }
 
 /* Bulles flottantes blanches (exactement comme la maquette !) */
 #bubbles-layer {

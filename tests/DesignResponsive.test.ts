@@ -191,6 +191,9 @@ describe('Design — composants UI/UX présents dans le CSS', () => {
       '#tier-badge.tier-3',
       '#day-progress',
       '#day-progress-fill',
+      '#day-progress-marks',
+      '.tl-mark',
+      '.tl-label',
       '.hbtn',
       '.hbtn.active',
       '.cta-badge'
@@ -257,6 +260,7 @@ describe('Design — composants UI/UX présents dans le CSS', () => {
       '.lodge-section',
       '.lodge-empty',
       '.ag-progress',
+      '.ag-progress-marks',
       '.ag-routine',
       '.ag-routine.current',
       '.ag-row',
