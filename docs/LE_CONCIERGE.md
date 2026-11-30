@@ -174,6 +174,7 @@ images IA : même nom de fichier. Voir [SPRITES.md](SPRITES.md).
 9. ✅ Rythme des quêtes à 18 s + tags jour/nuit (PR #16).
 10. ✅ Audit coding rules : tailles < 700 l., zéro cycle, Three.js hors ui/systems/main (PR #17).
 11. ✅ Couverture ≥ 80 % par partie de src/ — 313 tests, `npm run test:coverage` (PR #18).
+12. ✅ Audit designer UI/UX P0–P2 — stabilité, modales, accessibilité (PR #19, 319 tests).
 
 Sprints UI/UX livrés : **P0** lisibilité/décisions (impacts pré-affichés, flèches de tendance),
 **P1** feedback (sfx / haptique / animations / humeurs PNJ / enquête guidée), **P2** écrans (titre,
@@ -293,3 +294,10 @@ L'historique git conserve les commits précédents si besoin de revenir en arri�
   (core, systems, ui, utils, world, racine) ≥ 80 % sur statements/lignes/fonctions/branches, vérifié par
   `npm run test:coverage` (`tools/check-coverage.mjs`, exit 1 si seuil non atteint ; devDeps
   `@vitest/coverage-v8` + `jsdom`, `main.ts` exclu du périmètre). Code mort nettoyé (imports/exports inutilisés).
+- **PR #19 — audit designer UI/UX P0–P2** : P0 stabilité (réglages accessibles depuis le titre z-61, sortie du
+  mode enquête par ✕/fond via `InvestigationController.cancel()`, pause rendue modale z-44, « Nouvelle partie »
+  à confirmation 2 clics si sauvegarde, sauvegarde supprimée au game over, bottom sheets à hauteur fixe, bulles
+  clampées sous la vraie hauteur du HUD), P1 cohérence (icône 💵 unique, un seul handle/✕ par loge, CTA ENQUÊTER
+  grisée sans mystère, parité carte/bulle urgente), P2 accessibilité (cibles ≥ 44 px, contraste AA, ARIA
+  progressbar/status/aria-pressed, Échap ferme l'overlay du dessus, Espace = pause, curseur pointer au survol 3D).
+  `docs/UI_UX.md` synchronisé. **33 fichiers / 319 tests.**
