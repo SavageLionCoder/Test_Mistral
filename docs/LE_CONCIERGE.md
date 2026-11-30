@@ -203,6 +203,7 @@ images IA : même nom de fichier. Voir [SPRITES.md](SPRITES.md).
 35. ✅ Ajustements planning issus des 20 questions : créneaux 7h/13h/19h, bonus vitesse +3/+2/+1/0 selon le retard, heures = coût des quêtes, refuser/annuler avec malus, spécialiste = tout le type (PR #44, 593 tests).
 36. ✅ Admin à jour : jauges lifesim (label/sécurité/bruit), tags 🔨 travaux visuels, ligne de vie par personnage ; split AdminView → AdminPlanningView (règle 700 lignes).
 37. ✅ Fix post-évolution (PR #45) : quêtes/mécontentement interdits sur étages verrouillés, barres de progression de journée supprimées (HUD/agenda), sélecteur radio des choix + planification forcée — 603 tests.
+38. ✅ Écran dédié « 📅 Planifier » hors loge + compte à rebours masqué quand la quête est planifiée (PR #46, 609 tests).
 13. ✅ Absences prises en compte partout (vacances/travail bloquent les quêtes sur tous les chemins de spawn, quêtes retirées au départ d'un voisin), coût de réponse 0-2 PA selon la valence (quêtes + accusations), anti-répétition : 1 quête/jour max, arcs uniques, max 2 quêtes d'arc/jour (340 tests).
 
 Sprints UI/UX livrés : **P0** lisibilité/décisions (impacts pré-affichés, flèches de tendance),
@@ -508,3 +509,7 @@ L'historique git conserve les commits précédents si besoin de revenir en arri�
   journée supprimées (HUD `#day-progress` et agenda). +5 tests (`UiSheet.test.ts`) → **603 tests** ; la couverture `ui/`
   était repassée sous les 80 % de branches (79,5 %) après #43–#45, corrigée par ces tests (82,3 %) — logué dans
   `docs/REGRESSIONS.md`.
+
+- **PR #46 — écran dédié « 📅 Planifier » (hors loge)** : la planification sort de la loge du concierge dans un
+  **écran dédié** ; le compte à rebours d'une bulle est masqué quand la quête est planifiée (créneau réservé dans
+  l'agenda). `docs/PLANNING.md` à jour. +6 tests → **609 tests**.
