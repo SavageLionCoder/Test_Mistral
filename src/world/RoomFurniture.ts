@@ -38,6 +38,8 @@ export function makeWindow3D(
   const paneMat = warm
     ? pbrMat(0xffe09c, { roughness: 0.25, emissive: 0xf7b955, emissiveIntensity: 0.65 })
     : pbrMat(0x102833, { roughness: 0.2, metalness: 0.1, emissive: 0x0b212b, emissiveIntensity: 0.4 });
+  g.userData.windowPaneMat = paneMat;
+  g.userData.windowPos = new THREE.Vector3(x, y, backZ + 0.14);
   g.add(box(w, h, 0.02, paneMat, 0, 0, 0.018, false));
 
   // Meneaux laiton en croix + imposte Art Déco
@@ -201,27 +203,36 @@ export function makeTableLamp3D(x: number, y: number, z: number, scale = 1): THR
   const g = new THREE.Group();
   g.position.set(x, y, z);
   g.scale.setScalar(scale);
+  const shadeMat = pbrMat(0xfff0c8, { roughness: 0.35, emissive: 0xffc66d, emissiveIntensity: 0.65 });
+  g.userData.lampShadeMat = shadeMat;
+  g.userData.lampPos = new THREE.Vector3(x, y + 0.125 * scale, z);
   g.add(cyl(0.042, 0.052, 0.024, 8, MAT.brass(), 0, 0.012, 0));
   g.add(cyl(0.015, 0.022, 0.07, 8, MAT.brassBright(), 0, 0.058, 0));
-  g.add(cyl(0.045, 0.075, 0.085, 8, MAT.warmGlass(), 0, 0.125, 0));
+  g.add(cyl(0.045, 0.075, 0.085, 8, shadeMat, 0, 0.125, 0));
   return g;
 }
 
 export function makeFloorLamp3D(x: number, floorY: number, z: number, h = 0.56): THREE.Group {
   const g = new THREE.Group();
   g.position.set(x, floorY, z);
+  const shadeMat = pbrMat(0xfff0c8, { roughness: 0.35, emissive: 0xffc66d, emissiveIntensity: 0.65 });
+  g.userData.lampShadeMat = shadeMat;
+  g.userData.lampPos = new THREE.Vector3(x, floorY + h - 0.02, z);
   g.add(cyl(0.06, 0.07, 0.02, 8, MAT.brass(), 0, 0.01, 0));
   g.add(cyl(0.012, 0.014, h - 0.08, 6, MAT.brass(), 0, (h - 0.08) / 2 + 0.02, 0));
-  g.add(cyl(0.055, 0.092, 0.10, 8, MAT.warmGlass(), 0, h - 0.02, 0));
+  g.add(cyl(0.055, 0.092, 0.10, 8, shadeMat, 0, h - 0.02, 0));
   return g;
 }
 
 export function makeChandelier3D(x: number, ceilY: number, z: number): THREE.Group {
   const g = new THREE.Group();
   g.position.set(x, ceilY, z);
+  const shadeMat = pbrMat(0xfff0c8, { roughness: 0.35, emissive: 0xffc66d, emissiveIntensity: 0.65 });
+  g.userData.lampShadeMat = shadeMat;
+  g.userData.lampPos = new THREE.Vector3(x, ceilY - 0.24, z);
   g.add(cyl(0.01, 0.01, 0.18, 6, MAT.brass(), 0, -0.09, 0));
   g.add(cyl(0.08, 0.14, 0.045, 8, MAT.brassBright(), 0, -0.19, 0));
-  g.add(cyl(0.10, 0.05, 0.055, 8, MAT.warmGlass(), 0, -0.24, 0));
+  g.add(cyl(0.10, 0.05, 0.055, 8, shadeMat, 0, -0.24, 0));
   return g;
 }
 
@@ -255,9 +266,12 @@ export function makeDesk3D(x: number, floorY: number, z: number, w = 0.50, banke
   g.add(box(0.04, 0.26, 0.24, MAT.walnut(), -w / 2 + 0.04, 0.13, 0));
   g.add(box(0.14, 0.26, 0.24, MAT.mahogany(), w / 2 - 0.08, 0.13, 0));
   if (bankerLamp) {
+    const shadeMat = pbrMat(0x21805d, { emissive: 0x1b6e4f, emissiveIntensity: 0.7, roughness: 0.25 });
+    g.userData.lampShadeMat = shadeMat;
+    g.userData.lampPos = new THREE.Vector3(x - w * 0.30, floorY + 0.38, z - 0.02);
     g.add(cyl(0.032, 0.04, 0.02, 8, MAT.brass(), -w * 0.30, 0.295, -0.02));
     g.add(cyl(0.008, 0.008, 0.07, 6, MAT.brass(), -w * 0.30, 0.335, -0.02));
-    g.add(box(0.10, 0.045, 0.055, pbrMat(0x21805d, { emissive: 0x1b6e4f, emissiveIntensity: 0.7, roughness: 0.25 }), -w * 0.30, 0.38, -0.02));
+    g.add(box(0.10, 0.045, 0.055, shadeMat, -w * 0.30, 0.38, -0.02));
   }
   return g;
 }

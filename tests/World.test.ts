@@ -466,5 +466,37 @@ describe('Diorama 3D Art Déco (figurines 3D, intérieurs 3D, rue 3D)', () => {
     expect(() => street.setCycleLighting(0, 0, 1)).not.toThrow();
     expect(() => street.animate(1.5)).not.toThrow();
   });
+
+  it('Apartment : fenêtre adaptée jour/nuit + SpotLight sur fenêtre (jour) puis lampe (nuit) avec ombres cohérentes', async () => {
+    const apt = new Apartment(0, residentData('mme_dubois', 0), new THREE.Vector3(0, 0, 0), 0, 0);
+    await apt.init();
+    apt.setShadowCasting(true);
+
+    let paneMat: THREE.MeshStandardMaterial | null = null;
+    let spot: THREE.SpotLight | null = null;
+    apt.group.traverse((obj) => {
+      if (obj.userData?.windowPaneMat) paneMat = obj.userData.windowPaneMat as THREE.MeshStandardMaterial;
+      if (obj instanceof THREE.SpotLight) spot = obj;
+    });
+    expect(paneMat).not.toBeNull();
+    expect(spot).not.toBeNull();
+
+    apt.setCycleLighting(0, 1, 0, 0); // Jour
+    const dayB = paneMat!.emissive.b;
+    const dayX = spot!.position.x;
+    expect(spot!.castShadow).toBe(true);
+    expect(spot!.intensity).toBeGreaterThan(0.5);
+
+    apt.setCycleLighting(1, 0, 0, 1); // Nuit (lampe de Mme Dubois à x=-0.20 vs fenêtre à x=0.08)
+    const nightB = paneMat!.emissive.b;
+    const nightX = spot!.position.x;
+    expect(dayB).toBeGreaterThan(nightB);
+    expect(nightX).not.toBeCloseTo(dayX, 2);
+    expect(spot!.castShadow).toBe(true);
+
+    apt.setLocked(true);
+    expect(spot!.intensity).toBe(0);
+    expect(spot!.castShadow).toBe(false);
+  });
 });
 

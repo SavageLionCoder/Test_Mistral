@@ -438,7 +438,15 @@ export class Building {
     const glowFactor = Math.min(1, night + dusk * 0.65);
     this.nightIntensity = glowFactor;
 
-    for (const apt of this.apartments) apt.setCycleLighting(glowFactor);
+    const candidates = this.apartments
+      .filter((a) => a.isShadowCandidate())
+      .sort((a, b) => Number(!!b.activeQuest) - Number(!!a.activeQuest) || a.index - b.index);
+    const shadowSet = new Set(candidates.slice(0, 4));
+
+    for (const apt of this.apartments) {
+      apt.setShadowCasting(shadowSet.has(apt));
+      apt.setCycleLighting(glowFactor, day, dusk, night);
+    }
     this.street.setCycleLighting(day, dusk, night);
 
     if (this.lobbyLanternGlow) {

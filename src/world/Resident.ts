@@ -108,6 +108,7 @@ export class Resident {
   private mood: Mood = 'neutral';
   private trust = 0;
   private bounceImpulse = 0;
+  private shadowMesh: THREE.Mesh | null = null;
 
   constructor(public data: ResidentData) {}
 
@@ -119,13 +120,14 @@ export class Resident {
     const w = isCouple ? 0.72 : 0.46;
     const h = 0.84;
 
-    // Ombre de contact douce au sol sous les pieds 3D
+    // Ombre de contact douce au sol sous les pieds 3D (orientée dynamiquement par la source de lumière)
     const shadow = new THREE.Mesh(
       new THREE.CircleGeometry(w * 0.48, 16),
       new THREE.MeshBasicMaterial({ color: 0x0e0906, transparent: true, opacity: 0.34, depthWrite: false })
     );
     shadow.rotation.x = -Math.PI / 2;
     shadow.position.set(0, 0.008, 0);
+    this.shadowMesh = shadow;
     this.group.add(shadow);
 
     // Aura dorée discrète pour confiance élevée (trust >= 2)
@@ -243,5 +245,20 @@ export class Resident {
     if (this.trustStar?.visible) {
       this.trustStar.position.y = 0.82 + Math.sin(t * 2.5 + this.phase) * 0.028;
     }
+  }
+
+  /** Oriente et module l'ombre au sol du personnage à l'opposé de la lumière locale (fenêtre ou lampe). */
+  setLightDirection(lightX: number, lightY: number, lightZ: number, strength: number): void {
+    if (!this.shadowMesh) return;
+    const dx = this.group.position.x - lightX;
+    const dz = this.group.position.z - lightZ;
+    const dy = Math.max(0.35, lightY - this.baseY);
+    const len = Math.hypot(dx, dz) || 1;
+    const reach = Math.min(0.22, (len / dy) * 0.14 * (0.4 + strength * 0.6));
+    const ox = (dx / len) * reach;
+    const oz = (dz / len) * reach;
+    this.shadowMesh.position.set(ox, 0.008, oz);
+    this.shadowMesh.scale.set(1 + Math.abs(ox) * 1.4, 1 + Math.abs(oz) * 1.4, 1);
+    (this.shadowMesh.material as THREE.MeshBasicMaterial).opacity = 0.20 + Math.min(1, strength) * 0.24;
   }
 }

@@ -185,8 +185,18 @@ export class Apartment {
   private tier: BuildingTier = 1;
   private trust = 0;
   private dayTint = 1;
+  private dayWeight = 1;
+  private duskWeight = 0;
+  private nightWeight = 0;
+  private shadowAllowed = false;
   private locked = false;
   private vacantVisual = false;
+  private windowPanes: THREE.MeshStandardMaterial[] = [];
+  private windowPos = new THREE.Vector3(0, 0.15, -ROOM_D * 0.5 + 0.14);
+  private lampShades: THREE.MeshStandardMaterial[] = [];
+  private lampPos: THREE.Vector3 | null = null;
+  private roomLight!: THREE.SpotLight;
+  private roomTarget = new THREE.Object3D();
 
   constructor(
     index: number,
@@ -264,6 +274,18 @@ export class Apartment {
     // 2. Mobilier 3D sur mesure du résident
     this.rebuildInterior3D(key);
     g.add(this.interiorGroup);
+
+    // 2b. Lumière locale (fenêtre le jour, lampe la nuit) avec ombres cohérentes
+    this.roomLight = new THREE.SpotLight(0xffe0a8, 0, 4.2, Math.PI * 0.44, 0.68, 1.4);
+    if (this.roomLight.shadow) {
+      this.roomLight.shadow.mapSize.width = 256;
+      this.roomLight.shadow.mapSize.height = 256;
+      this.roomLight.shadow.camera.near = 0.12;
+      this.roomLight.shadow.camera.far = 3.2;
+      this.roomLight.shadow.bias = -0.002;
+    }
+    this.roomLight.target = this.roomTarget;
+    g.add(this.roomLight, this.roomTarget);
 
     // 3. Halo chaud intérieur modulé par le cycle jour/nuit & la confiance
     this.warmOverlayMat = new THREE.MeshBasicMaterial({
@@ -355,7 +377,23 @@ export class Apartment {
     while (this.interiorGroup.children.length > 0) {
       this.interiorGroup.remove(this.interiorGroup.children[0]);
     }
+    this.windowPanes = [];
+    this.lampShades = [];
+    this.lampPos = null;
+    this.windowPos.set(0, 0.15, -ROOM_D * 0.5 + 0.14);
     const built = buildRoomInterior3D(key, ROOM_H, ROOM_D);
+    built.traverse((obj) => {
+      const ud = obj.userData as {
+        windowPaneMat?: THREE.MeshStandardMaterial;
+        windowPos?: THREE.Vector3;
+        lampShadeMat?: THREE.MeshStandardMaterial;
+        lampPos?: THREE.Vector3;
+      };
+      if (ud.windowPaneMat) this.windowPanes.push(ud.windowPaneMat);
+      if (ud.windowPos) this.windowPos.copy(ud.windowPos);
+      if (ud.lampShadeMat) this.lampShades.push(ud.lampShadeMat);
+      if (ud.lampPos && !this.lampPos) this.lampPos = ud.lampPos.clone();
+    });
     this.interiorGroup.add(built);
   }
 
@@ -445,9 +483,26 @@ export class Apartment {
     this.refreshLighting();
   }
 
-  setCycleLighting(glowFactor: number): void {
+  setCycleLighting(
+    glowFactor: number,
+    day = Math.max(0, 1 - glowFactor),
+    dusk = 0,
+    night = glowFactor
+  ): void {
     this.dayTint = 1 - glowFactor * 0.10;
+    this.dayWeight = day;
+    this.duskWeight = dusk;
+    this.nightWeight = night;
     this.refreshLighting();
+  }
+
+  setShadowCasting(allowed: boolean): void {
+    this.shadowAllowed = allowed;
+    this.refreshLighting();
+  }
+
+  isShadowCandidate(): boolean {
+    return !this.locked && !this.vacantVisual;
   }
 
   setLocked(v: boolean): void {
@@ -462,12 +517,27 @@ export class Apartment {
 
   private refreshLighting(): void {
     if (!this.backMat || !this.warmOverlayMat) return;
+    const wDay = this.dayWeight;
+    const wDusk = this.duskWeight;
+    const wNight = this.nightWeight;
+
     if (this.locked || this.vacantVisual) {
       this.backMat.color.setRGB(0.05, 0.06, 0.06);
       this.warmOverlayMat.opacity = 0;
       if (this.darkCurtainMat) this.darkCurtainMat.opacity = 0.86;
+      for (const pane of this.windowPanes) {
+        pane.color.setRGB(0.03 + 0.24 * wDay + 0.18 * wDusk, 0.06 + 0.34 * wDay + 0.14 * wDusk, 0.10 + 0.44 * wDay + 0.12 * wDusk);
+        pane.emissive.setRGB(0.02 + 0.14 * wDay, 0.04 + 0.22 * wDay, 0.07 + 0.30 * wDay);
+        pane.emissiveIntensity = 0.15 + 0.22 * wDay;
+      }
+      for (const shade of this.lampShades) shade.emissiveIntensity = 0.04;
+      if (this.roomLight) {
+        this.roomLight.intensity = 0;
+        this.roomLight.castShadow = false;
+      }
       return;
     }
+
     if (this.darkCurtainMat) this.darkCurtainMat.opacity = 0;
     const base =
       this.tier === 0 ? 0.72 : this.tier === 1 ? 0.94 : this.tier === 2 ? 1.02 : 1.08;
@@ -478,6 +548,57 @@ export class Apartment {
     const warmBase = this.tier === 0 ? 0.05 : this.tier >= 3 ? 0.30 : 0.18;
     const nightBoost = (1 - this.dayTint) * 1.4;
     this.warmOverlayMat.opacity = Math.min(0.42, warmBase + Math.max(0, this.trust) * 0.035 + nightBoost);
+
+    // Fenêtres : ciel lumineux le jour, doré-corail au crépuscule, bleu nuit profond la nuit
+    for (const pane of this.windowPanes) {
+      pane.color.setRGB(
+        0.62 * wDay + 0.96 * wDusk + 0.06 * wNight,
+        0.83 * wDay + 0.66 * wDusk + 0.13 * wNight,
+        1.00 * wDay + 0.39 * wDusk + 0.22 * wNight
+      );
+      pane.emissive.setRGB(
+        0.40 * wDay + 0.90 * wDusk + 0.04 * wNight,
+        0.71 * wDay + 0.50 * wDusk + 0.09 * wNight,
+        0.97 * wDay + 0.27 * wDusk + 0.16 * wNight
+      );
+      pane.emissiveIntensity = 0.72 * wDay + 0.58 * wDusk + 0.28 * wNight;
+    }
+
+    // Lampes : douces le jour, chaleureusement allumées au crépuscule et la nuit
+    const lampStrength = Math.min(1, wNight + wDusk * 0.72);
+    for (const shade of this.lampShades) {
+      shade.emissiveIntensity = 0.12 + lampStrength * 0.78;
+    }
+
+    // Lumière locale & ombre cohérente : depuis la fenêtre le jour, depuis la lampe la nuit
+    const useLamp = Boolean(this.lampPos) && (wNight + wDusk * 0.5 >= 0.45);
+    const src = useLamp && this.lampPos ? this.lampPos : this.windowPos;
+    const lightStrength = useLamp
+      ? Math.min(1, wNight + wDusk * 0.75)
+      : Math.min(1, wDay + wDusk * 0.65);
+
+    if (this.roomLight) {
+      this.roomLight.position.set(src.x, src.y, useLamp ? src.z : src.z + 0.04);
+      this.roomTarget.position.set(
+        useLamp ? src.x * 0.35 : 0,
+        -ROOM_H / 2 + 0.04,
+        useLamp ? 0.16 : 0.28
+      );
+      if (useLamp) {
+        this.roomLight.color.setHex(0xffc16e);
+        this.roomLight.intensity = 1.25 * lightStrength * (this.tier === 0 ? 0.75 : 1);
+      } else {
+        this.roomLight.color.setRGB(
+          0.88 * wDay + 0.97 * wDusk + 0.45 * wNight,
+          0.95 * wDay + 0.73 * wDusk + 0.58 * wNight,
+          1.00 * wDay + 0.42 * wDusk + 0.78 * wNight
+        );
+        this.roomLight.intensity = 1.15 * lightStrength;
+      }
+      this.roomLight.castShadow = this.shadowAllowed && this.roomLight.intensity > 0.15;
+    }
+
+    this.residentObj?.setLightDirection(src.x, src.y, src.z, lightStrength);
   }
 
   tickCriticality(dt: number): void {
