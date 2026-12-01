@@ -200,8 +200,8 @@ export function bubbleBarWidth(criticality: number): number {
 /** Badge d'une bulle : « ? » pour un mystère, sinon « ! » ou le compte à rebours (s). */
 export function bubbleBadgeText(criticality: number, mystery: boolean): string {
   if (mystery) return '?';
-  const secs = Math.max(1, Math.ceil((1 - criticality) * 25));
-  return criticality > 0.6 ? String(secs) : '!';
+  if (criticality <= 0.65) return '!';
+  return String(Math.max(1, Math.min(9, Math.ceil((1 - criticality) * 25))));
 }
 
 export interface TitleInfo {

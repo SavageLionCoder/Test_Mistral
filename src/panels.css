@@ -147,14 +147,16 @@
   background: linear-gradient(180deg, #e5f5ee, #c8e8da);
   box-shadow: inset 0 0 0 1px rgba(20, 89, 72, 0.35), 0 0 0 2px rgba(212, 173, 82, 0.45);
 }
-.postpone-btn.validate {
+.postpone-btn.validate,
+.postpone-btn.choice-ready {
   background: linear-gradient(180deg, #1f735e 0%, #134d40 60%, #0d362d 100%);
   border: 1.5px solid #e2be69;
   color: #fbf2d8;
   font-family: var(--font-display);
-  letter-spacing: 0.08em;
-  text-transform: uppercase;
-  font-size: 0.94rem;
+  letter-spacing: 0.06em;
+  font-size: 0.92rem;
+  opacity: 1;
+  box-shadow: 0 4px 14px rgba(15, 79, 59, 0.35);
 }
 .choice-label { display: block; }
 .delta-line { display: flex; gap: 0.45rem; margin-top: 0.3rem; flex-wrap: wrap; }

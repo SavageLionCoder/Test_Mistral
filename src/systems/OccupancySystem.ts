@@ -66,10 +66,12 @@ export class OccupancySystem {
     }
   }
 
-  /** Un résident absent (travail, vacances, vacant) n'apparaît pas dans l'appartement en 3D. */
+  /** Un résident absent (vacances, vacant, verrouillé) est masqué ; s'il a une doléance active (et n'est pas en vacances), il reste visible dans son appartement. */
   private syncResidentVisual(apt: (typeof this.building.apartments)[number]): void {
     const status = GameManager.instance.getApartmentStatus(apt.index);
-    apt.setResidentPresent(status === 'present');
+    const awayLong = status === 'vacant' || status === 'vacation' || status === 'locked';
+    const presentInRoom = !awayLong && (status === 'present' || !!apt.activeQuest);
+    apt.setResidentPresent(presentInRoom);
     apt.setVacantVisual(status === 'vacant' || status === 'locked');
   }
 
@@ -101,6 +103,7 @@ export class OccupancySystem {
         const days = GameRules.randDays(CONFIG.vacationMinDays, CONFIG.vacationMaxDays);
         gm.setApartmentStatus(apt.index, 'vacation', days);
         this.withdrawPendingQuest(apt, apt.resident.name + ' part en vacances : sa demande en cours est retirée.');
+        this.syncResidentVisual(apt);
         callBridge('toast', apt.resident.name + ' part en vacances (' + days + ' jours).');
         sfx.newQuest();
         const kind = Math.random() < 0.5 ? 'arroser_plantes' : 'recuperer_courrier';

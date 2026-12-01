@@ -4,9 +4,9 @@
     "name": "Bricoleur",
     "icon": "\ud83d\udd27",
     "levels": [
-      { "xp": 5, "label": "Réparations : -1 \ud83d\udcb0 sur les coûts négatifs" },
-      { "xp": 12, "label": "Quêtes techniques coûtent 1 PA de moins" },
-      { "xp": 20, "label": "1 r\u00e9paration gratuite par jour (0 PA, 0 \ud83d\udcb0)" }
+      { "xp": 5, "label": "Réparations : -1 💰 sur les coûts négatifs" },
+      { "xp": 12, "label": "Réparations : coût réduit et priorité accrue" },
+      { "xp": 20, "label": "1 réparation gratuite par jour (0 💰)" }
     ]
   },
   {

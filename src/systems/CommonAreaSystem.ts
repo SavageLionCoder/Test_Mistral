@@ -69,26 +69,6 @@ export class CommonAreaSystem {
     this.quests.spawnQuest(maintenanceQuest(task, areaName, 'j' + gm.day));
   }
 
-  doRound(areaId: string): boolean {
-    const gm = GameManager.instance;
-    if (gm.commonAreas[areaId] === undefined) return false;
-    if (!gm.spendAp(CONFIG.roundCostAp)) {
-      callBridge('toast', 'Pas assez de points d’action pour une ronde.');
-      sfx.error();
-      return false;
-    }
-    gm.applyDeltas(-CONFIG.roundCostMoney, 0);
-    gm.commonAreas[areaId] = GameRules.clamp(gm.commonAreas[areaId] + CONFIG.roundRestore);
-    this.cleanBonus?.(CONFIG.cleanPerRound);
-    callBridge('floatText', '-' + CONFIG.roundCostMoney + ' F', 'neg');
-    callBridge('toast', 'Ronde effectuée : condition +' + CONFIG.roundRestore + ', propreté +' + CONFIG.cleanPerRound + '.');
-    sfx.tap();
-    haptic(10);
-    gm.emit('common');
-    gm.save();
-    return true;
-  }
-
   /** Tâche d'entretien résolue par un choix : `didIt` = le concierge l'a faite (choices[0]), sinon ignorée. */
   onMaintenanceResolved(taskId: string, didIt: boolean): void {
     const gm = GameManager.instance;

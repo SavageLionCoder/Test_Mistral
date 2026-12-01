@@ -399,13 +399,11 @@ describe('ScheduleSystem — planifier / placer / exécuter', () => {
     expect(uiBridgeMock.toast).toHaveBeenCalledWith(expect.stringContaining('plein'));
   });
 
-  it('resolveChoice ne coûte plus de PA pour les quêtes (les heures remplacent les PA)', () => {
+  it('resolveChoice résout la quête et incrémente questsResolved', () => {
     spawnNow('q1');
     sched.setNow(1, 9);
-    const ap0 = gm.actionPoints;
     qs.resolveChoice(qs.queue[0], qs.queue[0].data.choices[0]);
     expect(gm.questsResolved).toBe(1);
-    expect(gm.actionPoints).toBe(ap0);
   });
 
   it('refuse : malus immédiat, quête retirée de la file', () => {

@@ -39,7 +39,6 @@ export class GameManager {
   council: CouncilSave = { lastMeetingDay: 0, owned: [], meetingsHeld: 0 };
   escalationFactor = 1;
 
-  actionPoints = CONFIG.actionPointsPerDay;
   clues: string[] = [];
   skills: Record<XpTrack, number> = { bricolage: 0, mediation: 0, enquete: 0 };
   loan: { remaining: number; perDay: number } | null = null;
@@ -160,14 +159,6 @@ export class GameManager {
     }
   }
 
-  // ----- Points d'action -----
-
-  spendAp(n: number): boolean {
-    if (this.actionPoints < n) return false;
-    this.actionPoints -= n;
-    return true;
-  }
-
   // ----- Occupancy -----
 
   getApartmentStatus(index: number): ApartmentStatus {
@@ -221,7 +212,6 @@ export class GameManager {
 
   nextDay(): void {
     this.day++;
-    this.actionPoints = CONFIG.actionPointsPerDay;
     this.questSpawnedOn = {};
     this.arcToday = {};
     this.maintenanceDay = this.day;
@@ -249,7 +239,6 @@ export class GameManager {
       morale: { ...this.morale },
       liked: { ...this.liked },
       council: { ...this.council, owned: [...this.council.owned] },
-      actionPoints: this.actionPoints,
       clues: [...this.clues],
       skills: { ...this.skills },
       loan: this.loan ? { ...this.loan } : null,
@@ -295,7 +284,6 @@ export class GameManager {
           meetingsHeld: d.council.meetingsHeld ?? 0
         }
       : { lastMeetingDay: 0, owned: [], meetingsHeld: 0 };
-    this.actionPoints = d.actionPoints ?? CONFIG.actionPointsPerDay;
     this.clues = d.clues ? [...d.clues] : [];
     this.skills = d.skills
       ? { bricolage: d.skills.bricolage ?? 0, mediation: d.skills.mediation ?? 0, enquete: d.skills.enquete ?? 0 }

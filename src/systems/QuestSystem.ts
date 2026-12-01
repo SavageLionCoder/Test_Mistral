@@ -21,6 +21,7 @@ export interface PendingQuest {
   receivedDay?: number;
   /** Choix de résolution sélectionné dans la fiche (sélecteur radio) : appliqué à l'exécution du créneau planifié. */
   chosenChoice?: QuestChoice;
+  selfDone?: boolean;
 }
 
 /** Options de résolution : skipHours = créneau déjà réservé (exécution planifiée), daysDelayed/selfDone = bonus ajustés. */
@@ -538,13 +539,7 @@ export class QuestSystem {
 
   startInvestigation(p: PendingQuest): void {
     const gm = GameManager.instance;
-    const cost = this.apCostFor(p.data);
-    if (!gm.spendAp(cost)) {
-      callBridge('toast', `Pas assez de points d'action (${cost} PA requis).`);
-      sfx.error();
-      return;
-    }
-    this.onBalanceEvent?.('investigation_started', { id: p.data.id, caseId: p.data.caseId, apCost: cost });
+    this.onBalanceEvent?.('investigation_started', { id: p.data.id, caseId: p.data.caseId });
     callBridge('hideSheet');
     gm.emit('startInvestigation', p);
   }
@@ -552,6 +547,7 @@ export class QuestSystem {
   finish(p: PendingQuest): void {
     this.queue = this.queue.filter((x) => x !== p);
     p.chosenChoice = undefined;
+    p.selfDone = undefined;
     const resId = p.apartment?.resident?.id ?? p.data.residentId;
     if (resId) {
       this.residentCooldownUntil[resId] = {

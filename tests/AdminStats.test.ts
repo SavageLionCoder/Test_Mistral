@@ -89,7 +89,6 @@ function makeSnap(over: Partial<AdminSnapshot> = {}): AdminSnapshot {
     day: 7,
     questsResolved: 9,
     investigationsResolved: 2,
-    actionPoints: 2,
     commonAreas: { hall: 80, cave: 20 },
     trust: { r1: 2, r2: -1 },
     council: { lastMeetingDay: 0, owned: ['p1', 'p2'], meetingsHeld: 1 },
@@ -125,7 +124,6 @@ describe('AdminStats — snapshots', () => {
     expect(s.money).toBe(CONFIG.startMoney);
     expect(s.reputation).toBe(CONFIG.startReputation);
     expect(s.day).toBe(1);
-    expect(s.actionPoints).toBe(CONFIG.actionPointsPerDay);
     expect(s.council).toEqual({ lastMeetingDay: 0, owned: [], meetingsHeld: 0 });
     expect(s.best).toBe(5);
     expect(s.loan).toBeNull();
@@ -166,7 +164,7 @@ describe('AdminStats — jauges', () => {
   it('gauges : toutes les jauges présentes avec valeurs, remplissage et criticité', () => {
     const g = AdminStats.gauges(makeSnap(), makeData());
     const byId = Object.fromEntries(g.map((x) => [x.id, x]));
-    for (const id of ['money', 'reputation', 'upkeep', 'ap', 'day', 'tier', 'escalation', 'questsResolved', 'investigations', 'clues', 'loan', 'best']) {
+    for (const id of ['money', 'reputation', 'upkeep', 'day', 'tier', 'escalation', 'questsResolved', 'investigations', 'clues', 'loan', 'best']) {
       expect(byId[id], id).toBeDefined();
     }
     expect(byId.money.value).toBe('12');
@@ -176,9 +174,6 @@ describe('AdminStats — jauges', () => {
     // upkeep = moyenne des parties communes (80 + 20) / 2 = 50
     expect(byId.upkeep.value).toBe('50');
     expect(byId.upkeep.fill).toBe(50);
-    expect(byId.ap.value).toBe('2/' + CONFIG.actionPointsPerDay);
-    expect(byId.ap.critical).toBe(true);
-    expect(byId.ap.fill).toBe(Math.round((2 / CONFIG.actionPointsPerDay) * 100));
     expect(byId.day.value).toBe('J7');
     expect(byId.tier.tier).toBe(GameRules.buildingTier(50, 7, 9));
     // 1 règle "calm" adoptée (p1) -> 1 - 0.2 = 0.8

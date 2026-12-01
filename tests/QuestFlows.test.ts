@@ -166,14 +166,12 @@ describe('QuestSystem (coût PA avec skills, postpone, investigation)', () => {
     expect(qs.apCostFor(quest('q1', { ap: 3, xpTrack: 'mediation' }))).toBe(3);
   });
 
-  it('resolveChoice ne coûte plus de PA pour les quêtes (les heures du planning remplacent les PA)', () => {
-    gm.actionPoints = 0;
+  it('resolveChoice résout les quêtes sans contrainte de PA', () => {
     qs.update(CONFIG.questInterval);
     const p = qs.queue[0];
     qs.resolveChoice(p, p.data.choices[0]);
     expect(qs.queue.length).toBe(0);
     expect(gm.questsResolved).toBe(1);
-    expect(gm.actionPoints).toBe(0); // aucun PA dépensé
   });
 
   it('postpone : voisin non fiable => refus ; fiable => reportée (criticality 0.4, fiche fermée)', () => {
@@ -198,7 +196,7 @@ describe('QuestSystem (coût PA avec skills, postpone, investigation)', () => {
     expect(p.postponed).toBe(true);
   });
 
-  it('startInvestigation : dépense les PA, ferme la fiche, émet l’événement', () => {
+  it('startInvestigation : ferme la fiche et émet l’événement', () => {
     gm.quests = [quest('q1', { mystery: true, caseId: 'c' })];
     gm.poolQuests = gm.quests;
     qs.update(CONFIG.questInterval);
@@ -207,24 +205,10 @@ describe('QuestSystem (coût PA avec skills, postpone, investigation)', () => {
     gm.on('startInvestigation', (x) => events.push(x));
     qs.startInvestigation(p);
     expect(events).toEqual([p]);
-    expect(gm.actionPoints).toBe(CONFIG.actionPointsPerDay - 1);
     expect(uiBridgeMock.hideSheet).toHaveBeenCalled();
   });
 
-  it('startInvestigation sans PA => toast, pas d’événement', () => {
-    gm.actionPoints = 0;
-    gm.quests = [quest('q1', { mystery: true, caseId: 'c' })];
-    gm.poolQuests = gm.quests;
-    qs.update(CONFIG.questInterval);
-    const p = qs.queue[0];
-    const events: unknown[] = [];
-    gm.on('startInvestigation', (x) => events.push(x));
-    qs.startInvestigation(p);
-    expect(events).toEqual([]);
-    expect(uiBridgeMock.toast).toHaveBeenCalledWith(expect.stringContaining("Pas assez de points d'action"));
-  });
-
-  it('resolveChoice : 0 PA dépensé quelle que soit la valence du choix (positif/mixte/négatif)', () => {
+  it('resolveChoice : résout plusieurs quêtes successives quelle que soit la valence', () => {
     gm.quests = [
       quest('q1', { choices: [{ label: '++', money: 4, reputation: 3, result: 'ok' }] }),
       quest('q2', { choices: [{ label: '+-', money: 4, reputation: -2, result: 'mix' }] }),
@@ -233,13 +217,13 @@ describe('QuestSystem (coût PA avec skills, postpone, investigation)', () => {
     gm.poolQuests = gm.quests;
     qs.update(CONFIG.questInterval);
     qs.resolveChoice(qs.queue[0], qs.queue[0].data.choices[0]);
-    expect(gm.actionPoints).toBe(CONFIG.actionPointsPerDay);
+    expect(gm.questsResolved).toBe(1);
     qs.update(CONFIG.questInterval);
     qs.resolveChoice(qs.queue[0], qs.queue[0].data.choices[0]);
-    expect(gm.actionPoints).toBe(CONFIG.actionPointsPerDay);
+    expect(gm.questsResolved).toBe(2);
     qs.update(CONFIG.questInterval);
     qs.resolveChoice(qs.queue[0], qs.queue[0].data.choices[0]);
-    expect(gm.actionPoints).toBe(CONFIG.actionPointsPerDay);
+    expect(gm.questsResolved).toBe(3);
   });
 
   it('choiceCostFor : bonus bricolage conservé (niv 2 -> -1 PA min 0, niv 3 -> gratuit 1x/jour) — plus appliqué aux quêtes (heures à la place)', () => {
@@ -296,14 +280,12 @@ describe('QuestSystem — tâches d’entretien (arrivent comme des quêtes)', (
     expect(gm.maintenanceDoneToday).toBe(CONFIG.maintenanceMaxPerDay);
   });
 
-  it('resolveChoice « faire » au-delà du plafond (2/jour) => refus, quête conservée, pas de PA dépensés', () => {
+  it('resolveChoice « faire » au-delà du plafond (2/jour) => refus, quête conservée', () => {
     gm.maintenanceDoneToday = CONFIG.maintenanceMaxPerDay;
     qs.spawnQuest(maintQuest());
     const p = qs.queue[0];
-    const apBefore = gm.actionPoints;
     qs.resolveChoice(p, p.data.choices[0]);
     expect(qs.queue.length).toBe(1);
-    expect(gm.actionPoints).toBe(apBefore);
     expect(gm.maintenanceDoneToday).toBe(CONFIG.maintenanceMaxPerDay);
     expect(uiBridgeMock.toast).toHaveBeenCalledWith(expect.stringContaining('entretien'));
   });

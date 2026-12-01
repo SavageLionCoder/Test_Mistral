@@ -55,13 +55,10 @@ export const ROOT_HTML = `<div id="bubbles-layer"></div>
         <div id="sh-meta" class="sh-meta"></div>
         <p class="desc" id="sh-desc"></p>
         <div id="sh-choices"></div>
-        <button id="btn-validate" class="postpone-btn validate hidden" disabled>${decoIcon('check', 'ico-sm')} Valider ce choix</button>
         <div id="sh-plan-actions">
           <button id="btn-plan" class="postpone-btn">${decoIcon('agenda', 'ico-sm')} Planifier dans l’agenda</button>
-          <button id="btn-selfdone" class="postpone-btn hidden">${decoIcon('wrench', 'ico-sm')} Le faire moi-même</button>
           <button id="btn-refuse" class="postpone-btn refuse">${decoIcon('cross', 'ico-sm')} Refuser la quête</button>
         </div>
-        <button id="btn-postpone" class="postpone-btn hidden">${decoIcon('agenda', 'ico-sm')} Reporter à demain</button>
         <button id="btn-investigate" class="hidden">${decoIcon('clues', 'ico-sm')} Lancer l'enquête</button>
       </div>
       <div id="lodge-backdrop" class="hidden"></div>
@@ -82,16 +79,12 @@ export const ROOT_HTML = `<div id="bubbles-layer"></div>
         </div>
         <div class="lodge-section">Contrat de la semaine (syndic)</div>
         <div id="ag-contract"></div>
-        <div class="lodge-section">Rondes de la loge</div>
-        <div id="ag-routines"></div>
-        <div class="lodge-section" id="ag-items-title">Rendez-vous (0)</div>
-        <div id="ag-items"></div>
-        <div id="ag-empty" class="lodge-empty hidden">Aucun rendez-vous en attente.</div>
         <div class="lodge-section">Emploi du temps</div>
         <div id="ag-pick-hint" class="ag-pick-hint hidden"></div>
         <div id="ag-planning"></div>
         <div class="lodge-section">Interventions prévues (spécialistes)</div>
         <div id="ag-spec"></div>
+        <div class="ag-scroll-hint">Faites défiler pour voir toutes les interventions</div>
       </div>
       <div id="phone" class="lodge-pane hidden">
         <div class="lodge-head">
@@ -140,8 +133,6 @@ export const ROOT_HTML = `<div id="bubbles-layer"></div>
         <div class="im-life" id="im-life"></div>
         <div class="lodge-section">Appartements</div>
         <div id="im-apts"></div>
-        <div class="lodge-section">Parties communes (ronde : -2 PA, -3 F, +40 état)</div>
-        <div id="im-areas"></div>
         <div class="lodge-section">Entretien de l’immeuble (tâches dans la file, max 2/jour)</div>
         <div id="im-maint" class="im-maint"></div>
         <div class="lodge-section">Compétences du concierge</div>

@@ -102,62 +102,43 @@ describe('SheetView — branches de showSheet (PR #45)', () => {
     expect(q('sh-name').textContent).toBe('Nina');
   });
 
-  it('bouton postpone : variantes maintenance / déjà reportée / médiation niv.3', () => {
-    // tâche d'entretien => reportable même sans confiance
-    const pm = pending(quest('m1', { maintenance: 'm1' }));
-    ui.showSheet(pm, 'Lucas');
-    const btn = q('btn-postpone') as HTMLButtonElement;
-    expect(btn.disabled).toBe(false);
-    expect(btn.title).toContain('tâche');
-    // déjà reportée => désactivé
-    ui.showSheet(pending(quest('q2'), true, { postponed: true }), 'Lucas');
-    expect((q('btn-postpone') as HTMLButtonElement).disabled).toBe(true);
-    expect((q('btn-postpone') as HTMLButtonElement).title).toBe('Déjà reportée');
-    // Médiateur niv. 3 (xp >= 20) => reportable sans confiance
-    gm.skills.mediation = 20;
-    ui.showSheet(pending(quest('q3')), 'Lucas');
-    expect((q('btn-postpone') as HTMLButtonElement).disabled).toBe(false);
-    expect((q('btn-postpone') as HTMLButtonElement).title).toContain('lendemain');
-    // sinon (confiance 0, pas médiation) => désactivé avec explication
-    gm.skills.mediation = 0;
-    ui.showSheet(pending(quest('q4')), 'Lucas');
-    expect((q('btn-postpone') as HTMLButtonElement).disabled).toBe(true);
-    expect((q('btn-postpone') as HTMLButtonElement).title).toContain('Impossible');
-  });
-
-  it('bouton planifier : affiche les heures de la quête ; quête spécialiste => bouton « le faire moi-même »', () => {
+  it('bouton planifier : affiche les heures ; « Le faire moi-même » en option radio ; futur désactivé, retard replanifiable', () => {
     ui.showSheet(pending(quest('q1', { hours: 3 })), 'Lucas');
     expect(q('btn-plan').textContent).toContain('3h');
-    expect((q('btn-selfdone') as HTMLButtonElement).classList.contains('hidden')).toBe(true); // pas spécialiste
+    expect(q('sh-choices').querySelector('input[value="__selfdone__"]')).toBeNull();
     const ps = pending(quest('q5', { specialist: 'plombier', hours: 2 }));
     ui.showSheet(ps, 'Lucas');
-    const selfBtn = q('btn-selfdone') as HTMLButtonElement;
-    expect(selfBtn.classList.contains('hidden')).toBe(false);
-    expect(selfBtn.textContent).toContain('moi-même');
-    selfBtn.click();
-    expect(cb.onSelfDone).toHaveBeenCalledWith(ps);
-    // mystère avec spécialiste => pas de bouton selfdone
+    const selfRadio = q('sh-choices').querySelector('input[value="__selfdone__"]') as HTMLInputElement;
+    expect(selfRadio).not.toBeNull();
+    expect(selfRadio.closest('.choice')?.textContent).toContain('-50 % réputation');
+    selfRadio.click();
+    (q('btn-plan') as HTMLButtonElement).click();
+    expect(ps.selfDone).toBe(true);
+    expect(cb.onPlan).toHaveBeenCalledWith(ps);
+    // mystère avec spécialiste => pas d'option selfdone
     ui.showSheet(pending(quest('myst', { mystery: true, caseId: 'c1', specialist: 'plombier' })), 'Lucas');
-    expect((q('btn-selfdone') as HTMLButtonElement).classList.contains('hidden')).toBe(true);
+    expect(q('sh-choices').querySelector('input[value="__selfdone__"]')).toBeNull();
     // quête déjà planifiée dans le futur => btn-plan désactivé
     gm.day = 3;
     gm.schedule = [{ questId: 'q1', day: 4, slot: 'matin', hours: 1, receivedDay: 3 }];
     ui.showSheet(pending(quest('q1', { hours: 1 })), 'Lucas');
     expect((q('btn-plan') as HTMLButtonElement).disabled).toBe(true);
     expect(q('sh-meta').textContent).toContain('planifiée J4');
-    // quête en retard => btn-plan actif avec libellé Replanifier
+    // quête en retard => btn-plan actif dès qu'un choix est coché avec libellé Replanifier
     gm.schedule = [{ questId: 'q1', day: 1, slot: 'matin', hours: 1, receivedDay: 1 }];
     ui.showSheet(pending(quest('q1', { hours: 1 })), 'Lucas');
+    (q('sh-choices').querySelector('input[type="radio"]') as HTMLInputElement).click();
     expect((q('btn-plan') as HTMLButtonElement).disabled).toBe(false);
     expect(q('btn-plan').textContent).toContain('Replanifier');
     expect(q('sh-meta').textContent).toContain('en retard');
   });
 
-  it('fiche mystère : meta « PA (enquête) », aucun choix rendu, bouton enquête visible', () => {
-    ui.showSheet(pending(quest('myst', { mystery: true, caseId: 'c1', ap: 3, choices: [{ label: 'X', money: 0, reputation: 0, result: 'r' }] })), 'Lucas');
-    expect(q('sh-meta').textContent).toContain('3 PA (enquête)');
+  it('fiche mystère : meta « Enquête », aucun choix rendu, bouton enquête visible', () => {
+    ui.showSheet(pending(quest('myst', { mystery: true, caseId: 'c1', choices: [{ label: 'X', money: 0, reputation: 0, result: 'r' }] })), 'Lucas');
+    expect(q('sh-meta').textContent).toContain('Enquête');
+    expect(q('sh-meta').textContent).not.toContain('PA');
     expect(q('sh-choices').children.length).toBe(0); // choix masqués sur un mystère
-    expect(q('btn-validate').classList.contains('hidden')).toBe(true);
+    expect(q('sh-plan-actions').classList.contains('hidden')).toBe(true);
     expect(q('btn-investigate').classList.contains('hidden')).toBe(false);
   });
 });

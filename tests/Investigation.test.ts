@@ -130,33 +130,21 @@ describe('InvestigationController (mode enquête guidé des mystères)', () => {
     expect(quests.finish).not.toHaveBeenCalled();
   });
 
-  it('l\'accusation coûte des PA selon le résultat : 2 PA si succès (positif pour tous)', () => {
+  it('l\'accusation réussie résout l’enquête sans coût en PA', () => {
     const rand = vi.spyOn(Math, 'random').mockReturnValue(0);
     const p = makePending();
     inv.begin(p);
-    inv.resolve(caseData.correct); // +10/+8 -> coût 2 PA
+    inv.resolve(caseData.correct);
     rand.mockRestore();
-    expect(gm.actionPoints).toBe(CONFIG.actionPointsPerDay - 2);
     expect(gm.questsResolved).toBe(1);
+    expect(gm.investigationsResolved).toBe(1);
   });
 
-  it('mauvaise accusation (résultat purement négatif) coûte 0 PA', () => {
+  it('mauvaise accusation résout l’enquête avec malus', () => {
     const p = makePending();
     inv.begin(p);
-    inv.resolve(0); // -5/-5 -> coût 0 PA
-    expect(gm.actionPoints).toBe(CONFIG.actionPointsPerDay);
+    inv.resolve(0);
     expect(gm.questsResolved).toBe(1);
-  });
-
-  it('accusation sans assez de PA : toast + enquête non résolue', () => {
-    gm.actionPoints = 1;
-    const rand = vi.spyOn(Math, 'random').mockReturnValue(0);
-    const p = makePending();
-    inv.begin(p);
-    inv.resolve(caseData.correct); // coûterait 2 PA
-    rand.mockRestore();
-    expect(gm.questsResolved).toBe(0);
-    expect(quests.finish).not.toHaveBeenCalled();
-    expect(uiBridgeMock.toast).toHaveBeenCalledWith(expect.stringContaining("Pas assez de points d'action"));
+    expect(gm.investigationsResolved).toBe(0);
   });
 });

@@ -284,7 +284,8 @@ describe('UX — bulles de quête projetées (layout responsive)', () => {
 
   it('badge : « ? » mystère, sinon « ! » ou compte à rebours en secondes', () => {
     expect(bubbleBadgeText(0.5, false)).toBe('!');
-    expect(bubbleBadgeText(0.61, false)).toBe('10');
+    expect(bubbleBadgeText(0.61, false)).toBe('!');
+    expect(bubbleBadgeText(0.66, false)).toBe('9');
     expect(bubbleBadgeText(0.9, false)).toBe('3');
     expect(bubbleBadgeText(1, false)).toBe('1');
     expect(bubbleBadgeText(0.5, true)).toBe('?');

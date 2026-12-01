@@ -8,7 +8,6 @@ export interface BalanceStateSnap {
   rep: number;
   upkeep: number;
   clean: number;
-  ap: number;
   lvl: number;
   tier: number;
   queueLen: number;
@@ -140,7 +139,6 @@ export class BalanceLogger {
       rep: gm.reputation,
       upkeep: GameRules.buildingUpkeep(gm.commonAreas),
       clean: gm.cleanliness,
-      ap: gm.actionPoints,
       lvl: gm.buildingLevel,
       tier: gm.getBuildingTier(),
       queueLen,
@@ -216,12 +214,8 @@ export class BalanceLogger {
         maxQueue: CONFIG.maxQueue,
         dailyUpkeep: CONFIG.dailyUpkeep,
         rentPerApartment: CONFIG.rentPerApartment,
-        actionPointsPerDay: CONFIG.actionPointsPerDay,
         refuseMalus: CONFIG.refuseMalus,
         unscheduleMalus: CONFIG.unscheduleMalus,
-        roundCostAp: CONFIG.roundCostAp,
-        roundCostMoney: CONFIG.roundCostMoney,
-        roundRestore: CONFIG.roundRestore,
         specialistTiers: CONFIG.specialistTiers,
         speedBonusByDelay: CONFIG.speedBonusByDelay
       },

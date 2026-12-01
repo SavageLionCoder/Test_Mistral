@@ -182,12 +182,7 @@ async function init(): Promise<void> {
     onConcierge: (tab) => openLodge(tab),
     onPostpone: (p) => questSystem.postpone(p),
     onContractChoose: (id) => { contracts.choose(id); balance.record('contract_chosen', { id }); openLodge('agenda'); },
-    onRound: (areaId) => {
-      if (commonAreas.doRound(areaId)) {
-        balance.record('round_done', { areaId, costAp: CONFIG.roundCostAp, costMoney: CONFIG.roundCostMoney });
-        ui.showImmeuble(immeubleView());
-      }
-    },
+    onRound: () => {},
     onCallSpecialist: (kind, tier, questId) => {
       if (specialists.call(kind, tier, questId)) {
         balance.record('specialist_called', { kind, tier, cost: GameRules.specialistTierCost(tier), questId: questId ?? null });
@@ -235,7 +230,10 @@ async function init(): Promise<void> {
         ui.clearSchedulePick();
         ui.clearPlannerPick();
         ui.hidePlanner();
-        ui.setPlanning(planningView());
+        const pv = planningView();
+        ui.setPlanning(pv);
+        ui.setPlannerPlanning(pv, time.progress);
+        ui.sortQueue(questSystem.queue, (id) => gm.schedule.some((e) => e.questId === id));
         ui.refreshLodgeItems(lodgeItems());
         refreshConciergeBadge();
       }
@@ -243,7 +241,10 @@ async function init(): Promise<void> {
     onUnschedule: (questId) => {
       scheduler.unschedule(questId);
       balance.record('quest_unscheduled', { questId, malus: -CONFIG.unscheduleMalus });
-      ui.setPlanning(planningView());
+      const pv = planningView();
+      ui.setPlanning(pv);
+      ui.setPlannerPlanning(pv, time.progress);
+      ui.sortQueue(questSystem.queue, (id) => gm.schedule.some((e) => e.questId === id));
       ui.refreshLodgeItems(lodgeItems());
       refreshConciergeBadge();
     },
@@ -427,7 +428,10 @@ async function init(): Promise<void> {
   }
 
   function refreshConciergeBadge(): void {
-    ui.refreshConciergeBadge(councilSystem.isMeetingDue() || gm.contract.offered.length > 0 || gm.schedule.some((e) => e.day < gm.day));
+    const unplanned = questSystem.queue.filter((p) => !gm.schedule.some((e) => e.questId === p.data.id)).length;
+    if (unplanned > 0) ui.refreshConciergeBadge(unplanned);
+    else if (councilSystem.isMeetingDue() || gm.contract.offered.length > 0 || gm.schedule.some((e) => e.day < gm.day)) ui.refreshConciergeBadge(-1);
+    else ui.refreshConciergeBadge(0);
   }
 
   // ----- Panneau admin (depuis le menu titre ou le menu pause) -----
@@ -499,6 +503,7 @@ async function init(): Promise<void> {
 
   questSystem.onQueueChanged = () => {
     ui.setEmpty(questSystem.queue.length === 0);
+    ui.sortQueue(questSystem.queue, (id) => gm.schedule.some((e) => e.questId === id));
     const mysteries = questSystem.queue.filter((p) => p.data.mystery).length;
     ui.refreshMysteries(mysteries);
     ui.refreshLodgeItems(lodgeItems());

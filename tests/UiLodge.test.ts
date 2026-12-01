@@ -106,21 +106,17 @@ afterEach(() => {
 });
 
 describe('LodgeView (loge du concierge)', () => {
-  it('showAgenda : onglet agenda, routines de phase, lignes de rendez-vous cliquables', () => {
+  it('showAgenda : onglet agenda allégé (sans Rondes de la loge ni Rendez-vous redondants)', () => {
     const it1 = item('q1');
     ui.showAgenda({ day: 1, phase: 'day', progress: 0.5, planning: [], overdue: [] }, [it1]);
     expect(ui.isLodgeOpen()).toBe(true);
     expect(ui.openTab).toBe('agenda');
     expect(q('lodge').classList.contains('hidden')).toBe(false);
     expect(q('agenda').classList.contains('hidden')).toBe(false);
-    expect(q('ag-items').children.length).toBe(1);
-    expect(q('ag-empty').classList.contains('hidden')).toBe(true);
+    expect(q('ag-items')).toBeNull();
+    expect(q('ag-routines')).toBeNull();
     expect(q('ag-day').textContent).toContain('J1');
-    expect(q('ag-progress-fill')).toBeNull(); // barre de progression supprimée de l'agenda
-    expect(q('ag-marks')).toBeNull();
-    expect(q('ag-routines').children.length).toBeGreaterThan(3);
-    (q('ag-items').children[0] as HTMLElement).click();
-    expect(cb.onLodgeOpen).toHaveBeenCalledWith(it1.quest);
+    expect(q('ag-planning')).not.toBeNull();
   });
 
   it('switchTab : un seul panneau visible à la fois ; phone affiche appels + spécialistes + crédit', () => {
@@ -131,7 +127,7 @@ describe('LodgeView (loge du concierge)', () => {
     expect(q('ph-count').textContent).toContain('1 appel');
     expect(q('ph-items').children.length).toBe(1);
     (q('ph-items').children[0] as HTMLElement).click();
-    expect(cb.onLodgeOpen).toHaveBeenCalledTimes(1);
+    expect(cb.onLodgeOpen).toHaveBeenCalledWith(expect.objectContaining({ data: expect.objectContaining({ id: 'q1' }) }));
     gm.specialists = [{ kind: 'plombier', arrivalDay: 3 }];
     ui.switchTab('phone'); // re-render avec spécialistes en attente
     expect(q('ph-spec-pending').children.length).toBe(1);
@@ -238,17 +234,14 @@ describe('LodgeView (loge du concierge)', () => {
     ui.beginSchedulePick(it1.quest);
     expect(q('ag-pick-hint').classList.contains('hidden')).toBe(false);
     expect(q('ag-pick-hint').textContent).toContain('q1');
-    const day = q('ag-planning').querySelector('.ag-grid-day.pickable[data-day="1"]') as HTMLElement;
-    expect(day).toBeTruthy();
+    expect(q('ag-planning').querySelector('.ag-grid-day.pickable')).toBeNull();
     const cellPick = q('ag-planning').querySelector('.ag-grid-cell.pickable[data-day="1"][data-slot="aprem"]') as HTMLButtonElement;
     expect(cellPick).toBeTruthy();
     cellPick.click();
     expect(cb.onSchedulePick).toHaveBeenCalledWith(1, 'aprem');
-    day.click();
-    expect(cb.onSchedulePick).toHaveBeenCalledWith(1); // jour seul, créneau auto
     ui.clearSchedulePick();
     expect(q('ag-pick-hint').classList.contains('hidden')).toBe(true);
-    expect(q('ag-planning').querySelectorAll('.ag-grid-day.pickable').length).toBe(0);
+    expect(q('ag-planning').querySelectorAll('.ag-grid-cell.pickable').length).toBe(0);
     // Hydratation préalable puis bascule vers Immeuble : contenu et pilule présents
     ui.setImmeuble({
       apartments: [{ label: '0B', name: 'Lucas', status: 'present', trust: 0, morale: 55, liked: 55, hasQuest: false }],
@@ -260,29 +253,37 @@ describe('LodgeView (loge du concierge)', () => {
     (root.querySelector('#lodge-tabs [data-tab="immeuble"]') as HTMLButtonElement).click();
     expect(q('im-day').textContent).toBe('J1');
     expect(q('im-apts').children.length).toBe(1);
-    expect(q('im-areas').children.length).toBe(1);
     (root.querySelector('#lodge-tabs [data-tab="council"]') as HTMLButtonElement).click();
     expect(q('cs-pill').textContent).toContain('J4');
     expect(q('cs-rules').textContent).toContain('Aucune');
   });
 
-  it('agenda mode pick de nuit (23h) : le jour courant n’est plus cliquable (créneaux passés), demain oui ; cellules passées estompées', () => {
+  it('agenda mode pick de nuit (23h) : aucune cellule du jour courant cliquable, demain oui ; cellules passées estompées', () => {
     const it1 = item('q1');
     ui.showAgenda({ day: 1, phase: 'night', progress: TimeSystem.progressAtHour(23), planning: planningWith(2), overdue: [] }, [it1]);
     ui.beginSchedulePick(it1.quest);
-    expect(q('ag-planning').querySelector('.ag-grid-day.pickable[data-day="1"]')).toBeNull();
-    expect(q('ag-planning').querySelector('.ag-grid-day.pickable[data-day="2"]')).toBeTruthy();
+    expect(q('ag-planning').querySelector('.ag-grid-cell.pickable[data-day="1"]')).toBeNull();
+    expect(q('ag-planning').querySelector('.ag-grid-cell.pickable[data-day="2"]')).toBeTruthy();
     expect(q('ag-planning').querySelectorAll('.ag-grid-cell[data-day="1"].past').length).toBe(CONFIG.planningSlots.length);
     expect(q('ag-planning').querySelectorAll('.ag-grid-cell[data-day="2"].past').length).toBe(0);
     ui.clearSchedulePick();
   });
 
-  it('agenda mode pick en journée (12h, entre matin et après-midi) : J1 cliquable (aprem/soir à venir)', () => {
+  it('agenda mode pick en journée (12h) et créneau entamé (19h12) : créneaux entamés/passés grisés et verrouillés', () => {
     const it1 = item('q1');
     ui.showAgenda({ day: 1, phase: 'day', progress: TimeSystem.progressAtHour(12), planning: planningWith(2), overdue: [] }, [it1]);
     ui.beginSchedulePick(it1.quest);
-    expect(q('ag-planning').querySelector('.ag-grid-day.pickable[data-day="1"]')).toBeTruthy();
+    expect(q('ag-planning').querySelector('.ag-grid-cell.pickable[data-day="1"][data-slot="aprem"]')).toBeTruthy();
     expect(q('ag-planning').querySelectorAll('.ag-grid-cell[data-day="1"].past').length).toBe(1); // seul le matin est passé
+    ui.clearSchedulePick();
+    ui.showAgenda({ day: 1, phase: 'day', progress: TimeSystem.progressAtHour(19.2), planning: planningWith(2), overdue: [] }, [it1]);
+    ui.beginSchedulePick(it1.quest);
+    const soirCell = q('ag-planning').querySelector('.ag-grid-cell[data-day="1"][data-slot="soir"]') as HTMLButtonElement;
+    expect(soirCell.classList.contains('past')).toBe(true);
+    expect(soirCell.classList.contains('pickable')).toBe(false);
+    vi.mocked(cb.onSchedulePick).mockClear();
+    soirCell.click();
+    expect(cb.onSchedulePick).not.toHaveBeenCalled();
     ui.clearSchedulePick();
   });
 
@@ -291,15 +292,15 @@ describe('LodgeView (loge du concierge)', () => {
     const full = entryView({ hours: 4 });
     const late = entryView({ questId: 'fuite', day: 1, slot: 'soir', slotLabel: 'Soir', hours: 2, receivedDay: 1, daysDelayed: 0 });
     ui.showAgenda({ day: 1, phase: 'day', progress: 0, planning: planningWith(2, [full, late]), overdue: [entryView({ questId: 'old', title: 'Vieux truc', day: 0, slot: 'soir', slotLabel: 'Soir', daysDelayed: 2 })] }, [itF]);
-    ui.beginSchedulePick(itF.quest); // 1h : tant qu'un créneau du J1 tient, le jour J1 est cliquable
-    expect(q('ag-planning').querySelector('.ag-grid-day.pickable[data-day="1"]')).toBeTruthy();
+    ui.beginSchedulePick(itF.quest); // 1h : tant qu'un créneau du J1 tient, au moins une cellule J1 est cliquable
+    expect(q('ag-planning').querySelector('.ag-grid-cell.pickable[data-day="1"]')).toBeTruthy();
     ui.clearSchedulePick();
-    // tous les créneaux du J1 pleins => J1 non cliquable, J2 oui
+    // tous les créneaux du J1 pleins => aucune cellule J1 cliquable, J2 oui
     const fullPlanning = planningWith(2, [entryView({ hours: 4 }), entryView({ questId: 'f2', slot: 'aprem', slotLabel: 'Après-midi', hours: 4 }), entryView({ questId: 'f3', slot: 'soir', slotLabel: 'Soir', hours: 2 })]);
     ui.showAgenda({ day: 1, phase: 'day', progress: 0, planning: fullPlanning, overdue: [entryView({ questId: 'old', title: 'Vieux truc', day: 0, slot: 'soir', slotLabel: 'Soir', daysDelayed: 2 })] }, [itF]);
     ui.beginSchedulePick(itF.quest);
-    expect(q('ag-planning').querySelector('.ag-grid-day.pickable[data-day="1"]')).toBeNull();
-    expect(q('ag-planning').querySelector('.ag-grid-day.pickable[data-day="2"]')).toBeTruthy();
+    expect(q('ag-planning').querySelector('.ag-grid-cell.pickable[data-day="1"]')).toBeNull();
+    expect(q('ag-planning').querySelector('.ag-grid-cell.pickable[data-day="2"]')).toBeTruthy();
     ui.clearSchedulePick();
     expect(q('ag-planning').textContent).toContain('En retard (1)');
     expect(q('ag-planning').textContent).toContain('Vieux truc');
@@ -343,7 +344,7 @@ describe('LodgeView (loge du concierge)', () => {
     expect(chip.textContent).toContain('Escalier niv. 2');
   });
 
-  it('onglet immeuble : appartements, parties communes (ronde), compétences', () => {
+  it('onglet immeuble : appartements, compétences', () => {
     ui.showImmeuble({
       apartments: [{ label: 'A1', name: 'Lucas', status: 'vacant', trust: -1, morale: 12, liked: 64, hasQuest: true }],
       areas: [{ id: 'hall', name: 'Hall', condition: 20 }],
@@ -370,11 +371,6 @@ describe('LodgeView (loge du concierge)', () => {
     expect(aptRow.textContent).toContain('12'); // moral
     expect(aptRow.textContent).toContain('64'); // aimé
     expect(aptRow.classList.contains('low')).toBe(true); // moral 12 < 20
-    expect(q('im-areas').children.length).toBe(1);
-    const fill = q('im-areas').querySelector('.qb-bar-fill') as HTMLElement;
-    expect(fill.classList.contains('low')).toBe(true); // condition 20 < 30
-    (q('im-areas').querySelector('.round-btn') as HTMLButtonElement).click();
-    expect(cb.onRound).toHaveBeenCalledWith('hall');
     expect((q('im-skills').children[0] as HTMLElement).textContent).toContain('niv. 1');
   });
 

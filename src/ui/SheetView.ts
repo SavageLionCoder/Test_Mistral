@@ -22,15 +22,6 @@ export class SheetView {
 
   init(cb: UICallbacks): void {
     this.cb = cb;
-    (this.el['btn-postpone'] as HTMLButtonElement).onclick = () => {
-      if (this.currentPending) this.cb.onPostpone(this.currentPending);
-    };
-    (this.el['btn-plan'] as HTMLButtonElement).onclick = () => {
-      if (this.currentPending) this.cb.onPlan(this.currentPending);
-    };
-    (this.el['btn-selfdone'] as HTMLButtonElement).onclick = () => {
-      if (this.currentPending) this.cb.onSelfDone(this.currentPending);
-    };
     (this.el['btn-refuse'] as HTMLButtonElement).onclick = () => {
       if (this.currentPending) this.cb.onRefuse(this.currentPending);
     };
@@ -46,7 +37,7 @@ export class SheetView {
     const res = p.apartment?.resident;
     const portraitBox = this.el['sh-portrait'] as HTMLElement;
     portraitBox.style.borderColor = res?.color ?? '#f4c563';
-    portraitBox.style.background = `radial-gradient(circle at 35% 30%, #fff7e0, ${res?.color ?? '#d9c9a8'}55)`;
+    portraitBox.style.background = 'radial-gradient(circle, #184b42, #0b221f)';
     const pImg = this.el['sh-portrait-img'] as HTMLImageElement;
     pImg.src = ArtLoader.base() + 'sprites/portrait_' + (res?.id ?? q.residentId) + '.png';
 
@@ -78,7 +69,6 @@ export class SheetView {
 
     this.currentPending = p;
     const urg = q.urgence ?? 1;
-    const questCost = GameRules.questApCost(q);
     const status = p.apartment ? gm.getApartmentStatus(p.apartment.index) : 'present';
     const statusLabel: Record<string, string> = { present: 'présent', work: 'au travail', vacation: 'en vacances', vacant: 'à louer' };
     const hours = GameRules.questHours(q);
@@ -96,84 +86,116 @@ export class SheetView {
       urg +
       ' · ' +
       (q.mystery
-        ? decoIcon('spark', 'ico-xs') + ' ' + questCost + ' PA (enquête)'
+        ? decoIcon('spark', 'ico-xs') + ' Enquête'
         : decoIcon('clock', 'ico-xs') + ' ' + hours + 'h dans l’emploi du temps') +
       ' · voisin ' +
       (statusLabel[status] ?? status) +
       schedBadge;
-    const postponeBtn = this.el['btn-postpone'] as HTMLButtonElement;
-    postponeBtn.classList.remove('hidden');
-    const isMaintenance = q.maintenance !== undefined;
-    const canPostpone = isMaintenance || GameRules.canPostpone(trustVal) || gm.skillLevel('mediation') >= 3;
-    postponeBtn.disabled = !canPostpone || !!p.postponed;
-    postponeBtn.title = p.postponed
-      ? 'Déjà reportée'
-      : canPostpone
-        ? isMaintenance
-          ? 'Reporter la tâche d’entretien au lendemain'
-          : 'Reporter la quête au lendemain (la confiance du voisin le permet)'
-        : 'Impossible sans la confiance du voisin (≥ 1 ★) — ou Médiateur niv. 3';
 
-    const planBtn = this.el['btn-plan'] as HTMLButtonElement;
-    if (isOverdue) {
-      planBtn.disabled = false;
-      planBtn.innerHTML = decoIcon('agenda', 'ico-sm') + ' Replanifier dans l’agenda (' + hours + 'h)';
-      planBtn.title = 'Créneau J' + schedEntry!.day + ' dépassé : choisissez un nouveau créneau libre dans l’agenda.';
-    } else if (schedEntry) {
-      planBtn.disabled = true;
-      planBtn.innerHTML = decoIcon('agenda', 'ico-sm') + ' Planifiée (J' + schedEntry.day + ' · ' + schedSlot + ')';
-      planBtn.title = 'Déjà planifiée : gérez ou annulez le créneau depuis l’onglet Agenda.';
-    } else {
-      planBtn.disabled = false;
-      planBtn.innerHTML = decoIcon('agenda', 'ico-sm') + ' Planifier dans l’agenda (' + hours + 'h)';
-      planBtn.title = 'Placer la quête le J choisi (premier créneau disponible) : bonus de vitesse +3 le jour même, +2 à J+1, +1 à J+2, 0 ensuite.';
-    }
-    const selfBtn = this.el['btn-selfdone'] as HTMLButtonElement;
-    const canSelf = !!q.specialist && !q.mystery;
-    selfBtn.classList.toggle('hidden', !canSelf);
-    if (canSelf) {
-      selfBtn.innerHTML = decoIcon('wrench', 'ico-sm') + ' Le faire moi-même (' + hours + 'h · rép. ×' + CONFIG.selfDoneSatisfactionFactor + ')';
-      selfBtn.title = 'Tâche d’artisan faite par vous : occupe ' + hours + 'h dans l’emploi du temps, satisfaction réduite (bonus ×' + CONFIG.selfDoneSatisfactionFactor + '). Alternative : appeler un spécialiste depuis l’onglet Standard.';
-    }
     this.el['sh-title'].textContent = questLabel(q);
     this.el['sh-desc'].textContent = q.description;
     const loreEl = this.el['sh-lore'];
     loreEl.textContent = res?.lore ?? '';
     loreEl.className = 'lore' + (res?.tone ? ' tone-' + res.tone : '') + (res?.lore ? '' : ' hidden');
+
     const choicesEl = this.el['sh-choices'];
     choicesEl.innerHTML = '';
-    const validateBtn = this.el['btn-validate'] as HTMLButtonElement;
-    q.choices.forEach((c, i) => {
-      if (q.mystery) return;
+    const planBtn = this.el['btn-plan'] as HTMLButtonElement;
+    const planActions = this.el['sh-plan-actions'];
+    planActions.classList.toggle('hidden', q.mystery);
+    planBtn.classList.remove('choice-ready');
+
+    const syncPlanLabel = () => {
+      if (isOverdue) {
+        planBtn.innerHTML = decoIcon('agenda', 'ico-sm') + ' Replanifier dans l’agenda (' + hours + 'h)';
+        planBtn.title = 'Créneau J' + schedEntry!.day + ' dépassé : choisissez un nouveau créneau libre dans l’agenda.';
+      } else if (schedEntry) {
+        planBtn.innerHTML = decoIcon('agenda', 'ico-sm') + ' Planifiée (J' + schedEntry.day + ' · ' + schedSlot + ')';
+        planBtn.title = 'Déjà planifiée : gérez ou annulez le créneau depuis l’onglet Agenda.';
+      } else if (hours === 0) {
+        planBtn.innerHTML = decoIcon('check', 'ico-sm') + ' Valider cette décision';
+        planBtn.title = 'Résolution immédiate (0h dans l’emploi du temps).';
+      } else {
+        planBtn.innerHTML = decoIcon('agenda', 'ico-sm') + ' Planifier dans l’agenda (' + hours + 'h)';
+        planBtn.title = 'Choisir un créneau libre dans l’agenda : bonus de vitesse +3 le jour même, +2 à J+1, +1 à J+2, 0 ensuite.';
+      }
+    };
+    syncPlanLabel();
+
+    const addChoiceOption = (value: string, labelText: string, extraNode: HTMLElement | null) => {
       const lab = document.createElement('label');
       lab.className = 'choice';
       const radio = document.createElement('input');
       radio.type = 'radio';
       radio.name = 'sh-choice';
-      radio.value = String(i);
+      radio.value = value;
       radio.className = 'choice-radio';
       radio.onchange = () => {
         for (const el of Array.from(choicesEl.querySelectorAll('.choice'))) el.classList.remove('selected');
         lab.classList.add('selected');
-        validateBtn.disabled = false;
+        if (!schedEntry || isOverdue) {
+          planBtn.disabled = false;
+          planBtn.classList.add('choice-ready');
+        }
       };
       const label = document.createElement('div');
       label.className = 'choice-label';
-      label.textContent = c.label;
-      const deltas = document.createElement('div');
-      deltas.className = 'delta-line';
-      deltas.appendChild(deltaSpan(c.money, GAUGE_ICONS['g-money'], false));
-      deltas.appendChild(deltaSpan(c.reputation, GAUGE_ICONS['g-rep'], false));
-      lab.append(radio, label, deltas);
+      label.textContent = labelText;
+      lab.append(radio, label);
+      if (extraNode) lab.appendChild(extraNode);
       choicesEl.appendChild(lab);
-    });
-    const hasChoices = !q.mystery && q.choices.length > 0;
-    validateBtn.classList.toggle('hidden', !hasChoices);
-    validateBtn.disabled = true;
-    validateBtn.onclick = () => {
-      const sel = choicesEl.querySelector('input[name="sh-choice"]:checked') as HTMLInputElement | null;
-      if (sel) this.cb.onChoice(p, q.choices[Number(sel.value)]);
     };
+
+    if (!q.mystery) {
+      q.choices.forEach((c, i) => {
+        const deltas = document.createElement('div');
+        deltas.className = 'delta-line';
+        deltas.appendChild(deltaSpan(c.money, GAUGE_ICONS['g-money'], false));
+        deltas.appendChild(deltaSpan(c.reputation, GAUGE_ICONS['g-rep'], false));
+        addChoiceOption(String(i), c.label, deltas);
+      });
+      if (q.specialist) {
+        const penaltyPct = Math.round((1 - CONFIG.selfDoneSatisfactionFactor) * 100);
+        const deltas = document.createElement('div');
+        deltas.className = 'delta-line';
+        const tag = document.createElement('span');
+        tag.className = 'delta pa';
+        tag.innerHTML = decoIcon('wrench', 'ico-xs') + ' ' + hours + 'h · -' + penaltyPct + ' % réputation';
+        deltas.appendChild(tag);
+        addChoiceOption('__selfdone__', 'Le faire moi-même', deltas);
+      }
+    }
+
+    const hasChoices = !q.mystery && q.choices.length > 0;
+    if (schedEntry && !isOverdue) {
+      planBtn.disabled = true;
+    } else {
+      planBtn.disabled = hasChoices;
+    }
+
+    planBtn.onclick = () => {
+      const sel = choicesEl.querySelector('input[name="sh-choice"]:checked') as HTMLInputElement | null;
+      if (hasChoices && !sel) return;
+      if (sel?.value === '__selfdone__') {
+        if (hours === 0) {
+          this.cb.onSelfDone(p);
+        } else {
+          p.selfDone = true;
+          p.chosenChoice = GameRules.bestChoice(q.choices);
+          this.cb.onPlan(p);
+        }
+        return;
+      }
+      const chosen = sel ? q.choices[Number(sel.value)] : undefined;
+      if (chosen && hours === 0) {
+        this.cb.onChoice(p, chosen);
+        return;
+      }
+      p.selfDone = false;
+      p.chosenChoice = chosen;
+      this.cb.onPlan(p);
+    };
+
     const invBtn = this.el['btn-investigate'] as HTMLButtonElement;
     invBtn.classList.toggle('hidden', !q.mystery);
     invBtn.onclick = () => this.cb.onInvestigate(p);

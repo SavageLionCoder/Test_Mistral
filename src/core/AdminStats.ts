@@ -49,7 +49,6 @@ export interface AdminSnapshot {
   day: number;
   questsResolved: number;
   investigationsResolved: number;
-  actionPoints: number;
   commonAreas: Record<string, number>;
   trust: Record<string, number>;
   /** moral de chaque voisin (0-100, défaut CONFIG.gaugeStart) */
@@ -328,7 +327,6 @@ export class AdminStats {
       day: gm.day,
       questsResolved: gm.questsResolved,
       investigationsResolved: gm.investigationsResolved,
-      actionPoints: gm.actionPoints,
       commonAreas: { ...gm.commonAreas },
       trust: { ...gm.trust },
       morale: { ...gm.morale },
@@ -371,7 +369,6 @@ export class AdminStats {
       day,
       questsResolved: save?.questsResolved ?? 0,
       investigationsResolved: 0,
-      actionPoints: save?.actionPoints ?? CONFIG.actionPointsPerDay,
       commonAreas: save?.commonAreas ? { ...save.commonAreas } : {},
       trust: save?.trust ? { ...save.trust } : {},
       morale: save?.morale ? { ...save.morale } : {},
@@ -431,7 +428,6 @@ export class AdminStats {
     const tier = GameRules.buildingTier(snap.reputation, snap.day, snap.questsResolved);
     const calmOwned = data.councilProposals.filter((p) => p.calm && snap.council.owned.includes(p.id)).length;
     const escalation = GameRules.escalationFactor(calmOwned);
-    const apMax = CONFIG.actionPointsPerDay;
     const maintMax = CONFIG.maintenanceMaxPerDay;
     const usedToday = CONFIG.planningSlots.reduce((s, sl) => s + GameRules.hoursUsedInSlot(snap.schedule, snap.day, sl.id), 0);
     const totalToday = CONFIG.planningSlots.reduce((s, sl) => s + sl.hours, 0);
@@ -449,10 +445,6 @@ export class AdminStats {
         id: 'maintenance', icon: '🔧', label: 'Entretien traité aujourd’hui',
         value: snap.maintenanceDoneToday + '/' + maintMax,
         fill: Math.round((snap.maintenanceDoneToday / maintMax) * 100), critical: snap.maintenanceDoneToday >= maintMax
-      },
-      {
-        id: 'ap', icon: '⚡', label: 'Points d’action', value: snap.actionPoints + '/' + apMax,
-        fill: Math.round((snap.actionPoints / apMax) * 100), critical: snap.actionPoints <= 3
       },
       {
         id: 'planning', icon: '📅', label: 'Emploi du temps aujourd’hui',

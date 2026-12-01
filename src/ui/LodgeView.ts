@@ -113,8 +113,7 @@ export class LodgeView {
   get openTab(): LodgeTab | null { return this.lodgeTab; }
   refreshLodgeItems(items: LodgeItem[]): void {
     this.lastItems = items;
-    if (this.lodgeTab === 'agenda') this.renderAgendaItems(items);
-    else if (this.lodgeTab === 'phone') this.renderPhoneItems(items);
+    if (this.lodgeTab === 'phone') this.renderPhoneItems(items);
   }
 
   private lastProgressKey = '';
@@ -127,13 +126,17 @@ export class LodgeView {
     this.lastProgressKey = key;
     const meta = PHASE_META[phase];
     this.el['ag-day'].innerHTML = meta.icon + ' J' + day + ' · ' + meta.label;
-    for (const row of Array.from(this.el['ag-routines'].children)) {
-      row.classList.toggle('current', (row as HTMLElement).dataset.phase === phase);
-    }
   }
 
-  refreshConciergeBadge(attn: boolean): void {
-    this.el['concierge-badge'].classList.toggle('hidden', !attn);
+  refreshConciergeBadge(attn: boolean | number): void {
+    const badge = this.el['concierge-badge'];
+    if (typeof attn === 'number') {
+      badge.classList.toggle('hidden', attn === 0);
+      badge.textContent = attn < 0 ? '!' : String(attn);
+      return;
+    }
+    badge.classList.toggle('hidden', !attn);
+    badge.textContent = '!';
   }
 
   refreshCouncil(vm: CouncilView): void {
@@ -331,29 +334,6 @@ export class LodgeView {
       row.append(ic, info);
       apts.appendChild(row);
     }
-    const areas = this.el['im-areas'];
-    areas.innerHTML = '';
-    for (const ar of vm.areas) {
-      const row = document.createElement('div');
-      row.className = 'area-row';
-      const name = document.createElement('div');
-      name.className = 'area-name';
-      name.textContent = ar.name + ' (' + Math.round(ar.condition) + ')';
-      const bar = document.createElement('div');
-      bar.className = 'qb-bar';
-      const fill = document.createElement('div');
-      fill.className = 'qb-bar-fill' + (ar.condition < 30 ? ' low' : '');
-      fill.style.width = Math.max(4, ar.condition) + '%';
-      bar.appendChild(fill);
-      const btn = document.createElement('button');
-      btn.type = 'button';
-      btn.className = 'round-btn';
-      btn.textContent = 'Ronde';
-      btn.title = 'Ronde de maintenance : -2 PA, -3 F, +40 condition';
-      btn.onclick = () => this.cb.onRound(ar.id);
-      row.append(name, bar, btn);
-      areas.appendChild(row);
-    }
     this.el['im-maint'].innerHTML =
       decoIcon('upkeep', 'ico-xs') + ' Entretien aujourd’hui : ' + vm.maintenanceDone + '/' + vm.maintenanceMax +
       ' tâches traitées — les autres se reportent ou se délèguent (société de nettoyage, Standard).';
@@ -503,31 +483,9 @@ export class LodgeView {
     }
   }
 
-  private renderAgenda(vm: AgendaView, items: LodgeItem[]): void {
+  private renderAgenda(vm: AgendaView, _items: LodgeItem[]): void {
     this.lastProgressKey = '';
-    const routines = this.el['ag-routines'];
-    routines.innerHTML = '';
-    for (const ph of PHASE_ORDER) {
-      const m = PHASE_META[ph];
-      const row = document.createElement('div');
-      row.className = 'ag-routine' + (ph === vm.phase ? ' current' : '');
-      row.dataset.phase = ph;
-      const icon = document.createElement('span');
-      icon.className = 'ag-routine-icon';
-      icon.innerHTML = m.icon;
-      const txt = document.createElement('div');
-      const name = document.createElement('div');
-      name.className = 'ag-routine-name';
-      name.textContent = m.label;
-      const duty = document.createElement('div');
-      duty.className = 'ag-routine-duty';
-      duty.textContent = m.duty;
-      txt.append(name, duty);
-      row.append(icon, txt);
-      routines.appendChild(row);
-    }
     this.refreshAgendaProgress(vm.progress, vm.phase, vm.day);
-    this.renderAgendaItems(items);
     this.renderPlanning(vm.planning, vm.overdue ?? [], vm.progress);
     this.renderSpecialists(vm.planning);
   }
@@ -547,7 +505,9 @@ export class LodgeView {
       row.className = 'ag-plan-day';
       const label = document.createElement('span');
       label.className = 'ag-plan-day-label';
-      label.textContent = 'J' + d.day + (d.day === gm.day ? ' · aujourd’hui' : d.day === gm.day + 1 ? ' · demain' : '');
+      const diff = d.day - gm.day;
+      const sub = diff === 0 ? 'Aujourd’hui' : diff === 1 ? 'Demain' : 'Dans ' + diff + ' j';
+      label.textContent = 'J' + d.day + ' · ' + sub;
       row.appendChild(label);
       if (!d.specialists.length) {
         const empty = document.createElement('span');
@@ -573,14 +533,6 @@ export class LodgeView {
     return chip;
   }
 
-  private renderAgendaItems(items: LodgeItem[]): void {
-    this.el['ag-items-title'].textContent = 'Rendez-vous (' + items.length + ')';
-    const list = this.el['ag-items'];
-    list.innerHTML = '';
-    this.el['ag-empty'].classList.toggle('hidden', items.length > 0);
-    for (const it of items) list.appendChild(this.buildAgendaRow(it));
-  }
-
   private renderPhoneItems(items: LodgeItem[]): void {
     this.el['ph-count'].textContent = items.length + (items.length > 1 ? ' appels' : ' appel');
     const list = this.el['ph-items'];
@@ -588,38 +540,6 @@ export class LodgeView {
     this.el['ph-empty'].classList.toggle('hidden', items.length > 0);
     for (const it of items) list.appendChild(this.buildPhoneRow(it));
     this.renderPhoneQuests(items);
-  }
-
-  private buildAgendaRow(it: LodgeItem): HTMLElement {
-    const q = it.quest.data;
-    const row = document.createElement('button');
-    row.type = 'button';
-    row.className = 'ag-row' + (it.urgent ? ' urgent' : '') + (it.mystery ? ' mystery' : '');
-    const apt = document.createElement('span');
-    apt.className = 'ag-apt';
-    const hasApt = !!it.aptLabel && it.aptLabel !== '—';
-    apt.textContent = hasApt ? 'Apt ' + it.aptLabel : 'Immeuble';
-    apt.title = hasApt ? 'Appartement ' + it.aptLabel : 'Parties communes';
-    const info = document.createElement('div');
-    info.className = 'ag-info';
-    const title = document.createElement('div');
-    title.className = 'ag-title';
-    title.textContent = q.title;
-    if (it.mystery) title.insertAdjacentHTML('beforeend', ' ' + decoIcon('clues', 'ico-xs'));
-    const sub = document.createElement('div');
-    sub.className = 'ag-sub';
-    sub.textContent = it.who;
-    const bar = document.createElement('div');
-    bar.className = 'qb-bar';
-    const fill = document.createElement('div');
-    fill.className = 'qb-bar-fill';
-    const crit = it.quest.apartment?.criticality ?? 0;
-    fill.style.width = Math.max(4, Math.round((1 - crit) * 100)) + '%';
-    bar.appendChild(fill);
-    info.append(title, sub, bar);
-    row.append(apt, info);
-    row.onclick = () => this.cb.onLodgeOpen(it.quest);
-    return row;
   }
 
   private buildPhoneRow(it: LodgeItem): HTMLElement {

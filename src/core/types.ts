@@ -56,6 +56,7 @@ export interface ScheduledEntry {
   receivedDay: number;
   /** Choix de résolution choisi par le joueur (sélecteur radio) : appliqué à l'exécution au lieu du meilleur choix. */
   choiceIndex?: number;
+  selfDone?: boolean;
 }
 
 export interface PlanningGridSlot {

@@ -67,16 +67,14 @@ describe('GameManager (skills, alliances, indices, pause/vitesse, jour suivant)'
     expect(events.length).toBe(2);
   });
 
-  it('setPaused / setSpeed / nextDay : état + reset des PA + sauvegarde', () => {
+  it('setPaused / setSpeed / nextDay : état + sauvegarde', () => {
     const gm = new GameManager();
     gm.setPaused(true);
     gm.setSpeed(3);
     expect(gm.paused).toBe(true);
     expect(gm.speed).toBe(3);
-    gm.actionPoints = 2;
     gm.nextDay();
     expect(gm.day).toBe(2);
-    expect(gm.actionPoints).toBe(CONFIG.actionPointsPerDay);
     const saved = SaveSystem.load();
     expect(saved?.day).toBe(2);
   });

@@ -128,26 +128,6 @@ describe('CommonAreaSystem', () => {
     expect(quests.spawnQuest).not.toHaveBeenCalled();
   });
 
-  it('doRound : zone inconnue => false ; PA insuffisants => false + toast', () => {
-    gm.commonAreas = { hall: 50 };
-    expect(cas.doRound('inconnue')).toBe(false);
-    gm.actionPoints = 1;
-    expect(cas.doRound('hall')).toBe(false);
-    expect(uiBridgeMock.toast).toHaveBeenCalledWith(expect.stringContaining('points d’action'));
-  });
-
-  it('doRound : ronde payante => -PA, -argent, condition restaurée (clamp 100)', () => {
-    gm.commonAreas = { hall: 50 };
-    expect(cas.doRound('hall')).toBe(true);
-    expect(gm.actionPoints).toBe(CONFIG.actionPointsPerDay - CONFIG.roundCostAp);
-    expect(gm.money).toBe(CONFIG.startMoney - CONFIG.roundCostMoney);
-    expect(gm.commonAreas.hall).toBe(90);
-    gm.commonAreas = { hall: 90 };
-    expect(cas.doRound('hall')).toBe(true);
-    expect(gm.commonAreas.hall).toBe(100); // clamp
-    expect(uiBridgeMock.toast).toHaveBeenCalledWith(expect.stringContaining('Ronde effectuée'));
-  });
-
   it('onMaintenanceResolved(didIt=true) : restaure la zone cible, +XP bricolage, émet common', () => {
     gm.commonAreas = { hall: 50, cave: 80 };
     const events: string[] = [];

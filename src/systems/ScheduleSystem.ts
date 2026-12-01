@@ -129,7 +129,8 @@ export class ScheduleSystem {
       slot: slotId,
       hours,
       receivedDay: existing?.receivedDay ?? pending.receivedDay ?? gm.day,
-      ...(choiceIndex >= 0 ? { choiceIndex } : {})
+      ...(choiceIndex >= 0 ? { choiceIndex } : {}),
+      ...(pending.selfDone ? { selfDone: true } : {})
     });
     if (pending.apartment) pending.apartment.criticality = 0; // planifi\u00e9e : le compte \u00e0 rebours dispara\u00eet
     const s = GameRules.slotDef(slotId);
@@ -189,7 +190,7 @@ export class ScheduleSystem {
         'Cr\u00e9neau ' + slot.label + ' J' + day + ' : \u00ab ' + p.data.title + ' \u00bb trait\u00e9' +
           (delayed > 0 ? ' avec ' + delayed + ' j de retard (bonus rep. ' + best.reputation + ' \u2192 ' + effRep + ')' : '') + '.'
       );
-      this.quests.resolveChoice(p, best, { daysDelayed: delayed, skipHours: true });
+      this.quests.resolveChoice(p, best, { daysDelayed: delayed, skipHours: true, selfDone: !!e.selfDone });
     }
     gm.save();
   }

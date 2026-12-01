@@ -41,7 +41,7 @@ export class InvestigationView {
     (suspectLabels ?? c?.suspects ?? []).forEach((s, i) => {
       const b = document.createElement('button');
       b.className = 'inv-btn inv-suspect';
-      b.textContent = 'Accuser : ' + s + ' · 0–2 PA';
+      b.textContent = 'Accuser : ' + s;
       b.disabled = true;
       b.onclick = () => this.cb.onSuspect(i);
       susEl.appendChild(b);

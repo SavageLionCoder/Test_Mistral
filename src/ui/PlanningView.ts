@@ -68,28 +68,11 @@ export class PlanningView {
     const head = document.createElement('div');
     head.className = 'ag-grid-row ag-grid-head';
     head.appendChild(this.cellEl('div', 'ag-grid-corner', ''));
-    const pickHours = this.pick ? GameRules.questHours(this.pick.data) : 0;
     for (const d of days) {
-      // Aujourd'hui, seuls les créneaux encore à venir sont cliquables (la nuit : aucun).
-      const dayFits =
-        !!this.pick &&
-        d.day >= gm.day &&
-        d.slots.some((sl) => sl.remaining >= pickHours && (d.day > gm.day || GameRules.slotIsUpcoming(nowHour, sl.id)));
       const sub = d.isToday ? 'Auj.' : d.day === gm.day + 1 ? 'Dem.' : '';
-      let c: HTMLElement;
-      if (dayFits) {
-        const b = document.createElement('button');
-        b.type = 'button';
-        b.className = 'ag-grid-day pickable';
-        b.dataset.day = String(d.day);
-        b.title = 'Planifier « ' + this.pick!.data.title + ' » le J' + d.day + ' (' + pickHours + 'h, premier créneau disponible)';
-        b.onclick = () => this.getCb().onSchedulePick(d.day);
-        c = b;
-      } else {
-        c = document.createElement('div');
-        c.className = 'ag-grid-day' + (d.isToday ? ' today' : '') + (this.pick ? ' disabled' : '');
-        c.dataset.day = String(d.day);
-      }
+      const c = document.createElement('div');
+      c.className = 'ag-grid-day' + (d.isToday ? ' today' : '');
+      c.dataset.day = String(d.day);
       const num = document.createElement('span');
       num.className = 'ag-day-num';
       num.textContent = 'J' + d.day;
@@ -144,7 +127,7 @@ export class PlanningView {
     const used = cell?.used ?? 0;
     const remaining = cell?.remaining ?? capacity - used;
     const entries = cell?.entries ?? [];
-    const isPast = nowHour !== null && GameRules.slotIsPast(nowHour, slotId);
+    const isPast = nowHour !== null && !GameRules.slotIsUpcoming(nowHour, slotId);
     const need = this.pick ? GameRules.questHours(this.pick.data) : 0;
     const canPick = !!this.pick && day >= gm.day && !isPast && remaining >= need;
     const el = document.createElement(canPick ? 'button' : 'div');

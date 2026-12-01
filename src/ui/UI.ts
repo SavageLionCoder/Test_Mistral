@@ -74,13 +74,13 @@ export class UI {
       'pause-backdrop', 'pausemenu', 'btn-resume', 'btn-settings-pause', 'btn-quit',
       'settings', 'set-sfx', 'set-haptics', 'set-textsize', 'set-motion', 'set-update', 'btn-settings-log', 'btn-settings-close',
       'btn-concierge', 'concierge-badge', 'lodge-backdrop', 'lodge', 'btn-lodge-close', 'lodge-tabs',
-      'agenda', 'ag-day', 'ag-routines', 'ag-items', 'ag-items-title', 'ag-empty', 'ag-contract', 'ag-planning', 'ag-pick-hint', 'ag-spec',
+      'agenda', 'ag-day', 'ag-contract', 'ag-planning', 'ag-pick-hint', 'ag-spec',
       'phone', 'ph-count', 'ph-items', 'ph-empty', 'ph-spec', 'ph-spec-tiers', 'ph-quests', 'ph-quests-title', 'ph-spec-pending', 'btn-loan',
       'council', 'cs-pill', 'cs-next', 'cs-hint', 'cs-proposals-title', 'cs-proposals',
       'cs-proposals-empty', 'cs-rules-title', 'cs-rules', 'cs-improvements-title', 'cs-improvements',
-      'pane-immeuble', 'pane-clues', 'im-apts', 'im-areas', 'im-skills', 'im-day', 'im-life', 'im-maint', 'im-level', 'im-clean-fill', 'im-clean-label', 'im-next',
+      'pane-immeuble', 'pane-clues', 'im-apts', 'im-skills', 'im-day', 'im-life', 'im-maint', 'im-level', 'im-clean-fill', 'im-clean-label', 'im-next',
       'cl-list', 'cl-empty', 'cl-count', 'btn-reveal-clue',
-      'sh-meta', 'btn-postpone', 'btn-validate', 'sh-plan-actions', 'btn-plan', 'btn-selfdone', 'btn-refuse',
+      'sh-meta', 'sh-plan-actions', 'btn-plan', 'btn-refuse',
       'btn-admin-pause',
       'admin-backdrop', 'admin', 'btn-admin-close', 'admin-tabs', 'adm-meta', 'adm-log-status', 'btn-admin-log',
       'adm-gauges', 'adm-quests', 'adm-council', 'adm-characters', 'adm-misc', 'adm-planning',
@@ -212,7 +212,7 @@ export class UI {
     btn.classList.toggle('no-mystery', mysteryCount <= 0);
     btn.disabled = mysteryCount <= 0;
     if (txt) {
-      txt.textContent = mysteryCount > 0 ? 'ENQUÊTER (1–3 PA)' : 'Aucun mystère en attente';
+      txt.textContent = mysteryCount > 0 ? 'ENQUÊTER' : 'Aucun mystère en attente';
     }
     badge.classList.toggle('hidden', mysteryCount <= 0);
     badge.textContent = String(mysteryCount);
@@ -225,6 +225,16 @@ export class UI {
 
   setEmpty(empty: boolean): void {
     this.el['empty-state'].classList.toggle('hidden', !empty);
+  }
+
+  /** Place les doléances non planifiées en tête de liste devant les tâches déjà planifiées. */
+  sortQueue(queue: PendingQuest[], isScheduled: (questId: string) => boolean): void {
+    const host = this.el['queue'];
+    if (!host) return;
+    const sorted = [...queue].sort((a, b) => Number(isScheduled(a.data.id)) - Number(isScheduled(b.data.id)));
+    for (const p of sorted) {
+      if (p.cardEl && p.cardEl.parentElement === host) host.appendChild(p.cardEl);
+    }
   }
   spawnCard(q: QuestData, who: string, onClick: () => void): HTMLElement {
     const card = document.createElement('button');
@@ -485,7 +495,7 @@ export class UI {
     this.lodge.refreshAgendaProgress(progress, phase, day);
   }
 
-  refreshConciergeBadge(attn: boolean): void {
+  refreshConciergeBadge(attn: boolean | number): void {
     this.lodge.refreshConciergeBadge(attn);
   }
 

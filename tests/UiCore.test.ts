@@ -257,7 +257,7 @@ describe('UI (cartes et bulles de quêtes)', () => {
 });
 
 describe('UI (fiche quête via SheetView)', () => {
-  it('showSheet : portrait, confiance, urgence/PA, sélecteur radio des choix + bouton valider, bouton postpone', () => {
+  it('showSheet : portrait, confiance, sélecteur radio des choix -> Planifier/Valider', () => {
     const p = pending(quest('q1'));
     ui.showSheet(p, 'Lucas');
     expect(q('sheet').classList.contains('hidden')).toBe(false);
@@ -265,56 +265,50 @@ describe('UI (fiche quête via SheetView)', () => {
     expect(q('sh-title').textContent).toContain('Quête q1');
     expect(q('sh-choices').children.length).toBe(2);
     expect(q('btn-investigate').classList.contains('hidden')).toBe(true); // pas un mystère
-    expect((q('btn-postpone') as HTMLButtonElement).disabled).toBe(true); // confiance 0 < 1
+    expect(q('btn-validate')).toBeNull();
+    expect(q('btn-postpone')).toBeNull();
     const radios = q('sh-choices').querySelectorAll('input[type="radio"]');
     expect(radios.length).toBe(2);
-    expect((q('btn-validate') as HTMLButtonElement).disabled).toBe(true); // rien de sélectionné
+    const planBtn = q('btn-plan') as HTMLButtonElement;
+    expect(planBtn.disabled).toBe(true); // rien de sélectionné
     (radios[0] as HTMLInputElement).click();
     expect((q('sh-choices').children[0] as HTMLElement).classList.contains('selected')).toBe(true);
-    expect((q('btn-validate') as HTMLButtonElement).disabled).toBe(false);
-    (q('btn-validate') as HTMLButtonElement).click();
-    expect(cb.onChoice).toHaveBeenCalledWith(p, p.data.choices[0]);
+    expect(planBtn.disabled).toBe(false);
+    expect(planBtn.classList.contains('choice-ready')).toBe(true);
+    planBtn.click();
+    expect(p.chosenChoice).toBe(p.data.choices[0]);
+    expect(cb.onPlan).toHaveBeenCalledWith(p);
     // sélecteur radio : un seul choix à la fois
     (radios[1] as HTMLInputElement).click();
     expect((radios[0] as HTMLInputElement).checked).toBe(false);
     expect((radios[1] as HTMLInputElement).checked).toBe(true);
-    (q('btn-validate') as HTMLButtonElement).click();
-    expect(cb.onChoice).toHaveBeenCalledWith(p, p.data.choices[1]);
-    // valider sans sélection ne fait rien
-    ui.showSheet(p, 'Lucas');
-    const vbtn = q('btn-validate') as HTMLButtonElement;
-    expect(vbtn.disabled).toBe(true);
-    vbtn.disabled = false; // clic forcé pour couvrir le garde-fou
-    expect(cb.onChoice).toHaveBeenCalledTimes(2);
-    vbtn.click();
-    expect(cb.onChoice).toHaveBeenCalledTimes(2); // inchangé : aucun choix sélectionné
-    gm.adjustTrust('r1', 1);
-    ui.showSheet(p, 'Lucas');
-    expect((q('btn-postpone') as HTMLButtonElement).disabled).toBe(false);
-    (q('btn-postpone') as HTMLButtonElement).click();
-    expect(cb.onPostpone).toHaveBeenCalledWith(p);
+    planBtn.click();
+    expect(p.chosenChoice).toBe(p.data.choices[1]);
   });
 
-  it('showSheet : les choix n’affichent plus de coût PA (heures dans le planning à la place, icône horloge SVG en meta)', () => {
+  it('showSheet : les choix n’affichent plus de coût PA et activent Planifier en vert (choice-ready)', () => {
     const p = pending(quest('q1'));
     ui.showSheet(p, 'Lucas');
     expect(q('sh-meta').textContent).toContain('1h dans l’emploi du temps');
     expect(q('sh-meta').querySelectorAll('svg').length).toBeGreaterThanOrEqual(2);
     expect(q('sh-choices').children[0].textContent).not.toContain('PA');
-    expect((q('sh-choices').children[0].querySelector('input') as HTMLInputElement).disabled).toBe(false);
-    gm.actionPoints = 0;
-    ui.showSheet(p, 'Lucas');
-    expect((q('sh-choices').children[0].querySelector('input') as HTMLInputElement).disabled).toBe(false); // plus de désactivation par PA
-    const pm = pending(quest('myst', { mystery: true, caseId: 'c1', ap: 3 }));
+    const planBtn = q('btn-plan') as HTMLButtonElement;
+    expect(planBtn.disabled).toBe(true);
+    expect(planBtn.classList.contains('choice-ready')).toBe(false);
+    (q('sh-choices').children[0].querySelector('input') as HTMLInputElement).click();
+    expect(planBtn.disabled).toBe(false);
+    expect(planBtn.classList.contains('choice-ready')).toBe(true);
+    const pm = pending(quest('myst', { mystery: true, caseId: 'c1' }));
     ui.showSheet(pm, 'Lucas');
-    expect(q('sh-meta').textContent).toContain('3 PA'); // l'enquête coûte encore des PA
+    expect(q('sh-meta').textContent).toContain('Enquête');
+    expect(q('sh-meta').textContent).not.toContain('PA');
   });
 
   it('showSheet quête mystère : pas de choix, bouton enquêter visible ; hideSheet ferme', () => {
     const p = pending(quest('myst', { mystery: true, caseId: 'c1' }));
     ui.showSheet(p, 'Lucas');
     expect(q('sh-choices').children.length).toBe(0);
-    expect(q('btn-validate').classList.contains('hidden')).toBe(true); // pas de choix sur un mystère
+    expect(q('sh-plan-actions').classList.contains('hidden')).toBe(true);
     expect(q('btn-investigate').classList.contains('hidden')).toBe(false);
     (q('btn-investigate') as HTMLButtonElement).click();
     expect(cb.onInvestigate).toHaveBeenCalledWith(p);
@@ -332,19 +326,19 @@ describe('UI (fiche quête via SheetView)', () => {
   });
 });
 
-  it('showSheet : boutons « Planifier dans l’agenda » et « Le faire moi-même » (quête spécialiste)', () => {
-    const p = pending(quest('fuite', { specialist: 'plombier' }));
+  it('showSheet : option « Le faire moi-même » intégrée aux choix radio avec -50 % réputation', () => {
+    const p = pending(quest('fuite', { specialist: 'plombier', hours: 2 }));
     ui.showSheet(p, 'Lucas');
-    expect(q('sh-meta').textContent).toContain('1h dans l’emploi du temps');
-    expect((q('btn-plan') as HTMLButtonElement).classList.contains('hidden')).toBe(false);
-    expect(q('btn-selfdone').classList.contains('hidden')).toBe(false);
-    expect(q('btn-selfdone').textContent).toContain('×' + CONFIG.selfDoneSatisfactionFactor);
+    const radios = Array.from(q('sh-choices').querySelectorAll('input[type="radio"]')) as HTMLInputElement[];
+    const selfRadio = radios.find((r) => r.value === '__selfdone__')!;
+    expect(selfRadio).toBeDefined();
+    expect(selfRadio.closest('.choice')?.textContent).toContain('-50 % réputation');
+    selfRadio.click();
     (q('btn-plan') as HTMLButtonElement).click();
+    expect(p.selfDone).toBe(true);
     expect(cb.onPlan).toHaveBeenCalledWith(p);
-    (q('btn-selfdone') as HTMLButtonElement).click();
-    expect(cb.onSelfDone).toHaveBeenCalledWith(p);
     ui.showSheet(pending(quest('q1')), 'Lucas');
-    expect(q('btn-selfdone').classList.contains('hidden')).toBe(true);
+    expect(q('sh-choices').querySelector('input[value="__selfdone__"]')).toBeNull();
   });
 
 describe('UI (overlays : toast, floatText, flash, game over, pause, réglages)', () => {
@@ -491,15 +485,16 @@ describe('UI — écran dédié « Planifier » (calendrier, hors loge concierge
     expect(q('pl-planning').querySelectorAll('.ag-grid-cell').length).toBe(2 * CONFIG.planningSlots.length);
   });
 
-  it('mode pick dans le planner : hint + jour cliquable -> onSchedulePick ; fermeture (✕ ou backdrop) -> onPlannerClose', () => {
+  it('mode pick dans le planner : hint + cellule créneau cliquable -> onSchedulePick ; fermeture (✕ ou backdrop) -> onPlannerClose', () => {
     ui.showPlanner(planningDays(), [], 0, 'day', 1);
     ui.beginPlannerPick(pending(quest('q1')));
     expect(q('pl-pick-hint').classList.contains('hidden')).toBe(false);
     expect(q('pl-pick-hint').textContent).toContain('q1');
-    const dayBtn = q('pl-planning').querySelector('.ag-grid-day.pickable[data-day="1"]') as HTMLElement;
-    expect(dayBtn).toBeTruthy();
-    dayBtn.click();
-    expect(cb.onSchedulePick).toHaveBeenCalledWith(1);
+    expect(q('pl-planning').querySelector('.ag-grid-day.pickable')).toBeNull(); // pas de redirection silencieuse par jour
+    const cellBtn = q('pl-planning').querySelector('.ag-grid-cell.pickable[data-day="1"][data-slot="aprem"]') as HTMLElement;
+    expect(cellBtn).toBeTruthy();
+    cellBtn.click();
+    expect(cb.onSchedulePick).toHaveBeenCalledWith(1, 'aprem');
     (q('btn-planner-close') as HTMLButtonElement).click();
     expect(cb.onPlannerClose).toHaveBeenCalledTimes(1);
     q('planner-backdrop').click();

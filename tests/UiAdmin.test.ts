@@ -107,7 +107,6 @@ function snap(over: Partial<AdminSnapshot> = {}): AdminSnapshot {
     day: 7,
     questsResolved: 9,
     investigationsResolved: 2,
-    actionPoints: 2,
     commonAreas: { hall: 80, cave: 20 },
     trust: { r1: 2, r2: -1 },
     council: { lastMeetingDay: 0, owned: ['p1'], meetingsHeld: 1 },
