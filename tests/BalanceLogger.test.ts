@@ -93,3 +93,42 @@ describe('UI — accès Admin restauré & contrôles de log équilibrage', () =>
     expect(root.querySelector('#adm-log-status')?.textContent).toContain('7');
   });
 });
+
+describe('Export Téléchargements Android (DownloadSaver)', () => {
+  it('injecte DownloadSaverPlugin dans MainActivity.java et AndroidManifest.xml de façon idempotente', async () => {
+    // @ts-expect-error module .mjs sans déclaration TypeScript
+    const mod = await import('../tools/android-downloads-plugin.mjs');
+    const baseJava = `package com.savagelion.leconcierge;\n\nimport com.getcapacitor.BridgeActivity;\n\npublic class MainActivity extends BridgeActivity {}\n`;
+    const patchedJava = mod.withDownloadPluginMainActivity(baseJava);
+    expect(patchedJava).toContain('registerPlugin(DownloadSaverPlugin.class);');
+    expect(patchedJava).toContain('import android.os.Bundle;');
+    expect(mod.withDownloadPluginMainActivity(patchedJava)).toBe(patchedJava);
+
+    const baseXml = `<manifest xmlns:android="http://schemas.android.com/apk/res/android">\n    <application android:allowBackup="true">\n    </application>\n</manifest>\n`;
+    const patchedXml = mod.withDownloadPermissionManifest(baseXml);
+    expect(patchedXml).toContain('android.permission.WRITE_EXTERNAL_STORAGE');
+    expect(patchedXml).toContain('android:maxSdkVersion="28"');
+    expect(mod.withDownloadPermissionManifest(patchedXml)).toBe(patchedXml);
+  });
+
+  it('exportJsonFile utilise DownloadSaver.saveToDownloads sur plateforme native Android', async () => {
+    const saveMock = vi.fn().mockResolvedValue({ uri: 'content://media/external/downloads/1', location: 'Downloads' });
+    vi.resetModules();
+    vi.doMock('@capacitor/core', () => ({
+      Capacitor: { isNativePlatform: () => true },
+      registerPlugin: (name: string) => {
+        expect(name).toBe('DownloadSaver');
+        return { saveToDownloads: saveMock };
+      }
+    }));
+    const { exportJsonFile } = await import('../src/utils/fileExport');
+    const mode = await exportJsonFile('test.json', '{"ok":true}');
+    expect(mode).toBe('downloaded');
+    expect(saveMock).toHaveBeenCalledWith({
+      filename: 'test.json',
+      content: '{"ok":true}',
+      mimeType: 'application/json'
+    });
+    vi.doUnmock('@capacitor/core');
+  });
+});

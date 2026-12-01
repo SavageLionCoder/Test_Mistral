@@ -62,6 +62,7 @@ jobs:
           npx cap add android
           npx cap sync android
           node tools/android-edge-to-edge.mjs
+          node tools/android-downloads-plugin.mjs
           echo "sdk.dir=$ANDROID_HOME" > android/local.properties
 
       - name: Versionner l'APK avec le numéro de build

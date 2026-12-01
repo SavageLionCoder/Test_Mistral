@@ -1,11 +1,37 @@
+import { Capacitor, registerPlugin } from '@capacitor/core';
+
+interface DownloadSaverPlugin {
+  saveToDownloads(options: {
+    filename: string;
+    content: string;
+    mimeType?: string;
+  }): Promise<{ uri: string; location: string }>;
+}
+
+const DownloadSaver = registerPlugin<DownloadSaverPlugin>('DownloadSaver');
+
 /**
- * Exporte un fichier texte/JSON téléchargeable sur mobile (Web Share API si supportée pour
- * enregistrer dans Fichiers/Drive, sinon téléchargement direct via Blob + copie presse-papier en secours).
+ * Exporte un fichier texte/JSON téléchargeable sur mobile :
+ * - Sur APK Android (Capacitor natif) : écriture directe dans le dossier Téléchargements (Download/).
+ * - Sur navigateur : Web Share API si supportée, sinon téléchargement via Blob, sinon presse-papier.
  */
 export async function exportJsonFile(
   filename: string,
   content: string
 ): Promise<'shared' | 'downloaded' | 'copied'> {
+  if (Capacitor.isNativePlatform()) {
+    try {
+      await DownloadSaver.saveToDownloads({
+        filename,
+        content,
+        mimeType: 'application/json'
+      });
+      return 'downloaded';
+    } catch {
+      // Fallback vers Web Share / Blob / presse-papier si le plugin natif échoue
+    }
+  }
+
   try {
     if (typeof navigator !== 'undefined' && typeof File !== 'undefined' && typeof navigator.share === 'function') {
       const file = new File([content], filename, { type: 'application/json' });
