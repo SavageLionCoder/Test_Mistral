@@ -65,7 +65,7 @@ export class SheetView {
       const flags: string[] = [];
       if (life.infested) flags.push(decoIcon('bug', 'ico-xs') + ' infesté');
       if (life.shadyVisits > 0) flags.push(decoIcon('shady', 'ico-xs') + ' suspect');
-      if (life.warnings > 0) flags.push(decoIcon('alert', 'ico-xs') + ' ×' + life.warnings);
+      if (life.warnings > 0) flags.push(decoIcon('alert', 'ico-xs') + ' avert. ×' + life.warnings);
       const occ = res.occupation ? decoIcon('briefcase', 'ico-xs') + ' ' + res.occupation.title + ' · ' : '';
       this.el['sh-life'].innerHTML =
         occ +
@@ -82,6 +82,14 @@ export class SheetView {
     const status = p.apartment ? gm.getApartmentStatus(p.apartment.index) : 'present';
     const statusLabel: Record<string, string> = { present: 'présent', work: 'au travail', vacation: 'en vacances', vacant: 'à louer' };
     const hours = GameRules.questHours(q);
+    const schedEntry = gm.schedule.find((e) => e.questId === q.id);
+    const isOverdue = !!schedEntry && schedEntry.day < gm.day;
+    const schedSlot = schedEntry ? GameRules.slotDef(schedEntry.slot).label : '';
+    const schedBadge = schedEntry
+      ? isOverdue
+        ? ' · en retard (prévu J' + schedEntry.day + ' ' + schedSlot + ')'
+        : ' · planifiée J' + schedEntry.day + ' (' + schedSlot + ')'
+      : '';
     this.el['sh-meta'].innerHTML =
       decoIcon('flame', 'ico-xs').repeat(urg) +
       ' urgence ' +
@@ -91,7 +99,8 @@ export class SheetView {
         ? decoIcon('spark', 'ico-xs') + ' ' + questCost + ' PA (enquête)'
         : decoIcon('clock', 'ico-xs') + ' ' + hours + 'h dans l’emploi du temps') +
       ' · voisin ' +
-      (statusLabel[status] ?? status);
+      (statusLabel[status] ?? status) +
+      schedBadge;
     const postponeBtn = this.el['btn-postpone'] as HTMLButtonElement;
     postponeBtn.classList.remove('hidden');
     const isMaintenance = q.maintenance !== undefined;
@@ -106,8 +115,19 @@ export class SheetView {
         : 'Impossible sans la confiance du voisin (≥ 1 ★) — ou Médiateur niv. 3';
 
     const planBtn = this.el['btn-plan'] as HTMLButtonElement;
-    planBtn.innerHTML = decoIcon('agenda', 'ico-sm') + ' Planifier dans l’agenda (' + hours + 'h)…';
-    planBtn.title = 'Placer la quête le J choisi (premier créneau disponible) : bonus de vitesse +3 le jour même, +2 à J+1, +1 à J+2, 0 ensuite.';
+    if (isOverdue) {
+      planBtn.disabled = false;
+      planBtn.innerHTML = decoIcon('agenda', 'ico-sm') + ' Replanifier dans l’agenda (' + hours + 'h)';
+      planBtn.title = 'Créneau J' + schedEntry!.day + ' dépassé : choisissez un nouveau créneau libre dans l’agenda.';
+    } else if (schedEntry) {
+      planBtn.disabled = true;
+      planBtn.innerHTML = decoIcon('agenda', 'ico-sm') + ' Planifiée (J' + schedEntry.day + ' · ' + schedSlot + ')';
+      planBtn.title = 'Déjà planifiée : gérez ou annulez le créneau depuis l’onglet Agenda.';
+    } else {
+      planBtn.disabled = false;
+      planBtn.innerHTML = decoIcon('agenda', 'ico-sm') + ' Planifier dans l’agenda (' + hours + 'h)';
+      planBtn.title = 'Placer la quête le J choisi (premier créneau disponible) : bonus de vitesse +3 le jour même, +2 à J+1, +1 à J+2, 0 ensuite.';
+    }
     const selfBtn = this.el['btn-selfdone'] as HTMLButtonElement;
     const canSelf = !!q.specialist && !q.mystery;
     selfBtn.classList.toggle('hidden', !canSelf);

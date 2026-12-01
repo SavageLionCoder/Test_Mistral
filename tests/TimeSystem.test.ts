@@ -60,14 +60,14 @@ describe('TimeSystem.update (boucle de temps, jour de 180 s)', () => {
     expect(ts.isNight).toBe(true);
   });
 
-  it('change de jour à dayDuration et déclenche le callback une seule fois', () => {
+  it('change de jour à minuit (0.75 * dayDuration) et déclenche le callback une seule fois', () => {
     const onDay = vi.fn();
     const ts = new TimeSystem(onDay);
-    ts.update(CONFIG.dayDuration - CONFIG.dayDuration * 0.72 - 0.5);
+    ts.update(CONFIG.dayDuration * 0.75 - CONFIG.dayDuration * 0.72 - 0.5);
     expect(onDay).not.toHaveBeenCalled();
     ts.update(1);
     expect(onDay).toHaveBeenCalledTimes(1);
-    expect(ts.progress).toBeCloseTo(0.5 / CONFIG.dayDuration, 5);
+    expect(ts.progress).toBeCloseTo(0.75 + 0.5 / CONFIG.dayDuration, 5);
   });
 
   it('pluie au changement de jour : 30 % de chance', () => {

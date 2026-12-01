@@ -81,8 +81,9 @@ export class ScheduleSystem {
       callBridge('toast', 'Qu\u00eate introuvable dans la file.');
       return false;
     }
-    if (this.entryFor(questId)) {
-      callBridge('toast', '\u00ab ' + pending.data.title + ' \u00bb est d\u00e9j\u00e0 planifi\u00e9e (J' + this.entryFor(questId)!.day + ').');
+    const existing = this.entryFor(questId);
+    if (existing && existing.day >= gm.day) {
+      callBridge('toast', '\u00ab ' + pending.data.title + ' \u00bb est d\u00e9j\u00e0 planifi\u00e9e (J' + existing.day + ').');
       return false;
     }
     if (day < gm.day || day > gm.day + CONFIG.planningDays) {
@@ -93,9 +94,10 @@ export class ScheduleSystem {
     const hours = GameRules.questHours(pending.data);
     // Aujourd'hui, seuls les cr\u00e9neaux encore \u00e0 venir sont planifiables (un cr\u00e9neau pass\u00e9 ne s'ex\u00e9cutera jamais).
     const today = day === gm.day;
+    const baseSchedule = existing ? gm.schedule.filter((e) => e.questId !== questId) : gm.schedule;
     if (!slotId) {
       const fit = CONFIG.planningSlots.find(
-        (sl) => (!today || GameRules.slotIsUpcoming(this.nowHour, sl.id)) && GameRules.canFitSlot(gm.schedule, day, sl.id, hours)
+        (sl) => (!today || GameRules.slotIsUpcoming(this.nowHour, sl.id)) && GameRules.canFitSlot(baseSchedule, day, sl.id, hours)
       );
       if (!fit) {
         callBridge(
@@ -113,11 +115,12 @@ export class ScheduleSystem {
       sfx.error();
       return false;
     }
-    if (!GameRules.canFitSlot(gm.schedule, day, slotId, hours)) {
-      callBridge('toast', 'Cr\u00e9neau plein : il reste ' + GameRules.slotRemaining(gm.schedule, day, slotId) + 'h sur ' + GameRules.slotCapacity(slotId) + 'h (' + GameRules.slotDef(slotId).label + ' J' + day + ').');
+    if (!GameRules.canFitSlot(baseSchedule, day, slotId, hours)) {
+      callBridge('toast', 'Cr\u00e9neau plein : il reste ' + GameRules.slotRemaining(baseSchedule, day, slotId) + 'h sur ' + GameRules.slotCapacity(slotId) + 'h (' + GameRules.slotDef(slotId).label + ' J' + day + ').');
       sfx.error();
       return false;
     }
+    if (existing) gm.schedule = baseSchedule;
     // Choix s\u00e9lectionn\u00e9 via le s\u00e9lecteur radio de la fiche : m\u00e9moris\u00e9, appliqu\u00e9 \u00e0 l'ex\u00e9cution du cr\u00e9neau.
     const choiceIndex = pending.chosenChoice ? pending.data.choices.indexOf(pending.chosenChoice) : -1;
     gm.schedule.push({
@@ -125,12 +128,13 @@ export class ScheduleSystem {
       day,
       slot: slotId,
       hours,
-      receivedDay: pending.receivedDay ?? gm.day,
+      receivedDay: existing?.receivedDay ?? pending.receivedDay ?? gm.day,
       ...(choiceIndex >= 0 ? { choiceIndex } : {})
     });
     if (pending.apartment) pending.apartment.criticality = 0; // planifi\u00e9e : le compte \u00e0 rebours dispara\u00eet
     const s = GameRules.slotDef(slotId);
-    callBridge('toast', '\ud83d\udcc5 \u00ab ' + pending.data.title + ' \u00bb planifi\u00e9e J' + day + ' \u00b7 ' + s.icon + ' ' + s.label + ' (' + hours + 'h, ' + s.startHour + 'h\u2013' + (s.startHour + s.hours) + 'h).');
+    const verb = existing ? 'replanifi\u00e9e' : 'planifi\u00e9e';
+    callBridge('toast', '\u00ab ' + pending.data.title + ' \u00bb ' + verb + ' J' + day + ' \u00b7 ' + s.label + ' (' + hours + 'h, ' + s.startHour + 'h\u2013' + (s.startHour + s.hours) + 'h).');
     sfx.tap();
     haptic(10);
     gm.emit('schedule');
@@ -174,7 +178,7 @@ export class ScheduleSystem {
         continue;
       }
       if (p.data.mystery) {
-        callBridge('toast', '\u23f0 ' + slot.icon + ' ' + slot.label + ' J' + day + ' : enqu\u00eate \u00ab ' + p.data.title + ' \u00bb \u00e0 mener maintenant (\ud83d\udd0d).');
+        callBridge('toast', slot.label + ' J' + day + ' : enqu\u00eate \u00ab ' + p.data.title + ' \u00bb \u00e0 mener maintenant.');
         continue;
       }
       const delayed = GameRules.daysDelayed(e.receivedDay, day);
@@ -182,8 +186,8 @@ export class ScheduleSystem {
       const effRep = GameRules.reputationAfterDelay(best.reputation, delayed);
       callBridge(
         'toast',
-        '\u23f0 Cr\u00e9neau ' + slot.label + ' J' + day + ' : \u00ab ' + p.data.title + ' \u00bb trait\u00e9' +
-          (delayed > 0 ? ' avec ' + delayed + ' j de retard (bonus \u2b51 ' + best.reputation + ' \u2192 ' + effRep + ')' : '') + '.'
+        'Cr\u00e9neau ' + slot.label + ' J' + day + ' : \u00ab ' + p.data.title + ' \u00bb trait\u00e9' +
+          (delayed > 0 ? ' avec ' + delayed + ' j de retard (bonus rep. ' + best.reputation + ' \u2192 ' + effRep + ')' : '') + '.'
       );
       this.quests.resolveChoice(p, best, { daysDelayed: delayed, skipHours: true });
     }
@@ -195,7 +199,7 @@ export class ScheduleSystem {
     const gm = GameManager.instance;
     const late = this.overdue();
     if (late.length) {
-      callBridge('toast', '\u23f0 ' + late.length + ' qu\u00eate(s) planifi\u00e9e(s) en retard : le bonus de r\u00e9putation continue de fondre.');
+      callBridge('toast', late.length + ' qu\u00eate(s) planifi\u00e9e(s) en retard : le bonus de r\u00e9putation continue de fondre.');
     }
     gm.emit('schedule');
   }

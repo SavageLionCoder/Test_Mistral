@@ -71,7 +71,7 @@ export class InvestigationController {
       sfx.win();
       haptic(30);
       callBridge('flash', 'rgba(90, 230, 120, 0.35)');
-      callBridge('floatText', '+' + dm + ' \ud83d\udcb0  +' + dr + ' \u2b50', 'pos');
+      callBridge('floatText', '+' + dm + ' F  +' + dr + ' rép.', 'pos');
       callBridge('toast', c.success);
       this.current.apartment?.residentObj?.setMood('happy');
       if (c.clue) gm.addClue(c.clue + (c.cluePointsTo?.length ? ' (pointe vers ' + c.cluePointsTo.join(' & ') + ', disculpe ' + (c.clueExonerates ?? '?') + ')' : ''));
@@ -79,7 +79,7 @@ export class InvestigationController {
       sfx.error();
       haptic([60, 40, 60]);
       callBridge('flash', 'rgba(230, 60, 60, 0.35)');
-      callBridge('floatText', dr + ' \u2b50', 'neg');
+      callBridge('floatText', dr + ' rép.', 'neg');
       callBridge('toast', pickedCorrect ? 'L\u2019accusation n\u2019a pas convaincu le conseil (pas assez d\u2019indices).' : c ? c.fail : 'Erreur de cas.');
       this.current.apartment?.residentObj?.setMood('angry');
     }

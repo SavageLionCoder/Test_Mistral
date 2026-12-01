@@ -202,7 +202,7 @@ export class DioramaStreet {
   }
 
   setCycleLighting(day: number, dusk: number, night: number): void {
-    const glowFactor = Math.min(1, night + dusk * 0.65);
+    const glowFactor = Math.max(0, Math.min(1, night + Math.max(0, dusk - 0.25) * 0.75));
 
     this.sidewalkMat.color.setRGB(
       0.42 * night + 0.64 * dusk + 0.92 * day,

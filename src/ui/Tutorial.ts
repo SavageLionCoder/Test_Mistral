@@ -15,9 +15,14 @@ export class Tutorial {
   private root: HTMLElement;
   private el: HTMLElement | null = null;
   private step = -1;
+  onVisibilityChange?: (visible: boolean) => void;
 
   constructor(root: HTMLElement, private steps: TutorialStepData[]) {
     this.root = root;
+  }
+
+  isVisible(): boolean {
+    return !!this.el && !this.el.classList.contains('hidden');
   }
 
   start(): void {
@@ -59,6 +64,7 @@ export class Tutorial {
     this.el.querySelector('#tuto-text')!.textContent = this.steps[i].text;
     this.el.querySelector('#tuto-next')!.textContent = i === this.steps.length - 1 ? 'Compris !' : 'Suivant';
     this.el.classList.remove('hidden');
+    this.onVisibilityChange?.(true);
   }
 
   private next(): void {
@@ -71,6 +77,8 @@ export class Tutorial {
   }
 
   hide(): void {
-    this.el?.classList.add('hidden');
+    if (!this.el || this.el.classList.contains('hidden')) return;
+    this.el.classList.add('hidden');
+    this.onVisibilityChange?.(false);
   }
 }

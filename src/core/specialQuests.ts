@@ -167,7 +167,7 @@ function visiteAppartement(): QuestData {
 export function maintenanceQuest(task: MaintenanceTaskData, areaName: string, uid: string): QuestData {
   return {
     id: 'maint_' + task.id + '_' + uid,
-    title: task.icon + ' ' + task.name,
+    title: task.name,
     description: task.description + ' (' + areaName + ')',
     residentId: 'mme_dubois',
     mystery: false,
@@ -181,7 +181,7 @@ export function maintenanceQuest(task: MaintenanceTaskData, areaName: string, ui
         label: 'Faire la tâche moi-même',
         money: -task.money,
         reputation: 2,
-        result: task.icon + ' ' + task.name + ' faite : +' + task.restore + ' 🧹 (' + areaName + ').'
+        result: task.name + ' faite : +' + task.restore + ' propreté (' + areaName + ').'
       },
       {
         label: 'Ignorer pour l’instant',

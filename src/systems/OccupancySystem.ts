@@ -176,7 +176,7 @@ export class OccupancySystem {
         apt.resident = named;
         void apt.setResident(named);
         gm.setApartmentStatus(apt.index, 'present');
-        callBridge('toast', '\ud83c\udfe0 ' + named.name + ' emménage au ' + GameRules.floorLabel(apt.floor) + ' (appartement ' + this.building.labelOf(apt) + ') !');
+        callBridge('toast', named.name + ' emménage au ' + GameRules.floorLabel(apt.floor) + ' (appartement ' + this.building.labelOf(apt) + ') !');
         sfx.win();
         this.quests.spawnSpecial('visite_appartement', apt, named.id);
         const personal = GameRules.poolQuests(gm.quests).filter((q) => q.residentId === named.id);
@@ -188,7 +188,7 @@ export class OccupancySystem {
       this.syncResidentVisual(apt);
     }
     for (const fl of floorsUnlocked) {
-      callBridge('toast', '\ud83d\udd13 ' + GameRules.floorLabel(fl) + ' débloqué (niveau ' + level + ') : de nouveaux voisins vont s\u2019installer !');
+      callBridge('toast', GameRules.floorLabel(fl) + ' débloqué (niveau ' + level + ') : de nouveaux voisins vont s\u2019installer !');
     }
     if (floorsUnlocked.size) {
       gm.save();
@@ -255,7 +255,7 @@ export class OccupancySystem {
     void apt.setResident(resident);
     gm.setApartmentStatus(apt.index, 'present');
     gm.save();
-    callBridge('toast', '\ud83c\udfe0 ' + resident.name + ' emménage dans l\u2019appartement ' + this.building.labelOf(apt) + ' !');
+    callBridge('toast', resident.name + ' emménage dans l\u2019appartement ' + this.building.labelOf(apt) + ' !');
     sfx.win();
     this.quests.spawnSpecial('visite_appartement', apt, resident.id);
     const personal = gm.poolResidentQuests.filter((q) => q.residentId === resident.id);

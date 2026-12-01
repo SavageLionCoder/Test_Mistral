@@ -19,12 +19,18 @@ export class TimeSystem {
   private t = CONFIG.dayDuration * 0.72;
   raining = false;
 
+  static readonly MIDNIGHT_PROGRESS = 0.75;
+
   constructor(private onDay: () => void) {}
 
   update(dt: number): void {
+    const d = CONFIG.dayDuration;
+    const offset = d * (1 - TimeSystem.MIDNIGHT_PROGRESS);
+    const prevIdx = Math.floor((this.t + offset) / d);
     this.t += dt;
-    if (this.t >= CONFIG.dayDuration) {
-      this.t -= CONFIG.dayDuration;
+    const nextIdx = Math.floor((this.t + offset) / d);
+    this.t = ((this.t % d) + d) % d;
+    for (let i = prevIdx; i < nextIdx; i++) {
       this.raining = Math.random() < 0.3;
       this.onDay();
     }
@@ -42,7 +48,7 @@ export class TimeSystem {
     return TimeSystem.computeCycleWeights(this.progress);
   }
 
-  /** Heure de début de journée : p = 0 vaut 6h (aube), le crépuscule démarre à 18h (p = 0.5). */
+  /** Heure de début de journée : p = 0 vaut 6h (aube), crépuscule à 18h (p = 0.5), minuit à 0h (p = 0.75). */
   static readonly DAY_START_HOUR = 6;
 
   /** Heure du jeu dans [0, 24[ à la progression p de la journée. */
@@ -60,8 +66,8 @@ export class TimeSystem {
   /**
    * Calcule les poids de fondu [0..1] entre Jour, Crépuscule/Aube et Nuit
    * selon la progression normalisée p ∈ [0, 1[.
-   *  - 0.00..0.14 : Aube (Nuit -> Aube -> Jour)
-   *  - 0.14..0.50 : Jour ensoleillé
+   *  - 0.00..0.115 : Aube (Nuit -> Aube -> Jour plein dès ~8h45)
+   *  - 0.115..0.50 : Jour ensoleillé
    *  - 0.50..0.68 : Crépuscule (Jour -> Coucher de soleil -> Nuit)
    *  - 0.68..0.94 : Nuit étoilée
    *  - 0.94..1.00 : Pré-aube (Nuit -> Aube)
@@ -73,13 +79,13 @@ export class TimeSystem {
     let night = 0;
     let phase: DayPhase = 'night';
 
-    if (x < 0.07) {
-      const k = smoothstep(0.0, 0.07, x);
+    if (x < 0.05) {
+      const k = smoothstep(0.0, 0.05, x);
       night = 1 - k;
       dusk = k;
       phase = 'dawn';
-    } else if (x < 0.16) {
-      const k = smoothstep(0.07, 0.16, x);
+    } else if (x < 0.115) {
+      const k = smoothstep(0.05, 0.115, x);
       dusk = 1 - k;
       day = k;
       phase = k < 0.5 ? 'dawn' : 'day';

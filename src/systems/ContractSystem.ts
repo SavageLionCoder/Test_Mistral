@@ -26,7 +26,7 @@ export class ContractSystem {
         .sort(() => Math.random() - 0.5)
         .slice(0, 3)
         .map((c) => c.id);
-      callBridge('toast', '\ud83d\udccb Le syndic propose 3 contrats pour la semaine (voir Agenda).');
+      callBridge('toast', 'Le syndic propose 3 contrats pour la semaine (voir Agenda).');
       sfx.newQuest();
     }
     gm.save();
@@ -97,12 +97,12 @@ export class ContractSystem {
     const done = GameRules.contractDone(c.target, progress);
     if (done) {
       gm.applyDeltas(c.rewardMoney, c.rewardReputation);
-      callBridge('toast', '\u2705 Contrat réussi : ' + c.title + ' (+' + c.rewardMoney + ' \ud83d\udcb0, +' + c.rewardReputation + ' \u2b50)');
+      callBridge('toast', 'Contrat réussi : ' + c.title + ' (+' + c.rewardMoney + ' F, +' + c.rewardReputation + ' rép.)');
       sfx.win();
       haptic(30);
     } else {
       gm.applyDeltas(0, c.failReputation);
-      callBridge('toast', '\u274c Contrat raté : ' + c.title + ' (' + progress + '/' + c.target.value + ') — ' + c.failReputation + ' \u2b50');
+      callBridge('toast', 'Contrat raté : ' + c.title + ' (' + progress + '/' + c.target.value + ') — ' + c.failReputation + ' rép.');
       sfx.error();
       haptic([40, 40]);
     }

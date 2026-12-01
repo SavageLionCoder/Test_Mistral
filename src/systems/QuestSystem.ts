@@ -42,10 +42,12 @@ export class QuestSystem {
   onFirstQuest: (() => void) | null = null;
   onQuestResolved: ((p: PendingQuest, c: QuestChoice | null) => void) | null = null;
   private timer = 0;
+  private elapsed = 0;
   private nextDelay = CONFIG.questInterval;
   private firstSpawned = false;
   private followups: QuestData[] = [];
   private followupsNextDay: ScheduledFollowup[] = [];
+  private residentCooldownUntil: Record<string, { until: number; day: number }> = {};
   private phase: DayPhase = 'day';
   private phaseQueue: { q: QuestData; apt?: Apartment; residentId?: string }[] = [];
   /** Emploi du temps (agenda) : injection depuis main pour éviter une dépendance circulaire. */
@@ -56,6 +58,7 @@ export class QuestSystem {
   update(dt: number, phase: DayPhase = 'day'): void {
     const gm = GameManager.instance;
     if (gm.paused || gm.gameOver) return;
+    this.elapsed += dt;
     this.phase = phase;
     while (this.followups.length && this.queue.length < CONFIG.maxQueue) {
       const f = this.followups[0];
@@ -98,6 +101,7 @@ export class QuestSystem {
   onNewDay(): void {
     this.timer = 0;
     this.nextDelay = GameRules.questNextDelay(this.phase);
+    this.residentCooldownUntil = {};
     const list = this.followupsNextDay;
     this.followupsNextDay = [];
     for (const f of list) {
@@ -105,6 +109,18 @@ export class QuestSystem {
       if (!q) continue;
       this.scheduleNextDay(q, f.apartmentIndex, f.residentId);
     }
+  }
+
+  /** Délai dur après clôture : aucun tirage aléatoire pour ce voisin avant residentQuestCooldown. */
+  private onResidentCooldown(residentId: string): boolean {
+    const cd = this.residentCooldownUntil[residentId];
+    return !!cd && cd.day === GameManager.instance.day && this.elapsed < cd.until;
+  }
+
+  /** Délai étendu (2x) : tant qu'un autre voisin est éligible, on évite de re-solliciter ce voisin. */
+  private onSoftCooldown(residentId: string): boolean {
+    const cd = this.residentCooldownUntil[residentId];
+    return !!cd && cd.day === GameManager.instance.day && this.elapsed < cd.until + CONFIG.residentQuestCooldown;
   }
 
   /** Programme une quête différée : spawn si éligible, sinon repli phase (phaseQueue) ou lendemain (absence/quota arc). */
@@ -151,6 +167,7 @@ export class QuestSystem {
   /** Le résident est-il disponible pour une quête du tirage aléatoire maintenant ? */
   private residentAvailable(residentId: string, urgence: number): boolean {
     if (!this.building.apartmentOfResident(residentId)) return false;
+    if (this.onResidentCooldown(residentId)) return false;
     return !this.blocksSpawnNow(residentId, urgence);
   }
 
@@ -182,9 +199,11 @@ export class QuestSystem {
         })
     );
     if (!candidates.length) return;
+    const preferred = candidates.filter((q) => !this.onSoftCooldown(q.residentId));
+    const finalPool = preferred.length ? preferred : candidates;
     // Pondération selon l'état du simulateur de vie : nuit bruyante -> quêtes de nuit, immeuble dégradé -> urgentes.
     const ctx = { phase: this.phase, avgNoise: LifeRules.avgNoise(gm.life.building.noise), label: gm.life.building.label };
-    const pick = LifeRules.weightedPick(candidates, (q) => LifeRules.spawnWeight(q, ctx));
+    const pick = LifeRules.weightedPick(finalPool, (q) => LifeRules.spawnWeight(q, ctx));
     if (pick) this.spawn(pick);
   }
 
@@ -196,11 +215,12 @@ export class QuestSystem {
     return this.spawnAt(q, apt);
   }
 
-  /** Premier appartement libre chez un voisin présent : jamais un appartement vacant ou en vacances. */
+  /** Premier appartement libre chez un voisin présent : jamais un appartement vacant ou en vacances ni juste après une quête. */
   private firstFreePresent(): Apartment | null {
     const gm = GameManager.instance;
     for (const a of this.building.apartments) {
       if (a.activeQuest || !a.resident) continue;
+      if (this.onResidentCooldown(a.resident.id)) continue;
       const status = gm.getApartmentStatus(a.index);
       if (status === 'vacant' || status === 'vacation' || status === 'locked') continue;
       return a;
@@ -307,8 +327,8 @@ export class QuestSystem {
         callBridge(
           'toast',
           slot
-            ? '\u23f1 Le cr\u00e9neau \u00ab ' + GameRules.slotDef(slot).label + ' \u00bb est plein (' + GameRules.slotRemaining(gm.schedule, gm.day, slot) + 'h restantes) : planifiez \u00ab ' + p.data.title + ' \u00bb dans un autre cr\u00e9neau.'
-            : '\ud83c\udf19 Hors cr\u00e9neaux (nuit) : \u00ab ' + p.data.title + ' \u00bb (' + hours + 'h) ne peut se faire que dans un cr\u00e9neau \u2014 planifiez-la dans les jours suivants.'
+            ? 'Le cr\u00e9neau \u00ab ' + GameRules.slotDef(slot).label + ' \u00bb est plein (' + GameRules.slotRemaining(gm.schedule, gm.day, slot) + 'h restantes) : planifiez \u00ab ' + p.data.title + ' \u00bb dans un autre cr\u00e9neau.'
+            : 'Hors cr\u00e9neaux (nuit) : \u00ab ' + p.data.title + ' \u00bb (' + hours + 'h) ne peut se faire que dans un cr\u00e9neau \u2014 planifiez-la dans les jours suivants.'
         );
         sfx.error();
         return;
@@ -351,9 +371,9 @@ export class QuestSystem {
     }
   }
 
-  /** Choix du joueur (s\u00e9lecteur radio de la fiche) : qu\u00eate \u00e0 heures > 0 => planification forc\u00e9e
-   *  (le choix est m\u00e9moris\u00e9, la qu\u00eate reste en file et sera appliqu\u00e9e \u00e0 l'ex\u00e9cution du cr\u00e9neau) ;
-   *  qu\u00eate de 0h => r\u00e9solution imm\u00e9diate. Retourne true si la planification est forc\u00e9e. */
+  /** Choix du joueur (sélecteur radio de la fiche) : quête à heures > 0 => planification forcée
+   *  (le choix est mémorisé, la quête reste en file et sera appliquée à l'exécution du créneau) ;
+   *  quête de 0h => résolution immédiate. Retourne true si la planification est forcée. */
   choose(p: PendingQuest, c: QuestChoice): boolean {
     if (!p.data.mystery && GameRules.questHours(p.data) > 0) {
       p.chosenChoice = c;
@@ -363,7 +383,7 @@ export class QuestSystem {
     return false;
   }
 
-  /** Planifie la qu\u00eate dans un cr\u00e9neau de l'agenda (d\u00e9l\u00e9gu\u00e9 au ScheduleSystem) ; la fiche se ferme, la qu\u00eate reste en file. */
+  /** Planifie la quête dans un créneau de l'agenda (délégué au ScheduleSystem) ; la fiche se ferme, la quête reste en file. */
   plan(p: PendingQuest, day: number, slotId?: PlanningSlotId): boolean {
     if (!this.scheduler) return false;
     const ok = this.scheduler.plan(p.data.id, day, slotId);
@@ -374,15 +394,15 @@ export class QuestSystem {
     return ok;
   }
 
-  /** T\u00e2che d'artisan (plomberie\u2026) faite soi-m\u00eame : meilleur choix, bonus de r\u00e9putation r\u00e9duit, heures prises dans le cr\u00e9neau courant. */
+  /** Tâche d'artisan (plomberie…) faite soi-même : meilleur choix, bonus de réputation réduit, heures prises dans le créneau courant. */
   resolveSelfDone(p: PendingQuest): void {
     const hours = GameRules.questHours(p.data);
     const best = GameRules.bestChoice(p.data.choices);
-    callBridge('toast', '\ud83d\udd27 \u00ab ' + p.data.title + ' \u00bb fait par vous-m\u00eame : ' + hours + 'h dans l\u2019emploi du temps, satisfaction r\u00e9duite (bonus \u2b51 \u00d7' + CONFIG.selfDoneSatisfactionFactor + ').');
+    callBridge('toast', '\u00ab ' + p.data.title + ' \u00bb fait par vous-m\u00eame : ' + hours + 'h dans l\u2019emploi du temps, satisfaction r\u00e9duite (bonus r\u00e9p. \u00d7' + CONFIG.selfDoneSatisfactionFactor + ').');
     this.resolveChoice(p, best, { selfDone: true });
   }
 
-  /** Refuse la qu\u00eate (malus de r\u00e9putation imm\u00e9diat) : la qu\u00eate quitte la file. */
+  /** Refuse la quête (malus de réputation immédiat) : la quête quitte la file. */
   refuse(p: PendingQuest): void {
     const gm = GameManager.instance;
     gm.applyDeltas(0, -CONFIG.refuseMalus);
@@ -393,9 +413,9 @@ export class QuestSystem {
     }
     sfx.error();
     haptic([40, 40]);
-    callBridge('floatText', '-' + CONFIG.refuseMalus + ' \u2b51', 'neg');
+    callBridge('floatText', '-' + CONFIG.refuseMalus + ' rép.', 'neg');
     p.apartment?.residentObj?.setMood('angry');
-    callBridge('toast', 'Qu\u00eate refus\u00e9e : le voisin est m\u00e9content. (\u2212' + CONFIG.refuseMalus + ' \u2b51)');
+    callBridge('toast', 'Qu\u00eate refus\u00e9e : le voisin est m\u00e9content. (\u2212' + CONFIG.refuseMalus + ' rép.)');
     callBridge('hideSheet');
     this.onQuestResolved?.(p, null);
     this.finish(p);
@@ -429,8 +449,8 @@ export class QuestSystem {
   }
 
   private showDeltas(c: QuestChoice): void {
-    if (c.money !== 0) callBridge('floatText', (c.money > 0 ? '+' : '') + c.money + ' \ud83d\udcb0', c.money > 0 ? 'pos' : 'neg');
-    if (c.reputation !== 0) callBridge('floatText', (c.reputation > 0 ? '+' : '') + c.reputation + ' \u2b50', c.reputation > 0 ? 'pos' : 'neg');
+    if (c.money !== 0) callBridge('floatText', (c.money > 0 ? '+' : '') + c.money + ' F', c.money > 0 ? 'pos' : 'neg');
+    if (c.reputation !== 0) callBridge('floatText', (c.reputation > 0 ? '+' : '') + c.reputation + ' rép.', c.reputation > 0 ? 'pos' : 'neg');
   }
 
   escalate(apt: Apartment): void {
@@ -448,7 +468,7 @@ export class QuestSystem {
     }
     sfx.error();
     haptic([40, 40]);
-    callBridge('floatText', dr + ' \u2b50', 'neg');
+    callBridge('floatText', dr + ' rép.', 'neg');
     apt.residentObj?.setMood('angry');
     callBridge('toast', 'Trop tard... le voisin est mécontent. (' + dr + ' réputation)');
     if (p.data.cascade) {
@@ -485,6 +505,13 @@ export class QuestSystem {
   finish(p: PendingQuest): void {
     this.queue = this.queue.filter((x) => x !== p);
     p.chosenChoice = undefined;
+    const resId = p.apartment?.resident?.id ?? p.data.residentId;
+    if (resId) {
+      this.residentCooldownUntil[resId] = {
+        until: this.elapsed + CONFIG.residentQuestCooldown,
+        day: GameManager.instance.day
+      };
+    }
     this.scheduler?.remove(p.data.id);
     void p.apartment?.setQuest(null);
     if (p.cardEl) callBridge('removeCard', p.cardEl);

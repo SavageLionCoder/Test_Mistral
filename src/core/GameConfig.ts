@@ -3,6 +3,7 @@ import type { PlanningSlotDef, SpecialistKind, SpecialistTier } from './types';
 export const CONFIG = {
   dayDuration: 180,
   questInterval: 18,
+  residentQuestCooldown: 16,
   nightQuestIntervalMultiplier: 2,
   councilInterval: 4,
   maxQueue: 5,
@@ -44,9 +45,9 @@ export const CONFIG = {
   planningDays: 4,
   /** Créneaux de l'emploi du temps (agenda façon Outlook) : matin 4h, après-midi 4h, soir 2h. */
   planningSlots: [
-    { id: 'matin', label: 'Matin', icon: '🌅', startHour: 7, hours: 4 },
-    { id: 'aprem', label: 'Après-midi', icon: '🌇', startHour: 13, hours: 4 },
-    { id: 'soir', label: 'Soir', icon: '🌙', startHour: 19, hours: 2 }
+    { id: 'matin', label: 'Matin', icon: 'Aube', startHour: 7, hours: 4 },
+    { id: 'aprem', label: 'Après-midi', icon: 'Jour', startHour: 13, hours: 4 },
+    { id: 'soir', label: 'Soir', icon: 'Soir', startHour: 19, hours: 2 }
   ] as PlanningSlotDef[],
   /** Bonus de vitesse ajouté au bonus ⭑ positif d'une quête selon le retard : +3 jour même, +2 à J+1, +1 à J+2, 0 ensuite. */
   speedBonusByDelay: [3, 2, 1],
@@ -133,16 +134,16 @@ export const CONFIG = {
 };
 
 export const SPECIALIST_KIND_META: Record<SpecialistKind, { label: string; icon: string }> = {
-  plombier: { label: 'Plombier', icon: '\ud83d\udd27' },
-  serrurier: { label: 'Serrurier', icon: '\ud83d\udddd\ufe0f' },
-  detective: { label: 'Détective privé', icon: '\ud83d\udd75\ufe0f' },
-  nettoyage: { label: 'Société de nettoyage', icon: '\ud83c\udfe2' }
+  plombier: { label: 'Plombier', icon: '' },
+  serrurier: { label: 'Serrurier', icon: '' },
+  detective: { label: 'Détective privé', icon: '' },
+  nettoyage: { label: 'Société de nettoyage', icon: '' }
 };
 
 export const SPECIALIST_TIER_META: Record<SpecialistTier, { label: string; icon: string; hint: string }> = {
-  eco: { label: 'Éco', icon: '\ud83d\udc22', hint: 'J+3 à J+4' },
-  standard: { label: 'Standard', icon: '\ud83d\uddf0', hint: 'J+1 à J+2' },
-  urgence: { label: 'Urgence', icon: '\ud83d\udea8', hint: "aujourd'hui" }
+  eco: { label: 'Éco', icon: 'Éco', hint: 'J+3 à J+4' },
+  standard: { label: 'Standard', icon: 'Std', hint: 'J+1 à J+2' },
+  urgence: { label: 'Urgence', icon: 'Urg.', hint: "aujourd'hui" }
 };
 
 export type TextSize = 'S' | 'M' | 'L';

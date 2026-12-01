@@ -231,7 +231,7 @@
     "cleanPerDay": 3,
     "calm": false,
     "trustAll": 0,
-    "accepted": "Contrat de nettoyage signé : +3 propreté/jour, -1 💰/jour de charges. (+3 réputation)",
+    "accepted": "Contrat de nettoyage signé : +3 propreté/jour, -1 F/jour de charges. (+3 réputation)",
     "rejected": "Le conseil a rejeté le contrat de nettoyage. (-2 réputation)"
   },
   {

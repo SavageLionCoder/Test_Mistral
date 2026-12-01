@@ -359,4 +359,15 @@ describe('QuestSystem (anti-répétition : 1 quête/jour, arc unique, max 2 quê
     expect(gm.reputation).toBe(rep0 - 5); // malus de réputation global conservé
     expect(gm.getMorale('r1')).toBe(CONFIG.gaugeStart); // mais aucun mécontentement sur un appartement vide
   });
+
+  it('cooldown résident : pas d’enchaînement immédiat et priorité aux autres voisins après résolution', () => {
+    gm.quests = [quest('q1', { residentId: 'r1' }), quest('q2', { residentId: 'r1' }), quest('q3', { residentId: 'r2' })];
+    gm.poolQuests = gm.quests;
+    qs.update(CONFIG.questInterval);
+    expect(qs.queue.map((p) => p.data.id)).toEqual(['q1']);
+    qs.resolveChoice(qs.queue[0], qs.queue[0].data.choices[0]);
+    expect(qs.queue.length).toBe(0);
+    qs.update(CONFIG.questInterval); // r1 encore en cooldown étendu : q3 (r2) est choisi avant q2 (r1)
+    expect(qs.queue.map((p) => p.data.id)).toEqual(['q3']);
+  });
 });

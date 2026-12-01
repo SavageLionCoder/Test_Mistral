@@ -33,20 +33,20 @@ export class EconomySystem {
       gm.loan.remaining -= loanRepay;
       if (gm.loan.remaining <= 0) {
         gm.loan = null;
-        callBridge('toast', '\ud83d\udcb0 Crédit remboursé. Liberté !');
+        callBridge('toast', 'Cr\u00e9dit rembours\u00e9. Libert\u00e9 !');
       }
     }
     const dm = rent - CONFIG.dailyUpkeep - loanRepay;
     if (dm !== 0) {
       gm.applyDeltas(dm, 0);
-      if (dm > 0) callBridge('floatText', '+' + dm + ' \ud83d\udcb0 (loyers - charges' + (loanRepay ? ' - crédit' : '') + ')', 'pos');
-      else callBridge('floatText', dm + ' \ud83d\udcb0 (charges/loyers)', 'neg');
+      if (dm > 0) callBridge('floatText', '+' + dm + ' F (loyers - charges' + (loanRepay ? ' - cr\u00e9dit' : '') + ')', 'pos');
+      else callBridge('floatText', dm + ' F (charges/loyers)', 'neg');
     }
     for (const resId of withheld) {
       const apt = this.building.apartmentOfResident(resId);
       if (apt && !this.quests.queue.some((p) => p.apartment === apt)) {
         this.quests.spawnSpecial('loyer_impaye', apt, resId);
-        callBridge('toast', '\u26a0\ufe0f ' + (apt.resident?.name ?? 'Un voisin') + ' retient son loyer !');
+        callBridge('toast', (apt.resident?.name ?? 'Un voisin') + ' retient son loyer !');
       }
     }
     gm.save();
@@ -55,13 +55,13 @@ export class EconomySystem {
   takeLoan(): boolean {
     const gm = GameManager.instance;
     if (gm.loan) {
-      callBridge('toast', 'Crédit déjà en cours.');
+      callBridge('toast', 'Cr\u00e9dit d\u00e9j\u00e0 en cours.');
       return false;
     }
     if (gm.money < 0) return false;
     gm.loan = { remaining: CONFIG.loanAmount, perDay: CONFIG.loanDailyRepay };
     gm.applyDeltas(CONFIG.loanAmount, 0);
-    callBridge('toast', '\ud83d\udcb0 Crédit de ' + CONFIG.loanAmount + ' : remboursé ' + CONFIG.loanDailyRepay + '/jour pendant ' + CONFIG.loanDays + ' jours.');
+    callBridge('toast', 'Cr\u00e9dit de ' + CONFIG.loanAmount + ' F : rembours\u00e9 ' + CONFIG.loanDailyRepay + ' F/jour pendant ' + CONFIG.loanDays + ' jours.');
     sfx.tap();
     gm.save();
     return true;

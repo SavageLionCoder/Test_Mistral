@@ -21,6 +21,7 @@ export class TitleScreen {
     const div = document.createElement('div');
     div.id = 'title';
     div.innerHTML = titleHtml(info, ArtLoader.base() + 'sprites/logo.png');
+    if (!import.meta.env.DEV) div.querySelector('#btn-tadmin')?.classList.add('hidden');
     root.appendChild(div);
     this.el = div;
   }

@@ -31,7 +31,7 @@ export interface UICallbacks {
   onAdmin: () => void;
   onAdminClose: () => void;
   onPlan: (p: PendingQuest) => void;
-  onSchedulePick: (day: number) => void;
+  onSchedulePick: (day: number, slot?: PlanningSlotId) => void;
   onPlannerClose: () => void;
   onUnschedule: (questId: string) => void;
   onSelfDone: (p: PendingQuest) => void;

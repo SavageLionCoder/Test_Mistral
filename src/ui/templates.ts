@@ -57,7 +57,7 @@ export const ROOT_HTML = `<div id="bubbles-layer"></div>
         <div id="sh-choices"></div>
         <button id="btn-validate" class="postpone-btn validate hidden" disabled>${decoIcon('check', 'ico-sm')} Valider ce choix</button>
         <div id="sh-plan-actions">
-          <button id="btn-plan" class="postpone-btn">${decoIcon('agenda', 'ico-sm')} Planifier dans l’agenda…</button>
+          <button id="btn-plan" class="postpone-btn">${decoIcon('agenda', 'ico-sm')} Planifier dans l’agenda</button>
           <button id="btn-selfdone" class="postpone-btn hidden">${decoIcon('wrench', 'ico-sm')} Le faire moi-même</button>
           <button id="btn-refuse" class="postpone-btn refuse">${decoIcon('cross', 'ico-sm')} Refuser la quête</button>
         </div>
@@ -87,7 +87,7 @@ export const ROOT_HTML = `<div id="bubbles-layer"></div>
         <div class="lodge-section" id="ag-items-title">Rendez-vous (0)</div>
         <div id="ag-items"></div>
         <div id="ag-empty" class="lodge-empty hidden">Aucun rendez-vous en attente.</div>
-        <div class="lodge-section">Emploi du temps (Matin 7h–11h · Après-midi 13h–17h · Soir 19h–21h)</div>
+        <div class="lodge-section">Emploi du temps</div>
         <div id="ag-pick-hint" class="ag-pick-hint hidden"></div>
         <div id="ag-planning"></div>
         <div class="lodge-section">Interventions prévues (spécialistes)</div>
@@ -140,7 +140,7 @@ export const ROOT_HTML = `<div id="bubbles-layer"></div>
         <div class="im-life" id="im-life"></div>
         <div class="lodge-section">Appartements</div>
         <div id="im-apts"></div>
-        <div class="lodge-section">Parties communes (ronde : -2 PA, -3 F, +40)</div>
+        <div class="lodge-section">Parties communes (ronde : -2 PA, -3 F, +40 état)</div>
         <div id="im-areas"></div>
         <div class="lodge-section">Entretien de l’immeuble (tâches dans la file, max 2/jour)</div>
         <div id="im-maint" class="im-maint"></div>
@@ -153,7 +153,7 @@ export const ROOT_HTML = `<div id="bubbles-layer"></div>
         <div id="inv-lodge-wrap">
           <button id="btn-lodge-investigate" class="investigate-cta" aria-label="Enquêter sur le mystère en attente" title="Enquêter sur le mystère en attente">
             <span class="cta-icon" aria-hidden="true">${decoIcon('clues', 'deco-key')}</span>
-            <span class="cta-text">ENQUÊTER</span>
+            <span class="cta-text" id="inv-lodge-text">ENQUÊTER</span>
             <span id="inv-lodge-badge" class="cta-badge hidden">0</span>
           </button>
         </div>

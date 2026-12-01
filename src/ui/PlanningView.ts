@@ -38,11 +38,13 @@ export class PlanningView {
     const hint = this.el['ag-pick-hint'];
     if (this.pick) {
       const h = GameRules.questHours(this.pick.data);
+      const existing = gm.schedule.find((e) => e.questId === this.pick!.data.id);
+      const lateNote = existing && existing.day < gm.day ? ' (en retard J' + existing.day + ' -> replanifier)' : '';
       hint.classList.remove('hidden');
       hint.innerHTML = decoIcon('agenda', 'ico-sm') + ' ';
       hint.appendChild(
         document.createTextNode(
-          'Choisissez un jour pour « ' + this.pick.data.title + ' » (' + h + 'h, premier créneau à venir) — les créneaux pleins ou déjà passés sont désactivés :'
+          'Touchez un créneau libre ou un jour pour « ' + this.pick.data.title + ' » (' + h + 'h)' + lateNote + ' :'
         )
       );
     } else {
@@ -55,7 +57,8 @@ export class PlanningView {
       late.appendChild(
         document.createTextNode(
           'En retard (' + overdue.length + ') : ' +
-            overdue.map((e) => '« ' + e.title + ' » (prévu J' + e.day + ' ' + e.slotLabel + ', -' + e.daysDelayed + ' j de bonus)').join(', ')
+            overdue.map((e) => '« ' + e.title + ' » (prévu J' + e.day + ' ' + e.slotLabel + ', -' + e.daysDelayed + ' j de bonus)').join(', ') +
+            ' — ouvrez la doléance pour replanifier.'
         )
       );
       box.appendChild(late);
@@ -72,20 +75,30 @@ export class PlanningView {
         !!this.pick &&
         d.day >= gm.day &&
         d.slots.some((sl) => sl.remaining >= pickHours && (d.day > gm.day || GameRules.slotIsUpcoming(nowHour, sl.id)));
-      const label = 'J' + d.day + (d.isToday ? ' · aujourd’hui' : d.day === gm.day + 1 ? ' · demain' : '');
+      const sub = d.isToday ? 'Auj.' : d.day === gm.day + 1 ? 'Dem.' : '';
       let c: HTMLElement;
       if (dayFits) {
         const b = document.createElement('button');
         b.type = 'button';
         b.className = 'ag-grid-day pickable';
-        b.textContent = label;
         b.dataset.day = String(d.day);
         b.title = 'Planifier « ' + this.pick!.data.title + ' » le J' + d.day + ' (' + pickHours + 'h, premier créneau disponible)';
         b.onclick = () => this.getCb().onSchedulePick(d.day);
         c = b;
       } else {
-        c = this.cellEl('div', 'ag-grid-day' + (d.isToday ? ' today' : '') + (this.pick ? ' disabled' : ''), label);
+        c = document.createElement('div');
+        c.className = 'ag-grid-day' + (d.isToday ? ' today' : '') + (this.pick ? ' disabled' : '');
         c.dataset.day = String(d.day);
+      }
+      const num = document.createElement('span');
+      num.className = 'ag-day-num';
+      num.textContent = 'J' + d.day;
+      c.appendChild(num);
+      if (sub) {
+        const subEl = document.createElement('span');
+        subEl.className = 'ag-day-sub';
+        subEl.textContent = sub;
+        c.appendChild(subEl);
       }
       for (const s of d.specialists) {
         const chip = document.createElement('span');
@@ -125,17 +138,26 @@ export class PlanningView {
   }
 
   private renderCell(day: number, cell: PlanningSlotCellView | undefined, nowHour: number | null): HTMLElement {
+    const gm = GameManager.instance;
     const slotId = cell?.id ?? CONFIG.planningSlots[0].id;
     const capacity = cell?.capacity ?? GameRules.slotCapacity(slotId);
     const used = cell?.used ?? 0;
     const remaining = cell?.remaining ?? capacity - used;
     const entries = cell?.entries ?? [];
-    const el = document.createElement('div');
+    const isPast = nowHour !== null && GameRules.slotIsPast(nowHour, slotId);
+    const need = this.pick ? GameRules.questHours(this.pick.data) : 0;
+    const canPick = !!this.pick && day >= gm.day && !isPast && remaining >= need;
+    const el = document.createElement(canPick ? 'button' : 'div');
+    if (canPick) {
+      (el as HTMLButtonElement).type = 'button';
+      el.title = 'Planifier « ' + this.pick!.data.title + ' » le J' + day + ' (' + GameRules.slotDef(slotId).label + ')';
+      el.onclick = () => this.getCb().onSchedulePick(day, slotId);
+    }
     el.className =
       'ag-grid-cell' +
       (cell?.current ? ' current' : '') +
-      (nowHour !== null && GameRules.slotIsPast(nowHour, slotId) ? ' past' : '') +
-      (this.pick ? ' disabled' : '') +
+      (isPast ? ' past' : '') +
+      (canPick ? ' pickable' : this.pick ? ' disabled' : '') +
       (remaining <= 0 && !cell?.current ? ' full' : '');
     el.dataset.day = String(day);
     el.dataset.slot = slotId;

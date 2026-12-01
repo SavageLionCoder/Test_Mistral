@@ -175,13 +175,14 @@
 #toast {
   position: fixed;
   left: 50%;
-  bottom: 9.5rem;
+  top: calc(4.8rem + env(safe-area-inset-top));
+  bottom: auto;
   transform: translateX(-50%);
   max-width: 90vw;
-  background: linear-gradient(135deg, rgba(10, 30, 28, 0.96), rgba(16, 44, 40, 0.95));
+  background: linear-gradient(135deg, rgba(10, 30, 28, 0.97), rgba(16, 44, 40, 0.96));
   border: 1.5px solid #d4ad52;
   color: var(--cream);
-  padding: 0.68rem 1.15rem;
+  padding: 0.62rem 1.1rem;
   border-radius: 0.35rem;
   font-size: 0.85rem;
   font-weight: 700;
@@ -196,7 +197,7 @@
 #float-layer { position: fixed; inset: 0; z-index: 66; pointer-events: none; }
 .float-text {
   position: absolute;
-  top: calc(4.8rem + env(safe-area-inset-top));
+  top: calc(5.0rem + env(safe-area-inset-top));
   transform: translateX(-50%);
   font-family: var(--font-display);
   font-size: 1.24rem;
@@ -213,12 +214,16 @@
 
 /* Portrait compact tweaks */
 @media (max-width: 480px) {
-  .quest-bubble { max-width: 9.8rem; padding: 0.32rem 0.55rem 0.32rem 0.34rem; gap: 0.38rem; }
+  .hud-gauges { flex: 1 1 100%; width: 100%; }
+  #toast { top: calc(6.5rem + env(safe-area-inset-top)); }
+  .float-text { top: calc(6.2rem + env(safe-area-inset-top)); }
+  .quest-bubble { max-width: min(58vw, 15.6rem); padding: 0.32rem 1.22rem 0.32rem 0.36rem; gap: 0.38rem; }
   .qb-avatar { width: 1.98rem; height: 1.98rem; }
-  .qb-title { font-size: 0.7rem; }
+  .qb-title { font-size: 0.72rem; }
   .qb-sub { font-size: 0.62rem; }
-  .gauge { height: 2.75rem; }
+  .gauge { height: 2.75rem; max-width: none; }
   .gauge .label { font-size: 0.74rem; }
+  .card { max-width: min(84vw, 17.5rem); }
 }
 
 /* Accessibilité : réduire les animations */

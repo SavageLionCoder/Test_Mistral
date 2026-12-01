@@ -82,79 +82,49 @@ export class LodgeView {
     }
   }
 
-  showAgenda(vm: AgendaView, items: LodgeItem[]): void {
+  showAgenda(vm: AgendaView, items: LodgeItem[]): void { this.lastAgenda = { vm, items }; this.lastItems = items; this.showLodge('agenda'); }
+  showPhone(items: LodgeItem[]): void { this.lastItems = items; this.showLodge('phone'); }
+  showCouncil(vm: CouncilView): void { this.lastCouncil = vm; this.showLodge('council'); }
+  showImmeuble(vm: ImmeubleView): void { this.lastImmeuble = vm; this.showLodge('immeuble'); }
+  setContract(vm: ContractView): void { this.lastContract = vm; if (this.lodgeTab === 'agenda') this.renderContract(vm); }
+  setClues(clues: string[], canReveal: boolean): void { this.lastClues = clues; this.canReveal = canReveal; if (this.lodgeTab === 'clues') this.renderClues(); }
+  setAgendaData(vm: AgendaView, items: LodgeItem[]): void {
     this.lastAgenda = { vm, items };
     this.lastItems = items;
-    this.showLodge('agenda');
+    if (this.lodgeTab === 'agenda') this.renderAgenda(vm, items);
   }
-
-  showPhone(items: LodgeItem[]): void {
-    this.lastItems = items;
-    this.showLodge('phone');
-  }
-
-  showCouncil(vm: CouncilView): void {
-    this.lastCouncil = vm;
-    this.showLodge('council');
-  }
-
-  showImmeuble(vm: ImmeubleView): void {
-    this.lastImmeuble = vm;
-    this.showLodge('immeuble');
-  }
-
-  setContract(vm: ContractView): void {
-    this.lastContract = vm;
-    if (this.lodgeTab === 'agenda') this.renderContract(vm);
-  }
-
-  setClues(clues: string[], canReveal: boolean): void {
-    this.lastClues = clues;
-    this.canReveal = canReveal;
-    if (this.lodgeTab === 'clues') this.renderClues();
-  }
-
+  setCouncil(vm: CouncilView): void { this.lastCouncil = vm; if (this.lodgeTab === 'council') this.renderCouncil(vm); }
+  setImmeuble(vm: ImmeubleView): void { this.lastImmeuble = vm; if (this.lodgeTab === 'immeuble') this.renderImmeuble(vm); }
   setPlanning(planning: PlanningDayView[]): void {
     if (this.lastAgenda) this.lastAgenda.vm = { ...this.lastAgenda.vm, planning };
     if (this.lodgeTab === 'agenda' && this.lastAgenda) this.renderPlanning(this.lastAgenda.vm.planning, this.lastAgenda.vm.overdue, this.lastAgenda.vm.progress);
   }
-
-  /** Mode \u00ab choisir un cr\u00e9neau \u00bb apr\u00e8s le bouton \u00ab Planifier\u2026 \u00bb de la fiche. */
-  beginSchedulePick(p: PendingQuest): void {
-    this.planning.beginPick(p);
-    if (this.lodgeTab === 'agenda' && this.lastAgenda) this.renderAgenda(this.lastAgenda.vm, this.lastAgenda.items);
-  }
-
-  clearSchedulePick(): void {
-    this.planning.clearPick();
-    if (this.lodgeTab === 'agenda' && this.lastAgenda) this.renderAgenda(this.lastAgenda.vm, this.lastAgenda.items);
-  }
-
-
+  /** Mode « choisir un créneau » après le bouton « Planifier » de la fiche. */
+  beginSchedulePick(p: PendingQuest): void { this.planning.beginPick(p); if (this.lodgeTab === 'agenda' && this.lastAgenda) this.renderAgenda(this.lastAgenda.vm, this.lastAgenda.items); }
+  clearSchedulePick(): void { this.planning.clearPick(); if (this.lodgeTab === 'agenda' && this.lastAgenda) this.renderAgenda(this.lastAgenda.vm, this.lastAgenda.items); }
   hideLodge(): void {
     this.lodgeTab = null;
+    this.lastProgressKey = '';
     this.planning.clearPick();
     this.el['lodge'].classList.add('hidden');
     this.el['lodge-backdrop'].classList.add('hidden');
   }
-
-
-  isLodgeOpen(): boolean {
-    return this.lodgeTab !== null;
-  }
-
-  get openTab(): LodgeTab | null {
-    return this.lodgeTab;
-  }
-
+  isLodgeOpen(): boolean { return this.lodgeTab !== null; }
+  get openTab(): LodgeTab | null { return this.lodgeTab; }
   refreshLodgeItems(items: LodgeItem[]): void {
     this.lastItems = items;
     if (this.lodgeTab === 'agenda') this.renderAgendaItems(items);
     else if (this.lodgeTab === 'phone') this.renderPhoneItems(items);
   }
 
+  private lastProgressKey = '';
+
   refreshAgendaProgress(progress: number, phase: DayPhase, day: number): void {
+    if (this.lastAgenda) this.lastAgenda.vm = { ...this.lastAgenda.vm, progress, phase, day };
     if (this.lodgeTab !== 'agenda') return;
+    const key = day + '|' + phase;
+    if (key === this.lastProgressKey) return;
+    this.lastProgressKey = key;
     const meta = PHASE_META[phase];
     this.el['ag-day'].innerHTML = meta.icon + ' J' + day + ' · ' + meta.label;
     for (const row of Array.from(this.el['ag-routines'].children)) {
@@ -451,11 +421,17 @@ export class LodgeView {
       const kind = (b as HTMLElement).dataset.kind as SpecialistKind;
       const meta = SPECIALIST_KIND_META[kind];
       const cost = GameRules.specialistTierCost(this.specTier);
-      (b as HTMLButtonElement).innerHTML =
-        specialistKindIcon(kind) + ' ' + meta.label + ' — -' + cost + ' ' + decoIcon('money', 'ico-xs');
+      (b as HTMLButtonElement).innerHTML = specialistKindIcon(kind) + ' ' + meta.label + ' · -' + cost + ' ' + decoIcon('money', 'ico-xs');
       (b as HTMLButtonElement).title = 'Intervention ' + SPECIALIST_TIER_META[this.specTier].hint;
       (b as HTMLButtonElement).disabled = gm.money < cost;
     }
+  }
+
+  private emptyInto(box: HTMLElement, text: string): void {
+    const d = document.createElement('div');
+    d.className = 'lodge-empty';
+    d.textContent = text;
+    box.appendChild(d);
   }
 
   /** Doléances en attente qu'un spécialiste peut traiter : appel lié à la quête. */
@@ -464,6 +440,7 @@ export class LodgeView {
     this.el['ph-quests-title'].textContent = 'Doléances à confier à un spécialiste (' + linked.length + ')';
     const list = this.el['ph-quests'];
     list.innerHTML = '';
+    if (linked.length === 0) return this.emptyInto(list, 'Aucune doléance ne requiert un spécialiste pour l’instant.');
     for (const it of linked) {
       const kind = it.quest.data.specialist as SpecialistKind;
       const meta = SPECIALIST_KIND_META[kind];
@@ -496,14 +473,13 @@ export class LodgeView {
     const box = this.el['ph-spec-pending'];
     box.innerHTML = '';
     const sorted = [...gm.specialists].sort((a, b) => a.arrivalDay - b.arrivalDay);
+    if (sorted.length === 0) this.emptyInto(box, 'Aucune intervention planifiée.');
     for (const s of sorted) {
       const d = document.createElement('div');
       d.className = 'ph-spec-pending';
       const kindMeta = SPECIALIST_KIND_META[s.kind];
       const questTitle = s.questId ? gm.questById(s.questId)?.title : undefined;
-      d.innerHTML =
-        specialistTierIcon(s.tier ?? 'standard') +
-        ' J' + s.arrivalDay + ' · ' + specialistKindIcon(s.kind) + ' ';
+      d.innerHTML = specialistTierIcon(s.tier ?? 'standard') + ' J' + s.arrivalDay + ' · ' + specialistKindIcon(s.kind) + ' ';
       d.appendChild(document.createTextNode(kindMeta.label + (questTitle ? ' « ' + questTitle + ' »' : '')));
       box.appendChild(d);
     }
@@ -514,14 +490,10 @@ export class LodgeView {
       : decoIcon('bank', 'ico-sm') + ' Emprunter 30 ' + decoIcon('money', 'ico-xs') + ' (remboursé 3/jour pendant 10 jours)';
   }
 
-  private renderCouncilChips(
-    list: HTMLElement,
-    titleEl: HTMLElement,
-    items: CouncilProposalData[],
-    label: string
-  ): void {
+  private renderCouncilChips(list: HTMLElement, titleEl: HTMLElement, items: CouncilProposalData[], label: string): void {
     titleEl.textContent = label + ' (' + items.length + ')';
     list.innerHTML = '';
+    if (items.length === 0) return this.emptyInto(list, 'Aucune pour l’instant.');
     for (const p of items) {
       const chip = document.createElement('div');
       chip.className = 'cs-chip ' + p.kind;
@@ -532,7 +504,7 @@ export class LodgeView {
   }
 
   private renderAgenda(vm: AgendaView, items: LodgeItem[]): void {
-    this.refreshAgendaProgress(vm.progress, vm.phase, vm.day);
+    this.lastProgressKey = '';
     const routines = this.el['ag-routines'];
     routines.innerHTML = '';
     for (const ph of PHASE_ORDER) {
@@ -554,6 +526,7 @@ export class LodgeView {
       row.append(icon, txt);
       routines.appendChild(row);
     }
+    this.refreshAgendaProgress(vm.progress, vm.phase, vm.day);
     this.renderAgendaItems(items);
     this.renderPlanning(vm.planning, vm.overdue ?? [], vm.progress);
     this.renderSpecialists(vm.planning);
@@ -624,7 +597,9 @@ export class LodgeView {
     row.className = 'ag-row' + (it.urgent ? ' urgent' : '') + (it.mystery ? ' mystery' : '');
     const apt = document.createElement('span');
     apt.className = 'ag-apt';
-    apt.textContent = it.aptLabel;
+    const hasApt = !!it.aptLabel && it.aptLabel !== '—';
+    apt.textContent = hasApt ? 'Apt ' + it.aptLabel : 'Immeuble';
+    apt.title = hasApt ? 'Appartement ' + it.aptLabel : 'Parties communes';
     const info = document.createElement('div');
     info.className = 'ag-info';
     const title = document.createElement('div');

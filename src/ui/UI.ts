@@ -59,11 +59,13 @@ export class UI {
   }
 
   build(root: HTMLElement): void {
+    this.lastClockKey = '';
+    this.lastGaugeVal = {};
     root.insertAdjacentHTML('beforeend', ROOT_HTML);
 
     for (const id of [
       'bubbles-layer', 'float-layer', 'flash', 'hud', 'g-money', 'g-rep', 'g-upkeep', 'clock', 'tier-badge',
-      'btn-pause', 'btn-speed', 'btn-lodge-investigate', 'inv-lodge-badge', 'lobby', 'empty-state', 'queue',
+      'btn-pause', 'btn-speed', 'btn-lodge-investigate', 'inv-lodge-text', 'inv-lodge-badge', 'lobby', 'empty-state', 'queue',
       'sheet-backdrop', 'sheet', 'btn-sheet-close', 'sh-portrait', 'sh-portrait-img', 'sh-name', 'sh-trust',
       'sh-morale-fill', 'sh-morale-val', 'sh-liked-fill', 'sh-liked-val', 'sh-life',
       'sh-lore', 'sh-title', 'sh-desc', 'sh-choices', 'btn-investigate',
@@ -160,19 +162,30 @@ export class UI {
     this.setTier(gm.getBuildingTier());
   }
 
+  private lastClockKey = '';
+  private lastGaugeVal: Record<string, string> = {};
+
   private setGauge(id: string, v: number, prevV: number): void {
     const g = this.el[id];
     (g.querySelector('.fill') as HTMLElement).style.width = gaugeFillWidth(v) + '%';
     const trend = g.querySelector('.trend') as HTMLElement;
     const t = gaugeTrend(v, prevV);
-    trend.textContent = t.icon;
-    trend.className = t.cls;
-    (g.querySelector('.label') as HTMLElement).innerHTML = GAUGE_ICONS[id] + ' ' + v;
+    if (trend.textContent !== t.icon) trend.textContent = t.icon;
+    if (trend.className !== t.cls) trend.className = t.cls;
+    const valKey = String(v);
+    if (this.lastGaugeVal[id] !== valKey) {
+      this.lastGaugeVal[id] = valKey;
+      (g.querySelector('.label') as HTMLElement).innerHTML = GAUGE_ICONS[id] + ' ' + v;
+    }
     g.setAttribute('aria-valuenow', String(Math.max(0, Math.min(100, Math.round(v)))));
     g.classList.toggle('critical', isGaugeCritical(v));
   }
   setClock(p: number, phase: DayPhase = 'night'): void {
-    this.el['clock'].innerHTML = phaseIcon(phase) + clockText(p);
+    const txt = clockText(p);
+    const key = phase + '|' + txt;
+    if (key === this.lastClockKey) return;
+    this.lastClockKey = key;
+    this.el['clock'].innerHTML = phaseIcon(phase) + txt;
   }
 
   setTier(tier: BuildingTier): void {
@@ -195,10 +208,15 @@ export class UI {
   }
 
   refreshMysteries(mysteryCount: number): void {
-    const btn = this.el['btn-lodge-investigate'];
+    const btn = this.el['btn-lodge-investigate'] as HTMLButtonElement;
     const badge = this.el['inv-lodge-badge'];
+    const txt = this.el['inv-lodge-text'];
     btn.classList.toggle('has-mystery', mysteryCount > 0);
     btn.classList.toggle('no-mystery', mysteryCount <= 0);
+    btn.disabled = mysteryCount <= 0;
+    if (txt) {
+      txt.textContent = mysteryCount > 0 ? 'ENQUÊTER (1–3 PA)' : 'Aucun mystère en attente';
+    }
     badge.classList.toggle('hidden', mysteryCount <= 0);
     badge.textContent = String(mysteryCount);
   }
@@ -320,7 +338,20 @@ export class UI {
       const scheduled = GameManager.instance.schedule.some((e) => e.questId === p.data.id);
       el.classList.toggle('planned', scheduled);
       el.classList.toggle('urgent', !scheduled && isUrgentBubble(crit));
-      if (p.cardEl) p.cardEl.classList.toggle('urgent', !scheduled && isUrgentBubble(crit));
+      if (p.cardEl) {
+        p.cardEl.classList.toggle('planned', scheduled);
+        p.cardEl.classList.toggle('urgent', !scheduled && isUrgentBubble(crit));
+        let cb = p.cardEl.querySelector('.card-planned') as HTMLElement | null;
+        if (scheduled && !cb) {
+          cb = document.createElement('span');
+          cb.className = 'card-planned';
+          cb.innerHTML = decoIcon('agenda', 'ico-xs');
+          cb.title = 'Planifiée dans l’agenda';
+          p.cardEl.appendChild(cb);
+        } else if (!scheduled && cb) {
+          cb.remove();
+        }
+      }
       const fill = el.querySelector('.qb-bar-fill') as HTMLElement | null;
       if (fill) fill.style.width = bubbleBarWidth(crit) + '%';
       const badge = el.querySelector('.qb-badge') as HTMLElement | null;
@@ -375,6 +406,18 @@ export class UI {
 
   setPlanning(planning: PlanningDayView[]): void {
     this.lodge.setPlanning(planning);
+  }
+
+  setAgendaData(vm: AgendaView, items: LodgeItem[]): void {
+    this.lodge.setAgendaData(vm, items);
+  }
+
+  setCouncil(vm: CouncilView): void {
+    this.lodge.setCouncil(vm);
+  }
+
+  setImmeuble(vm: ImmeubleView): void {
+    this.lodge.setImmeuble(vm);
   }
 
   beginSchedulePick(p: PendingQuest): void {

@@ -251,6 +251,12 @@ describe('ScheduleSystem — planifier / placer / exécuter', () => {
     gm.schedule = [entry('a', 3, 'matin', 4), entry('b', 3, 'aprem', 4), entry('c', 3, 'soir', 2)];
     spawnNow('q3', 2);
     expect(sched.plan('q3', 3)).toBe(false);
+    // Quête en retard (planifiée J1, on est J3) => replanifiable sans malus
+    gm.day = 3;
+    sched.setNow(3, 9);
+    gm.schedule = [entry('q1', 1, 'matin', 1, 1)];
+    expect(sched.plan('q1', 3, 'aprem')).toBe(true);
+    expect(sched.entryFor('q1')).toMatchObject({ questId: 'q1', day: 3, slot: 'aprem', receivedDay: 1 });
   });
 
   it('placeNow : réserve dans le créneau courant (matin à 9h), 0h ne réserve rien', () => {

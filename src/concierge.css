@@ -16,7 +16,26 @@
   justify-content: center;
   margin-bottom: 0.45rem;
 }
-#inv-lodge-wrap .investigate-cta { width: 100%; max-width: 22rem; }
+#inv-lodge-wrap .investigate-cta {
+  width: 100%;
+  max-width: 22rem;
+  min-height: 46px;
+  padding: 0.6rem 1rem;
+  border-radius: 0.45rem;
+  border: 1.5px solid #c69b40;
+  background: linear-gradient(180deg, #1b5a4d, #113b33);
+  color: #fff6dc;
+  box-shadow: inset 0 0 0 1px rgba(242, 220, 150, 0.28), 0 2px 6px rgba(10, 26, 22, 0.22);
+}
+#inv-lodge-wrap .investigate-cta.no-mystery,
+#inv-lodge-wrap .investigate-cta:disabled {
+  background: linear-gradient(180deg, #ede2c9, #dfd0af);
+  border-color: rgba(140, 104, 35, 0.45);
+  color: #544530;
+  box-shadow: none;
+  opacity: 0.88;
+  cursor: not-allowed;
+}
 
 #lodge-tabs {
   display: flex;
@@ -49,8 +68,19 @@
   border-color: #d4ad52;
   box-shadow: inset 0 0 0 1px rgba(242, 220, 150, 0.32), 0 3px 10px rgba(8, 28, 25, 0.35);
 }
-.lodge-pane { display: block; flex: 1 1 auto; min-height: 0; overflow-y: auto; }
+.lodge-pane {
+  display: block;
+  flex: 1 1 auto;
+  min-height: 0; overflow-y: auto;
+  padding-right: 0.2rem;
+  scrollbar-width: thin;
+  scrollbar-color: rgba(168, 124, 52, 0.58) rgba(122, 77, 18, 0.1);
+}
+.lodge-pane::-webkit-scrollbar { width: 5px; }
+.lodge-pane::-webkit-scrollbar-track { background: rgba(122, 77, 18, 0.08); border-radius: 3px; }
+.lodge-pane::-webkit-scrollbar-thumb { background: rgba(168, 124, 52, 0.58); border-radius: 3px; }
 .lodge-pane.hidden { display: none !important; }
+.lodge-pill:empty { display: none; }
 
 .sh-meta {
   font-size: 0.8rem;
@@ -99,7 +129,7 @@ button.contract-card:hover { background: linear-gradient(135deg, #fff8e4, #f0d79
   cursor: pointer;
   text-align: left;
 }
-.ph-spec-btn:disabled { opacity: 0.48; cursor: not-allowed; }
+.ph-spec-btn:disabled { opacity: 0.64; cursor: not-allowed; }
 .ph-spec-pending { font-size: 0.78rem; color: var(--ink-muted); padding: 0.15rem 0.2rem; }
 
 #ph-spec-tiers {
@@ -111,9 +141,9 @@ button.contract-card:hover { background: linear-gradient(135deg, #fff8e4, #f0d79
   flex: 1;
   padding: 0.42rem 0.3rem;
   border-radius: 0.3rem;
-  border: 1.5px solid rgba(140, 104, 35, 0.42);
-  background: rgba(255, 250, 236, 0.65);
-  color: var(--ink);
+  border: 1.5px solid rgba(140, 104, 35, 0.55);
+  background: rgba(255, 250, 236, 0.9);
+  color: #241b10;
   font-size: 0.74rem;
   font-weight: 700;
   cursor: pointer;
@@ -122,13 +152,14 @@ button.contract-card:hover { background: linear-gradient(135deg, #fff8e4, #f0d79
   gap: 0.1rem;
   align-items: center;
 }
-.ph-tier-btn .tier-sub { font-size: 0.64rem; font-weight: 600; opacity: 0.82; }
+.ph-tier-btn .tier-sub { font-size: 0.64rem; font-weight: 700; color: #4d3c20; opacity: 0.94; }
 .ph-tier-btn.active {
   border-color: #145948;
   background: linear-gradient(180deg, #18574a, #0e3830);
   color: #f5df9c;
 }
-.ph-tier-btn:disabled { opacity: 0.45; cursor: not-allowed; }
+.ph-tier-btn.active .tier-sub { color: #f6e3ac; opacity: 1; }
+.ph-tier-btn:disabled { opacity: 0.68; color: #4f412b; cursor: not-allowed; }
 
 .ph-quest-row {
   display: flex;

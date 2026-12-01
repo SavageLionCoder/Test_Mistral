@@ -240,11 +240,30 @@ describe('LodgeView (loge du concierge)', () => {
     expect(q('ag-pick-hint').textContent).toContain('q1');
     const day = q('ag-planning').querySelector('.ag-grid-day.pickable[data-day="1"]') as HTMLElement;
     expect(day).toBeTruthy();
+    const cellPick = q('ag-planning').querySelector('.ag-grid-cell.pickable[data-day="1"][data-slot="aprem"]') as HTMLButtonElement;
+    expect(cellPick).toBeTruthy();
+    cellPick.click();
+    expect(cb.onSchedulePick).toHaveBeenCalledWith(1, 'aprem');
     day.click();
     expect(cb.onSchedulePick).toHaveBeenCalledWith(1); // jour seul, créneau auto
     ui.clearSchedulePick();
     expect(q('ag-pick-hint').classList.contains('hidden')).toBe(true);
     expect(q('ag-planning').querySelectorAll('.ag-grid-day.pickable').length).toBe(0);
+    // Hydratation préalable puis bascule vers Immeuble : contenu et pilule présents
+    ui.setImmeuble({
+      apartments: [{ label: '0B', name: 'Lucas', status: 'present', trust: 0, morale: 55, liked: 55, hasQuest: false }],
+      areas: [{ id: 'hall', name: 'Hall', condition: 64 }],
+      skills: [], maintenanceDone: 0, maintenanceMax: 2, level: 1, levelName: 'Insalubre', clean: 64, cleanMax: 100,
+      floorsUnlocked: 1, floorsTotal: 4, nextLevel: null, label: 'banal' as BuildingLabel, labelText: 'Ordinaire', security: 60, avgNoise: 0
+    });
+    ui.setCouncil({ day: 1, nextMeetingDay: 4, meetingActive: false, money: 50, proposals: [], rules: [], improvements: [] });
+    (root.querySelector('#lodge-tabs [data-tab="immeuble"]') as HTMLButtonElement).click();
+    expect(q('im-day').textContent).toBe('J1');
+    expect(q('im-apts').children.length).toBe(1);
+    expect(q('im-areas').children.length).toBe(1);
+    (root.querySelector('#lodge-tabs [data-tab="council"]') as HTMLButtonElement).click();
+    expect(q('cs-pill').textContent).toContain('J4');
+    expect(q('cs-rules').textContent).toContain('Aucune');
   });
 
   it('agenda mode pick de nuit (23h) : le jour courant n’est plus cliquable (créneaux passés), demain oui ; cellules passées estompées', () => {

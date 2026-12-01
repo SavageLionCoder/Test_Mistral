@@ -78,10 +78,10 @@ export class BuildingLevelSystem {
     const max = GameRules.maxCleanForLevel(gm.buildingLevel);
     callBridge(
       'toast',
-      '\ud83c\udfe2 L\u2019immeuble passe niveau ' + gm.buildingLevel + ' \u2014 ' + GameRules.levelName(gm.buildingLevel) +
+      'L\u2019immeuble passe niveau ' + gm.buildingLevel + ' \u2014 ' + GameRules.levelName(gm.buildingLevel) +
         ' ! Propret\u00e9 max : ' + max + '. Nouvel \u00e9tage d\u00e9bloqu\u00e9 si applicable.'
     );
-    callBridge('floatText', 'Niv. ' + gm.buildingLevel + ' \ud83c\udfe2', 'pos');
+    callBridge('floatText', 'Niv. ' + gm.buildingLevel, 'pos');
     sfx.win();
     haptic([20, 40, 20]);
     this.onLevelUp?.(gm.buildingLevel);
@@ -102,12 +102,12 @@ export class BuildingLevelSystem {
       for (const r of gm.residents) gm.adjustMorale(r.id, -CONFIG.insalubrityMoralePenalty);
       callBridge(
         'toast',
-        '\u26a0\ufe0f Immeuble insalubre (propret\u00e9 0) : -' + CONFIG.insalubrityRepPenalty + ' \u2b50, moral des voisins en baisse. Nettoyez (ronde, entretien, soci\u00e9t\u00e9 de nettoyage).'
+        'Immeuble insalubre (propret\u00e9 0) : -' + CONFIG.insalubrityRepPenalty + ' r\u00e9p., moral des voisins en baisse. Nettoyez (ronde, entretien, soci\u00e9t\u00e9 de nettoyage).'
       );
       sfx.error();
       haptic([40, 40]);
     } else if (GameRules.cleanWarning(gm.cleanliness, gm.buildingLevel)) {
-      callBridge('toast', '\ud83e\uddf9 L\u2019immeuble se salit (propret\u00e9 ' + gm.cleanliness + '/' + GameRules.maxCleanForLevel(gm.buildingLevel) + ') : pensez aux rondes.');
+      callBridge('toast', 'L\u2019immeuble se salit (propret\u00e9 ' + gm.cleanliness + '/' + GameRules.maxCleanForLevel(gm.buildingLevel) + ') : pensez aux rondes.');
     }
     this.checkLevelUp();
     gm.emit('clean');

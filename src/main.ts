@@ -145,7 +145,23 @@ async function init(): Promise<void> {
   setSfxEnabled(settings.sfx);
   setWorldReducedMotion(settings.reducedMotion);
 
+  let started = false;
+  let manualPause = false;
+  let pendingApkMsg: string | null = null;
   const tutorial = new Tutorial(app, tutorialSteps);
+  const hasModalOpen = (): boolean =>
+    tutorial.isVisible() || ui.isSheetOpen() || ui.isLodgeOpen() || ui.isPlannerOpen() ||
+    ui.isInvestigationOpen() || ui.isPauseMenuOpen() || ui.isSettingsOpen() || ui.isAdminOpen();
+  const syncPause = (): void => {
+    const want = !started || manualPause || hasModalOpen();
+    if (gm.paused !== want) { gm.setPaused(want); ui.refreshPause(gm); }
+  };
+  const flushApkToast = (): void => {
+    if (!pendingApkMsg || !started || tutorial.isVisible() || hasModalOpen()) return;
+    ui.toast(pendingApkMsg);
+    pendingApkMsg = null;
+  };
+  tutorial.onVisibilityChange = (vis) => { syncPause(); if (!vis) flushApkToast(); };
 
   ui.init({
     onChoice: (p, c) => {
@@ -153,36 +169,18 @@ async function init(): Promise<void> {
     },
     onInvestigate: (p) => questSystem.startInvestigation(p),
     onCancelInvestigation: () => investigation.cancel(),
-    onDismissSheet: () => questSystem.dismissSheet(),
+    onDismissSheet: () => { questSystem.dismissSheet(); syncPause(); },
     onSuspect: (i) => investigation.resolve(i),
-    onClue: (i, text) => {
-      sfx.clue();
-      ui.showClue(text);
-      ui.markClueRead(i);
-    },
-    onSpeed: () => {
-      gm.setSpeed(gm.speed > 1 ? 1 : 5);
-      ui.refreshSpeed(gm);
-      sfx.tap();
-    },
+    onClue: (i, text) => { sfx.clue(); ui.showClue(text); ui.markClueRead(i); },
+    onSpeed: () => { gm.setSpeed(gm.speed > 1 ? 1 : 5); ui.refreshSpeed(gm); sfx.tap(); },
     onMagnifier: () => {
       const p = questSystem.queue.find((x) => x.data.mystery);
       if (p) { questSystem.open(p); tutorial.onMysteryQueued(); } else { ui.toast('Aucun mystère en attente.'); }
     },
-    onRestart: () => {
-      SaveSystem.clear();
-      location.reload();
-    },
+    onRestart: () => { SaveSystem.clear(); location.reload(); },
     onQuitToTitle: () => location.reload(),
-    onResume: () => {
-      gm.setPaused(false);
-      ui.hidePauseMenu();
-      ui.refreshPause(gm);
-    },
-    onPauseMenuOpen: () => {
-      gm.setPaused(true);
-      ui.refreshPause(gm);
-    },
+    onResume: () => { manualPause = false; ui.hidePauseMenu(); syncPause(); },
+    onPauseMenuOpen: () => { manualPause = true; syncPause(); },
     onSettingsChanged: (s: Settings) => {
       settings = s;
       saveSettings(s);
@@ -233,9 +231,9 @@ async function init(): Promise<void> {
     },
     onPlan: (p) => startPlanning(p),
     onPlannerClose: () => closePlanner(),
-    onSchedulePick: (day) => {
+    onSchedulePick: (day, slot) => {
       if (!pickTarget) return;
-      if (questSystem.plan(pickTarget, day)) {
+      if (questSystem.plan(pickTarget, day, slot)) {
         pickTarget = null;
         ui.clearSchedulePick();
         ui.clearPlannerPick();
@@ -284,8 +282,7 @@ async function init(): Promise<void> {
     pickTarget = null;
     ui.clearPlannerPick();
     ui.hidePlanner();
-    gm.setPaused(false);
-    ui.refreshPause(gm);
+    syncPause();
   }
 
   /** Planification forcée après validation d'un choix (sélecteur radio). */
@@ -302,17 +299,10 @@ async function init(): Promise<void> {
     sfx.tap();
     ui.setContract(contractView());
     ui.setClues(gm.clues, gm.skillLevel('enquete') >= 3);
-    if (tab === 'agenda') {
-      ui.showAgenda({ day: gm.day, phase: time.cycleWeights.phase, progress: time.progress, planning: planningView(), overdue: overdueView() }, lodgeItems());
-    } else if (tab === 'phone') {
-      ui.showPhone(lodgeItems());
-    } else if (tab === 'council') {
-      ui.showCouncil(councilSystem.view());
-    } else if (tab === 'immeuble') {
-      ui.showImmeuble(immeubleView());
-    } else {
-      ui.showLodge('clues');
-    }
+    ui.setAgendaData({ day: gm.day, phase: time.cycleWeights.phase, progress: time.progress, planning: planningView(), overdue: overdueView() }, lodgeItems());
+    ui.setCouncil(councilSystem.view());
+    ui.setImmeuble(immeubleView());
+    ui.showLodge(tab);
   }
 
   function entryView(e: ScheduledEntry): ScheduleEntryView {
@@ -438,7 +428,9 @@ async function init(): Promise<void> {
   }
 
   function refreshConciergeBadge(): void {
-    ui.refreshConciergeBadge(councilSystem.isMeetingDue() || gm.contract.offered.length > 0 || gm.specialists.length > 0 || gm.schedule.length > 0);
+    ui.refreshConciergeBadge(
+      councilSystem.isMeetingDue() || gm.contract.offered.length > 0 || gm.schedule.some((e) => e.day < gm.day)
+    );
   }
 
   // ----- Panneau admin (depuis le menu titre ou le menu pause) -----
@@ -503,7 +495,9 @@ async function init(): Promise<void> {
   }
 
   void initLiveUpdate().then((apk) => {
-    if (apk) ui.toast('Nouvelle version disponible : build ' + apk.build + ' (Réglages → Télécharger l’APK)');
+    if (!apk) return;
+    pendingApkMsg = 'Nouvelle version disponible : build ' + apk.build + ' (Réglages → Télécharger l’APK)';
+    flushApkToast();
   });
 
   questSystem.onQueueChanged = () => {
@@ -601,7 +595,6 @@ async function init(): Promise<void> {
     best: SaveSystem.getBest(),
     buildingName: buildingData.name
   });
-  let started = false;
   title.init({
     onContinue: () => start(false),
     onNewGame: () => start(true),
@@ -613,18 +606,18 @@ async function init(): Promise<void> {
     if (e.key === 'Escape') {
       if (ui.isSettingsOpen()) ui.hideSettings();
       else if (ui.isAdminOpen()) closeAdmin();
-      else if (ui.isPauseMenuOpen()) { gm.setPaused(false); ui.hidePauseMenu(); ui.refreshPause(gm); }
+      else if (ui.isPauseMenuOpen()) { manualPause = false; ui.hidePauseMenu(); syncPause(); }
       else if (ui.isInvestigationOpen()) investigation.cancel();
       else if (ui.isPlannerOpen()) closePlanner();
       else if (ui.isLodgeOpen()) { councilSystem.endMeeting(); ui.hideLodge(); closePlanner(); }
-      else if (ui.isSheetOpen()) questSystem.dismissSheet();
+      else if (ui.isSheetOpen()) { questSystem.dismissSheet(); syncPause(); }
       return;
     }
     if (e.code !== 'Space' || !started || gm.gameOver) return;
     if (ui.isSheetOpen() || ui.isLodgeOpen() || ui.isPlannerOpen() || ui.isInvestigationOpen() || ui.isSettingsOpen() || ui.isAdminOpen()) return;
     e.preventDefault();
-    if (gm.paused) { gm.setPaused(false); ui.hidePauseMenu(); ui.refreshPause(gm); }
-    else { gm.setPaused(true); ui.showPauseMenu(); ui.refreshPause(gm); }
+    if (gm.paused) { manualPause = false; ui.hidePauseMenu(); syncPause(); }
+    else { manualPause = true; ui.showPauseMenu(); syncPause(); }
   });
 
   async function start(newGame: boolean): Promise<void> {
@@ -653,6 +646,8 @@ async function init(): Promise<void> {
     ui.hideLodge();
     ui.setEmpty(true);
     if (!Tutorial.isDone()) tutorial.start();
+    syncPause();
+    flushApkToast();
   }
 
   let lastSlot: PlanningSlotId | null = null;
@@ -662,6 +657,7 @@ async function init(): Promise<void> {
     requestAnimationFrame(animate);
     const dt = Math.min(world.clock.getDelta(), 0.1);
     const elapsed = world.clock.elapsedTime;
+    if (started && hasModalOpen() && !gm.paused) { gm.setPaused(true); ui.refreshPause(gm); }
     if (!gm.paused && !gm.gameOver) {
       const sdt = dt * gm.speed;
       time.update(sdt);

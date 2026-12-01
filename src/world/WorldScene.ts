@@ -197,8 +197,8 @@ export class WorldScene {
     );
     this.fillLight.intensity = 0.65 * w.night + 0.56 * w.dusk + 0.42 * w.day;
 
-    const starVis = Math.min(1, w.night + w.dusk * 0.35);
-    this.starGroup.visible = starVis > 0.02;
+    const starVis = Math.max(0, Math.min(1, w.night + Math.max(0, w.dusk - 0.15) * 0.45));
+    this.starGroup.visible = starVis > 0.03;
     if (this.starGroup.visible) {
       for (const st of this.stars) {
         const pulse = reducedMotion ? 0.75 : 0.55 + Math.sin(elapsed * st.speed + st.phase) * 0.45;

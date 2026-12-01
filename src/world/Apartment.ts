@@ -124,10 +124,46 @@ function makeSoftGlowTex(r: number, g: number, b: number): THREE.CanvasTexture {
   return tex;
 }
 
+function makeMarkerFrameTex(): THREE.CanvasTexture {
+  const c = document.createElement('canvas');
+  c.width = 128;
+  c.height = 128;
+  const ctx = c.getContext('2d')!;
+  const r = 56;
+  ctx.save();
+  ctx.translate(64, 64);
+  ctx.beginPath();
+  for (let i = 0; i < 8; i++) {
+    const a = (i * Math.PI) / 4 + Math.PI / 8;
+    const x = Math.cos(a) * r;
+    const y = Math.sin(a) * r;
+    if (i === 0) ctx.moveTo(x, y);
+    else ctx.lineTo(x, y);
+  }
+  ctx.closePath();
+  ctx.shadowColor = 'rgba(0, 0, 0, 0.85)';
+  ctx.shadowBlur = 10;
+  ctx.fillStyle = '#0c181d';
+  ctx.fill();
+  ctx.shadowBlur = 0;
+  ctx.lineWidth = 5;
+  ctx.strokeStyle = '#f4c563';
+  ctx.stroke();
+  ctx.scale(0.84, 0.84);
+  ctx.lineWidth = 2.5;
+  ctx.strokeStyle = '#9d7122';
+  ctx.stroke();
+  ctx.restore();
+  const tex = new THREE.CanvasTexture(c);
+  tex.colorSpace = THREE.SRGBColorSpace;
+  return tex;
+}
+
 export class Apartment {
   group = new THREE.Group();
   hitbox!: THREE.Mesh;
   marker!: THREE.Sprite;
+  private markerFrame!: THREE.Sprite;
   lifeSprite!: THREE.Sprite;
   residentObj: Resident | null = null;
   activeQuest: QuestData | null = null;
@@ -279,10 +315,20 @@ export class Apartment {
     // 5. Personnage 3D debout sur le parquet à l'avant-plan de la pièce
     if (this.resident) await this.mountResident(this.resident);
 
-    // 6. Marqueur de quête
+    // 6. Marqueur de quête (avec médaillon Art Déco contrasté derrière l'icône)
+    const mx = this.column === 0 ? -0.42 : 0.42;
+    this.markerFrame = new THREE.Sprite(
+      new THREE.SpriteMaterial({ map: makeMarkerFrameTex(), transparent: true, depthTest: false })
+    );
+    this.markerFrame.scale.set(0.62, 0.62, 1);
+    this.markerFrame.position.set(mx, 0.36, ROOM_D * 0.5 + 0.07);
+    this.markerFrame.renderOrder = 9;
+    this.markerFrame.visible = false;
+    g.add(this.markerFrame);
+
     this.marker = new THREE.Sprite(new THREE.SpriteMaterial({ transparent: true, depthTest: false }));
     this.marker.scale.set(0.46, 0.46, 1);
-    this.marker.position.set(this.column === 0 ? -0.58 : 0.58, 0.36, ROOM_D * 0.5 + 0.08);
+    this.marker.position.set(mx, 0.36, ROOM_D * 0.5 + 0.08);
     this.marker.renderOrder = 10;
     this.marker.visible = false;
     g.add(this.marker);
@@ -375,6 +421,7 @@ export class Apartment {
     this.criticality = 0;
     if (!q) {
       this.marker.visible = false;
+      this.markerFrame.visible = false;
       this.questRimGroup.visible = false;
       this.residentObj?.setMood('neutral');
       return;
@@ -384,6 +431,7 @@ export class Apartment {
     mat.map = tex;
     mat.needsUpdate = true;
     this.marker.visible = true;
+    this.markerFrame.visible = true;
     this.questRimGroup.visible = true;
     this.questRimMat.color.setHex(q.mystery ? 0xff9f1c : 0xffc857);
     this.pop = 1;
@@ -445,8 +493,12 @@ export class Apartment {
       this.pop = Math.max(0, this.pop - 0.05);
       const pulse = 1 + Math.sin(t * (4 + this.criticality * 6)) * 0.09 + this.pop * 0.45;
       const s = 0.46 * pulse;
+      const fs = 0.64 * pulse;
+      const py = 0.36 + Math.sin(t * 3 + this.index) * 0.04;
       this.marker.scale.set(s, s, 1);
-      this.marker.position.y = 0.36 + Math.sin(t * 3 + this.index) * 0.04;
+      this.marker.position.y = py;
+      this.markerFrame.scale.set(fs, fs, 1);
+      this.markerFrame.position.y = py;
       this.questRimMat.opacity = 0.35 + (Math.sin(t * (3.5 + this.criticality * 6)) * 0.5 + 0.5) * 0.45;
     }
     this.residentObj?.animate(t, dt);

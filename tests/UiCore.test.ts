@@ -197,9 +197,12 @@ describe('UI.build/init + HUD', () => {
     expect(q('inv-lodge-badge').textContent).toBe('2');
     expect(q('inv-lodge-badge').classList.contains('hidden')).toBe(false);
     expect(q('btn-lodge-investigate').classList.contains('has-mystery')).toBe(true);
+    expect((q('btn-lodge-investigate') as HTMLButtonElement).disabled).toBe(false);
     ui.refreshMysteries(0);
     expect(q('inv-lodge-badge').classList.contains('hidden')).toBe(true);
     expect(q('btn-lodge-investigate').classList.contains('no-mystery')).toBe(true);
+    expect((q('btn-lodge-investigate') as HTMLButtonElement).disabled).toBe(true);
+    expect(q('inv-lodge-text').textContent).toContain('Aucun mystère');
     ui.setHudVisible(false);
     expect(q('hud').classList.contains('hidden')).toBe(true);
     ui.setEmpty(true);

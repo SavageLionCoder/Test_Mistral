@@ -139,6 +139,18 @@ describe('SheetView — branches de showSheet (PR #45)', () => {
     // mystère avec spécialiste => pas de bouton selfdone
     ui.showSheet(pending(quest('myst', { mystery: true, caseId: 'c1', specialist: 'plombier' })), 'Lucas');
     expect((q('btn-selfdone') as HTMLButtonElement).classList.contains('hidden')).toBe(true);
+    // quête déjà planifiée dans le futur => btn-plan désactivé
+    gm.day = 3;
+    gm.schedule = [{ questId: 'q1', day: 4, slot: 'matin', hours: 1, receivedDay: 3 }];
+    ui.showSheet(pending(quest('q1', { hours: 1 })), 'Lucas');
+    expect((q('btn-plan') as HTMLButtonElement).disabled).toBe(true);
+    expect(q('sh-meta').textContent).toContain('planifiée J4');
+    // quête en retard => btn-plan actif avec libellé Replanifier
+    gm.schedule = [{ questId: 'q1', day: 1, slot: 'matin', hours: 1, receivedDay: 1 }];
+    ui.showSheet(pending(quest('q1', { hours: 1 })), 'Lucas');
+    expect((q('btn-plan') as HTMLButtonElement).disabled).toBe(false);
+    expect(q('btn-plan').textContent).toContain('Replanifier');
+    expect(q('sh-meta').textContent).toContain('en retard');
   });
 
   it('fiche mystère : meta « PA (enquête) », aucun choix rendu, bouton enquête visible', () => {

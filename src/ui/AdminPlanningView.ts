@@ -41,7 +41,8 @@ export class AdminPlanningView {
     for (const d of p.days) {
       const c = document.createElement('div');
       c.className = 'adm-grid-day' + (d.isToday ? ' today' : '');
-      c.textContent = 'J' + d.day + (d.isToday ? ' · aujourd’hui' : d.day === vm.meta.day + 1 ? ' · demain' : '');
+      const sub = d.isToday ? ' Auj.' : d.day === vm.meta.day + 1 ? ' Dem.' : '';
+      c.textContent = 'J' + d.day + sub;
       for (const s of d.specialists) {
         const chip = document.createElement('span');
         chip.className = 'adm-spec-chip';

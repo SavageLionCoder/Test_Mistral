@@ -23,20 +23,20 @@ export class SpecialistSystem {
     const gm = GameManager.instance;
     const cost = kind === 'nettoyage' ? CONFIG.cleaningCompanyCost : GameRules.specialistTierCost(tier);
     if (gm.money < cost) {
-      callBridge('toast', 'Fonds insuffisants (' + cost + ' \ud83d\udcb0 requis).');
+      callBridge('toast', 'Fonds insuffisants (' + cost + ' F requis).');
       sfx.error();
       return false;
     }
     const delay = GameRules.specialistDelay(tier);
     const meta = SPECIALIST_KIND_META[kind];
     gm.applyDeltas(-cost, 0);
-    callBridge('floatText', '-' + cost + ' \ud83d\udcb0', 'neg');
+    callBridge('floatText', '-' + cost + ' F', 'neg');
     if (delay === 0) {
-      callBridge('toast', meta.icon + ' ' + meta.label + ' intervient aujourd’hui' + (questId ? ' pour « ' + (gm.questById(questId)?.title ?? questId) + ' »' : '') + '.');
+      callBridge('toast', meta.label + ' intervient aujourd’hui' + (questId ? ' pour « ' + (gm.questById(questId)?.title ?? questId) + ' »' : '') + '.');
       this.intervene({ kind, arrivalDay: gm.day, tier, questId });
     } else {
       gm.specialists.push({ kind, arrivalDay: gm.day + delay, tier, questId });
-      callBridge('toast', meta.icon + ' ' + meta.label + ' appelé : intervention J' + (gm.day + delay) + ' (dans ' + delay + ' jour' + (delay > 1 ? 's' : '') + ').');
+      callBridge('toast', meta.label + ' appelé : intervention J' + (gm.day + delay) + ' (dans ' + delay + ' jour' + (delay > 1 ? 's' : '') + ').');
     }
     sfx.tap();
     haptic(10);
