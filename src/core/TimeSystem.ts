@@ -66,8 +66,8 @@ export class TimeSystem {
   /**
    * Calcule les poids de fondu [0..1] entre Jour, Crépuscule/Aube et Nuit
    * selon la progression normalisée p ∈ [0, 1[.
-   *  - 0.00..0.115 : Aube (Nuit -> Aube -> Jour plein dès ~8h45)
-   *  - 0.115..0.50 : Jour ensoleillé
+   *  - 0.00..0.065 : Aube (Nuit -> Aube -> Jour plein dès ~7h34)
+   *  - 0.065..0.50 : Jour ensoleillé
    *  - 0.50..0.68 : Crépuscule (Jour -> Coucher de soleil -> Nuit)
    *  - 0.68..0.94 : Nuit étoilée
    *  - 0.94..1.00 : Pré-aube (Nuit -> Aube)
@@ -79,16 +79,16 @@ export class TimeSystem {
     let night = 0;
     let phase: DayPhase = 'night';
 
-    if (x < 0.05) {
-      const k = smoothstep(0.0, 0.05, x);
+    if (x < 0.025) {
+      const k = smoothstep(0.0, 0.025, x);
       night = 1 - k;
       dusk = k;
       phase = 'dawn';
-    } else if (x < 0.115) {
-      const k = smoothstep(0.05, 0.115, x);
+    } else if (x < 0.065) {
+      const k = smoothstep(0.025, 0.065, x);
       dusk = 1 - k;
       day = k;
-      phase = k < 0.5 ? 'dawn' : 'day';
+      phase = k < 0.45 ? 'dawn' : 'day';
     } else if (x < 0.50) {
       day = 1;
       phase = 'day';

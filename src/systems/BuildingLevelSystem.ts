@@ -102,12 +102,12 @@ export class BuildingLevelSystem {
       for (const r of gm.residents) gm.adjustMorale(r.id, -CONFIG.insalubrityMoralePenalty);
       callBridge(
         'toast',
-        'Immeuble insalubre (propret\u00e9 0) : -' + CONFIG.insalubrityRepPenalty + ' r\u00e9p., moral des voisins en baisse. Nettoyez (ronde, entretien, soci\u00e9t\u00e9 de nettoyage).'
+        'Immeuble insalubre (propret\u00e9 0/' + GameRules.maxCleanForLevel(gm.buildingLevel) + ') : -' + CONFIG.insalubrityRepPenalty + ' r\u00e9p., moral en baisse. Traitez les t\u00e2ches d\u2019entretien ou appelez la soci\u00e9t\u00e9 de nettoyage (Standard).'
       );
       sfx.error();
       haptic([40, 40]);
     } else if (GameRules.cleanWarning(gm.cleanliness, gm.buildingLevel)) {
-      callBridge('toast', 'L\u2019immeuble se salit (propret\u00e9 ' + gm.cleanliness + '/' + GameRules.maxCleanForLevel(gm.buildingLevel) + ') : pensez aux rondes.');
+      callBridge('toast', 'L\u2019immeuble se salit (propret\u00e9 ' + gm.cleanliness + '/' + GameRules.maxCleanForLevel(gm.buildingLevel) + ') : traitez l\u2019entretien quotidien.');
     }
     this.checkLevelUp();
     gm.emit('clean');

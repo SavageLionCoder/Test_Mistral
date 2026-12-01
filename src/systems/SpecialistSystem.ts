@@ -21,6 +21,15 @@ export class SpecialistSystem {
 
   call(kind: SpecialistKind, tier: SpecialistTier = 'standard', questId?: string): boolean {
     const gm = GameManager.instance;
+    const meta = SPECIALIST_KIND_META[kind];
+    const alreadyPlanned = gm.specialists.some(
+      (s) => s.kind === kind && (!questId || !s.questId || s.questId === questId)
+    );
+    if (alreadyPlanned) {
+      callBridge('toast', meta.label + ' est déjà programmé.');
+      sfx.error();
+      return false;
+    }
     const cost = kind === 'nettoyage' ? CONFIG.cleaningCompanyCost : GameRules.specialistTierCost(tier);
     if (gm.money < cost) {
       callBridge('toast', 'Fonds insuffisants (' + cost + ' F requis).');
@@ -28,7 +37,6 @@ export class SpecialistSystem {
       return false;
     }
     const delay = GameRules.specialistDelay(tier);
-    const meta = SPECIALIST_KIND_META[kind];
     gm.applyDeltas(-cost, 0);
     callBridge('floatText', '-' + cost + ' F', 'neg');
     if (delay === 0) {

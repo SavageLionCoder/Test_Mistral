@@ -570,6 +570,20 @@ export class GameRules {
     return Math.min(4, ap + ((q.urgence ?? 1) >= 3 ? 1 : 0));
   }
 
+  /** Durée effective d'une option précise : 0h pour une option passive/immédiate (ignorer, laisser, prévenir sans rien toucher…). */
+  static choiceHours(q: QuestData, c?: QuestChoice | null): number {
+    if (!c) return GameRules.questHours(q);
+    if (c.hours !== undefined) return Math.max(0, Math.min(4, Math.round(c.hours)));
+    const lbl = c.label.toLowerCase();
+    if (
+      /^(ignorer|laisser|ne rien|refuser|prévenir le syndic sans rien|sans rien toucher)/.test(lbl) ||
+      lbl.includes('sans rien toucher')
+    ) {
+      return 0;
+    }
+    return GameRules.questHours(q);
+  }
+
   /** Créneau contenant l'heure de jeu donnée, null hors créneaux (nuit). */
   static slotOfHour(hour: number, slots: PlanningSlotDef[] = CONFIG.planningSlots): PlanningSlotId | null {
     const eps = 1e-9;

@@ -22,7 +22,15 @@ export class ContractSystem {
     if (!GameRules.isCouncilDay(gm.day)) return;
     this.evaluateActive();
     if (!gm.contract.active && gm.contract.offered.length === 0) {
-      gm.contract.offered = [...this.contracts]
+      const minCommon = this.commonMin();
+      const unfulfilled = this.contracts.filter((c) => {
+        if (c.target.type === 'reputation') return gm.reputation < c.target.value;
+        if (c.target.type === 'money') return gm.money < c.target.value;
+        if (c.target.type === 'commonCondition') return minCommon < c.target.value;
+        return true;
+      });
+      const pool = unfulfilled.length >= 3 ? unfulfilled : this.contracts;
+      gm.contract.offered = [...pool]
         .sort(() => Math.random() - 0.5)
         .slice(0, 3)
         .map((c) => c.id);

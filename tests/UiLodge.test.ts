@@ -139,6 +139,9 @@ describe('LodgeView (loge du concierge)', () => {
     expect((q('btn-loan') as HTMLButtonElement).disabled).toBe(true);
     expect(q('btn-loan').textContent).toContain('Crédit en cours');
     const specBtn = root.querySelector('.ph-spec-btn[data-kind="detective"]') as HTMLButtonElement;
+    expect(specBtn.disabled).toBe(true); // aucune doléance détective en attente
+    ui.showPhone([item('q_det', { specialist: 'detective' })]);
+    expect(specBtn.disabled).toBe(false);
     specBtn.click();
     expect(cb.onCallSpecialist).toHaveBeenCalledWith('detective', 'standard');
   });
@@ -165,7 +168,7 @@ describe('LodgeView (loge du concierge)', () => {
 
   it('phone : palier urgence désactivé si fonds insuffisants', () => {
     gm.money = CONFIG.specialistTiers.urgence.cost - 1;
-    ui.showPhone([item('q1')]);
+    ui.showPhone([item('q1', { specialist: 'plombier' })]);
     const urg = root.querySelector('.ph-tier-btn[data-tier="urgence"]') as HTMLButtonElement;
     expect(urg.disabled).toBe(true);
     const plom = root.querySelector('.ph-spec-btn[data-kind="plombier"]') as HTMLButtonElement;
@@ -307,7 +310,11 @@ describe('LodgeView (loge du concierge)', () => {
     const chip = q('ag-planning').querySelector('.ag-cell-chip') as HTMLElement;
     (chip.querySelector('.ag-chip-open') as HTMLButtonElement).click();
     expect(cb.onLodgeOpen).toHaveBeenCalledWith(itF.quest);
-    (chip.querySelector('.ag-chip-x') as HTMLButtonElement).click();
+    const xBtn = chip.querySelector('.ag-chip-x') as HTMLButtonElement;
+    xBtn.click();
+    expect(xBtn.classList.contains('confirm')).toBe(true);
+    expect(cb.onUnschedule).not.toHaveBeenCalled();
+    xBtn.click();
     expect(cb.onUnschedule).toHaveBeenCalledWith('fuite');
   });
 

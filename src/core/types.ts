@@ -31,6 +31,7 @@ export interface QuestChoice {
   money: number;
   reputation: number;
   result: string;
+  hours?: number;
 }
 
 export type Urgency = 1 | 2 | 3;

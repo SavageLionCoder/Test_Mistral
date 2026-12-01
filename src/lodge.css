@@ -142,9 +142,12 @@
   font-size: 0.72rem;
   font-weight: 700;
   color: #825314;
-  white-space: nowrap;
+  white-space: normal;
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
   overflow: hidden;
-  text-overflow: ellipsis;
+  line-height: 1.2;
   margin-top: 0.05rem;
 }
 .ag-row.urgent .qb-bar-fill { background: #b82230; }
@@ -293,7 +296,8 @@
 .planner-body { flex: 1 1 auto; min-height: 0; overflow-y: auto; padding-bottom: 0.4rem; }
 #planner .lodge-head { padding-right: 3.4rem; }
 #planner .lodge-head h2 { font-size: 1.05rem; }
-.ag-grid { display: flex; flex-direction: column; gap: 0.28rem; }
+#ag-planning, #pl-planning { overflow-x: auto; -webkit-overflow-scrolling: touch; }
+.ag-grid { display: flex; flex-direction: column; gap: 0.28rem; min-width: 28rem; }
 .ag-grid-row { display: flex; gap: 0.24rem; align-items: stretch; }
 .ag-grid-corner, .ag-grid-slot {
   width: 4.85rem;
@@ -343,7 +347,7 @@
   flex: 1;
   min-width: 0;
   overflow: hidden;
-  min-height: 3.2rem;
+  min-height: 3.4rem;
   border: 1.5px solid rgba(148, 110, 38, 0.42);
   border-radius: 0.3rem;
   padding: 0.25rem;
@@ -361,9 +365,14 @@
   background: #fff4d6;
 }
 .ag-grid-cell.past { opacity: 0.35; }
+.ag-grid-cell.full {
+  border-style: solid;
+  border-color: rgba(158, 27, 38, 0.58);
+  background: rgba(158, 27, 38, 0.09);
+}
 .ag-grid-cell.full .ag-cell-hours { color: #9e1b26; }
 .ag-cell-hours { font-size: 0.62rem; font-weight: 700; color: var(--ink-muted); }
-.ag-cell-hours.over { color: #9e1b26; }
+.ag-cell-hours.over, .ag-cell-hours.is-full { color: #9e1b26; }
 .ag-grid-cell.pickable {
   cursor: pointer;
   border-style: dashed;
@@ -375,49 +384,57 @@
 .ag-grid-cell.disabled { opacity: 0.5; }
 .ag-cell-chip {
   display: flex;
-  align-items: center;
-  gap: 0.22rem;
-  background: rgba(16, 43, 39, 0.1);
+  flex-direction: column;
+  align-items: stretch;
+  gap: 0.2rem;
+  background: rgba(16, 43, 39, 0.11);
   border-radius: 0.24rem;
-  padding: 0.16rem 0.18rem 0.16rem 0.36rem;
-  font-size: 0.68rem;
+  padding: 0.22rem 0.28rem;
+  font-size: 0.66rem;
   font-weight: 700;
   color: var(--ink);
 }
 .ag-cell-chip.overdue { background: rgba(212, 152, 48, 0.28); }
 .ag-chip-open {
-  flex: 1;
+  width: 100%;
   min-width: 0;
   background: none;
   border: none;
-  padding: 0.08rem 0;
+  padding: 0.04rem 0;
   font: inherit;
   color: inherit;
   text-align: left;
   overflow: hidden;
   display: -webkit-box;
-  -webkit-line-clamp: 2;
+  -webkit-line-clamp: 3;
   -webkit-box-orient: vertical;
   white-space: normal;
-  line-height: 1.18;
+  line-height: 1.16;
   cursor: pointer;
 }
 .ag-chip-open:disabled { cursor: default; }
 .ag-chip-x {
+  align-self: flex-end;
   flex: none;
   border: none;
   background: rgba(184, 34, 48, 0.18);
   color: #9e1b26;
   border-radius: 0.26rem;
-  width: 1.65rem;
-  height: 1.65rem;
+  min-width: 1.55rem;
+  height: 1.45rem;
+  padding: 0 0.28rem;
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  font-size: 0.78rem;
+  font-size: 0.68rem;
   font-weight: 900;
   line-height: 1;
   cursor: pointer;
+}
+.ag-chip-x.confirm {
+  background: #b82230;
+  color: #fffaf0;
+  padding: 0 0.4rem;
 }
 .ag-scroll-hint {
   text-align: center;

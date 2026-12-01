@@ -335,7 +335,7 @@ export class QuestSystem {
       sfx.error();
       return;
     }
-    const hours = GameRules.questHours(p.data);
+    const hours = GameRules.choiceHours(p.data, c);
     if (!opts.skipHours && hours > 0 && this.scheduler) {
       const placed = this.scheduler.placeNow(p.data.id);
       if (!placed) {
@@ -397,11 +397,11 @@ export class QuestSystem {
     }
   }
 
-  /** Choix du joueur (sélecteur radio de la fiche) : quête à heures > 0 => planification forcée
+  /** Choix du joueur (sélecteur radio de la fiche) : choix à heures > 0 => planification forcée
    *  (le choix est mémorisé, la quête reste en file et sera appliquée à l'exécution du créneau) ;
-   *  quête de 0h => résolution immédiate. Retourne true si la planification est forcée. */
+   *  choix passif ou de 0h => résolution immédiate. Retourne true si la planification est forcée. */
   choose(p: PendingQuest, c: QuestChoice): boolean {
-    if (!p.data.mystery && GameRules.questHours(p.data) > 0) {
+    if (!p.data.mystery && GameRules.choiceHours(p.data, c) > 0) {
       p.chosenChoice = c;
       return true;
     }

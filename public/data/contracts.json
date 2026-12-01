@@ -65,7 +65,7 @@
   {
     "id": "semaine_communs_60",
     "title": "Parties communes impeccables",
-    "description": "Faites des rondes : toutes les parties communes doivent être à 60+ de condition.",
+    "description": "Soignez l'entretien quotidien : toutes les parties communes doivent être à 60+ de condition.",
     "target": { "type": "commonCondition", "value": 60 },
     "rewardMoney": 20,
     "rewardReputation": 6,

@@ -121,8 +121,12 @@ export class ScheduleSystem {
       return false;
     }
     if (existing) gm.schedule = baseSchedule;
-    // Choix s\u00e9lectionn\u00e9 via le s\u00e9lecteur radio de la fiche : m\u00e9moris\u00e9, appliqu\u00e9 \u00e0 l'ex\u00e9cution du cr\u00e9neau.
-    const choiceIndex = pending.chosenChoice ? pending.data.choices.indexOf(pending.chosenChoice) : -1;
+    // Choix sélectionné via le sélecteur radio de la fiche : mémorisé, appliqué à l'exécution du créneau.
+    const foundIdx = pending.chosenChoice
+      ? pending.data.choices.findIndex((x) => x === pending.chosenChoice || x.label === pending.chosenChoice?.label)
+      : -1;
+    const choiceIndex = foundIdx >= 0 ? foundIdx : (existing?.choiceIndex ?? -1);
+    const selfDone = pending.selfDone ?? existing?.selfDone ?? false;
     gm.schedule.push({
       questId,
       day,
@@ -130,12 +134,12 @@ export class ScheduleSystem {
       hours,
       receivedDay: existing?.receivedDay ?? pending.receivedDay ?? gm.day,
       ...(choiceIndex >= 0 ? { choiceIndex } : {}),
-      ...(pending.selfDone ? { selfDone: true } : {})
+      ...(selfDone ? { selfDone: true } : {})
     });
-    if (pending.apartment) pending.apartment.criticality = 0; // planifi\u00e9e : le compte \u00e0 rebours dispara\u00eet
+    if (pending.apartment) pending.apartment.criticality = 0; // planifiée : le compte à rebours disparaît
     const s = GameRules.slotDef(slotId);
-    const verb = existing ? 'replanifi\u00e9e' : 'planifi\u00e9e';
-    callBridge('toast', '\u00ab ' + pending.data.title + ' \u00bb ' + verb + ' J' + day + ' \u00b7 ' + s.label + ' (' + hours + 'h, ' + s.startHour + 'h\u2013' + (s.startHour + s.hours) + 'h).');
+    const verb = existing ? 'replanifiée' : 'planifiée';
+    callBridge('toast', '« ' + pending.data.title + ' » ' + verb + ' J' + day + ' · ' + s.label + ' (' + hours + 'h, ' + s.startHour + 'h–' + (s.startHour + s.hours) + 'h).');
     sfx.tap();
     haptic(10);
     gm.emit('schedule');
@@ -143,29 +147,29 @@ export class ScheduleSystem {
     return true;
   }
 
-  /** Retire une qu\u00eate du planning (retour en file non planifi\u00e9e). */
+  /** Retire une quête du planning (retour en file non planifiée). */
   unschedule(questId: string): boolean {
     const gm = GameManager.instance;
     const before = gm.schedule.length;
     gm.schedule = gm.schedule.filter((e) => e.questId !== questId);
     if (gm.schedule.length === before) return false;
     gm.applyDeltas(0, -CONFIG.unscheduleMalus);
-    callBridge('floatText', '-' + CONFIG.unscheduleMalus + ' \u2b51', 'neg');
-    callBridge('toast', 'Planification annul\u00e9e (\u2212' + CONFIG.unscheduleMalus + ' \u2b51) : la qu\u00eate revient dans la file.');
+    callBridge('floatText', '-' + CONFIG.unscheduleMalus + ' ⭑', 'neg');
+    callBridge('toast', 'Planification annulée (−' + CONFIG.unscheduleMalus + ' ⭑) : la quête revient dans la file.');
     sfx.tap();
     gm.emit('schedule');
     gm.save();
     return true;
   }
 
-  /** Suppression silencieuse (qu\u00eate r\u00e9solue ou \u00e9chelonn\u00e9e). */
+  /** Suppression silencieuse (quête résolue ou échelonnée). */
   remove(questId: string): void {
     const gm = GameManager.instance;
     gm.schedule = gm.schedule.filter((e) => e.questId !== questId);
     gm.emit('schedule');
   }
 
-  /** Arriv\u00e9e d'un cr\u00e9neau : r\u00e9sout automatiquement les qu\u00eates planifi\u00e9es dessus (bonus d\u00e9croissant avec le retard). */
+  /** Arrivée d'un créneau : résout automatiquement les quêtes planifiées dessus (bonus décroissant avec le retard). */
   onSlotReached(day: number, slotId: PlanningSlotId): void {
     const gm = GameManager.instance;
     if (gm.paused || gm.gameOver) return;
@@ -179,33 +183,36 @@ export class ScheduleSystem {
         continue;
       }
       if (p.data.mystery) {
-        callBridge('toast', slot.label + ' J' + day + ' : enqu\u00eate \u00ab ' + p.data.title + ' \u00bb \u00e0 mener maintenant.');
+        callBridge('toast', slot.label + ' J' + day + ' : enquête « ' + p.data.title + ' » à mener maintenant.');
         continue;
       }
       const delayed = GameRules.daysDelayed(e.receivedDay, day);
-      const best = e.choiceIndex !== undefined && p.data.choices[e.choiceIndex] ? p.data.choices[e.choiceIndex] : GameRules.bestChoice(p.data.choices);
-      const effRep = GameRules.reputationAfterDelay(best.reputation, delayed);
+      const chosen =
+        e.choiceIndex !== undefined && p.data.choices[e.choiceIndex]
+          ? p.data.choices[e.choiceIndex]
+          : p.chosenChoice ?? GameRules.bestChoice(p.data.choices);
+      const effRep = GameRules.reputationAfterDelay(chosen.reputation, delayed);
       callBridge(
         'toast',
-        'Cr\u00e9neau ' + slot.label + ' J' + day + ' : \u00ab ' + p.data.title + ' \u00bb trait\u00e9' +
-          (delayed > 0 ? ' avec ' + delayed + ' j de retard (bonus rep. ' + best.reputation + ' \u2192 ' + effRep + ')' : '') + '.'
+        'Créneau ' + slot.label + ' J' + day + ' : « ' + p.data.title + ' » traité' +
+          (delayed > 0 ? ' avec ' + delayed + ' j de retard (bonus rep. ' + chosen.reputation + ' → ' + effRep + ')' : '') + '.'
       );
-      this.quests.resolveChoice(p, best, { daysDelayed: delayed, skipHours: true, selfDone: !!e.selfDone });
+      this.quests.resolveChoice(p, chosen, { daysDelayed: delayed, skipHours: true, selfDone: !!(e.selfDone || p.selfDone) });
     }
     gm.save();
   }
 
-  /** Changement de jour : signale les qu\u00eates planifi\u00e9es en retard (elles restent r\u00e9solubles, avec le malus de d\u00e9lai). */
+  /** Changement de jour : signale les quêtes planifiées en retard (elles restent résolubles, avec le malus de délai). */
   onNewDay(): void {
     const gm = GameManager.instance;
     const late = this.overdue();
     if (late.length) {
-      callBridge('toast', late.length + ' qu\u00eate(s) planifi\u00e9e(s) en retard : le bonus de r\u00e9putation continue de fondre.');
+      callBridge('toast', late.length + ' quête(s) planifiée(s) en retard : le bonus de réputation continue de fondre.');
     }
     gm.emit('schedule');
   }
 
-  /** Apr\u00e8s chargement : respawn les qu\u00eates planifi\u00e9es dans la file (la file elle-m\u00eame n'est pas persist\u00e9e). */
+  /** Après chargement : respawn les quêtes planifiées dans la file (la file elle-même n'est pas persistée). */
   rehydrate(): void {
     const gm = GameManager.instance;
     for (const e of [...gm.schedule]) {
@@ -223,6 +230,8 @@ export class ScheduleSystem {
         continue;
       }
       p.receivedDay = e.receivedDay;
+      if (e.choiceIndex !== undefined && p.data.choices[e.choiceIndex]) p.chosenChoice = p.data.choices[e.choiceIndex];
+      if (e.selfDone) p.selfDone = true;
     }
     gm.emit('schedule');
   }

@@ -127,9 +127,10 @@ export class PlanningView {
     const used = cell?.used ?? 0;
     const remaining = cell?.remaining ?? capacity - used;
     const entries = cell?.entries ?? [];
+    const isFull = remaining <= 0;
     const isPast = nowHour !== null && !GameRules.slotIsUpcoming(nowHour, slotId);
     const need = this.pick ? GameRules.questHours(this.pick.data) : 0;
-    const canPick = !!this.pick && day >= gm.day && !isPast && remaining >= need;
+    const canPick = !!this.pick && day >= gm.day && !isPast && !isFull && remaining >= need;
     const el = document.createElement(canPick ? 'button' : 'div');
     if (canPick) {
       (el as HTMLButtonElement).type = 'button';
@@ -140,13 +141,13 @@ export class PlanningView {
       'ag-grid-cell' +
       (cell?.current ? ' current' : '') +
       (isPast ? ' past' : '') +
-      (canPick ? ' pickable' : this.pick ? ' disabled' : '') +
-      (remaining <= 0 && !cell?.current ? ' full' : '');
+      (isFull ? ' full' : '') +
+      (canPick ? ' pickable' : this.pick ? ' disabled' : '');
     el.dataset.day = String(day);
     el.dataset.slot = slotId;
     const hours = document.createElement('div');
-    hours.className = 'ag-cell-hours' + (remaining < 0 ? ' over' : '');
-    hours.textContent = used + '/' + capacity + 'h';
+    hours.className = 'ag-cell-hours' + (remaining < 0 ? ' over' : isFull ? ' is-full' : '');
+    hours.textContent = used + '/' + capacity + 'h' + (isFull ? ' · complet' : '');
     el.appendChild(hours);
     for (const e of entries) el.appendChild(this.renderChip(e));
     return el;
@@ -173,8 +174,27 @@ export class PlanningView {
     x.type = 'button';
     x.className = 'ag-chip-x';
     x.innerHTML = decoIcon('close', 'ico-xs');
-    x.title = 'Annuler la planification (retour en file)';
-    x.onclick = () => cb.onUnschedule(e.questId);
+    x.title = 'Annuler la planification (−' + CONFIG.unscheduleMalus + ' rép.)';
+    let armed = false;
+    let armTimer: number | null = null;
+    x.onclick = (ev) => {
+      ev.stopPropagation();
+      if (!armed) {
+        armed = true;
+        x.classList.add('confirm');
+        x.textContent = '−' + CONFIG.unscheduleMalus + ' ?';
+        x.title = 'Appuyez encore pour confirmer l’annulation (−' + CONFIG.unscheduleMalus + ' rép.)';
+        armTimer = window.setTimeout(() => {
+          armed = false;
+          x.classList.remove('confirm');
+          x.innerHTML = decoIcon('close', 'ico-xs');
+          x.title = 'Annuler la planification (−' + CONFIG.unscheduleMalus + ' rép.)';
+        }, 4000);
+        return;
+      }
+      if (armTimer !== null) window.clearTimeout(armTimer);
+      cb.onUnschedule(e.questId);
+    };
     chip.appendChild(x);
     return chip;
   }

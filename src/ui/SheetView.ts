@@ -105,37 +105,62 @@ export class SheetView {
     planActions.classList.toggle('hidden', q.mystery);
     planBtn.classList.remove('choice-ready');
 
-    const syncPlanLabel = () => {
+    const selectedHours = (val: string | null): number => {
+      if (!val || val === '__selfdone__') return hours;
+      return GameRules.choiceHours(q, q.choices[Number(val)]);
+    };
+
+    const initialVal = schedEntry
+      ? schedEntry.selfDone
+        ? '__selfdone__'
+        : schedEntry.choiceIndex !== undefined && q.choices[schedEntry.choiceIndex]
+          ? String(schedEntry.choiceIndex)
+          : null
+      : null;
+
+    const syncPlanLabel = (val: string | null = initialVal) => {
+      const h = selectedHours(val);
       if (isOverdue) {
-        planBtn.innerHTML = decoIcon('agenda', 'ico-sm') + ' Replanifier dans l’agenda (' + hours + 'h)';
+        planBtn.innerHTML = decoIcon('agenda', 'ico-sm') + ' Replanifier dans l’agenda (' + h + 'h)';
         planBtn.title = 'Créneau J' + schedEntry!.day + ' dépassé : choisissez un nouveau créneau libre dans l’agenda.';
       } else if (schedEntry) {
-        planBtn.innerHTML = decoIcon('agenda', 'ico-sm') + ' Planifiée (J' + schedEntry.day + ' · ' + schedSlot + ')';
-        planBtn.title = 'Déjà planifiée : gérez ou annulez le créneau depuis l’onglet Agenda.';
-      } else if (hours === 0) {
+        if (val !== null && val !== initialVal) {
+          planBtn.innerHTML = decoIcon('check', 'ico-sm') + ' Enregistrer ce choix (J' + schedEntry.day + ' · ' + schedSlot + ')';
+          planBtn.title = 'Mettre à jour le choix enregistré sans changer le créneau.';
+        } else {
+          planBtn.innerHTML = decoIcon('agenda', 'ico-sm') + ' Planifiée (J' + schedEntry.day + ' · ' + schedSlot + ')';
+          planBtn.title = 'Déjà planifiée : changez d’option ci-dessus ou gérez le créneau depuis l’onglet Agenda.';
+        }
+      } else if (h === 0) {
         planBtn.innerHTML = decoIcon('check', 'ico-sm') + ' Valider cette décision';
         planBtn.title = 'Résolution immédiate (0h dans l’emploi du temps).';
       } else {
-        planBtn.innerHTML = decoIcon('agenda', 'ico-sm') + ' Planifier dans l’agenda (' + hours + 'h)';
-        planBtn.title = 'Choisir un créneau libre dans l’agenda : bonus de vitesse +3 le jour même, +2 à J+1, +1 à J+2, 0 ensuite.';
+        planBtn.innerHTML = decoIcon('agenda', 'ico-sm') + ' Planifier dans l’agenda (' + h + 'h)';
+        planBtn.title = 'Choisir un créneau libre dans l’agenda : bonus de vitesse +' + (CONFIG.speedBonusByDelay[0] ?? 1) + ' le jour même.';
       }
     };
     syncPlanLabel();
 
     const addChoiceOption = (value: string, labelText: string, extraNode: HTMLElement | null) => {
       const lab = document.createElement('label');
-      lab.className = 'choice';
+      lab.className = 'choice' + (value === initialVal ? ' selected' : '');
       const radio = document.createElement('input');
       radio.type = 'radio';
       radio.name = 'sh-choice';
       radio.value = value;
+      radio.checked = value === initialVal;
       radio.className = 'choice-radio';
       radio.onchange = () => {
         for (const el of Array.from(choicesEl.querySelectorAll('.choice'))) el.classList.remove('selected');
         lab.classList.add('selected');
+        syncPlanLabel(value);
         if (!schedEntry || isOverdue) {
           planBtn.disabled = false;
           planBtn.classList.add('choice-ready');
+        } else {
+          const changed = value !== initialVal;
+          planBtn.disabled = !changed;
+          planBtn.classList.toggle('choice-ready', changed);
         }
       };
       const label = document.createElement('div');
@@ -146,12 +171,22 @@ export class SheetView {
       choicesEl.appendChild(lab);
     };
 
+    const bricoDiscount = (q.xpTrack ?? 'bricolage') === 'bricolage' && gm.skillLevel('bricolage') >= 1;
+
     if (!q.mystery) {
       q.choices.forEach((c, i) => {
         const deltas = document.createElement('div');
         deltas.className = 'delta-line';
-        deltas.appendChild(deltaSpan(c.money, GAUGE_ICONS['g-money'], false));
+        const effMoney = c.money < 0 && bricoDiscount ? c.money + 1 : c.money;
+        deltas.appendChild(deltaSpan(effMoney, GAUGE_ICONS['g-money'], false));
         deltas.appendChild(deltaSpan(c.reputation, GAUGE_ICONS['g-rep'], false));
+        const ch = GameRules.choiceHours(q, c);
+        if (ch === 0 && hours > 0) {
+          const tag = document.createElement('span');
+          tag.className = 'delta pa';
+          tag.textContent = '0h · immédiat';
+          deltas.appendChild(tag);
+        }
         addChoiceOption(String(i), c.label, deltas);
       });
       if (q.specialist) {
@@ -170,12 +205,32 @@ export class SheetView {
     if (schedEntry && !isOverdue) {
       planBtn.disabled = true;
     } else {
-      planBtn.disabled = hasChoices;
+      planBtn.disabled = hasChoices && !initialVal;
+      if (initialVal && isOverdue) planBtn.classList.add('choice-ready');
     }
 
     planBtn.onclick = () => {
       const sel = choicesEl.querySelector('input[name="sh-choice"]:checked') as HTMLInputElement | null;
       if (hasChoices && !sel) return;
+      if (schedEntry && !isOverdue && sel) {
+        if (sel.value === '__selfdone__') {
+          const best = GameRules.bestChoice(q.choices);
+          p.selfDone = true;
+          p.chosenChoice = best;
+          schedEntry.selfDone = true;
+          schedEntry.choiceIndex = q.choices.indexOf(best);
+        } else {
+          const idx = Number(sel.value);
+          p.selfDone = false;
+          p.chosenChoice = q.choices[idx];
+          delete schedEntry.selfDone;
+          schedEntry.choiceIndex = idx;
+        }
+        gm.emit('schedule');
+        gm.save();
+        this.cb.onDismissSheet();
+        return;
+      }
       if (sel?.value === '__selfdone__') {
         if (hours === 0) {
           this.cb.onSelfDone(p);
@@ -187,7 +242,8 @@ export class SheetView {
         return;
       }
       const chosen = sel ? q.choices[Number(sel.value)] : undefined;
-      if (chosen && hours === 0) {
+      const ch = GameRules.choiceHours(q, chosen);
+      if (chosen && ch === 0) {
         this.cb.onChoice(p, chosen);
         return;
       }

@@ -150,7 +150,7 @@ export class LodgeView {
     this.el['cs-pill'].textContent = vm.meetingActive ? 'Réunion J' + vm.day : 'Prochaine : J' + vm.nextMeetingDay;
     this.el['cs-next'].textContent = vm.meetingActive
       ? "Le conseil se réunit aujourd'hui : proposez une résolution, le vote dépend de votre réputation et de la confiance des voisins."
-      : 'Réunion tous les ' + interval + ' jours (' + examples + '…). Prochaine réunion : jour ' + vm.nextMeetingDay + '.';
+      : 'Réunion tous les ' + interval + ' jours (' + examples + '…). Prochaine réunion : J' + vm.nextMeetingDay + '.';
     this.el['cs-hint'].classList.toggle('hidden', vm.meetingActive);
     const pTitle = this.el['cs-proposals-title'];
     const pList = this.el['cs-proposals'];
@@ -246,16 +246,22 @@ export class LodgeView {
         const b = document.createElement('button');
         b.type = 'button';
         b.className = 'contract-card offer';
+        const head = document.createElement('div');
+        head.className = 'contract-head';
         const t = document.createElement('div');
         t.className = 'contract-title';
         t.textContent = c.title;
+        const pick = document.createElement('span');
+        pick.className = 'contract-pick';
+        pick.textContent = 'Choisir';
+        head.append(t, pick);
         const d = document.createElement('div');
         d.className = 'contract-desc';
         d.innerHTML =
           c.description +
           ' — +' + c.rewardMoney + ' ' + decoIcon('money', 'ico-xs') +
           ', +' + c.rewardReputation + ' ' + decoIcon('reputation', 'ico-xs') + ' si réussi';
-        b.append(t, d);
+        b.append(head, d);
         b.onclick = () => this.cb.onContractChoose(c.id);
         box.appendChild(b);
       }
@@ -307,12 +313,20 @@ export class LodgeView {
       vacant: decoIcon('door', 'ico-sm'),
       locked: decoIcon('lock', 'ico-sm')
     };
+    const statusFr: Record<ApartmentStatus, string> = {
+      present: 'Présent',
+      work: 'Au travail',
+      vacation: 'En vacances',
+      vacant: 'Vacant',
+      locked: 'Verrouillé'
+    };
     const apts = this.el['im-apts'];
     apts.innerHTML = '';
-    for (const a of vm.apartments) {
+    const sortedApts = [...vm.apartments].sort((a, b) => a.label.localeCompare(b.label, 'fr', { numeric: true }));
+    for (const a of sortedApts) {
       const row = document.createElement('div');
       row.className = 'im-apt ' + a.status;
-      if (a.morale < 20 || a.liked < 20) row.classList.add('low');
+      if (a.status !== 'locked' && (a.morale < 20 || a.liked < 20)) row.classList.add('low');
       const ic = document.createElement('span');
       ic.innerHTML = statusIcon[a.status] ?? decoIcon('home', 'ico-sm');
       const info = document.createElement('div');
@@ -322,14 +336,23 @@ export class LodgeView {
       name.textContent = a.label + ' · ' + a.name + (a.hasQuest ? ' · !' : '');
       const sub = document.createElement('div');
       sub.className = 'im-apt-sub';
-      sub.innerHTML =
-        a.status + ' · ' + GameRules.trustLabel(a.trust) +
-        ' · ' + decoIcon('morale', 'ico-xs') + ' ' + Math.round(a.morale) +
-        ' · ' + decoIcon('heart', 'ico-xs') + ' ' + Math.round(a.liked) +
-        (a.job ? ' · ' + decoIcon('briefcase', 'ico-xs') + ' ' + a.job : '') +
-        (a.rest !== undefined ? ' · ' + decoIcon('sleep', 'ico-xs') + ' ' + Math.round(a.rest) : '') +
-        (a.career ? ' · ' + a.career : '') +
-        (a.flags && a.flags.length ? ' · ' + a.flags.join(' ') : '');
+      if (a.status === 'locked') {
+        const floorMatch = /^(\d+)/.exec(a.label);
+        const unlockLvl = floorMatch ? Number(floorMatch[1]) + 1 : 2;
+        sub.innerHTML = '<span class="im-stat">Verrouillé</span> · <span class="im-stat">Débloqué au niveau ' + unlockLvl + '</span>';
+      } else {
+        const parts: string[] = [
+          '<span class="im-stat">' + (statusFr[a.status] ?? a.status) + '</span>',
+          '<span class="im-stat">' + GameRules.trustLabel(a.trust) + '</span>',
+          '<span class="im-stat">' + decoIcon('morale', 'ico-xs') + ' ' + Math.round(a.morale) + '</span>',
+          '<span class="im-stat">' + decoIcon('heart', 'ico-xs') + ' ' + Math.round(a.liked) + '</span>'
+        ];
+        if (a.job) parts.push('<span class="im-stat">' + decoIcon('briefcase', 'ico-xs') + ' ' + a.job + '</span>');
+        if (a.rest !== undefined) parts.push('<span class="im-stat">' + decoIcon('sleep', 'ico-xs') + ' ' + Math.round(a.rest) + (a.career ? ' · ' + a.career : '') + '</span>');
+        else if (a.career) parts.push('<span class="im-stat">' + a.career + '</span>');
+        if (a.flags && a.flags.length) parts.push('<span class="im-stat">' + a.flags.join(' ') + '</span>');
+        sub.innerHTML = parts.join(' · ');
+      }
       info.append(name, sub);
       row.append(ic, info);
       apts.appendChild(row);
@@ -347,7 +370,9 @@ export class LodgeView {
       head.textContent = sk.name + ' — niv. ' + sk.level + (sk.nextXp ? ' (' + sk.xp + '/' + sk.nextXp + ' XP)' : ' (max)');
       const lbl = document.createElement('div');
       lbl.className = 'skill-label';
-      lbl.textContent = sk.nextLabel ?? 'Niveau max atteint';
+      lbl.textContent = sk.nextLabel
+        ? (sk.level === 0 ? 'Aucun bonus actif · ' : '') + 'Prochain palier (niv. ' + (sk.level + 1) + ') : ' + sk.nextLabel
+        : 'Niveau max atteint';
       row.append(head, lbl);
       skills.appendChild(row);
     }
@@ -356,7 +381,8 @@ export class LodgeView {
   private renderClues(): void {
     const gm = GameManager.instance;
     const clues = this.lastClues ?? gm.clues;
-    this.el['cl-count'].textContent = String(clues.length);
+    this.el['cl-count'].textContent = clues.length > 0 ? String(clues.length) : '';
+    this.el['cl-count'].classList.toggle('hidden', clues.length === 0);
     const list = this.el['cl-list'];
     list.innerHTML = '';
     this.el['cl-empty'].classList.toggle('hidden', clues.length > 0);
@@ -373,6 +399,7 @@ export class LodgeView {
   /** Sélecteur de palier (prix = délai) + boutons spécialistes au coût du palier choisi. */
   private renderSpecCall(): void {
     const gm = GameManager.instance;
+    const items = this.lastItems ?? [];
     const tiers = this.el['ph-spec-tiers'];
     tiers.innerHTML = '';
     for (const tier of ['eco', 'standard', 'urgence'] as SpecialistTier[]) {
@@ -394,16 +421,33 @@ export class LodgeView {
       b.onclick = () => {
         this.specTier = tier;
         this.renderSpecCall();
+        if (this.lastItems) this.renderPhoneQuests(this.lastItems);
       };
       tiers.appendChild(b);
     }
     for (const b of Array.from(this.el['ph-spec'].querySelectorAll('.ph-spec-btn[data-kind]'))) {
-      const kind = (b as HTMLElement).dataset.kind as SpecialistKind;
+      const btn = b as HTMLButtonElement;
+      const kind = btn.dataset.kind as SpecialistKind;
       const meta = SPECIALIST_KIND_META[kind];
-      const cost = GameRules.specialistTierCost(this.specTier);
-      (b as HTMLButtonElement).innerHTML = specialistKindIcon(kind) + ' ' + meta.label + ' · -' + cost + ' ' + decoIcon('money', 'ico-xs');
-      (b as HTMLButtonElement).title = 'Intervention ' + SPECIALIST_TIER_META[this.specTier].hint;
-      (b as HTMLButtonElement).disabled = gm.money < cost;
+      const cost = kind === 'nettoyage' ? CONFIG.cleaningCompanyCost : GameRules.specialistTierCost(this.specTier);
+      const alreadyPlanned = gm.specialists.some((s) => s.kind === kind);
+      const hasMatchingQuest = kind === 'nettoyage' || items.some((it) => it.quest.data.specialist === kind);
+      btn.innerHTML =
+        specialistKindIcon(kind) + ' ' + meta.label + ' · -' + cost + ' ' + decoIcon('money', 'ico-xs') +
+        (alreadyPlanned ? ' (déjà prévu)' : '');
+      if (alreadyPlanned) {
+        btn.disabled = true;
+        btn.title = meta.label + ' déjà programmé.';
+      } else if (!hasMatchingQuest) {
+        btn.disabled = true;
+        btn.title = 'Aucune doléance de ce domaine en attente.';
+      } else if (gm.money < cost) {
+        btn.disabled = true;
+        btn.title = 'Fonds insuffisants (' + cost + ' F requis)';
+      } else {
+        btn.disabled = false;
+        btn.title = 'Intervention ' + SPECIALIST_TIER_META[this.specTier].hint;
+      }
     }
   }
 
@@ -416,6 +460,7 @@ export class LodgeView {
 
   /** Doléances en attente qu'un spécialiste peut traiter : appel lié à la quête. */
   private renderPhoneQuests(items: LodgeItem[]): void {
+    const gm = GameManager.instance;
     const linked = items.filter((it) => it.quest.data.specialist);
     this.el['ph-quests-title'].textContent = 'Doléances à confier à un spécialiste (' + linked.length + ')';
     const list = this.el['ph-quests'];
@@ -424,6 +469,7 @@ export class LodgeView {
     for (const it of linked) {
       const kind = it.quest.data.specialist as SpecialistKind;
       const meta = SPECIALIST_KIND_META[kind];
+      const already = gm.specialists.some((s) => s.kind === kind && (!s.questId || s.questId === it.quest.data.id));
       const row = document.createElement('div');
       row.className = 'ph-quest-row';
       const info = document.createElement('div');
@@ -439,9 +485,11 @@ export class LodgeView {
       btn.type = 'button';
       btn.className = 'ph-quest-call';
       const cost = GameRules.specialistTierCost(this.specTier);
-      btn.innerHTML = specialistKindIcon(kind) + ' Appeler (-' + cost + ' ' + decoIcon('money', 'ico-xs') + ')';
-      btn.title = meta.label + ' · palier ' + SPECIALIST_TIER_META[this.specTier].label;
-      btn.disabled = GameManager.instance.money < cost;
+      btn.innerHTML = already
+        ? specialistKindIcon(kind) + ' Prévu'
+        : specialistKindIcon(kind) + ' Appeler (-' + cost + ' ' + decoIcon('money', 'ico-xs') + ')';
+      btn.title = already ? meta.label + ' déjà appelé' : meta.label + ' · palier ' + SPECIALIST_TIER_META[this.specTier].label;
+      btn.disabled = already || gm.money < cost;
       btn.onclick = () => this.cb.onCallSpecialist(kind, this.specTier, it.quest.data.id);
       row.append(info, btn);
       list.appendChild(row);
@@ -495,12 +543,19 @@ export class LodgeView {
     this.planning.render(planning, overdue, progress);
   }
 
-  /** Interventions de spécialistes prévues, par jour. */
+  /** Interventions de spécialistes prévues, par jour (état vide unique si aucune intervention). */
   private renderSpecialists(planning: PlanningDayView[]): void {
     const gm = GameManager.instance;
     const box = this.el['ag-spec'];
     box.innerHTML = '';
-    for (const d of planning) {
+    const activeDays = planning.filter((d) => d.specialists.length > 0);
+    const scrollHint = this.el['agenda']?.querySelector('.ag-scroll-hint') as HTMLElement | null;
+    if (scrollHint) scrollHint.classList.toggle('hidden', activeDays.length === 0);
+    if (activeDays.length === 0) {
+      this.emptyInto(box, 'Aucune intervention de spécialiste prévue.');
+      return;
+    }
+    for (const d of activeDays) {
       const row = document.createElement('div');
       row.className = 'ag-plan-day';
       const label = document.createElement('span');
@@ -509,12 +564,6 @@ export class LodgeView {
       const sub = diff === 0 ? 'Aujourd’hui' : diff === 1 ? 'Demain' : 'Dans ' + diff + ' j';
       label.textContent = 'J' + d.day + ' · ' + sub;
       row.appendChild(label);
-      if (!d.specialists.length) {
-        const empty = document.createElement('span');
-        empty.className = 'ag-plan-empty';
-        empty.textContent = '—';
-        row.appendChild(empty);
-      }
       for (const s of d.specialists) row.appendChild(this.buildSpecChip(s));
       box.appendChild(row);
     }
@@ -534,11 +583,13 @@ export class LodgeView {
   }
 
   private renderPhoneItems(items: LodgeItem[]): void {
-    this.el['ph-count'].textContent = items.length + (items.length > 1 ? ' appels' : ' appel');
+    const gm = GameManager.instance;
+    const unplanned = items.filter((it) => !gm.schedule.some((e) => e.questId === it.quest.data.id));
+    this.el['ph-count'].textContent = unplanned.length + (unplanned.length > 1 ? ' appels' : ' appel');
     const list = this.el['ph-items'];
     list.innerHTML = '';
-    this.el['ph-empty'].classList.toggle('hidden', items.length > 0);
-    for (const it of items) list.appendChild(this.buildPhoneRow(it));
+    this.el['ph-empty'].classList.toggle('hidden', unplanned.length > 0);
+    for (const it of unplanned) list.appendChild(this.buildPhoneRow(it));
     this.renderPhoneQuests(items);
   }
 
