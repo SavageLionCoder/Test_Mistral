@@ -9,9 +9,8 @@ export interface CycleWeights {
 }
 
 /**
- * Scène 3D complète (renderer, caméra, lumières, fonds jour/crépuscule/nuit,
- * étoiles, cycle jour/nuit). Seul module avec main.ts à orchestrer le rendu ;
- * main.ts manipule la scène via cette classe sans toucher Three.js.
+ * Scène 3D complète (renderer PBR + ombres douces mobile, caméra perspective frontale,
+ * éclairage hémisphère + soleil/lune + contre-jour chaud, fonds jour/crépuscule/nuit, étoiles).
  */
 export class WorldScene {
   readonly renderer: THREE.WebGLRenderer;
@@ -23,8 +22,9 @@ export class WorldScene {
   private readonly cDaySky = new THREE.Color(0x2f80ed);
   private readonly cDuskSky = new THREE.Color(0x362430);
   private readonly cNightSky = new THREE.Color(0x071617);
-  private readonly ambLight = new THREE.AmbientLight(0xeef0dc, 0.92);
-  private readonly dirLight = new THREE.DirectionalLight(0xffe5ae, 1.15);
+  private readonly ambLight = new THREE.HemisphereLight(0xd9f0ec, 0x3b2a1c, 0.95);
+  private readonly dirLight = new THREE.DirectionalLight(0xffe7b8, 1.55);
+  private readonly fillLight = new THREE.DirectionalLight(0xffe1a8, 0.52);
   private bgMats: { day: THREE.MeshBasicMaterial; dusk: THREE.MeshBasicMaterial; night: THREE.MeshBasicMaterial } | null = null;
   private bgMeshes: { day: THREE.Mesh; dusk: THREE.Mesh; night: THREE.Mesh } | null = null;
   private readonly starGroup = new THREE.Group();
@@ -35,6 +35,12 @@ export class WorldScene {
     this.renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
     this.renderer.setSize(window.innerWidth, window.innerHeight);
     this.renderer.outputColorSpace = THREE.SRGBColorSpace;
+    this.renderer.toneMapping = THREE.ACESFilmicToneMapping;
+    this.renderer.toneMappingExposure = 1.12;
+    if (this.renderer.shadowMap) {
+      this.renderer.shadowMap.enabled = true;
+      this.renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+    }
     app.appendChild(this.renderer.domElement);
 
     this.scene.background = this.skyColor;
@@ -42,8 +48,24 @@ export class WorldScene {
     this.scene.add(this.cam.camera);
 
     this.scene.add(this.ambLight);
-    this.dirLight.position.set(3, 7, 8);
+    this.dirLight.position.set(4.5, 8.5, 9.5);
+    this.dirLight.castShadow = true;
+    if (this.dirLight.shadow) {
+      this.dirLight.shadow.mapSize.width = 1024;
+      this.dirLight.shadow.mapSize.height = 1024;
+      this.dirLight.shadow.camera.near = 2;
+      this.dirLight.shadow.camera.far = 26;
+      this.dirLight.shadow.camera.left = -5.5;
+      this.dirLight.shadow.camera.right = 5.5;
+      this.dirLight.shadow.camera.top = 6.5;
+      this.dirLight.shadow.camera.bottom = -4.5;
+      this.dirLight.shadow.bias = -0.0008;
+    }
     this.scene.add(this.dirLight);
+
+    // Lumière de remplissage frontale chaude pour sculpter le mobilier et les personnages 3D
+    this.fillLight.position.set(-4, 2.2, 10);
+    this.scene.add(this.fillLight);
 
     const starTex = WorldScene.makeStarTexture();
     for (let i = 0; i < 36; i++) {
@@ -55,8 +77,8 @@ export class WorldScene {
         depthWrite: false
       });
       const sp = new THREE.Sprite(mat);
-      sp.position.set((Math.random() - 0.5) * 14, 2.6 + Math.random() * 4.5, -6.5);
-      const baseScale = 0.14 + Math.random() * 0.24;
+      sp.position.set((Math.random() - 0.5) * 18, 2.8 + Math.random() * 5.4, -7.2);
+      const baseScale = 0.16 + Math.random() * 0.26;
       sp.scale.set(baseScale, baseScale, 1);
       this.starGroup.add(sp);
       this.stars.push({ sprite: sp, phase: Math.random() * Math.PI * 2, speed: 1.2 + Math.random() * 2.2, baseScale });
@@ -77,7 +99,6 @@ export class WorldScene {
     ctx.fillStyle = grad;
     ctx.fillRect(0, 0, 64, 64);
 
-    // Crisp 4-point gilded Art Deco diamond star glint
     ctx.fillStyle = 'rgba(252,240,196,0.95)';
     ctx.beginPath();
     ctx.moveTo(32, 6);
@@ -107,9 +128,9 @@ export class WorldScene {
       this.scene.add(mesh);
       return { mesh, mat };
     };
-    const day = mk(bgDayTex, 0, -8.2);
-    const dusk = mk(bgDuskTex, 0, -8.1);
-    const night = mk(bgNightTex, 1, -8.0);
+    const day = mk(bgDayTex, 0, -9.2);
+    const dusk = mk(bgDuskTex, 0, -9.1);
+    const night = mk(bgNightTex, 1, -9.0);
     this.bgMats = { day: day.mat, dusk: dusk.mat, night: night.mat };
     this.bgMeshes = { day: day.mesh, dusk: dusk.mesh, night: night.mesh };
     this.fitBackground();
@@ -117,8 +138,11 @@ export class WorldScene {
 
   fitBackground(): void {
     if (!this.bgMeshes) return;
-    const viewW = this.cam.halfW * 2;
-    const viewH = this.cam.halfH * 2;
+    // Compense la distance perspective entre le plan z=0 et le fond z=-9.1
+    const camZ = Math.max(6, this.cam.camera.position.z);
+    const depthScale = (camZ + 9.2) / camZ;
+    const viewW = this.cam.halfW * 2 * depthScale;
+    const viewH = this.cam.halfH * 2 * depthScale;
     const imgAspect = 16 / 9;
     let bw = viewW;
     let bh = bw / imgAspect;
@@ -126,9 +150,9 @@ export class WorldScene {
       bh = viewH;
       bw = bh * imgAspect;
     }
-    const sx = bw * 1.06;
-    const sy = bh * 1.06;
-    const by = this.cam.camera.position.y * 0.55;
+    const sx = bw * 1.08;
+    const sy = bh * 1.08;
+    const by = this.cam.camera.position.y * 0.45;
     for (const m of [this.bgMeshes.day, this.bgMeshes.dusk, this.bgMeshes.night]) {
       m.scale.set(sx, sy, 1);
       m.position.x = 0;
@@ -142,7 +166,7 @@ export class WorldScene {
     this.fitBackground();
   }
 
-  /** Fonds crossfadés + ciel + lumières + étoiles selon les poids du cycle. */
+  /** Fonds crossfadés + ciel + lumières PBR + étoiles selon les poids du cycle. */
   updateCycle(w: CycleWeights, reducedMotion: boolean, elapsed: number): void {
     if (this.bgMats && this.bgMeshes) {
       this.bgMats.day.opacity = w.day;
@@ -159,20 +183,20 @@ export class WorldScene {
       this.cDaySky.b * w.day + this.cDuskSky.b * w.dusk + this.cNightSky.b * w.night
     );
 
-    this.ambLight.intensity = 0.85 * w.night + 0.96 * w.dusk + 1.15 * w.day;
+    this.ambLight.intensity = 0.78 * w.night + 0.96 * w.dusk + 1.24 * w.day;
     this.ambLight.color.setRGB(
-      0.82 * w.night + 1.0 * w.dusk + 0.98 * w.day,
-      0.88 * w.night + 0.82 * w.dusk + 0.99 * w.day,
-      1.0 * w.night + 0.85 * w.dusk + 1.0 * w.day
+      0.55 * w.night + 0.95 * w.dusk + 0.98 * w.day,
+      0.72 * w.night + 0.76 * w.dusk + 0.99 * w.day,
+      0.84 * w.night + 0.80 * w.dusk + 1.0 * w.day
     );
-    this.dirLight.intensity = 1.05 * w.night + 1.18 * w.dusk + 1.32 * w.day;
+    this.dirLight.intensity = 1.25 * w.night + 1.48 * w.dusk + 1.85 * w.day;
     this.dirLight.color.setRGB(
-      0.95 * w.night + 1.0 * w.dusk + 1.0 * w.day,
-      0.90 * w.night + 0.78 * w.dusk + 0.97 * w.day,
-      0.78 * w.night + 0.62 * w.dusk + 0.90 * w.day
+      0.94 * w.night + 1.0 * w.dusk + 1.0 * w.day,
+      0.86 * w.night + 0.76 * w.dusk + 0.96 * w.day,
+      0.72 * w.night + 0.58 * w.dusk + 0.88 * w.day
     );
+    this.fillLight.intensity = 0.65 * w.night + 0.56 * w.dusk + 0.42 * w.day;
 
-    // Twinkling stars fade cleanly in at dusk/night and vanish during bright day
     const starVis = Math.min(1, w.night + w.dusk * 0.35);
     this.starGroup.visible = starVis > 0.02;
     if (this.starGroup.visible) {

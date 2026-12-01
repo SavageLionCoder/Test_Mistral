@@ -62,7 +62,7 @@ export class SpecialistSystem {
           gm.commonAreas[id] = GameRules.clamp(gm.commonAreas[id] + CONFIG.cleaningCompanyRestore);
         }
         this.cleanBonus?.(CONFIG.cleanPerCleaning);
-        callBridge('toast', '🏢 Société de nettoyage passée : +' + CONFIG.cleaningCompanyRestore + ' 🧹 partout, propreté +' + CONFIG.cleanPerCleaning + '.');
+        callBridge('toast', 'Société de nettoyage passée : +' + CONFIG.cleaningCompanyRestore + ' entretien partout, propreté +' + CONFIG.cleanPerCleaning + '.');
         gm.emit('common');
         sfx.win();
         continue;

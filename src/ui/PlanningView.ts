@@ -2,7 +2,7 @@ import { GameManager } from '../core/GameManager';
 import { GameRules } from '../core/GameRules';
 import { TimeSystem } from '../core/TimeSystem';
 import { CONFIG, SPECIALIST_KIND_META, SPECIALIST_TIER_META } from '../core/GameConfig';
-import type { PlanningSlotId } from '../core/types';
+import { decoIcon, slotIcon, specialistKindIcon, specialistTierIcon } from './icons';
 import type { PendingQuest } from '../systems/QuestSystem';
 import type { LodgeItem, PlanningDayView, PlanningSlotCellView, ScheduleEntryView, UICallbacks } from './viewModels';
 
@@ -39,16 +39,25 @@ export class PlanningView {
     if (this.pick) {
       const h = GameRules.questHours(this.pick.data);
       hint.classList.remove('hidden');
-      hint.textContent = '📅 Choisissez un jour pour « ' + this.pick.data.title + ' » (' + h + 'h, premier créneau à venir) — les créneaux pleins ou déjà passés sont désactivés :';
+      hint.innerHTML = decoIcon('agenda', 'ico-sm') + ' ';
+      hint.appendChild(
+        document.createTextNode(
+          'Choisissez un jour pour « ' + this.pick.data.title + ' » (' + h + 'h, premier créneau à venir) — les créneaux pleins ou déjà passés sont désactivés :'
+        )
+      );
     } else {
       hint.classList.add('hidden');
     }
     if (overdue.length) {
       const late = document.createElement('div');
       late.className = 'ag-overdue';
-      late.textContent =
-        '⏰ En retard (' + overdue.length + ') : ' +
-        overdue.map((e) => '« ' + e.title + ' » (prévu J' + e.day + ' ' + e.slotLabel + ', -' + e.daysDelayed + ' j de bonus)').join(', ');
+      late.innerHTML = decoIcon('clock', 'ico-sm') + ' ';
+      late.appendChild(
+        document.createTextNode(
+          'En retard (' + overdue.length + ') : ' +
+            overdue.map((e) => '« ' + e.title + ' » (prévu J' + e.day + ' ' + e.slotLabel + ', -' + e.daysDelayed + ' j de bonus)').join(', ')
+        )
+      );
       box.appendChild(late);
     }
     const grid = document.createElement('div');
@@ -83,7 +92,7 @@ export class PlanningView {
         chip.className = 'ag-spec-chip';
         const km = SPECIALIST_KIND_META[s.kind];
         const tm = SPECIALIST_TIER_META[s.tier ?? 'standard'];
-        chip.textContent = tm.icon + ' ' + km.icon;
+        chip.innerHTML = specialistTierIcon(s.tier ?? 'standard') + ' ' + specialistKindIcon(s.kind);
         chip.title = tm.label + ' · ' + km.label + (s.questId ? ' · quête ' + s.questId : '');
         c.appendChild(chip);
       }
@@ -94,7 +103,10 @@ export class PlanningView {
       const row = document.createElement('div');
       row.className = 'ag-grid-row';
       row.dataset.slot = slotDef.id;
-      const label = this.cellEl('div', 'ag-grid-slot', slotDef.icon + ' ' + slotDef.label + ' ' + slotDef.startHour + 'h–' + (slotDef.startHour + slotDef.hours) + 'h');
+      const label = document.createElement('div');
+      label.className = 'ag-grid-slot';
+      label.innerHTML =
+        slotIcon(slotDef.id) + ' ' + slotDef.label + ' ' + slotDef.startHour + 'h–' + (slotDef.startHour + slotDef.hours) + 'h';
       row.appendChild(label);
       for (const d of days) {
         const cell = d.slots.find((s) => s.id === slotDef.id);
@@ -148,14 +160,14 @@ export class PlanningView {
       (pending ? 'Ouvrir la fiche — ' : '') +
       'reçue J' + e.receivedDay +
       (e.daysDelayed > 0 ? ' · retard ' + e.daysDelayed + ' j' : '') +
-      (e.repAfterDelay !== null ? ' · bonus ⭑ ' + e.repAfterDelay : '');
+      (e.repAfterDelay !== null ? ' · bonus rép. ' + e.repAfterDelay : '');
     if (pending) label.onclick = () => cb.onLodgeOpen(pending);
     else label.disabled = true;
     chip.appendChild(label);
     const x = document.createElement('button');
     x.type = 'button';
     x.className = 'ag-chip-x';
-    x.textContent = '✕';
+    x.innerHTML = decoIcon('close', 'ico-xs');
     x.title = 'Annuler la planification (retour en file)';
     x.onclick = () => cb.onUnschedule(e.questId);
     chip.appendChild(x);

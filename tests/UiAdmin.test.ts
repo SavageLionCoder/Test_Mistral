@@ -310,10 +310,11 @@ describe('AdminView (panneau admin)', () => {
 });
 
 describe('Accès admin depuis le menu', () => {
-  it('titleHtml : bouton 🛠️ Admin présent dans le menu titre', () => {
+  it('titleHtml : bouton Admin avec icône SVG présent dans le menu titre', () => {
     const html = titleHtml({ hasSave: true, best: 5, buildingName: 'Les Lilas' }, 'logo.png');
     expect(html).toContain('id="btn-tadmin"');
-    expect(html).toContain('🛠️ Admin');
+    expect(html).toContain('Admin');
+    expect(html).toContain('<svg');
   });
 
   it('TitleScreen : clic sur #btn-tadmin déclenche onAdmin', () => {
@@ -328,20 +329,20 @@ describe('Accès admin depuis le menu', () => {
     expect(root.querySelector('#title')).toBeNull();
   });
 
-  it('menu pause : le bouton 🛠️ Admin déclenche onAdmin', () => {
+  it('menu pause : le bouton Admin déclenche onAdmin', () => {
     (q('btn-admin-pause') as HTMLButtonElement).click();
     expect(cb.onAdmin).toHaveBeenCalledTimes(1);
   });
 });
 
 describe('AdminView — nouveaux éléments (morale/amitié, pool, file détaillée, conseil J+4)', () => {
-  it('meta : phase du jour, progression, pause', () => {
+  it('meta : phase du jour, progression, icône SVG pause', () => {
     ui.showAdmin(AdminStats.build(snap(), data));
     const meta = q('adm-meta').textContent!;
     expect(meta).toContain('Journée'); // phase 'day'
     expect(meta).toContain('50 %'); // dayProgress 0.5
     expect(meta).toContain('18h00'); // horloge 24h : p=0.5 -> 18h (TimeSystem.hourAt)
-    expect(meta).toContain('⏸'); // paused
+    expect(q('adm-meta').querySelectorAll('svg').length).toBeGreaterThanOrEqual(4); // building + trophy + pause + phase
   });
 
   it('onglet jauges : entretien du jour + moral moyen + amitié moyenne (critiques)', () => {

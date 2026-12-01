@@ -18,7 +18,7 @@ export class CouncilSystem {
     const income = GameRules.councilDailyIncome(gm.councilProposals, gm.council.owned);
     if (income !== 0) {
       gm.applyDeltas(income, 0);
-      callBridge('floatText', (income > 0 ? '+' : '') + income + ' 💰 (copro)', income > 0 ? 'pos' : 'neg');
+      callBridge('floatText', (income > 0 ? '+' : '') + income + ' F (copro)', income > 0 ? 'pos' : 'neg');
       gm.save();
     }
     if (this.isMeetingDue()) {
@@ -101,18 +101,18 @@ export class CouncilSystem {
       }
       if (p.sponsor) gm.adjustLiked(p.sponsor, CONFIG.likedSponsorAccepted);
       gm.council.owned.push(p.id);
-      if (p.cost > 0) callBridge('floatText', '-' + p.cost + ' 💰', 'neg');
+      if (p.cost > 0) callBridge('floatText', '-' + p.cost + ' F', 'neg');
       if (p.reputation !== 0) {
-        callBridge('floatText', (p.reputation > 0 ? '+' : '') + p.reputation + ' ⭐', p.reputation > 0 ? 'pos' : 'neg');
+        callBridge('floatText', (p.reputation > 0 ? '+' : '') + p.reputation + ' rép.', p.reputation > 0 ? 'pos' : 'neg');
       }
-      if (p.moneyPerDay > 0) callBridge('floatText', '+' + p.moneyPerDay + ' 💰/jour', 'pos');
+      if (p.moneyPerDay > 0) callBridge('floatText', '+' + p.moneyPerDay + ' F/jour', 'pos');
       sfx.success();
       haptic(15);
       callBridge('toast', p.accepted);
     } else {
       gm.applyDeltas(0, -2);
       if (p.sponsor) gm.adjustLiked(p.sponsor, -CONFIG.likedSponsorRejected);
-      callBridge('floatText', '-2 ⭐', 'neg');
+      callBridge('floatText', '-2 rép.', 'neg');
       sfx.error();
       haptic([40, 40]);
       callBridge('toast', p.rejected);

@@ -4,7 +4,8 @@ import { GameRules } from '../core/GameRules';
 import { CONFIG } from '../core/GameConfig';
 import { LifeRules } from '../core/LifeRules';
 import { deltaSpan } from './domHelpers';
-import { gaugeFillWidth, isGaugeCritical, questLabel, trustPill } from './ux';
+import { decoIcon } from './icons';
+import { GAUGE_ICONS, gaugeFillWidth, isGaugeCritical, questLabel, trustPill } from './ux';
 import type { PendingQuest } from '../systems/QuestSystem';
 import type { UICallbacks } from './viewModels';
 
@@ -62,14 +63,15 @@ export class SheetView {
       this.setGauge('sh-liked', liked, GameRules.likedLabel(liked));
       const life = gm.getResidentLife(res.id);
       const flags: string[] = [];
-      if (life.infested) flags.push('🐀');
-      if (life.shadyVisits > 0) flags.push('🕶️');
-      if (life.warnings > 0) flags.push('⚠️×' + life.warnings);
-      this.el['sh-life'].textContent =
-        (res.occupation ? '💼 ' + res.occupation.title + ' · ' : '') +
-        '😴 repos ' + Math.round(life.rest) +
+      if (life.infested) flags.push(decoIcon('bug', 'ico-xs') + ' infesté');
+      if (life.shadyVisits > 0) flags.push(decoIcon('shady', 'ico-xs') + ' suspect');
+      if (life.warnings > 0) flags.push(decoIcon('alert', 'ico-xs') + ' ×' + life.warnings);
+      const occ = res.occupation ? decoIcon('briefcase', 'ico-xs') + ' ' + res.occupation.title + ' · ' : '';
+      this.el['sh-life'].innerHTML =
+        occ +
+        decoIcon('sleep', 'ico-xs') + ' repos ' + Math.round(life.rest) +
         ' · ' + LifeRules.careerLabel(life.career) +
-        (flags.length ? ' · ' + flags.join(' ') : '');
+        (flags.length ? ' · ' + flags.join(' · ') : '');
     } else {
       this.el['sh-life'].textContent = '';
     }
@@ -80,13 +82,15 @@ export class SheetView {
     const status = p.apartment ? gm.getApartmentStatus(p.apartment.index) : 'present';
     const statusLabel: Record<string, string> = { present: 'présent', work: 'au travail', vacation: 'en vacances', vacant: 'à louer' };
     const hours = GameRules.questHours(q);
-    this.el['sh-meta'].textContent =
-      '\ud83d\udd25'.repeat(urg) +
+    this.el['sh-meta'].innerHTML =
+      decoIcon('flame', 'ico-xs').repeat(urg) +
       ' urgence ' +
       urg +
-      ' \u00b7 ' +
-      (q.mystery ? '\u26a1 ' + questCost + ' PA (enqu\u00eate)' : '\u23f1 ' + hours + 'h dans l\u2019emploi du temps') +
-      ' \u00b7 voisin ' +
+      ' · ' +
+      (q.mystery
+        ? decoIcon('spark', 'ico-xs') + ' ' + questCost + ' PA (enquête)'
+        : decoIcon('clock', 'ico-xs') + ' ' + hours + 'h dans l’emploi du temps') +
+      ' · voisin ' +
       (statusLabel[status] ?? status);
     const postponeBtn = this.el['btn-postpone'] as HTMLButtonElement;
     postponeBtn.classList.remove('hidden');
@@ -102,14 +106,14 @@ export class SheetView {
         : 'Impossible sans la confiance du voisin (≥ 1 ★) — ou Médiateur niv. 3';
 
     const planBtn = this.el['btn-plan'] as HTMLButtonElement;
-    planBtn.textContent = '\ud83d\udcc5 Planifier dans l\u2019agenda (' + hours + 'h)\u2026';
-    planBtn.title = 'Placer la qu\u00eate le J choisi (premier cr\u00e9neau disponible) : bonus de vitesse \u2b50 +3 le jour m\u00eame, +2 \u00e0 J+1, +1 \u00e0 J+2, 0 ensuite.';
+    planBtn.innerHTML = decoIcon('agenda', 'ico-sm') + ' Planifier dans l’agenda (' + hours + 'h)…';
+    planBtn.title = 'Placer la quête le J choisi (premier créneau disponible) : bonus de vitesse +3 le jour même, +2 à J+1, +1 à J+2, 0 ensuite.';
     const selfBtn = this.el['btn-selfdone'] as HTMLButtonElement;
     const canSelf = !!q.specialist && !q.mystery;
     selfBtn.classList.toggle('hidden', !canSelf);
     if (canSelf) {
-      selfBtn.textContent = '\ud83d\udd27 Le faire moi-m\u00eame (' + hours + 'h \u00b7 \u2b51 \u00d7' + CONFIG.selfDoneSatisfactionFactor + ')';
-      selfBtn.title = 'T\u00e2che d\u2019artisan faite par vous : occupe ' + hours + 'h dans l\u2019emploi du temps, satisfaction r\u00e9duite (bonus \u2b51 \u00d7' + CONFIG.selfDoneSatisfactionFactor + '). Alternative : appeler un sp\u00e9cialiste depuis l\u2019onglet Standard (payant, d\u00e9lai selon le palier).';
+      selfBtn.innerHTML = decoIcon('wrench', 'ico-sm') + ' Le faire moi-même (' + hours + 'h · rép. ×' + CONFIG.selfDoneSatisfactionFactor + ')';
+      selfBtn.title = 'Tâche d’artisan faite par vous : occupe ' + hours + 'h dans l’emploi du temps, satisfaction réduite (bonus ×' + CONFIG.selfDoneSatisfactionFactor + '). Alternative : appeler un spécialiste depuis l’onglet Standard.';
     }
     this.el['sh-title'].textContent = questLabel(q);
     this.el['sh-desc'].textContent = q.description;
@@ -138,8 +142,8 @@ export class SheetView {
       label.textContent = c.label;
       const deltas = document.createElement('div');
       deltas.className = 'delta-line';
-      deltas.appendChild(deltaSpan(c.money, '💰', false));
-      deltas.appendChild(deltaSpan(c.reputation, '⭐', false));
+      deltas.appendChild(deltaSpan(c.money, GAUGE_ICONS['g-money'], false));
+      deltas.appendChild(deltaSpan(c.reputation, GAUGE_ICONS['g-rep'], false));
       lab.append(radio, label, deltas);
       choicesEl.appendChild(lab);
     });

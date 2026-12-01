@@ -420,3 +420,51 @@ describe('WorldScene (scène 3D headless, renderer mocké)', () => {
     expect(ws.renderer.render).toHaveBeenCalledWith(ws.scene, ws.cam.camera);
   });
 });
+
+describe('Diorama 3D Art Déco (figurines 3D, intérieurs 3D, rue 3D)', () => {
+  it('CharacterBuilder : génère une figurine 3D articulée (têtes + bras) pour chacun des 20 résidents', async () => {
+    const base = (await import('../public/data/residents.json')).default;
+    const pool = (await import('../public/data/residents_pool.json')).default;
+    const ids = [...base, ...pool].map((r) => r.id);
+    expect(ids.length).toBe(20);
+    const { buildCharacter3D } = await import('../src/world/CharacterBuilder');
+    for (const id of ids) {
+      const rig = buildCharacter3D(id);
+      let meshes = 0;
+      rig.group.traverse((o) => { if ((o as THREE.Mesh).isMesh) meshes++; });
+      expect(meshes).toBeGreaterThanOrEqual(8);
+      expect(rig.heads.length).toBeGreaterThanOrEqual(1);
+      expect(rig.arms.length).toBeGreaterThanOrEqual(2);
+    }
+    // Couples (couple1a et martin) ont plusieurs personnages (2+ têtes)
+    expect(buildCharacter3D('couple1a').heads.length).toBe(2);
+    expect(buildCharacter3D('martin').heads.length).toBeGreaterThanOrEqual(2);
+  });
+
+  it('RoomPresets : meuble en 3D chacun des 20 appartements + vacant (profondeur ROOM_D > 1)', async () => {
+    const base = (await import('../public/data/residents.json')).default;
+    const pool = (await import('../public/data/residents_pool.json')).default;
+    const ids = [...base, ...pool].map((r) => r.id);
+    const { ROOM_D } = await import('../src/world/Apartment');
+    const { buildRoomInterior3D, roomPaletteFor } = await import('../src/world/RoomPresets');
+    expect(ROOM_D).toBeGreaterThan(1.0);
+    for (const id of [...ids, 'vacant']) {
+      const group = buildRoomInterior3D(id, ROOM_H, ROOM_D);
+      const pal = roomPaletteFor(id);
+      expect(group.children.length).toBeGreaterThanOrEqual(3);
+      expect(pal.wallTop).toBeTruthy();
+      expect(pal.floorA).toBeTruthy();
+    }
+  });
+
+  it('DioramaStreet : construit trottoir, lampadaires 3D, immeubles voisins 3D et réagit au cycle jour/nuit', async () => {
+    const { DioramaStreet } = await import('../src/world/DioramaStreet');
+    const street = new DioramaStreet();
+    street.build(5.0, -3.5);
+    expect(street.group.children.length).toBeGreaterThanOrEqual(10);
+    expect(() => street.setCycleLighting(1, 0, 0)).not.toThrow();
+    expect(() => street.setCycleLighting(0, 0, 1)).not.toThrow();
+    expect(() => street.animate(1.5)).not.toThrow();
+  });
+});
+

@@ -2,7 +2,8 @@ import { ArtLoader } from '../utils/ArtLoader';
 import { GameManager } from '../core/GameManager';
 import { GameRules } from '../core/GameRules';
 import { CONFIG, SPECIALIST_KIND_META, SPECIALIST_TIER_META } from '../core/GameConfig';
-import { COUNCIL_KIND_META, PHASE_META, PHASE_ORDER, WORK_ELEMENT_META } from './ux';
+import { COUNCIL_KIND_META, GAUGE_ICONS, PHASE_META, PHASE_ORDER, WORK_ELEMENT_META } from './ux';
+import { decoIcon, specialistKindIcon, specialistTierIcon } from './icons';
 import { deltaSpan, tagSpan } from './domHelpers';
 import type { ApartmentStatus, CouncilProposalData, CouncilView, SpecialistKind, SpecialistSave, SpecialistTier } from '../core/types';
 import type { DayPhase } from '../core/TimeSystem';
@@ -155,7 +156,7 @@ export class LodgeView {
   refreshAgendaProgress(progress: number, phase: DayPhase, day: number): void {
     if (this.lodgeTab !== 'agenda') return;
     const meta = PHASE_META[phase];
-    this.el['ag-day'].textContent = meta.icon + ' J' + day + ' · ' + meta.label;
+    this.el['ag-day'].innerHTML = meta.icon + ' J' + day + ' · ' + meta.label;
     for (const row of Array.from(this.el['ag-routines'].children)) {
       row.classList.toggle('current', (row as HTMLElement).dataset.phase === phase);
     }
@@ -199,7 +200,7 @@ export class LodgeView {
     if (gm.buildingLevel < CONFIG.buildingMaxLevel) {
       const req = GameRules.levelRequirement(gm.buildingLevel + 1);
       this.el['cs-improvements-title'].textContent +=
-        ' \u2014 niveau ' + (gm.buildingLevel + 1) + ' : ' + vm.improvements.length + '/' + req.improvements +
+        ' — niveau ' + (gm.buildingLevel + 1) + ' : ' + vm.improvements.length + '/' + req.improvements +
         ' améliorations, réputation ≥ ' + req.reputation + ' (actuelle ' + gm.reputation + ')';
     }
   }
@@ -211,7 +212,7 @@ export class LodgeView {
     row.className = 'cs-row ' + p.kind;
     const kind = document.createElement('span');
     kind.className = 'cs-kind';
-    kind.textContent = meta.icon;
+    kind.innerHTML = meta.icon;
     kind.title = meta.label;
     const info = document.createElement('div');
     info.className = 'cs-info';
@@ -223,14 +224,14 @@ export class LodgeView {
     desc.textContent = p.description;
     const effects = document.createElement('div');
     effects.className = 'cs-effects';
-    if (p.cost > 0) effects.appendChild(deltaSpan(-p.cost, '💰', false));
-    if (p.reputation !== 0) effects.appendChild(deltaSpan(p.reputation, '⭐', false));
-    if (p.moneyPerDay > 0) effects.appendChild(deltaSpan(p.moneyPerDay, '💰/jour', false));
-    if (p.calm) effects.appendChild(tagSpan('😌 doléances moins vives'));
-    if (p.trustAll > 0) effects.appendChild(tagSpan('🤝 +' + p.trustAll + ' confiance des voisins'));
+    if (p.cost > 0) effects.appendChild(deltaSpan(-p.cost, GAUGE_ICONS['g-money'], false));
+    if (p.reputation !== 0) effects.appendChild(deltaSpan(p.reputation, GAUGE_ICONS['g-rep'], false));
+    if (p.moneyPerDay > 0) effects.appendChild(deltaSpan(p.moneyPerDay, GAUGE_ICONS['g-money'] + '/j', false));
+    if (p.calm) effects.appendChild(tagSpan('doléances moins vives', 'calm'));
+    if (p.trustAll > 0) effects.appendChild(tagSpan('+' + p.trustAll + ' confiance des voisins', 'handshake'));
     if (p.work) {
-      const meta = WORK_ELEMENT_META[p.work.element];
-      effects.appendChild(tagSpan(meta.icon + ' ' + meta.label + ' niv. ' + p.work.level + '/3'));
+      const wm = WORK_ELEMENT_META[p.work.element];
+      effects.appendChild(tagSpan(wm.icon + ' ' + wm.label + ' niv. ' + p.work.level + '/3'));
     }
     info.append(title, desc, effects);
     const go = document.createElement('span');
@@ -238,7 +239,7 @@ export class LodgeView {
     go.textContent = 'Proposer';
     row.append(kind, info, go);
     row.disabled = p.cost > money;
-    if (row.disabled) row.title = 'Fonds insuffisants (' + p.cost + ' 💰 requis)';
+    if (row.disabled) row.title = 'Fonds insuffisants (' + p.cost + ' F requis)';
     row.onclick = () => this.cb.onCouncilPropose(p.id);
     return row;
   }
@@ -277,7 +278,10 @@ export class LodgeView {
         t.textContent = c.title;
         const d = document.createElement('div');
         d.className = 'contract-desc';
-        d.textContent = c.description + ' — +' + c.rewardMoney + ' 💰, +' + c.rewardReputation + ' ⭐ si réussi';
+        d.innerHTML =
+          c.description +
+          ' — +' + c.rewardMoney + ' ' + decoIcon('money', 'ico-xs') +
+          ', +' + c.rewardReputation + ' ' + decoIcon('reputation', 'ico-xs') + ' si réussi';
         b.append(t, d);
         b.onclick = () => this.cb.onContractChoose(c.id);
         box.appendChild(b);
@@ -299,28 +303,37 @@ export class LodgeView {
     badge.src = ArtLoader.base() + 'sprites/badge_lvl' + GameRules.clampLevel(vm.level) + '.png';
     badge.alt = '';
     const lvlTxt = document.createElement('span');
-    lvlTxt.textContent =
-      '\ud83c\udfe2 Niveau ' + vm.level + ' \u00b7 ' + vm.levelName +
-      ' \u2014 \u00e9tages ouverts : ' + vm.floorsUnlocked + '/' + vm.floorsTotal;
+    lvlTxt.innerHTML =
+      decoIcon('building', 'ico-sm') + ' Niveau ' + vm.level + ' · ' + vm.levelName +
+      ' — étages ouverts : ' + vm.floorsUnlocked + '/' + vm.floorsTotal;
     levelEl.append(badge, lvlTxt);
     const cleanPct = vm.cleanMax > 0 ? Math.round((vm.clean / vm.cleanMax) * 100) : 0;
     const cleanFill = this.el['im-clean-fill'] as HTMLElement;
     cleanFill.style.width = Math.max(4, cleanPct) + '%';
     cleanFill.classList.toggle('low', GameRules.isInsalubrious(vm.clean) || GameRules.cleanWarning(vm.clean, vm.level));
-    this.el['im-clean-label'].textContent =
-      '\ud83e\uddf9 Propret\u00e9 : ' + vm.clean + ' / ' + vm.cleanMax + (GameRules.isInsalubrious(vm.clean) ? ' \u2014 INSALUBRE !' : '');
+    this.el['im-clean-label'].innerHTML =
+      decoIcon('upkeep', 'ico-xs') + ' Propreté : ' + vm.clean + ' / ' + vm.cleanMax +
+      (GameRules.isInsalubrious(vm.clean) ? ' — INSALUBRE !' : '');
     if (vm.nextLevel) {
       const n = vm.nextLevel;
       this.el['im-next'].textContent =
-        'Niveau ' + n.level + ' : r\u00e9putation ' + n.haveReputation + '/' + n.reputation +
-        ' \u00b7 am\u00e9liorations vot\u00e9es ' + n.haveImprovements + '/' + n.improvements +
-        (n.canUp ? ' \u2014 conditions r\u00e9unies !' : '');
+        'Niveau ' + n.level + ' : réputation ' + n.haveReputation + '/' + n.reputation +
+        ' · améliorations votées ' + n.haveImprovements + '/' + n.improvements +
+        (n.canUp ? ' — conditions réunies !' : '');
     } else {
       this.el['im-next'].textContent = 'Niveau max atteint (' + vm.levelName + ').';
     }
-    this.el['im-life'].textContent =
-      'Label : ' + vm.labelText + ' \u00b7 \ud83d\udeee1 s\u00e9curit\u00e9 ' + Math.round(vm.security) + ' \u00b7 \ud83d\udd0a bruit moyen ' + Math.round(vm.avgNoise);
-    const statusIcon: Record<ApartmentStatus, string> = { present: '\ud83c\udfe0', work: '\ud83d\udcbc', vacation: '\ud83c\udfd6\ufe0f', vacant: '\ud83d\udeaa', locked: '\ud83d\udd12' };
+    this.el['im-life'].innerHTML =
+      'Label : ' + vm.labelText +
+      ' · ' + decoIcon('shield', 'ico-xs') + ' sécurité ' + Math.round(vm.security) +
+      ' · ' + decoIcon('sound', 'ico-xs') + ' bruit moyen ' + Math.round(vm.avgNoise);
+    const statusIcon: Record<ApartmentStatus, string> = {
+      present: decoIcon('home', 'ico-sm'),
+      work: decoIcon('briefcase', 'ico-sm'),
+      vacation: decoIcon('sun_vac', 'ico-sm'),
+      vacant: decoIcon('door', 'ico-sm'),
+      locked: decoIcon('lock', 'ico-sm')
+    };
     const apts = this.el['im-apts'];
     apts.innerHTML = '';
     for (const a of vm.apartments) {
@@ -328,7 +341,7 @@ export class LodgeView {
       row.className = 'im-apt ' + a.status;
       if (a.morale < 20 || a.liked < 20) row.classList.add('low');
       const ic = document.createElement('span');
-      ic.textContent = statusIcon[a.status] ?? '🏠';
+      ic.innerHTML = statusIcon[a.status] ?? decoIcon('home', 'ico-sm');
       const info = document.createElement('div');
       info.className = 'im-apt-info';
       const name = document.createElement('div');
@@ -336,11 +349,12 @@ export class LodgeView {
       name.textContent = a.label + ' · ' + a.name + (a.hasQuest ? ' · !' : '');
       const sub = document.createElement('div');
       sub.className = 'im-apt-sub';
-      sub.textContent =
+      sub.innerHTML =
         a.status + ' · ' + GameRules.trustLabel(a.trust) +
-        ' · 🧠' + Math.round(a.morale) + ' · 🤍' + Math.round(a.liked) +
-        (a.job ? ' · 💼 ' + a.job : '') +
-        (a.rest !== undefined ? ' · 😴' + Math.round(a.rest) : '') +
+        ' · ' + decoIcon('morale', 'ico-xs') + ' ' + Math.round(a.morale) +
+        ' · ' + decoIcon('heart', 'ico-xs') + ' ' + Math.round(a.liked) +
+        (a.job ? ' · ' + decoIcon('briefcase', 'ico-xs') + ' ' + a.job : '') +
+        (a.rest !== undefined ? ' · ' + decoIcon('sleep', 'ico-xs') + ' ' + Math.round(a.rest) : '') +
         (a.career ? ' · ' + a.career : '') +
         (a.flags && a.flags.length ? ' · ' + a.flags.join(' ') : '');
       info.append(name, sub);
@@ -365,13 +379,14 @@ export class LodgeView {
       btn.type = 'button';
       btn.className = 'round-btn';
       btn.textContent = 'Ronde';
-      btn.title = 'Ronde de maintenance : -2 PA, -3 💰, +40 condition';
+      btn.title = 'Ronde de maintenance : -2 PA, -3 F, +40 condition';
       btn.onclick = () => this.cb.onRound(ar.id);
       row.append(name, bar, btn);
       areas.appendChild(row);
     }
-    this.el['im-maint'].textContent =
-      '🧹 Entretien aujourd’hui : ' + vm.maintenanceDone + '/' + vm.maintenanceMax + ' tâches traitées — les autres se reportent ou se délèguent (société de nettoyage, Standard).';
+    this.el['im-maint'].innerHTML =
+      decoIcon('upkeep', 'ico-xs') + ' Entretien aujourd’hui : ' + vm.maintenanceDone + '/' + vm.maintenanceMax +
+      ' tâches traitées — les autres se reportent ou se délèguent (société de nettoyage, Standard).';
     const skills = this.el['im-skills'];
     skills.innerHTML = '';
     for (const sk of vm.skills) {
@@ -379,7 +394,7 @@ export class LodgeView {
       row.className = 'skill-row';
       const head = document.createElement('div');
       head.className = 'skill-head';
-      head.textContent = sk.icon + ' ' + sk.name + ' — niv. ' + sk.level + (sk.nextXp ? ' (' + sk.xp + '/' + sk.nextXp + ' XP)' : ' (max)');
+      head.textContent = sk.name + ' — niv. ' + sk.level + (sk.nextXp ? ' (' + sk.xp + '/' + sk.nextXp + ' XP)' : ' (max)');
       const lbl = document.createElement('div');
       lbl.className = 'skill-label';
       lbl.textContent = sk.nextLabel ?? 'Niveau max atteint';
@@ -398,7 +413,8 @@ export class LodgeView {
     for (const c of clues) {
       const item = document.createElement('div');
       item.className = 'cl-item';
-      item.textContent = '🔎 ' + c;
+      item.innerHTML = decoIcon('clues', 'ico-xs') + ' ';
+      item.appendChild(document.createTextNode(c));
       list.appendChild(item);
     }
     (this.el['btn-reveal-clue'] as HTMLButtonElement).classList.toggle('hidden', !this.canReveal);
@@ -418,13 +434,13 @@ export class LodgeView {
       b.dataset.tier = tier;
       b.innerHTML = '';
       const name = document.createElement('span');
-      name.textContent = meta.icon + ' ' + meta.label;
+      name.innerHTML = specialistTierIcon(tier) + ' ' + meta.label;
       const sub = document.createElement('span');
       sub.className = 'tier-sub';
-      sub.textContent = '-' + cost + ' \ud83d\udcb0 \u00b7 ' + meta.hint;
+      sub.innerHTML = '-' + cost + ' ' + decoIcon('money', 'ico-xs') + ' · ' + meta.hint;
       b.append(name, sub);
       b.disabled = gm.money < cost;
-      if (b.disabled) b.title = 'Fonds insuffisants (' + cost + ' \ud83d\udcb0 requis)';
+      if (b.disabled) b.title = 'Fonds insuffisants (' + cost + ' F requis)';
       b.onclick = () => {
         this.specTier = tier;
         this.renderSpecCall();
@@ -435,17 +451,17 @@ export class LodgeView {
       const kind = (b as HTMLElement).dataset.kind as SpecialistKind;
       const meta = SPECIALIST_KIND_META[kind];
       const cost = GameRules.specialistTierCost(this.specTier);
-      (b as HTMLButtonElement).innerHTML = meta.icon + ' ' + meta.label + ' \u2014 -' + cost + ' \ud83d\udcb0';
+      (b as HTMLButtonElement).innerHTML =
+        specialistKindIcon(kind) + ' ' + meta.label + ' — -' + cost + ' ' + decoIcon('money', 'ico-xs');
       (b as HTMLButtonElement).title = 'Intervention ' + SPECIALIST_TIER_META[this.specTier].hint;
       (b as HTMLButtonElement).disabled = gm.money < cost;
     }
   }
 
-  /** Dolences en attente qu'un spécialiste peut traiter : appel lié à la quête. */
+  /** Doléances en attente qu'un spécialiste peut traiter : appel lié à la quête. */
   private renderPhoneQuests(items: LodgeItem[]): void {
     const linked = items.filter((it) => it.quest.data.specialist);
-    this.el['ph-quests-title'].textContent =
-      'Dolences \u00e0 confier \u00e0 un sp\u00e9cialiste (' + linked.length + ')';
+    this.el['ph-quests-title'].textContent = 'Doléances à confier à un spécialiste (' + linked.length + ')';
     const list = this.el['ph-quests'];
     list.innerHTML = '';
     for (const it of linked) {
@@ -460,14 +476,14 @@ export class LodgeView {
       title.textContent = it.quest.data.title;
       const sub = document.createElement('div');
       sub.className = 'ph-quest-sub';
-      sub.textContent = (it.aptLabel !== '\u2014' ? 'Appart ' + it.aptLabel + ' \u00b7 ' : '') + it.who;
+      sub.textContent = (it.aptLabel !== '—' ? 'Appart ' + it.aptLabel + ' · ' : '') + it.who;
       info.append(title, sub);
       const btn = document.createElement('button');
       btn.type = 'button';
       btn.className = 'ph-quest-call';
       const cost = GameRules.specialistTierCost(this.specTier);
-      btn.textContent = meta.icon + ' Appeler (-' + cost + ' \ud83d\udcb0)';
-      btn.title = meta.label + ' \u00b7 palier ' + SPECIALIST_TIER_META[this.specTier].label;
+      btn.innerHTML = specialistKindIcon(kind) + ' Appeler (-' + cost + ' ' + decoIcon('money', 'ico-xs') + ')';
+      btn.title = meta.label + ' · palier ' + SPECIALIST_TIER_META[this.specTier].label;
       btn.disabled = GameManager.instance.money < cost;
       btn.onclick = () => this.cb.onCallSpecialist(kind, this.specTier, it.quest.data.id);
       row.append(info, btn);
@@ -484,18 +500,18 @@ export class LodgeView {
       const d = document.createElement('div');
       d.className = 'ph-spec-pending';
       const kindMeta = SPECIALIST_KIND_META[s.kind];
-      const tierMeta = SPECIALIST_TIER_META[s.tier ?? 'standard'];
       const questTitle = s.questId ? gm.questById(s.questId)?.title : undefined;
-      d.textContent =
-        tierMeta.icon + ' J' + s.arrivalDay + ' \u00b7 ' + kindMeta.icon + ' ' + kindMeta.label +
-        (questTitle ? ' \u00ab ' + questTitle + ' \u00bb' : '');
+      d.innerHTML =
+        specialistTierIcon(s.tier ?? 'standard') +
+        ' J' + s.arrivalDay + ' · ' + specialistKindIcon(s.kind) + ' ';
+      d.appendChild(document.createTextNode(kindMeta.label + (questTitle ? ' « ' + questTitle + ' »' : '')));
       box.appendChild(d);
     }
     const loanBtn = this.el['btn-loan'] as HTMLButtonElement;
     loanBtn.disabled = !!gm.loan;
-    loanBtn.textContent = gm.loan
-      ? '💳 Crédit en cours : encore ' + gm.loan.remaining + ' 💰 à rembourser (3/jour)'
-      : '💳 Emprunter 30 💰 (remboursé 3/jour pendant 10 jours)';
+    loanBtn.innerHTML = gm.loan
+      ? decoIcon('bank', 'ico-sm') + ' Crédit en cours : encore ' + gm.loan.remaining + ' ' + decoIcon('money', 'ico-xs') + ' à rembourser (3/jour)'
+      : decoIcon('bank', 'ico-sm') + ' Emprunter 30 ' + decoIcon('money', 'ico-xs') + ' (remboursé 3/jour pendant 10 jours)';
   }
 
   private renderCouncilChips(
@@ -509,7 +525,8 @@ export class LodgeView {
     for (const p of items) {
       const chip = document.createElement('div');
       chip.className = 'cs-chip ' + p.kind;
-      chip.textContent = COUNCIL_KIND_META[p.kind].icon + ' ' + p.title;
+      chip.innerHTML = COUNCIL_KIND_META[p.kind].icon + ' ';
+      chip.appendChild(document.createTextNode(p.title));
       list.appendChild(chip);
     }
   }
@@ -525,7 +542,7 @@ export class LodgeView {
       row.dataset.phase = ph;
       const icon = document.createElement('span');
       icon.className = 'ag-routine-icon';
-      icon.textContent = m.icon;
+      icon.innerHTML = m.icon;
       const txt = document.createElement('div');
       const name = document.createElement('div');
       name.className = 'ag-routine-name';
@@ -542,13 +559,12 @@ export class LodgeView {
     this.renderSpecialists(vm.planning);
   }
 
-  /** Planning des interventions sur les 4 prochains jours (J+1..J+4). */
-  /** Grille de l'emploi du temps (jours x cr\u00e9neaux) \u2014 d\u00e9l\u00e9gu\u00e9e \u00e0 PlanningView. */
+  /** Grille de l'emploi du temps (jours x créneaux) — déléguée à PlanningView. */
   private renderPlanning(planning: PlanningDayView[], overdue: ScheduleEntryView[], progress = 0): void {
     this.planning.render(planning, overdue, progress);
   }
 
-  /** Interventions de sp\u00e9cialistes pr\u00e9vues, par jour. */
+  /** Interventions de spécialistes prévues, par jour. */
   private renderSpecialists(planning: PlanningDayView[]): void {
     const gm = GameManager.instance;
     const box = this.el['ag-spec'];
@@ -558,12 +574,12 @@ export class LodgeView {
       row.className = 'ag-plan-day';
       const label = document.createElement('span');
       label.className = 'ag-plan-day-label';
-      label.textContent = 'J' + d.day + (d.day === gm.day ? ' \u00b7 aujourd\u2019hui' : d.day === gm.day + 1 ? ' \u00b7 demain' : '');
+      label.textContent = 'J' + d.day + (d.day === gm.day ? ' · aujourd’hui' : d.day === gm.day + 1 ? ' · demain' : '');
       row.appendChild(label);
       if (!d.specialists.length) {
         const empty = document.createElement('span');
         empty.className = 'ag-plan-empty';
-        empty.textContent = '\u2014';
+        empty.textContent = '—';
         row.appendChild(empty);
       }
       for (const s of d.specialists) row.appendChild(this.buildSpecChip(s));
@@ -578,11 +594,11 @@ export class LodgeView {
     const chip = document.createElement('span');
     chip.className = 'ag-plan-item';
     const questTitle = s.questId ? gm.questById(s.questId)?.title : undefined;
-    chip.textContent = tierMeta.icon + ' ' + kindMeta.icon + ' ' + kindMeta.label + (questTitle ? ' \u00ab ' + questTitle + ' \u00bb' : '');
-    chip.title = 'Intervention J' + s.arrivalDay + ' \u00b7 palier ' + tierMeta.label;
+    chip.innerHTML = specialistTierIcon(s.tier ?? 'standard') + ' ' + specialistKindIcon(s.kind) + ' ';
+    chip.appendChild(document.createTextNode(kindMeta.label + (questTitle ? ' « ' + questTitle + ' »' : '')));
+    chip.title = 'Intervention J' + s.arrivalDay + ' · palier ' + tierMeta.label;
     return chip;
   }
-
 
   private renderAgendaItems(items: LodgeItem[]): void {
     this.el['ag-items-title'].textContent = 'Rendez-vous (' + items.length + ')';
@@ -613,7 +629,8 @@ export class LodgeView {
     info.className = 'ag-info';
     const title = document.createElement('div');
     title.className = 'ag-title';
-    title.textContent = q.title + (it.mystery ? ' 🔍' : '');
+    title.textContent = q.title;
+    if (it.mystery) title.insertAdjacentHTML('beforeend', ' ' + decoIcon('clues', 'ico-xs'));
     const sub = document.createElement('div');
     sub.className = 'ag-sub';
     sub.textContent = it.who;

@@ -108,18 +108,18 @@ export class LifeSimSystem {
     const next = gm.getResidentLife(res.id);
     const name = res.name;
     if (event === 'promotion') {
-      callBridge('toast', '🎉 ' + name + ' décroche une promotion !');
+      callBridge('toast', name + ' décroche une promotion !');
       this.quests.spawnSpecial(next.career >= 2 ? 'voiture_neuve' : 'promotion', apt, res.id);
       sfx.win();
     } else if (event === 'warning') {
-      callBridge('toast', '⚠️ ' + name + ' a fait une erreur au travail/études (nuits agitées ?) : avertissement.');
+      callBridge('toast', name + ' a fait une erreur au travail/études (nuits agitées ?) : avertissement.');
       this.quests.spawnSpecial('avertissement', apt, res.id);
       if (Math.random() < CONFIG.lifeShadyChanceOnWarning) {
         gm.setResidentLife(res.id, { ...gm.getResidentLife(res.id), shadyVisits: Math.min(3, next.shadyVisits + 1) });
       }
       sfx.error();
     } else if (event === 'fired') {
-      callBridge('toast', '💼 ' + name + ' est licencié(e) après ses erreurs : chômage, charges impayées en vue…');
+      callBridge('toast', name + ' est licencié(e) après ses erreurs : chômage, charges impayées en vue…');
       gm.adjustMorale(res.id, -8);
       this.quests.spawnSpecial('licenciement', apt, res.id);
       if (Math.random() < CONFIG.lifeShadyChanceOnFired) {
@@ -127,12 +127,12 @@ export class LifeSimSystem {
       }
       sfx.error();
     } else if (event === 'redoublement') {
-      callBridge('toast', '📚 ' + name + ' rate ses partiels (tapage nocturne) et redouble.');
+      callBridge('toast', name + ' rate ses partiels (tapage nocturne) et redouble.');
       gm.adjustMorale(res.id, -6);
       this.quests.spawnSpecial('redoublement', apt, res.id);
       sfx.error();
     } else if (event === 'hired') {
-      callBridge('toast', '💼 ' + name + ' retrouve un emploi ! Les charges seront payées.');
+      callBridge('toast', name + ' retrouve un emploi ! Les charges seront payées.');
       sfx.success();
     }
     gm.save();
@@ -149,7 +149,7 @@ export class LifeSimSystem {
     const apt = candidates[Math.floor(Math.random() * candidates.length)];
     if (!apt?.resident) return;
     gm.life.building.security = GameRules.clamp(security - CONFIG.lifeSecurityBurglaryPenalty);
-    callBridge('toast', '🚨 Cambriolage cette nuit chez ' + apt.resident.name + ' ! (sécurité de l\u2019immeuble : ' + Math.round(gm.life.building.security) + ')');
+    callBridge('toast', 'Cambriolage cette nuit chez ' + apt.resident.name + ' ! (sécurité de l’immeuble : ' + Math.round(gm.life.building.security) + ')');
     this.quests.spawnSpecial('cambriolage', apt, apt.resident.id);
     sfx.error();
     gm.emit('life');
@@ -201,7 +201,7 @@ export class LifeSimSystem {
     gm.life.building.score = score;
     gm.life.building.label = label;
     if (label !== prev) {
-      callBridge('toast', '🏠 L\u2019immeuble est désormais vu comme : ' + LifeRules.labelText(label) + ' !');
+      callBridge('toast', 'L’immeuble est désormais vu comme : ' + LifeRules.labelText(label) + ' !');
       if (label === 'taudis' || label === 'delabre') sfx.error();
       else sfx.win();
     }
@@ -249,7 +249,7 @@ export class LifeSimSystem {
       gm.commonAreas[id] = GameRules.clamp(gm.commonAreas[id] - CONFIG.lifeInfestCommonPenalty);
       gm.emit('common');
     }
-    callBridge('toast', '🐀 Infestation (rats/cafards) chez ' + res.name + ' !');
+    callBridge('toast', 'Infestation (rats/cafards) chez ' + res.name + ' !');
     this.quests.spawnSpecial('infestation', apt, res.id);
     sfx.error();
   }

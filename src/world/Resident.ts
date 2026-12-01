@@ -1,36 +1,80 @@
 import * as THREE from 'three';
 import { ArtLoader } from '../utils/ArtLoader';
+import { buildCharacter3D } from './CharacterBuilder';
+import type { CharacterRig } from './CharacterBuilder';
 import type { ResidentData } from '../core/types';
 
 export type Mood = 'neutral' | 'happy' | 'angry';
+type EmblemKind = 'star' | 'heart' | 'bolt';
 
 let cachedReducedMotion = false;
 export function setWorldReducedMotion(v: boolean): void {
   cachedReducedMotion = v;
 }
 
-function makeEmojiSprite(emoji: string, bg: string): THREE.Sprite {
+/** Crée un médaillon vectoriel Art Déco (sans emoji OS) : étoile 4 branches, cœur facetté ou éclair. */
+function makeArtDecoEmblemSprite(kind: EmblemKind, bg: string): THREE.Sprite {
   const c = document.createElement('canvas');
   c.width = 96;
   c.height = 96;
-  const ctx = c.getContext('2d')!;
-  ctx.beginPath();
-  ctx.arc(48, 48, 38, 0, Math.PI * 2);
-  ctx.fillStyle = bg;
-  ctx.fill();
-  ctx.lineWidth = 5;
-  ctx.strokeStyle = '#ebd083';
-  ctx.stroke();
-  ctx.font = 'bold 46px sans-serif';
-  ctx.fillStyle = '#fbf6e9';
-  ctx.textAlign = 'center';
-  ctx.textBaseline = 'middle';
-  ctx.fillText(emoji, 48, 52);
+  const ctx = c.getContext('2d');
+  if (ctx) {
+    // Octogone Art Déco bordé laiton
+    const pts = [
+      [30, 8], [66, 8], [88, 30], [88, 66],
+      [66, 88], [30, 88], [8, 66], [8, 30]
+    ];
+    ctx.beginPath();
+    ctx.moveTo(pts[0][0], pts[0][1]);
+    for (let i = 1; i < pts.length; i++) ctx.lineTo(pts[i][0], pts[i][1]);
+    ctx.closePath();
+    ctx.fillStyle = bg;
+    ctx.fill();
+    ctx.lineWidth = 5;
+    ctx.strokeStyle = '#ebd083';
+    ctx.stroke();
+
+    ctx.fillStyle = '#fbf6e9';
+    ctx.beginPath();
+    if (kind === 'star') {
+      // Étoile diamant Art Déco à 4 branches
+      ctx.moveTo(48, 20);
+      ctx.lineTo(56, 40);
+      ctx.lineTo(76, 48);
+      ctx.lineTo(56, 56);
+      ctx.lineTo(48, 76);
+      ctx.lineTo(40, 56);
+      ctx.lineTo(20, 48);
+      ctx.lineTo(40, 40);
+      ctx.closePath();
+      ctx.fill();
+    } else if (kind === 'heart') {
+      // Cœur géométrique Art Déco facetté
+      ctx.moveTo(48, 72);
+      ctx.lineTo(24, 46);
+      ctx.lineTo(34, 28);
+      ctx.lineTo(48, 38);
+      ctx.lineTo(62, 28);
+      ctx.lineTo(72, 46);
+      ctx.closePath();
+      ctx.fill();
+    } else {
+      // Éclair Art Déco net
+      ctx.moveTo(54, 18);
+      ctx.lineTo(30, 52);
+      ctx.lineTo(46, 52);
+      ctx.lineTo(40, 78);
+      ctx.lineTo(66, 44);
+      ctx.lineTo(50, 44);
+      ctx.closePath();
+      ctx.fill();
+    }
+  }
   const tex = new THREE.CanvasTexture(c);
   tex.colorSpace = THREE.SRGBColorSpace;
   const mat = new THREE.SpriteMaterial({ map: tex, transparent: true, depthTest: false });
   const sp = new THREE.Sprite(mat);
-  sp.scale.set(0.32, 0.32, 1);
+  sp.scale.set(0.28, 0.28, 1);
   sp.renderOrder = 14;
   return sp;
 }
@@ -54,9 +98,9 @@ function makeGlowTexture(r: number, g: number, b: number): THREE.CanvasTexture {
 export class Resident {
   group = new THREE.Group();
   private bodyGroup = new THREE.Group();
+  private rig: CharacterRig | null = null;
   private baseY = 0;
   private phase = Math.random() * Math.PI * 2;
-  private mat: THREE.MeshBasicMaterial | null = null;
   private auraMesh: THREE.Mesh | null = null;
   private trustStar: THREE.Sprite | null = null;
   private reactionSprite: THREE.Sprite | null = null;
@@ -68,30 +112,25 @@ export class Resident {
   constructor(public data: ResidentData) {}
 
   async init(): Promise<void> {
-    const tex = await ArtLoader.texture('resident_' + this.data.id);
-    this.mat = new THREE.MeshBasicMaterial({
-      map: tex,
-      transparent: true,
-      alphaTest: 0.04,
-      depthWrite: false
-    });
+    // Précharge le sprite portrait/personnage pour compatibilité cache & contrats de données
+    await ArtLoader.texture('resident_' + this.data.id);
 
     const isCouple = this.data.id === 'couple1a' || this.data.id === 'martin';
-    const w = isCouple ? 0.80 : 0.64;
-    const h = isCouple ? 0.90 : 0.82;
+    const w = isCouple ? 0.72 : 0.46;
+    const h = 0.84;
 
-    // Soft grounded shadow oval right under feet
+    // Ombre de contact douce au sol sous les pieds 3D
     const shadow = new THREE.Mesh(
-      new THREE.CircleGeometry(w * 0.34, 18),
-      new THREE.MeshBasicMaterial({ color: 0x120d08, transparent: true, opacity: 0.36, depthWrite: false })
+      new THREE.CircleGeometry(w * 0.48, 16),
+      new THREE.MeshBasicMaterial({ color: 0x0e0906, transparent: true, opacity: 0.34, depthWrite: false })
     );
-    shadow.scale.set(1.25, 0.36, 1);
-    shadow.position.set(0, 0.03, -0.02);
+    shadow.rotation.x = -Math.PI / 2;
+    shadow.position.set(0, 0.008, 0);
     this.group.add(shadow);
 
-    // Subtle warm golden aura for high-trust evolution (hidden until trust >= 2)
+    // Aura dorée discrète pour confiance élevée (trust >= 2)
     this.auraMesh = new THREE.Mesh(
-      new THREE.PlaneGeometry(w * 1.45, h * 1.25),
+      new THREE.PlaneGeometry(w * 1.45, h * 1.15),
       new THREE.MeshBasicMaterial({
         map: makeGlowTexture(235, 200, 110),
         transparent: true,
@@ -100,20 +139,18 @@ export class Resident {
         depthWrite: false
       })
     );
-    this.auraMesh.position.set(0, h * 0.5, -0.03);
+    this.auraMesh.position.set(0, h * 0.48, -0.14);
     this.group.add(this.auraMesh);
 
-    // Character sprite anchored at feet (y = 0 at bottom)
-    const mesh = new THREE.Mesh(new THREE.PlaneGeometry(w, h), this.mat);
-    mesh.position.set(0, h * 0.5, 0.01);
-    mesh.renderOrder = 3;
-    this.bodyGroup.add(mesh);
+    // Figurine 3D Art Déco sculptée (ancrée les pieds à y = 0)
+    this.rig = buildCharacter3D(this.data.id);
+    this.bodyGroup.add(this.rig.group);
     this.group.add(this.bodyGroup);
 
-    // Trust evolution Art Deco brass star badge (visible at trust >= 2)
-    this.trustStar = makeEmojiSprite('★', '#9e7629');
-    this.trustStar.scale.set(0.22, 0.22, 1);
-    this.trustStar.position.set(w * 0.42, h * 0.92, 0.05);
+    // Médaillon étoile Art Déco (confiance >= 2)
+    this.trustStar = makeArtDecoEmblemSprite('star', '#8f6920');
+    this.trustStar.scale.set(0.20, 0.20, 1);
+    this.trustStar.position.set(w * 0.56, h * 0.96, 0.10);
     this.trustStar.visible = false;
     this.group.add(this.trustStar);
   }
@@ -123,60 +160,46 @@ export class Resident {
     this.group.position.y = y;
   }
 
-  setTrust(level: number): void {
-    this.trust = level;
-    if (this.auraMesh) {
-      const m = this.auraMesh.material as THREE.MeshBasicMaterial;
-      m.opacity = level >= 3 ? 0.55 : level >= 2 ? 0.32 : 0;
-    }
-    if (this.trustStar) {
-      this.trustStar.visible = level >= 2;
-      const s = level >= 3 ? 0.25 : 0.2;
-      this.trustStar.scale.set(s, s, 1);
-    }
-    this.applyTint();
+  setMood(m: Mood): void {
+    this.mood = m;
+    if (m === 'happy') this.playReaction(true);
+    else if (m === 'angry') this.playReaction(false);
   }
 
-  setMood(mood: Mood): void {
-    this.mood = mood;
-    this.applyTint();
+  setTrust(t: number): void {
+    this.trust = t;
+    if (this.trustStar) this.trustStar.visible = t >= 2;
+    if (this.auraMesh) {
+      const mat = this.auraMesh.material as THREE.MeshBasicMaterial;
+      mat.opacity = t >= 3 ? 0.55 : t >= 2 ? 0.28 : 0;
+    }
+  }
 
+  playReaction(positive: boolean): void {
+    this.bounceImpulse = positive ? 1.0 : 0.65;
     if (this.reactionSprite) {
       this.group.remove(this.reactionSprite);
       this.reactionSprite = null;
     }
-    if (mood === 'happy') {
-      this.bounceImpulse = 1;
-      this.reactionSprite = makeEmojiSprite('😊', '#34d399');
-      this.reactionSprite.position.set(0.26, 0.88, 0.08);
-      this.group.add(this.reactionSprite);
-      this.reactionTimer = 3.2;
-    } else if (mood === 'angry') {
-      this.bounceImpulse = -1;
-      this.reactionSprite = makeEmojiSprite('😠', '#ef4444');
-      this.reactionSprite.position.set(0.26, 0.88, 0.08);
-      this.group.add(this.reactionSprite);
-      this.reactionTimer = 3.6;
-    }
-  }
-
-  private applyTint(): void {
-    if (!this.mat) return;
-    if (this.mood === 'angry' || this.trust <= -2) {
-      this.mat.color.setHex(0xe8c4c4);
-    } else if (this.mood === 'happy' || this.trust >= 2) {
-      this.mat.color.setHex(0xfff7e6);
-    } else {
-      this.mat.color.setHex(0xffffff);
-    }
+    this.reactionSprite = makeArtDecoEmblemSprite(
+      positive ? 'heart' : 'bolt',
+      positive ? '#156150' : '#9c222c'
+    );
+    this.reactionSprite.position.set(0, 0.96, 0.16);
+    this.group.add(this.reactionSprite);
+    this.reactionTimer = 1.6;
   }
 
   update(t: number, dt = 0.016): void {
-    if (this.reactionTimer > 0 && this.reactionSprite) {
+    this.animate(t, dt);
+  }
+
+  animate(t: number, dt = 0.016): void {
+    if (this.reactionSprite && this.reactionTimer > 0) {
       this.reactionTimer -= dt;
-      this.reactionSprite.position.y = 0.86 + Math.sin(t * 5) * 0.03 + Math.max(0, (3.2 - this.reactionTimer) * 0.04);
+      this.reactionSprite.position.y += dt * 0.24;
       const mat = this.reactionSprite.material as THREE.SpriteMaterial;
-      mat.opacity = Math.min(1, this.reactionTimer * 1.2);
+      mat.opacity = Math.min(1, this.reactionTimer * 1.4);
       if (this.reactionTimer <= 0) {
         this.group.remove(this.reactionSprite);
         this.reactionSprite = null;
@@ -184,34 +207,41 @@ export class Resident {
     }
 
     if (cachedReducedMotion) {
+      this.group.position.y = this.baseY;
       this.bodyGroup.position.set(0, 0, 0);
       this.bodyGroup.scale.set(1, 1, 1);
-      this.bodyGroup.rotation.z = 0;
+      this.bodyGroup.rotation.set(0, 0, 0);
       return;
     }
 
-    const speed = this.trust >= 2 ? 2.4 : 1.7;
+    const speed = this.mood === 'happy' ? 3.2 : this.mood === 'angry' ? 4.8 : 1.9;
     const breath = Math.sin(t * speed + this.phase);
-    const sway = Math.sin(t * 1.05 + this.phase) * 0.025;
 
-    let extraY = 0;
-    let extraX = 0;
-    if (Math.abs(this.bounceImpulse) > 0.01) {
-      if (this.bounceImpulse > 0) {
-        extraY = Math.abs(Math.sin(this.bounceImpulse * Math.PI * 2)) * 0.08;
-      } else {
-        extraX = Math.sin(this.bounceImpulse * Math.PI * 8) * 0.04;
+    if (this.bounceImpulse > 0) {
+      this.bounceImpulse = Math.max(0, this.bounceImpulse - dt * 2.4);
+    }
+    const hop = Math.sin(this.bounceImpulse * Math.PI) * 0.11;
+
+    this.group.position.y = this.baseY + hop;
+    const stretch = 1 + breath * 0.014 + hop * 0.35;
+    const squash = 1 - breath * 0.008;
+    this.bodyGroup.scale.set(squash, stretch, squash);
+    this.bodyGroup.rotation.y = Math.sin(t * 0.9 + this.phase) * 0.09;
+
+    // Animation subtile 3D des têtes et bras
+    if (this.rig) {
+      for (const head of this.rig.heads) {
+        head.rotation.y = Math.sin(t * 1.2 + this.phase) * 0.14;
+        head.rotation.z = this.mood === 'angry' ? Math.sin(t * 7) * 0.06 : Math.sin(t * 0.8 + this.phase) * 0.04;
       }
-      this.bounceImpulse *= Math.exp(-3.5 * dt);
+      this.rig.arms.forEach((arm, i) => {
+        const dir = i % 2 === 0 ? -1 : 1;
+        arm.rotation.x = Math.sin(t * speed + this.phase + i) * 0.08 * dir;
+      });
     }
 
-    this.bodyGroup.scale.set(1 - breath * 0.014, 1 + breath * 0.022, 1);
-    this.bodyGroup.position.set(extraX, extraY, 0);
-    this.bodyGroup.rotation.z = sway;
-
-    if (this.trustStar && this.trustStar.visible) {
-      this.trustStar.position.y = 0.74 + Math.sin(t * 3 + this.phase) * 0.03;
+    if (this.trustStar?.visible) {
+      this.trustStar.position.y = 0.82 + Math.sin(t * 2.5 + this.phase) * 0.028;
     }
-    this.group.position.y = this.baseY;
   }
 }

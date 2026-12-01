@@ -12,6 +12,7 @@ import { PlanningView } from './PlanningView';
 import { InvestigationView } from './InvestigationView';
 import { OverlaysView } from './OverlaysView';
 import { AdminView } from './AdminView';
+import { decoIcon } from './icons';
 import type { AdminViewModel } from '../core/AdminStats';
 import {
   BUBBLE_FALLBACK_SIZE,
@@ -166,23 +167,23 @@ export class UI {
     const t = gaugeTrend(v, prevV);
     trend.textContent = t.icon;
     trend.className = t.cls;
-    (g.querySelector('.label') as HTMLElement).textContent = GAUGE_ICONS[id] + ' ' + v;
+    (g.querySelector('.label') as HTMLElement).innerHTML = GAUGE_ICONS[id] + ' ' + v;
     g.setAttribute('aria-valuenow', String(Math.max(0, Math.min(100, Math.round(v)))));
     g.classList.toggle('critical', isGaugeCritical(v));
   }
   setClock(p: number, phase: DayPhase = 'night'): void {
-    this.el['clock'].textContent = phaseIcon(phase) + clockText(p);
+    this.el['clock'].innerHTML = phaseIcon(phase) + clockText(p);
   }
 
   setTier(tier: BuildingTier): void {
     const b = this.el['tier-badge'];
     const gm = GameManager.instance;
-    b.textContent = 'Niv. ' + gm.buildingLevel + ' \u00b7 ' + GameRules.levelName(gm.buildingLevel);
+    b.textContent = 'Niv. ' + gm.buildingLevel + ' · ' + GameRules.levelName(gm.buildingLevel);
     b.className = 'tier-' + tier;
   }
 
   refreshPause(gm: GameManager): void {
-    this.el['btn-pause'].textContent = gm.paused ? '▶' : '⏸';
+    this.el['btn-pause'].innerHTML = gm.paused ? decoIcon('play', 'ico-btn') : decoIcon('pause', 'ico-btn');
     this.el['btn-pause'].setAttribute('aria-label', gm.paused ? 'Reprendre' : 'Pause');
     this.el['btn-pause'].setAttribute('aria-pressed', String(gm.paused));
   }
@@ -224,7 +225,10 @@ export class UI {
     t.textContent = questLabel(q);
     const w = document.createElement('div');
     w.className = 'w';
-    w.textContent = who + (q.mystery ? ' · 🔍' : '');
+    w.textContent = who;
+    if (q.mystery) {
+      w.insertAdjacentHTML('beforeend', ' · ' + decoIcon('clues', 'ico-xs'));
+    }
     info.append(t, w);
     card.append(img, info);
     card.onclick = onClick;
@@ -320,7 +324,10 @@ export class UI {
       const fill = el.querySelector('.qb-bar-fill') as HTMLElement | null;
       if (fill) fill.style.width = bubbleBarWidth(crit) + '%';
       const badge = el.querySelector('.qb-badge') as HTMLElement | null;
-      if (badge) badge.textContent = scheduled ? '📅' : bubbleBadgeText(crit, p.data.mystery);
+      if (badge) {
+        if (scheduled) badge.innerHTML = decoIcon('agenda', 'ico-xs');
+        else badge.textContent = bubbleBadgeText(crit, p.data.mystery);
+      }
     }
   }
 
@@ -390,7 +397,7 @@ export class UI {
 
   showPlanner(days: PlanningDayView[], overdue: ScheduleEntryView[], progress: number, phase: DayPhase, day: number): void {
     this.lastPlanner = { days, overdue, progress };
-    this.el['pl-day'].textContent = PHASE_META[phase].icon + ' J' + day;
+    this.el['pl-day'].innerHTML = PHASE_META[phase].icon + ' J' + day;
     this.el['planner-backdrop'].classList.remove('hidden');
     this.el['planner'].classList.remove('hidden');
     this.planner.render(days, overdue, progress);

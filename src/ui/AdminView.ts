@@ -1,6 +1,7 @@
 import { CONFIG, SPECIALIST_KIND_META, SPECIALIST_TIER_META } from '../core/GameConfig';
 import { AdminPlanningView } from './AdminPlanningView';
-import { clockText, COUNCIL_KIND_META, PHASE_META, TIER_NAMES, trustPill } from './ux';
+import { clockText, COUNCIL_KIND_META, GAUGE_ICONS, PHASE_META, TIER_NAMES, trustPill } from './ux';
+import { decoIcon } from './icons';
 import { deltaSpan, tagSpan } from './domHelpers';
 import type {
   AdminCharacterRow,
@@ -21,10 +22,10 @@ const WORK_ELEMENT_LABEL: Record<string, string> = {
 };
 
 const STATUS_LABEL: Record<string, string> = {
-  present: '🏠 présent',
-  work: '💼 au travail',
-  vacation: '🏖️ en vacances',
-  vacant: '🚪 vacant'
+  present: 'présent',
+  work: 'au travail',
+  vacation: 'en vacances',
+  vacant: 'vacant'
 };
 
 const SCHEDULE_LABEL: Record<string, string> = {
@@ -72,11 +73,16 @@ export class AdminView {
 
   show(vm: AdminViewModel): void {
     this.vm = vm;
-    const phaseTxt = vm.meta.phase ? PHASE_META[vm.meta.phase].icon + ' ' + PHASE_META[vm.meta.phase].label + ' · 🕐 ' + clockText(vm.meta.dayProgress) + ' · ' + Math.round(vm.meta.dayProgress * 100) + ' %' : '';
-    this.el['adm-meta'].textContent =
-      '🏢 ' + vm.meta.buildingName + ' · J' + vm.meta.day + ' · 🏆 ' + vm.meta.best + ' j' +
-      (vm.meta.speed > 1 ? ' · ×' + vm.meta.speed : '') + (vm.meta.paused ? ' · ⏸' : '') +
-      (phaseTxt ? ' · ' + phaseTxt : '') + (vm.meta.gameOver ? ' · ⚰' : '');
+    const phaseTxt = vm.meta.phase
+      ? PHASE_META[vm.meta.phase].icon + ' ' + PHASE_META[vm.meta.phase].label + ' · ' + clockText(vm.meta.dayProgress) + ' · ' + Math.round(vm.meta.dayProgress * 100) + ' %'
+      : '';
+    this.el['adm-meta'].innerHTML =
+      decoIcon('building', 'ico-xs') + ' ' + vm.meta.buildingName + ' · J' + vm.meta.day +
+      ' · ' + decoIcon('trophy', 'ico-xs') + ' ' + vm.meta.best + ' j' +
+      (vm.meta.speed > 1 ? ' · ×' + vm.meta.speed : '') +
+      (vm.meta.paused ? ' · ' + decoIcon('pause', 'ico-xs') : '') +
+      (phaseTxt ? ' · ' + phaseTxt : '') +
+      (vm.meta.gameOver ? ' · Fin' : '');
     this.renderGauges();
     this.renderQuests();
     this.renderCouncil();
@@ -291,7 +297,9 @@ export class AdminView {
     row.className = 'adm-row council ' + p.kind + (p.owned ? ' owned' : '');
     const head = document.createElement('div');
     head.className = 'adm-row-title';
-    head.textContent = meta.icon + ' ' + p.title + (p.owned ? ' ✅' : '');
+    head.innerHTML = meta.icon + ' ';
+    head.appendChild(document.createTextNode(p.title));
+    if (p.owned) head.insertAdjacentHTML('beforeend', ' ' + decoIcon('check', 'ico-xs'));
     const kind = document.createElement('span');
     kind.className = 'adm-kind';
     kind.textContent = p.owned ? 'adoptée' : meta.label;
@@ -307,12 +315,12 @@ export class AdminView {
     desc.textContent = p.description;
     const effects = document.createElement('div');
     effects.className = 'adm-tags';
-    if (p.cost > 0) effects.appendChild(deltaSpan(-p.cost, '💰', false));
-    if (p.reputation !== 0) effects.appendChild(deltaSpan(p.reputation, '⭐', false));
-    if (p.moneyPerDay > 0) effects.appendChild(deltaSpan(p.moneyPerDay, '💰/jour', false));
-    if (p.calm) effects.appendChild(tagSpan('🧘 doléances moins vives'));
-    if (p.trustAll > 0) effects.appendChild(tagSpan('🤝 +' + p.trustAll + ' confiance de tous'));
-    if (p.work) effects.appendChild(tagSpan('🔨 ' + (WORK_ELEMENT_LABEL[p.work.element] ?? p.work.element) + ' niv.' + p.work.level));
+    if (p.cost > 0) effects.appendChild(deltaSpan(-p.cost, GAUGE_ICONS['g-money'], false));
+    if (p.reputation !== 0) effects.appendChild(deltaSpan(p.reputation, GAUGE_ICONS['g-rep'], false));
+    if (p.moneyPerDay > 0) effects.appendChild(deltaSpan(p.moneyPerDay, GAUGE_ICONS['g-money'] + '/j', false));
+    if (p.calm) effects.appendChild(tagSpan('doléances moins vives', 'calm'));
+    if (p.trustAll > 0) effects.appendChild(tagSpan('+' + p.trustAll + ' confiance de tous', 'handshake'));
+    if (p.work) effects.appendChild(tagSpan((WORK_ELEMENT_LABEL[p.work.element] ?? p.work.element) + ' niv.' + p.work.level, 'wrench'));
     row.append(head, desc, effects);
     return row;
   }

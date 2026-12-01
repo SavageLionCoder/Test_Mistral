@@ -12,22 +12,23 @@ afterEach(() => {
 });
 
 describe('CameraController', () => {
-  it('constructeur : caméra ortho + frustum selon l’aspect (portrait étroit => cadrage vertical)', () => {
+  it('constructeur : caméra perspective frontale + cadrage selon l’aspect (portrait étroit => cadrage vertical)', () => {
     const c = new CameraController(1.6);
-    expect(c.camera).toBeInstanceOf(THREE.OrthographicCamera);
+    expect(c.camera).toBeInstanceOf(THREE.PerspectiveCamera);
     expect(c.halfH).toBeCloseTo(4.95, 5);
     expect(c.halfW).toBeCloseTo(4.95 * 1.6, 5);
     const portrait = new CameraController(0.5);
     expect(portrait.halfH).toBeCloseTo(Math.max(5.2, 3.28 / 0.5), 5); // 6.56
     expect(portrait.halfW).toBeCloseTo(3.28, 5);
-    expect((portrait as any).home.y).toBe(0.45); // cadrage portrait décalé vers le bas
+    expect((portrait as any).home.y).toBeCloseTo(0.45 + 0.28, 5); // cadrage portrait + élévation frontale 3D
   });
 
-  it('resize : met à jour le frustum et la matrice de projection', () => {
+  it('resize : met à jour aspect, distance et matrice de projection', () => {
     const c = new CameraController(1.6);
+    const zBefore = c.camera.position.z;
     c.resize(0.6);
-    expect(c.camera.left).toBeCloseTo(-c.halfW, 5);
-    expect(c.camera.top).toBeCloseTo(c.halfH, 5);
+    expect(c.camera.aspect).toBeCloseTo(0.6, 5);
+    expect(c.camera.position.z).toBeGreaterThan(zBefore);
   });
 
   it('zoomTo/resetZoom + update : la caméra converge vers la cible', () => {

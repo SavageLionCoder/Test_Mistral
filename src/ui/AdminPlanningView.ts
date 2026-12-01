@@ -1,8 +1,9 @@
-import { SPECIALIST_KIND_META, SPECIALIST_TIER_META } from '../core/GameConfig';
+import { SPECIALIST_KIND_META } from '../core/GameConfig';
+import { decoIcon, slotIcon, specialistKindIcon, specialistTierIcon } from './icons';
 import type { AdminPlanningEntryRow } from '../core/AdminPlanning';
 import type { AdminViewModel } from '../core/AdminStats';
 
-/** Onglet admin 📅 Planning : grille jours × créneaux de l'agenda (sous-vue d'AdminView). */
+/** Onglet admin Planning : grille jours × créneaux de l'agenda (sous-vue d'AdminView). */
 export class AdminPlanningView {
   constructor(private el: Record<string, HTMLElement>) {}
 
@@ -18,13 +19,16 @@ export class AdminPlanningView {
     pane.innerHTML = '';
     const p = vm.planning;
     pane.appendChild(this.section(
-      'Emploi du temps — ' + p.slots.map((s) => s.icon + ' ' + s.label + ' ' + s.startHour + 'h–' + (s.startHour + s.hours) + 'h (' + s.hours + 'h)').join(' · ') +
-      ' · bonus de vitesse ⬆ +3 (jour même) / +2 (J+1) / +1 (J+2) / 0 ensuite selon le retard'
+      'Emploi du temps — ' + p.slots.map((s) => s.label + ' ' + s.startHour + 'h–' + (s.startHour + s.hours) + 'h (' + s.hours + 'h)').join(' · ') +
+      ' · bonus de vitesse +3 (jour même) / +2 (J+1) / +1 (J+2) / 0 ensuite selon le retard'
     ));
     if (p.overdue.length) {
       const warn = document.createElement('div');
       warn.className = 'adm-council-summary due';
-      warn.textContent = '⏰ En retard (' + p.overdue.length + ') : ' + p.overdue.map((e) => this.entryText(e)).join(' ; ');
+      warn.innerHTML = decoIcon('clock', 'ico-xs') + ' ';
+      warn.appendChild(
+        document.createTextNode('En retard (' + p.overdue.length + ') : ' + p.overdue.map((e) => this.entryText(e)).join(' ; '))
+      );
       pane.appendChild(warn);
     }
     const grid = document.createElement('div');
@@ -41,7 +45,7 @@ export class AdminPlanningView {
       for (const s of d.specialists) {
         const chip = document.createElement('span');
         chip.className = 'adm-spec-chip';
-        chip.textContent = SPECIALIST_TIER_META[s.tier ?? 'standard'].icon + ' ' + SPECIALIST_KIND_META[s.kind].icon;
+        chip.innerHTML = specialistTierIcon(s.tier ?? 'standard') + ' ' + specialistKindIcon(s.kind);
         chip.title = 'Intervention J' + d.day + ' · ' + SPECIALIST_KIND_META[s.kind].label;
         c.appendChild(chip);
       }
@@ -54,7 +58,7 @@ export class AdminPlanningView {
       row.dataset.slot = slot.id;
       const label = document.createElement('div');
       label.className = 'adm-grid-slot';
-      label.textContent = slot.icon + ' ' + slot.label + ' ' + slot.startHour + 'h–' + (slot.startHour + slot.hours) + 'h';
+      label.innerHTML = slotIcon(slot.id) + ' ' + slot.label + ' ' + slot.startHour + 'h–' + (slot.startHour + slot.hours) + 'h';
       row.appendChild(label);
       for (const d of p.days) {
         const cellDef = d.slots.find((s) => s.id === slot.id);
