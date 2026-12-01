@@ -1,4 +1,5 @@
 import { describe, it, expect, beforeEach, afterEach, vi } from 'vitest';
+import { CONFIG } from '../src/core/GameConfig';
 import { GameManager } from '../src/core/GameManager';
 import { InvestigationController } from '../src/systems/InvestigationController';
 import type { CameraController } from '../src/utils/CameraController';
@@ -93,7 +94,7 @@ describe('InvestigationController (faux témoignage quand réputation basse)', (
     // l'accusation du leurre (index 0) ne doit rien faire de spécial : suspectMap[0] = -1
     inv.resolve(0);
     expect(gm.questsResolved).toBe(1); // compte comme mauvaise accusation (-5/-5)
-    expect(gm.money).toBe(50 - 5);
+    expect(gm.money).toBe(CONFIG.startMoney - 5);
   });
 
   it('réputation >= 30 : pas de leurre', () => {

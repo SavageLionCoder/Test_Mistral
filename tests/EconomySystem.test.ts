@@ -66,14 +66,22 @@ afterEach(() => {
 describe('EconomySystem.onNewDay (charges, loyers, crédit)', () => {
   it('loyers des appartements loués - charges, appliqué au solde', () => {
     eco.onNewDay();
-    // 2 loyers x 3 - 4 charges = +2
-    expect(gm.money).toBe(CONFIG.startMoney + 2);
+    // 2 loyers x CONFIG.rentPerApartment - CONFIG.dailyUpkeep
+    expect(gm.money).toBe(CONFIG.startMoney + 2 * CONFIG.rentPerApartment - CONFIG.dailyUpkeep);
+  });
+
+  it('étage verrouillé (locked) : aucun loyer perçu et aucune quête loyer_impaye', () => {
+    gm.setApartmentStatus(2, 'locked');
+    gm.adjustTrust('r3', -2);
+    eco.onNewDay();
+    expect(gm.money).toBe(CONFIG.startMoney + CONFIG.rentPerApartment - CONFIG.dailyUpkeep);
+    expect(quests.spawnSpecial).not.toHaveBeenCalled();
   });
 
   it('loyer retenu (confiance <= -1) : pas de loyer + quête spéciale loyer_impaye', () => {
     gm.adjustTrust('r3', -1);
     eco.onNewDay();
-    expect(gm.money).toBe(CONFIG.startMoney + 3 - CONFIG.dailyUpkeep); // seul r1 paie
+    expect(gm.money).toBe(CONFIG.startMoney + CONFIG.rentPerApartment - CONFIG.dailyUpkeep); // seul r1 paie
     expect(quests.spawnSpecial).toHaveBeenCalledWith('loyer_impaye', apts[2], 'r3');
     expect(uiBridgeMock.toast).toHaveBeenCalledWith(expect.stringContaining('retient son loyer'));
   });
@@ -89,7 +97,7 @@ describe('EconomySystem.onNewDay (charges, loyers, crédit)', () => {
     gm.loan = { remaining: 2, perDay: CONFIG.loanDailyRepay };
     eco.onNewDay();
     expect(gm.loan).toBeNull();
-    expect(gm.money).toBe(CONFIG.startMoney + 6 - CONFIG.dailyUpkeep - 2);
+    expect(gm.money).toBe(CONFIG.startMoney + 2 * CONFIG.rentPerApartment - CONFIG.dailyUpkeep - 2);
     expect(uiBridgeMock.toast).toHaveBeenCalledWith(expect.stringContaining('remboursé'));
   });
 
@@ -97,7 +105,7 @@ describe('EconomySystem.onNewDay (charges, loyers, crédit)', () => {
     gm.loan = { remaining: 30, perDay: 3 };
     eco.onNewDay();
     expect(gm.loan).toEqual({ remaining: 27, perDay: 3 });
-    expect(gm.money).toBe(CONFIG.startMoney + 6 - CONFIG.dailyUpkeep - 3);
+    expect(gm.money).toBe(CONFIG.startMoney + 2 * CONFIG.rentPerApartment - CONFIG.dailyUpkeep - 3);
   });
 
   it('rien en game over', () => {

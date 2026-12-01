@@ -104,8 +104,8 @@ describe('CommonAreaSystem', () => {
 
   it('onNewDay : condition critique (< 10) => -8 réputation + toast + haptique', () => {
     gm.commonAreas = { hall: 11 };
-    cas.onNewDay(); // 11 - 2 = 9 < 10
-    expect(gm.commonAreas.hall).toBe(9);
+    cas.onNewDay(); // 11 - 3 = 8 < 10
+    expect(gm.commonAreas.hall).toBe(11 - CONFIG.commonDecayPerDay);
     expect(gm.reputation).toBe(CONFIG.startReputation - 8);
     expect(uiBridgeMock.toast).toHaveBeenCalledWith(expect.stringContaining('état critique'));
   });

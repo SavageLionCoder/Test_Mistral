@@ -22,6 +22,7 @@ export class EconomySystem {
     for (const apt of this.building.apartments) {
       if (!apt.resident) continue;
       const status = gm.getApartmentStatus(apt.index);
+      if (status === 'locked') continue;
       const trust = gm.getTrust(apt.resident.id);
       // Loyer selon richesse + carrière (simulateur de vie) : chômage = 0 -> loyer impayé.
       const base = LifeRules.rentForResident(apt.resident, gm.getResidentLife(apt.resident.id));
@@ -36,7 +37,9 @@ export class EconomySystem {
         callBridge('toast', 'Cr\u00e9dit rembours\u00e9. Libert\u00e9 !');
       }
     }
-    const dm = rent - CONFIG.dailyUpkeep - loanRepay;
+    const extraFloors = Math.max(0, GameRules.unlockedFloorCount(gm.buildingLevel, gm.building?.floors ?? 4) - 1);
+    const upkeep = CONFIG.dailyUpkeep + extraFloors * CONFIG.upkeepPerExtraFloor;
+    const dm = rent - upkeep - loanRepay;
     if (dm !== 0) {
       gm.applyDeltas(dm, 0);
       if (dm > 0) callBridge('floatText', '+' + dm + ' F (loyers - charges' + (loanRepay ? ' - cr\u00e9dit' : '') + ')', 'pos');

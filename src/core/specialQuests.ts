@@ -173,14 +173,14 @@ export function maintenanceQuest(task: MaintenanceTaskData, areaName: string, ui
     mystery: false,
     caseId: '',
     marker: 'facture',
-    urgence: 2,
+    urgence: 1,
     ap: task.ap,
     maintenance: task.id,
     choices: [
       {
         label: 'Faire la tâche moi-même',
         money: -task.money,
-        reputation: 2,
+        reputation: 1,
         result: task.name + ' faite : +' + task.restore + ' propreté (' + areaName + ').'
       },
       {

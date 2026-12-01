@@ -36,8 +36,8 @@ describe('GameManager (état de la partie)', () => {
     gm.on('gauges', g);
     gm.on('evolution', e);
     gm.applyDeltas(10, -5);
-    expect(gm.money).toBe(60);
-    expect(gm.reputation).toBe(45);
+    expect(gm.money).toBe(CONFIG.startMoney + 10);
+    expect(gm.reputation).toBe(CONFIG.startReputation - 5);
     expect(g).toHaveBeenCalledTimes(1);
     expect(e).toHaveBeenCalledTimes(1);
     gm.applyDeltas(1000, 1000);

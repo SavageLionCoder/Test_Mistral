@@ -162,7 +162,7 @@ export class QuestSystem {
     if (!apt) return false;
     const status = GameManager.instance.getApartmentStatus(apt.index);
     if (status === 'vacant' || status === 'vacation' || status === 'locked') return true;
-    if (status === 'work') return urgence < 3;
+    if (status === 'work') return urgence < 2;
     return false;
   }
 

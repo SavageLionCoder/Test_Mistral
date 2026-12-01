@@ -515,7 +515,7 @@ async function init(): Promise<void> {
   questSystem.onQuestResolved = (p, c) => {
     if (p.data.maintenance) {
       if (c === null) commonAreas.onMaintenanceMissed(p.data.maintenance);
-      else commonAreas.onMaintenanceResolved(p.data.maintenance, c === p.data.choices[0]);
+      else commonAreas.onMaintenanceResolved(p.data.maintenance, c.label === p.data.choices[0]?.label);
     }
     alliances.onQuestResolved(p, c);
     lifeSim.onQuestResolved(p, c);

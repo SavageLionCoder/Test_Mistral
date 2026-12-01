@@ -129,13 +129,13 @@ describe('GameRules — planning (créneaux, durées, décroissance)', () => {
     expect(GameRules.findSlotFor([], 3, null, 2, 4)).toEqual({ day: 3, slot: 'matin' });
   });
 
-  it('bonus de vitesse selon le retard : +3 jour même, +2 J+1, +1 J+2, 0 ensuite (malus inchangés)', () => {
+  it('bonus de vitesse selon le retard : +1 jour même, 0 ensuite (malus inchangés)', () => {
     expect(GameRules.daysDelayed(1, 3)).toBe(2);
     expect(GameRules.daysDelayed(3, 1)).toBe(0);
-    expect(GameRules.reputationAfterDelay(5, 0)).toBe(8); // 5 + 3
-    expect(GameRules.reputationAfterDelay(5, 1)).toBe(7); // 5 + 2
-    expect(GameRules.reputationAfterDelay(5, 2)).toBe(6); // 5 + 1
-    expect(GameRules.reputationAfterDelay(5, 3)).toBe(5); // bonus 0
+    expect(GameRules.reputationAfterDelay(5, 0)).toBe(5 + CONFIG.speedBonusByDelay[0]);
+    expect(GameRules.reputationAfterDelay(5, 1)).toBe(5 + CONFIG.speedBonusByDelay[1]);
+    expect(GameRules.reputationAfterDelay(5, 2)).toBe(5 + CONFIG.speedBonusByDelay[2]);
+    expect(GameRules.reputationAfterDelay(5, 3)).toBe(5);
     expect(GameRules.reputationAfterDelay(5, 10)).toBe(5);
     expect(GameRules.reputationAfterDelay(-8, 4)).toBe(-8);
   });
@@ -327,7 +327,7 @@ describe('ScheduleSystem — planifier / placer / exécuter', () => {
     spawnNow('q1');
     const p = qs.queue[0];
     qs.resolveChoice(p, p.data.choices[0], { daysDelayed: 3, skipHours: true });
-    expect(gm.reputation).toBe(50 + 5);
+    expect(gm.reputation).toBe(CONFIG.startReputation + 5);
   });
 
   it('resolveSelfDone : meilleur choix avec satisfaction réduite (x0.5) et heures consommées', () => {
@@ -338,7 +338,7 @@ describe('ScheduleSystem — planifier / placer / exécuter', () => {
     const p = qs.queue[0];
     qs.resolveSelfDone(p);
     expect(spy).toHaveBeenCalledWith('plomb');
-    expect(gm.reputation).toBe(50 + Math.floor(6 * CONFIG.selfDoneSatisfactionFactor) + CONFIG.speedBonusByDelay[0]);
+    expect(gm.reputation).toBe(CONFIG.startReputation + Math.floor(6 * CONFIG.selfDoneSatisfactionFactor) + CONFIG.speedBonusByDelay[0]);
     expect(qs.queue.length).toBe(0);
   });
 

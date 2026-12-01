@@ -92,7 +92,7 @@ afterEach(() => {
 
 describe('QuestSystem (spawn des quêtes)', () => {
   it('apparitions réparties sur la journée : 1re quête pas avant questInterval, puis délai re-tiré à chaque spawn (random=0 -> 50 % du créneau)', () => {
-    expect(CONFIG.questInterval).toBe(18);
+    expect(CONFIG.questInterval).toBe(15);
     qs.update(CONFIG.questInterval - 0.1);
     expect(qs.queue.length).toBe(0); // plus de spawn dès les 2 premières secondes
     qs.update(0.2);
@@ -145,9 +145,9 @@ describe('QuestSystem (spawn des quêtes)', () => {
     expect(changed).toHaveBeenCalledTimes(3);
   });
 
-  it('file plafonnée à maxQueue (5) : les spawns au-delà sont ignorés', () => {
-    expect(CONFIG.maxQueue).toBe(5);
-    gm.quests = ['q1', 'q2', 'q3', 'q4', 'q5', 'q6'].map((id) => quest(id));
+  it('file plafonnée à maxQueue (6) : les spawns au-delà sont ignorés', () => {
+    expect(CONFIG.maxQueue).toBe(6);
+    gm.quests = ['q1', 'q2', 'q3', 'q4', 'q5', 'q6', 'q7'].map((id) => quest(id));
     gm.poolQuests = gm.quests;
     for (let i = 0; i < 10; i++) qs.update(CONFIG.questInterval);
     expect(qs.queue.length).toBe(CONFIG.maxQueue);
