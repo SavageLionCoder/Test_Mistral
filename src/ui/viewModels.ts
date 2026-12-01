@@ -36,6 +36,7 @@ export interface UICallbacks {
   onUnschedule: (questId: string) => void;
   onSelfDone: (p: PendingQuest) => void;
   onRefuse: (p: PendingQuest) => void;
+  onToggleBalanceLog?: () => void;
 }
 
 export type AdminTab = 'gauges' | 'quests' | 'council' | 'characters' | 'misc' | 'planning';

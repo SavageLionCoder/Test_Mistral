@@ -205,6 +205,10 @@ export const ROOT_HTML = `<div id="bubbles-layer"></div>
           <select id="set-textsize"><option value="S">S</option><option value="M">M</option><option value="L">L</option></select>
         </label>
         <label class="set-row"><input type="checkbox" id="set-motion" /> Réduire les animations</label>
+        <div class="set-row set-log-row">
+          <span>Logs équilibrage (IA)</span>
+          <button type="button" id="btn-settings-log" class="log-toggle-btn">Démarrer</button>
+        </div>
         <div id="set-update" class="set-row hidden"></div>
         <button id="btn-settings-close">Fermer</button>
       </div>
@@ -214,6 +218,10 @@ export const ROOT_HTML = `<div id="bubbles-layer"></div>
           <h2>${decoIcon('admin', 'ico-head')} Admin</h2>
           <span class="admin-pill" id="adm-meta"></span>
           <button id="btn-admin-close" class="sheet-close" aria-label="Fermer l’admin">${decoIcon('close', 'ico-sm')}</button>
+        </div>
+        <div class="adm-log-bar">
+          <span id="adm-log-status">Logs équilibrage : inactif</span>
+          <button type="button" id="btn-admin-log" class="log-toggle-btn">Enregistrer</button>
         </div>
         <div id="admin-tabs">
           <button class="atab" data-tab="planning" aria-label="Planning" title="Planning">${decoIcon('agenda', 'ico-sm')} Planning</button>

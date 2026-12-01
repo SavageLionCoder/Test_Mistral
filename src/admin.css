@@ -56,6 +56,38 @@
   overflow: hidden;
   text-overflow: ellipsis;
 }
+.adm-log-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem;
+  padding: 0.38rem 0.6rem;
+  border-radius: 0.32rem;
+  background: rgba(16, 46, 42, 0.58);
+  border: 1px solid rgba(212, 173, 82, 0.32);
+  font-size: 0.78rem;
+  font-weight: 700;
+  color: #e6dac0;
+}
+.log-toggle-btn {
+  min-height: 36px;
+  padding: 0.32rem 0.75rem;
+  border-radius: 0.28rem;
+  border: 1.5px solid #d4ad52;
+  background: linear-gradient(180deg, #1b6553, #104036);
+  color: #fff6d9;
+  font-family: var(--font-display);
+  font-size: 0.74rem;
+  font-weight: 900;
+  letter-spacing: 0.05em;
+  cursor: pointer;
+  white-space: nowrap;
+}
+.log-toggle-btn.recording {
+  background: linear-gradient(180deg, #c22e3c, #7d1520);
+  border-color: #f2dc96;
+  color: #fffaf0;
+}
 #btn-admin-close {
   position: absolute;
   top: 0.7rem;

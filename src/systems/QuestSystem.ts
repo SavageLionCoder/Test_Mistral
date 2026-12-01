@@ -41,6 +41,7 @@ export class QuestSystem {
   onQueueChanged: (() => void) | null = null;
   onFirstQuest: (() => void) | null = null;
   onQuestResolved: ((p: PendingQuest, c: QuestChoice | null) => void) | null = null;
+  onBalanceEvent: ((type: string, detail?: Record<string, unknown>) => void) | null = null;
   private timer = 0;
   private elapsed = 0;
   private nextDelay = CONFIG.questInterval;
@@ -253,6 +254,15 @@ export class QuestSystem {
       this.firstSpawned = true;
       this.onFirstQuest?.();
     }
+    this.onBalanceEvent?.('quest_spawned', {
+      id: q.id,
+      title: q.title,
+      residentId: resId,
+      mystery: q.mystery,
+      urgence: q.urgence ?? 1,
+      hours: GameRules.questHours(q),
+      maintenance: q.maintenance ?? null
+    });
     this.onQueueChanged?.();
     return true;
   }
@@ -278,6 +288,11 @@ export class QuestSystem {
     if (!p) return;
     sfx.tap();
     GameManager.instance.setPaused(true);
+    this.onBalanceEvent?.('quest_opened', {
+      id: p.data.id,
+      title: p.data.title,
+      criticality: Math.round((p.apartment?.criticality ?? 0) * 100) / 100
+    });
     callBridge('showSheet', p, p.apartment?.resident?.name ?? '?');
   }
 
@@ -362,6 +377,16 @@ export class QuestSystem {
     p.apartment?.residentObj?.setMood(eff.reputation < 0 ? 'angry' : 'happy');
     callBridge('toast', eff.result);
     callBridge('hideSheet');
+    this.onBalanceEvent?.('quest_resolved', {
+      id: p.data.id,
+      title: p.data.title,
+      residentId: resId ?? p.data.residentId,
+      choiceLabel: eff.label,
+      money,
+      reputation: eff.reputation,
+      selfDone: !!opts.selfDone,
+      daysDelayed: opts.daysDelayed ?? 0
+    });
     this.onQuestResolved?.(p, eff);
     this.finish(p);
     const nextId = p.data.next;
@@ -388,6 +413,13 @@ export class QuestSystem {
     if (!this.scheduler) return false;
     const ok = this.scheduler.plan(p.data.id, day, slotId);
     if (ok) {
+      this.onBalanceEvent?.('quest_planned', {
+        id: p.data.id,
+        title: p.data.title,
+        day,
+        slot: slotId ?? 'auto',
+        hours: GameRules.questHours(p.data)
+      });
       callBridge('hideSheet');
       GameManager.instance.setPaused(false);
     }
@@ -417,6 +449,12 @@ export class QuestSystem {
     p.apartment?.residentObj?.setMood('angry');
     callBridge('toast', 'Qu\u00eate refus\u00e9e : le voisin est m\u00e9content. (\u2212' + CONFIG.refuseMalus + ' rép.)');
     callBridge('hideSheet');
+    this.onBalanceEvent?.('quest_refused', {
+      id: p.data.id,
+      title: p.data.title,
+      residentId: resId ?? p.data.residentId,
+      malus: -CONFIG.refuseMalus
+    });
     this.onQuestResolved?.(p, null);
     this.finish(p);
   }
@@ -442,6 +480,7 @@ export class QuestSystem {
     if (p.apartment) p.apartment.criticality = 0.4;
     sfx.tap();
     haptic(10);
+    this.onBalanceEvent?.('quest_postponed', { id: p.data.id, title: p.data.title, residentId: resId ?? p.data.residentId });
     callBridge('toast', isMaintenance ? 'Tâche d\u2019entretien reportée à demain.' : 'Reportée à demain. Le voisin vous fait confiance.');
     callBridge('hideSheet');
     gm.setPaused(false);
@@ -480,6 +519,13 @@ export class QuestSystem {
       });
       callBridge('toast', 'La fuite s\u2019est propagée en dessous ! (quête demain)');
     }
+    this.onBalanceEvent?.('quest_escalated', {
+      id: p.data.id,
+      title: p.data.title,
+      residentId: resId ?? p.data.residentId,
+      malus: dr,
+      cascade: p.data.cascade ?? null
+    });
     this.onQuestResolved?.(p, null);
     this.finish(p);
   }
@@ -498,6 +544,7 @@ export class QuestSystem {
       sfx.error();
       return;
     }
+    this.onBalanceEvent?.('investigation_started', { id: p.data.id, caseId: p.data.caseId, apCost: cost });
     callBridge('hideSheet');
     gm.emit('startInvestigation', p);
   }

@@ -52,7 +52,7 @@ const TONE_LABEL: Record<string, string> = {
  * Aucune règle métier ici : que du rendu DOM.
  */
 export class AdminView {
-  private cb!: Pick<UICallbacks, 'onAdminClose'>;
+  private cb!: Pick<UICallbacks, 'onAdminClose' | 'onToggleBalanceLog'>;
   private tab: AdminTab = 'gauges';
   private vm: AdminViewModel | null = null;
 
@@ -62,10 +62,11 @@ export class AdminView {
     this.planningView = new AdminPlanningView(el);
   }
 
-  init(cb: Pick<UICallbacks, 'onAdminClose'>): void {
+  init(cb: Pick<UICallbacks, 'onAdminClose' | 'onToggleBalanceLog'>): void {
     this.cb = cb;
     (this.el['btn-admin-close'] as HTMLButtonElement).onclick = () => this.cb.onAdminClose();
     this.el['admin-backdrop'].onclick = () => this.cb.onAdminClose();
+    (this.el['btn-admin-log'] as HTMLButtonElement).onclick = () => this.cb.onToggleBalanceLog?.();
     for (const b of Array.from(this.el['admin-tabs'].querySelectorAll('.atab'))) {
       (b as HTMLButtonElement).onclick = () => this.switchTab((b as HTMLElement).dataset.tab as AdminTab);
     }

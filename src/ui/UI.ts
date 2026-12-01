@@ -72,7 +72,7 @@ export class UI {
       'investigation', 'btn-inv-close', 'inv-briefing', 'inv-count', 'inv-clues', 'inv-info', 'inv-note', 'inv-suspects',
       'gameover', 'over-logo', 'over-medal', 'over-text', 'over-best', 'btn-restart', 'btn-title',
       'pause-backdrop', 'pausemenu', 'btn-resume', 'btn-settings-pause', 'btn-quit',
-      'settings', 'set-sfx', 'set-haptics', 'set-textsize', 'set-motion', 'set-update', 'btn-settings-close',
+      'settings', 'set-sfx', 'set-haptics', 'set-textsize', 'set-motion', 'set-update', 'btn-settings-log', 'btn-settings-close',
       'btn-concierge', 'concierge-badge', 'lodge-backdrop', 'lodge', 'btn-lodge-close', 'lodge-tabs',
       'agenda', 'ag-day', 'ag-routines', 'ag-items', 'ag-items-title', 'ag-empty', 'ag-contract', 'ag-planning', 'ag-pick-hint', 'ag-spec',
       'phone', 'ph-count', 'ph-items', 'ph-empty', 'ph-spec', 'ph-spec-tiers', 'ph-quests', 'ph-quests-title', 'ph-spec-pending', 'btn-loan',
@@ -80,13 +80,10 @@ export class UI {
       'cs-proposals-empty', 'cs-rules-title', 'cs-rules', 'cs-improvements-title', 'cs-improvements',
       'pane-immeuble', 'pane-clues', 'im-apts', 'im-areas', 'im-skills', 'im-day', 'im-life', 'im-maint', 'im-level', 'im-clean-fill', 'im-clean-label', 'im-next',
       'cl-list', 'cl-empty', 'cl-count', 'btn-reveal-clue',
-      'sh-meta', 'btn-postpone',
-      'btn-admin-pause',
-      'admin-backdrop', 'admin', 'btn-admin-close', 'admin-tabs', 'adm-meta', 'adm-gauges', 'adm-quests', 'adm-council', 'adm-characters', 'adm-misc',
-      'pane-immeuble', 'pane-clues', 'im-apts', 'im-areas', 'im-skills', 'im-day', 'im-maint', 'cl-list', 'cl-empty', 'cl-count', 'btn-reveal-clue',
       'sh-meta', 'btn-postpone', 'btn-validate', 'sh-plan-actions', 'btn-plan', 'btn-selfdone', 'btn-refuse',
       'btn-admin-pause',
-      'admin-backdrop', 'admin', 'btn-admin-close', 'admin-tabs', 'adm-meta', 'adm-gauges', 'adm-quests', 'adm-council', 'adm-misc', 'adm-planning',
+      'admin-backdrop', 'admin', 'btn-admin-close', 'admin-tabs', 'adm-meta', 'adm-log-status', 'btn-admin-log',
+      'adm-gauges', 'adm-quests', 'adm-council', 'adm-characters', 'adm-misc', 'adm-planning',
       'planner-backdrop', 'planner', 'pl-day', 'btn-planner-close', 'pl-pick-hint', 'pl-planning',
       'toast'
     ]) {
@@ -580,5 +577,22 @@ export class UI {
 
   switchAdminTab(tab: AdminTab): void {
     this.admin.switchTab(tab);
+  }
+
+  refreshBalanceLog(recording: boolean, count: number): void {
+    const sBtn = this.el['btn-settings-log'] as HTMLButtonElement | undefined;
+    const aBtn = this.el['btn-admin-log'] as HTMLButtonElement | undefined;
+    const st = this.el['adm-log-status'];
+    if (sBtn) {
+      sBtn.textContent = recording ? 'Arrêter & Sauver (' + count + ')' : 'Démarrer';
+      sBtn.classList.toggle('recording', recording);
+    }
+    if (aBtn) {
+      aBtn.textContent = recording ? 'Arrêter & Exporter (' + count + ')' : 'Enregistrer';
+      aBtn.classList.toggle('recording', recording);
+    }
+    if (st) {
+      st.textContent = recording ? 'Enregistrement actif · ' + count + ' action(s)' : 'Logs équilibrage : inactif';
+    }
   }
 }

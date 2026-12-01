@@ -24,6 +24,7 @@ import { SpecialistSystem } from './systems/SpecialistSystem';
 import { ScheduleSystem } from './systems/ScheduleSystem';
 import { CommonAreaSystem } from './systems/CommonAreaSystem';
 import { BuildingLevelSystem } from './systems/BuildingLevelSystem';
+import { BalanceSession } from './systems/BalanceSession';
 import { UI } from './ui/UI';
 import type { AptView, AreaView, ContractView, ImmeubleView, LodgeItem, LodgeTab, PlanningDayView, ScheduleEntryView, SkillView } from './ui/UI';
 import { TitleScreen } from './ui/TitleScreen';
@@ -33,17 +34,8 @@ import { applySettings, CONFIG, loadSettings, saveSettings } from './core/GameCo
 import type { Settings } from './core/GameConfig';
 import { setSfxEnabled, sfx, haptic } from './audio';
 import type {
-  BuildingData,
-  CaseData,
-  ContractData,
-  CouncilProposalData,
-  MaintenanceTaskData,
-  PlanningSlotId,
-  QuestData,
-  ResidentData,
-  ScheduledEntry,
-  SkillTrackData,
-  TutorialStepData
+  BuildingData, CaseData, ContractData, CouncilProposalData, MaintenanceTaskData,
+  PlanningSlotId, QuestData, ResidentData, ScheduledEntry, SkillTrackData, TutorialStepData
 } from './core/types';
 
 async function init(): Promise<void> {
@@ -123,17 +115,9 @@ async function init(): Promise<void> {
   };
   const time = new TimeSystem(() => {
     gm.nextDay();
-    questSystem.onNewDay();
-    occupancy.onNewDay();
-    economy.onNewDay();
-    specialists.onNewDay();
-    commonAreas.onNewDay();
-    contracts.onNewDay();
-    councilSystem.onNewDay();
-    buildingLevels.onNewDay();
-    scheduler.onNewDay();
-    lifeSim.onNewDay();
-    lifeSim.resetClock();
+    questSystem.onNewDay(); occupancy.onNewDay(); economy.onNewDay(); specialists.onNewDay();
+    commonAreas.onNewDay(); contracts.onNewDay(); councilSystem.onNewDay(); buildingLevels.onNewDay();
+    scheduler.onNewDay(); lifeSim.onNewDay(); lifeSim.resetClock();
     ui.setPlanning(planningView());
     refreshConciergeBadge();
   });
@@ -161,6 +145,8 @@ async function init(): Promise<void> {
     ui.toast(pendingApkMsg);
     pendingApkMsg = null;
   };
+  const balance = new BalanceSession(gm, questSystem, () => ({ progress: time.progress, phase: time.cycleWeights.phase }));
+  balance.subscribe((st) => ui.refreshBalanceLog(st.recording, st.count));
   tutorial.onVisibilityChange = (vis) => { syncPause(); if (!vis) flushApkToast(); };
 
   ui.init({
@@ -170,9 +156,14 @@ async function init(): Promise<void> {
     onInvestigate: (p) => questSystem.startInvestigation(p),
     onCancelInvestigation: () => investigation.cancel(),
     onDismissSheet: () => { questSystem.dismissSheet(); syncPause(); },
-    onSuspect: (i) => investigation.resolve(i),
+    onSuspect: (i) => { investigation.resolve(i); balance.record('investigation_resolved', { suspectIndex: i }); },
     onClue: (i, text) => { sfx.clue(); ui.showClue(text); ui.markClueRead(i); },
-    onSpeed: () => { gm.setSpeed(gm.speed > 1 ? 1 : 5); ui.refreshSpeed(gm); sfx.tap(); },
+    onSpeed: () => {
+      gm.setSpeed(gm.speed > 1 ? 1 : 5);
+      ui.refreshSpeed(gm);
+      sfx.tap();
+      balance.record('speed_changed', { speed: gm.speed });
+    },
     onMagnifier: () => {
       const p = questSystem.queue.find((x) => x.data.mystery);
       if (p) { questSystem.open(p); tutorial.onMysteryQueued(); } else { ui.toast('Aucun mystère en attente.'); }
@@ -190,21 +181,25 @@ async function init(): Promise<void> {
     },
     onConcierge: (tab) => openLodge(tab),
     onPostpone: (p) => questSystem.postpone(p),
-    onContractChoose: (id) => {
-      contracts.choose(id);
-      openLodge('agenda');
-    },
+    onContractChoose: (id) => { contracts.choose(id); balance.record('contract_chosen', { id }); openLodge('agenda'); },
     onRound: (areaId) => {
-      if (commonAreas.doRound(areaId)) ui.showImmeuble(immeubleView());
+      if (commonAreas.doRound(areaId)) {
+        balance.record('round_done', { areaId, costAp: CONFIG.roundCostAp, costMoney: CONFIG.roundCostMoney });
+        ui.showImmeuble(immeubleView());
+      }
     },
     onCallSpecialist: (kind, tier, questId) => {
       if (specialists.call(kind, tier, questId)) {
+        balance.record('specialist_called', { kind, tier, cost: GameRules.specialistTierCost(tier), questId: questId ?? null });
         ui.showPhone(lodgeItems());
         ui.setPlanning(planningView());
       }
     },
     onTakeLoan: () => {
-      if (economy.takeLoan()) ui.showPhone(lodgeItems());
+      if (economy.takeLoan()) {
+        balance.record('loan_taken', { amount: CONFIG.loanAmount, perDay: CONFIG.loanDailyRepay });
+        ui.showPhone(lodgeItems());
+      }
     },
     onRevealClue: () => {
       if (gm.skillLevel('enquete') >= 3 && gm.useFreeSkillToday()) {
@@ -217,7 +212,12 @@ async function init(): Promise<void> {
         ui.toast('Nécessite Enquêteur niv. 3 (1 utilisation/jour).');
       }
     },
-    onCouncilPropose: (id) => councilSystem.propose(id),
+    onCouncilPropose: (id) => {
+      const before = gm.council.owned.length;
+      councilSystem.propose(id);
+      const p = gm.councilProposals.find((x) => x.id === id);
+      balance.record('council_proposed', { id, cost: p?.cost ?? 0, adopted: gm.council.owned.length > before });
+    },
     onLodgeClose: () => {
       pickTarget = null;
       ui.clearSchedulePick();
@@ -225,10 +225,7 @@ async function init(): Promise<void> {
       ui.hideLodge();
       closePlanner();
     },
-    onLodgeOpen: (p) => {
-      ui.hideLodge();
-      questSystem.open(p);
-    },
+    onLodgeOpen: (p) => { ui.hideLodge(); questSystem.open(p); },
     onPlan: (p) => startPlanning(p),
     onPlannerClose: () => closePlanner(),
     onSchedulePick: (day, slot) => {
@@ -245,6 +242,7 @@ async function init(): Promise<void> {
     },
     onUnschedule: (questId) => {
       scheduler.unschedule(questId);
+      balance.record('quest_unscheduled', { questId, malus: -CONFIG.unscheduleMalus });
       ui.setPlanning(planningView());
       ui.refreshLodgeItems(lodgeItems());
       refreshConciergeBadge();
@@ -252,7 +250,8 @@ async function init(): Promise<void> {
     onSelfDone: (p) => questSystem.resolveSelfDone(p),
     onRefuse: (p) => questSystem.refuse(p),
     onAdmin: () => openAdmin(true),
-    onAdminClose: () => closeAdmin()
+    onAdminClose: () => closeAdmin(),
+    onToggleBalanceLog: () => void balance.toggle((m) => ui.toast(m))
   });
   ui.onSheetOpened = () => {
     tutorial.onSheetOpened();
@@ -428,9 +427,7 @@ async function init(): Promise<void> {
   }
 
   function refreshConciergeBadge(): void {
-    ui.refreshConciergeBadge(
-      councilSystem.isMeetingDue() || gm.contract.offered.length > 0 || gm.schedule.some((e) => e.day < gm.day)
-    );
+    ui.refreshConciergeBadge(councilSystem.isMeetingDue() || gm.contract.offered.length > 0 || gm.schedule.some((e) => e.day < gm.day));
   }
 
   // ----- Panneau admin (depuis le menu titre ou le menu pause) -----
@@ -691,4 +688,3 @@ async function init(): Promise<void> {
 }
 
 void init();
-
