@@ -58,32 +58,32 @@ describe('UX — pilule de confiance de la fiche quête', () => {
     expect(trustPill(3)).toEqual({ stars: '★★★ ', label: 'Allié fidèle', cls: 'pos' });
     expect(trustPill(1)).toEqual({ stars: '★ ', label: 'Reconnaissant', cls: 'pos' });
     expect(trustPill(0)).toEqual({ stars: '', label: 'Voisin', cls: 'neu' });
-    expect(trustPill(-1)).toEqual({ stars: '⛈ ', label: 'Contrarié', cls: 'neg' });
-    expect(trustPill(-2)).toEqual({ stars: '⛈ ', label: 'Hostile', cls: 'neg' });
+    expect(trustPill(-1)).toEqual({ stars: '◆ ', label: 'Contrarié', cls: 'neg' });
+    expect(trustPill(-2)).toEqual({ stars: '◆ ', label: 'Hostile', cls: 'neg' });
   });
 });
 
 describe('UX — impacts affichés avant le clic (choix de quête)', () => {
   it('formate « +v icon » en vert si positif, rouge si négatif', () => {
-    expect(deltaInfo(5, '💵')).toEqual({ text: '+5 💵', cls: 'pos' });
-    expect(deltaInfo(-10, '⭐')).toEqual({ text: '-10 ⭐', cls: 'neg' });
+    expect(deltaInfo(5, 'F')).toEqual({ text: '+5 F', cls: 'pos' });
+    expect(deltaInfo(-10, 'R')).toEqual({ text: '-10 R', cls: 'neg' });
   });
 
   it('retourne null si aucun impact (delta 0 non affiché)', () => {
-    expect(deltaInfo(0, '💵')).toBeNull();
+    expect(deltaInfo(0, 'F')).toBeNull();
   });
 
   it('invertColor inverse le sens du positif (coût affiché en vert quand négatif)', () => {
-    expect(deltaInfo(-5, '💵', true)?.cls).toBe('pos');
-    expect(deltaInfo(5, '💵', true)?.cls).toBe('neg');
+    expect(deltaInfo(-5, 'F', true)?.cls).toBe('pos');
+    expect(deltaInfo(5, 'F', true)?.cls).toBe('neg');
   });
 });
 
 describe('UX — jauges du HUD (argent / réputation)', () => {
-  it('icônes de jauges', () => {
-    expect(GAUGE_ICONS['g-money']).toBe('💰');
-    expect(GAUGE_ICONS['g-rep']).toBe('⭐');
-    expect(GAUGE_ICONS['g-upkeep']).toBe('🧹');
+  it('icônes vectorielles SVG Art Déco de jauges (sans emoji OS)', () => {
+    expect(GAUGE_ICONS['g-money']).toContain('<svg');
+    expect(GAUGE_ICONS['g-rep']).toContain('<svg');
+    expect(GAUGE_ICONS['g-upkeep']).toContain('<svg');
   });
 
   it('remplissage : 0 à jauge vide, minimum visible 6 %, sinon la valeur', () => {
@@ -111,17 +111,18 @@ describe('UX — journée : phases et barre de progression', () => {
   it('4 phases dans l’ordre du cycle', () => {
     expect(PHASE_ORDER).toEqual(['dawn', 'day', 'dusk', 'night']);
     for (const ph of PHASE_ORDER) {
-      expect(PHASE_META[ph].icon).toBeTruthy();
+      expect(PHASE_META[ph].icon).toContain('<svg');
       expect(PHASE_META[ph].label).toBeTruthy();
       expect(PHASE_META[ph].duty).toBeTruthy();
     }
   });
 
-  it('icône de phase pour la pilule de jour', () => {
-    expect(phaseIcon('day')).toBe('☀️ ');
-    expect(phaseIcon('dawn')).toBe('🌅 ');
-    expect(phaseIcon('dusk')).toBe('🌇 ');
-    expect(phaseIcon('night')).toBe('🌙 ');
+  it('icône SVG de phase pour la pilule de jour', () => {
+    for (const ph of PHASE_ORDER) {
+      expect(phaseIcon(ph)).toContain('<svg');
+      expect(phaseIcon(ph).endsWith(' ')).toBe(true);
+    }
+    expect(new Set(PHASE_ORDER.map((ph) => phaseIcon(ph))).size).toBe(4);
   });
 
 });
@@ -157,22 +158,25 @@ describe('UX — palier visuel de l’immeuble', () => {
 });
 
 describe('UX — kinds de propositions du conseil syndical', () => {
-  it('amélioration 🔧 vs règle de copro 📜', () => {
-    expect(COUNCIL_KIND_META.improvement).toEqual({ icon: '🔧', label: "Amélioration de l'immeuble" });
-    expect(COUNCIL_KIND_META.rule).toEqual({ icon: '📜', label: 'Règle de copro' });
+  it('amélioration vs règle de copro (icônes SVG distinctes)', () => {
+    expect(COUNCIL_KIND_META.improvement.label).toBe("Amélioration de l'immeuble");
+    expect(COUNCIL_KIND_META.rule.label).toBe('Règle de copro');
+    expect(COUNCIL_KIND_META.improvement.icon).toContain('<svg');
+    expect(COUNCIL_KIND_META.rule.icon).toContain('<svg');
+    expect(COUNCIL_KIND_META.improvement.icon).not.toBe(COUNCIL_KIND_META.rule.icon);
   });
 });
 
 describe('UX — écran de game over (médaille + texte + record)', () => {
-  it('médaille selon les jours tenus : 🥉≥3, 🥈≥5, 🥇≥10, 🏫 sinon', () => {
-    expect(medalFor(1)).toBe('🏫');
-    expect(medalFor(2)).toBe('🏫');
-    expect(medalFor(3)).toBe('🥉');
-    expect(medalFor(4)).toBe('🥉');
-    expect(medalFor(5)).toBe('🥈');
-    expect(medalFor(9)).toBe('🥈');
-    expect(medalFor(10)).toBe('🥇');
-    expect(medalFor(30)).toBe('🥇');
+  it('médaille SVG selon les jours tenus : bronze ≥ 3, argent ≥ 5, or ≥ 10, immeuble sinon', () => {
+    expect(medalFor(1)).toContain('<svg');
+    expect(medalFor(2)).toBe(medalFor(1));
+    expect(medalFor(3)).toContain('bronze');
+    expect(medalFor(4)).toContain('bronze');
+    expect(medalFor(5)).toContain('silver');
+    expect(medalFor(9)).toContain('silver');
+    expect(medalFor(10)).toContain('gold');
+    expect(medalFor(30)).toContain('gold');
   });
 
   it('texte sur 4 lignes avec la bonne raison (réputation 0 = viré, sinon faillite)', () => {
@@ -291,20 +295,21 @@ describe('UX — bulles de quête projetées (layout responsive)', () => {
 describe('UX — écran titre', () => {
   const info = { hasSave: true, best: 12, buildingName: 'Les Lilas' };
 
-  it('affiche logo, record, immeuble et les 3 boutons quand une sauvegarde existe', () => {
+  it('affiche logo, record, immeuble et les boutons avec icônes SVG Art Déco quand une sauvegarde existe', () => {
     const html = titleHtml(info, 'logo.png');
     expect(html).toContain('src="logo.png"');
     expect(html).toContain('LE CONCIERGE');
-    expect(html).toContain('🏆 Record : 12 j');
-    expect(html).toContain('🏢 Les Lilas');
+    expect(html).toContain('Record : 12 j');
+    expect(html).toContain('Les Lilas');
     expect(html).toContain('Actif');
     expect(html).toContain('« Les Lilas »');
     expect(html).toContain('id="btn-continue"');
-    expect(html).toContain('▶ Continuer');
+    expect(html).toContain('Continuer');
     expect(html).toContain('id="btn-newgame"');
     expect(html).toContain('Nouvelle partie');
     expect(html).toContain('id="btn-tsettings"');
-    expect(html).toContain('⚙ Réglages');
+    expect(html).toContain('Réglages');
+    expect(html).toContain('<svg');
     expect(html).toContain('Sauvegarde automatique');
   });
 

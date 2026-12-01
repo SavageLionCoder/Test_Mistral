@@ -33,16 +33,16 @@ interface RoofSpec {
 
 /** Appliques / plafonnier / lustre : position relative sur chaque panneau de la cage. */
 const LIGHT_SPECS: LightSpec[] = [
-  { offX: 0.3, offY: 0.18, size: 0.2, glow: 0.5 },
-  { offX: 0, offY: 0.4, size: 0.3, glow: 0.62 },
-  { offX: 0, offY: 0.02, size: 0.46, glow: 0.85 }
+  { offX: 0.3, offY: 0.18, size: 0.18, glow: 0.24 },
+  { offX: 0, offY: 0.4, size: 0.25, glow: 0.30 },
+  { offX: 0, offY: 0.04, size: 0.36, glow: 0.36 }
 ];
 
-/** Bac / bac+banc / pergola : position et taille (unités monde) sur le toit. */
+/** Bac / bac+banc / pergola : position et taille relatives strictement dans la largeur du toit. */
 const ROOF_SPECS: RoofSpec[] = [
-  { x: 0.3, w: 0.58, h: 0.34 },
-  { x: 0.1, w: 0.72, h: 0.46 },
-  { x: -0.3, w: 1.02, h: 0.68 }
+  { x: 0.30, w: 0.22, h: 0.28 },
+  { x: 0.18, w: 0.28, h: 0.34 },
+  { x: -0.25, w: 0.36, h: 0.42 }
 ];
 
 export function makeGlowSprite(r: number, g: number, b: number, size: number, opacity = 0.75): THREE.Sprite {
@@ -120,7 +120,7 @@ export class BuildingWorks {
     for (const panel of ctx.panels) {
       const px = panel.position.x + spec.offX * ctx.hallW;
       const py = panel.position.y + spec.offY * ctx.roomH;
-      const pz = panel.position.z + 0.035;
+      const pz = 0.32;
       const fixture = new THREE.Mesh(
         new THREE.PlaneGeometry(spec.size, spec.size),
         new THREE.MeshBasicMaterial({ map: tex, transparent: true, depthWrite: false })
@@ -129,20 +129,20 @@ export class BuildingWorks {
       fixture.renderOrder = 4;
       group.add(fixture);
 
-      const glow = makeGlowSprite(255, 205, 110, spec.size * 2.6, spec.glow);
-      glow.position.set(px, py, pz + 0.01);
+      const glow = makeGlowSprite(255, 205, 110, spec.size * 1.85, spec.glow);
+      glow.position.set(px, py, pz + 0.02);
       this.glowMats.push({ mat: glow.material as THREE.SpriteMaterial, base: spec.glow });
       group.add(glow);
 
       if (level === 3) {
         for (let i = 0; i < 3; i++) {
-          const dot = makeGlowSprite(255, 224, 120, 0.12, 0.8);
+          const dot = makeGlowSprite(255, 224, 120, 0.10, 0.52);
           dot.position.set(
             panel.position.x - ctx.hallW * 0.32,
             panel.position.y + ctx.roomH * (0.1 + i * 0.3),
             pz
           );
-          this.twinkles.push({ mat: dot.material as THREE.SpriteMaterial, phase: i * 1.7 + level, speed: 2.5 + i, base: 0.8 });
+          this.twinkles.push({ mat: dot.material as THREE.SpriteMaterial, phase: i * 1.7 + level, speed: 2.5 + i, base: 0.52 });
           group.add(dot);
         }
       }
@@ -155,19 +155,19 @@ export class BuildingWorks {
       new THREE.PlaneGeometry(spec.w * ctx.totalW, spec.h),
       new THREE.MeshBasicMaterial({ map: tex, transparent: true, depthWrite: false })
     );
-    plane.position.set(spec.x * ctx.totalW, ctx.topY + spec.h / 2 + 0.02, 0.06);
+    plane.position.set(spec.x * ctx.totalW, ctx.topY + spec.h / 2 + 0.14, 0.24);
     plane.renderOrder = 5;
     group.add(plane);
 
     if (level === 3) {
       for (let i = 0; i < 5; i++) {
-        const dot = makeGlowSprite(255, 215, 105, 0.16, 0.75);
+        const dot = makeGlowSprite(255, 215, 105, 0.13, 0.62);
         dot.position.set(
-          (-0.42 + 0.06 * i) * ctx.totalW,
-          ctx.topY + 0.72,
-          0.08
+          (spec.x - spec.w * 0.42 + (i / 4) * spec.w * 0.84) * ctx.totalW,
+          ctx.topY + spec.h + 0.12,
+          0.26
         );
-        this.twinkles.push({ mat: dot.material as THREE.SpriteMaterial, phase: i * 0.9, speed: 3 + i * 0.4, base: 0.75 });
+        this.twinkles.push({ mat: dot.material as THREE.SpriteMaterial, phase: i * 0.9, speed: 3 + i * 0.4, base: 0.62 });
         group.add(dot);
       }
     }

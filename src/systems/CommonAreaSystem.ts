@@ -44,7 +44,7 @@ export class CommonAreaSystem {
     }
     if (worst < 10) {
       gm.applyDeltas(0, -8);
-      callBridge('toast', '⚠️ Incident dans les parties communes (état critique) ! -8 ⭐');
+      callBridge('toast', 'Incident dans les parties communes (état critique) ! -8 rép.');
       sfx.error();
       haptic([40, 40]);
     } else if (worst < CONFIG.commonWarnThreshold || Math.random() < CONFIG.inspectionChance) {
@@ -80,7 +80,7 @@ export class CommonAreaSystem {
     gm.applyDeltas(-CONFIG.roundCostMoney, 0);
     gm.commonAreas[areaId] = GameRules.clamp(gm.commonAreas[areaId] + CONFIG.roundRestore);
     this.cleanBonus?.(CONFIG.cleanPerRound);
-    callBridge('floatText', '-' + CONFIG.roundCostMoney + ' 💰', 'neg');
+    callBridge('floatText', '-' + CONFIG.roundCostMoney + ' F', 'neg');
     callBridge('toast', 'Ronde effectuée : condition +' + CONFIG.roundRestore + ', propreté +' + CONFIG.cleanPerRound + '.');
     sfx.tap();
     haptic(10);
@@ -101,11 +101,11 @@ export class CommonAreaSystem {
       }
       gm.addXp('bricolage', t.xp);
       this.cleanBonus?.(CONFIG.cleanPerMaintenance);
-      callBridge('toast', t.icon + ' ' + t.name + ' : +' + t.restore + ' 🧹' + (t.allAreas ? ' partout' : '') + ', propreté +' + CONFIG.cleanPerMaintenance + '.');
+      callBridge('toast', t.name + ' : +' + t.restore + ' entretien' + (t.allAreas ? ' partout' : '') + ', propreté +' + CONFIG.cleanPerMaintenance + '.');
       sfx.success();
     } else {
       this.applyMissPenalty(targets);
-      callBridge('toast', '⚠️ Entretien ignoré : l’immeuble se dégrade (-' + CONFIG.maintenanceMissPenalty + ' 🧹).');
+      callBridge('toast', 'Entretien ignoré : l’immeuble se dégrade (-' + CONFIG.maintenanceMissPenalty + ' entretien).');
       sfx.error();
     }
     haptic(10);
@@ -119,7 +119,7 @@ export class CommonAreaSystem {
     const t = this.tasks.find((x) => x.id === taskId);
     if (!t) return;
     this.applyMissPenalty(t.allAreas ? Object.keys(gm.commonAreas) : [t.areaId]);
-    callBridge('toast', '⚠️ ' + t.icon + ' ' + t.name + ' non faite : l’immeuble se dégrade (-' + CONFIG.maintenanceMissPenalty + ' 🧹).');
+    callBridge('toast', t.name + ' non faite : l’immeuble se dégrade (-' + CONFIG.maintenanceMissPenalty + ' entretien).');
     sfx.error();
     haptic([40, 40]);
     gm.emit('common');

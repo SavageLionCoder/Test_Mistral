@@ -2,8 +2,13 @@ import { GameRules } from '../core/GameRules';
 import { TimeSystem } from '../core/TimeSystem';
 import type { DayPhase } from '../core/TimeSystem';
 import type { BuildingTier, CouncilProposalKind, QuestData, WorkElement } from '../core/types';
+import { decoIcon } from './icons';
 
-export const GAUGE_ICONS: Record<string, string> = { 'g-money': '💰', 'g-rep': '⭐', 'g-upkeep': '🧹' };
+export const GAUGE_ICONS: Record<string, string> = {
+  'g-money': decoIcon('money', 'ico-gauge'),
+  'g-rep': decoIcon('reputation', 'ico-gauge'),
+  'g-upkeep': decoIcon('upkeep', 'ico-gauge')
+};
 
 export const TIER_NAMES: Record<BuildingTier, string> = {
   0: 'Crise',
@@ -13,29 +18,29 @@ export const TIER_NAMES: Record<BuildingTier, string> = {
 };
 
 export const COUNCIL_KIND_META: Record<CouncilProposalKind, { icon: string; label: string }> = {
-  improvement: { icon: '🔧', label: "Amélioration de l'immeuble" },
-  rule: { icon: '📜', label: 'Règle de copro' }
+  improvement: { icon: decoIcon('wrench', 'ico-sm'), label: "Amélioration de l'immeuble" },
+  rule: { icon: decoIcon('scroll', 'ico-sm'), label: 'Règle de copro' }
 };
 
 export const WORK_ELEMENT_META: Record<WorkElement, { icon: string; label: string }> = {
-  escalier: { icon: '🪜', label: "Cage d’escalier" },
-  lumieres: { icon: '💡', label: 'Éclairage des communs' },
-  toit: { icon: '🌿', label: 'Jardin sur le toit' },
-  isolation: { icon: '🧱', label: 'Isolation' }
+  escalier: { icon: decoIcon('stairs', 'ico-sm'), label: "Cage d’escalier" },
+  lumieres: { icon: decoIcon('light', 'ico-sm'), label: 'Éclairage des communs' },
+  toit: { icon: decoIcon('leaf', 'ico-sm'), label: 'Jardin sur le toit' },
+  isolation: { icon: decoIcon('brick', 'ico-sm'), label: 'Isolation' }
 };
 
 export const PHASE_ORDER: DayPhase[] = ['dawn', 'day', 'dusk', 'night'];
 
 export const PHASE_META: Record<DayPhase, { icon: string; label: string; duty: string }> = {
-  dawn: { icon: '🌅', label: 'Aube', duty: 'Ouverture de la loge' },
-  day: { icon: '☀️', label: 'Journée', duty: 'Accueil & doléances' },
-  dusk: { icon: '🌇', label: 'Crépuscule', duty: 'Ronde du soir' },
-  night: { icon: '🌙', label: 'Nuit', duty: 'Veille de nuit' }
+  dawn: { icon: decoIcon('dawn', 'ico-sm'), label: 'Aube', duty: 'Ouverture de la loge' },
+  day: { icon: decoIcon('day', 'ico-sm'), label: 'Journée', duty: 'Accueil & doléances' },
+  dusk: { icon: decoIcon('dusk', 'ico-sm'), label: 'Crépuscule', duty: 'Ronde du soir' },
+  night: { icon: decoIcon('night', 'ico-sm'), label: 'Nuit', duty: 'Veille de nuit' }
 };
 
-/** Icône de phase avec espace finale, telle qu'affichée dans la pilule de jour. */
+/** Icône SVG de phase avec espace finale, telle qu'affichée dans la pilule de jour. */
 export function phaseIcon(phase: DayPhase): string {
-  return phase === 'day' ? '☀️ ' : phase === 'dawn' ? '🌅 ' : phase === 'dusk' ? '🌇 ' : '🌙 ';
+  return PHASE_META[phase].icon + ' ';
 }
 
 /** Titre affiché sur carte / bulle / fiche : préfixe « Partie X/5 » pour les arcs suivis. */
@@ -49,9 +54,9 @@ export interface TrustPill {
   cls: 'pos' | 'neg' | 'neu';
 }
 
-/** Pilule de confiance affichée dans la fiche quête (étoiles + libellé + classe couleur). */
+/** Pilule de confiance affichée dans la fiche quête (étoiles géométriques + libellé + classe couleur). */
 export function trustPill(trust: number): TrustPill {
-  const stars = trust > 0 ? '★'.repeat(trust) + ' ' : trust < 0 ? '⛈ ' : '';
+  const stars = trust > 0 ? '★'.repeat(trust) + ' ' : trust < 0 ? '◆ ' : '';
   return {
     stars,
     label: GameRules.trustLabel(trust),
@@ -64,7 +69,7 @@ export interface DeltaInfo {
   cls: 'pos' | 'neg';
 }
 
-/** Impact d'un choix affiché avant le clic (ex. « +5 💵 ») ; null si aucun impact. */
+/** Impact d'un choix affiché avant le clic ; null si aucun impact. */
 export function deltaInfo(v: number, icon: string, invertColor = false): DeltaInfo | null {
   if (v === 0) return null;
   const good = invertColor ? v < 0 : v > 0;
@@ -93,8 +98,6 @@ export function isGaugeCritical(v: number): boolean {
   return v < 20;
 }
 
-
-
 /** Heure affichée « HHhMM » (24 h) à la progression p : répartie sur les 24 h, aube à 6 h, arrondie à la minute (cf. TimeSystem.hourAt). */
 export function clockText(p: number): string {
   const totalMin = Math.round(TimeSystem.hourAt(p) * 60) % (24 * 60);
@@ -103,9 +106,12 @@ export function clockText(p: number): string {
   return String(hh).padStart(2, '0') + 'h' + String(mm).padStart(2, '0');
 }
 
-/** Médaille de fin de partie selon les jours tenus. */
+/** Médaille SVG Art Déco de fin de partie selon les jours tenus. */
 export function medalFor(days: number): string {
-  return days >= 10 ? '🥇' : days >= 5 ? '🥈' : days >= 3 ? '🥉' : '🏫';
+  if (days >= 10) return decoIcon('medal_gold', 'ico-medal gold');
+  if (days >= 5) return decoIcon('medal_silver', 'ico-medal silver');
+  if (days >= 3) return decoIcon('medal_bronze', 'ico-medal bronze');
+  return decoIcon('building', 'ico-medal');
 }
 
 export interface GameOverSummary {
@@ -212,14 +218,14 @@ export function titleHtml(info: TitleInfo, logoSrc: string): string {
         <h1>LE CONCIERGE</h1>
         <p class="tagline">Veillez sur « ${info.buildingName} »… et résolvez ses mystères.</p>
         <div class="title-stats">
-          <span class="title-best">🏆 Record : ${info.best} j</span>
-          <span class="title-building"><span class="b-name">🏢 ${info.buildingName}</span><span class="b-state">Actif</span></span>
+          <span class="title-best">${decoIcon('trophy', 'ico-sm')} Record : ${info.best} j</span>
+          <span class="title-building"><span class="b-name">${decoIcon('building', 'ico-sm')} ${info.buildingName}</span><span class="b-state">Actif</span></span>
         </div>
         <div class="title-buttons">
-          ${info.hasSave ? '<button id="btn-continue" class="tbtn primary">▶ Continuer</button>' : ''}
+          ${info.hasSave ? `<button id="btn-continue" class="tbtn primary">${decoIcon('play', 'ico-sm')} Continuer</button>` : ''}
           <button id="btn-newgame" class="tbtn ${info.hasSave ? 'secondary' : 'primary'}">Nouvelle partie</button>
-          <button id="btn-tsettings" class="tbtn ghost">⚙ Réglages</button>
-          <button id="btn-tadmin" class="tbtn ghost">🛠️ Admin</button>
+          <button id="btn-tsettings" class="tbtn ghost">${decoIcon('settings', 'ico-sm')} Réglages</button>
+          <button id="btn-tadmin" class="tbtn ghost">${decoIcon('admin', 'ico-sm')} Admin</button>
         </div>
         <p class="hint">Sauvegarde automatique · Évolution des voisins et de l'immeuble</p>
       </div>`;

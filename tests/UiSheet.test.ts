@@ -82,12 +82,13 @@ afterEach(() => {
 });
 
 describe('SheetView — branches de showSheet (PR #45)', () => {
-  it('fiche avec résident : ligne de vie lifesim (repos/carrière/drapeaux 🐀🥷⚠️) + métier', () => {
+  it('fiche avec résident : ligne de vie lifesim (icônes SVG + repos/carrière/drapeaux) + métier', () => {
     ui.showSheet(pending(quest('q1')), 'Lucas');
     const life = q('sh-life').textContent!;
-    expect(life).toContain('💼 Boulanger');
-    expect(life).toContain('😴 repos 75');
-    expect(life).toContain('🐀');
+    expect(q('sh-life').querySelectorAll('svg').length).toBeGreaterThanOrEqual(4);
+    expect(life).toContain('Boulanger');
+    expect(life).toContain('repos 75');
+    expect(life).toContain('infesté');
     expect(life).toContain('×2');
     // jauges moral/amitié de la fiche
     expect(q('sh-morale-val').textContent).toContain('80');

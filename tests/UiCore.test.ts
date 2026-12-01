@@ -139,27 +139,31 @@ describe('UI.build/init + HUD', () => {
     expect(q('pane-clues').contains(q('btn-lodge-investigate'))).toBe(true);
   });
 
-  it('refreshGauges : jauges remplies + libellés', () => {
+  it('refreshGauges : jauges remplies + libellés avec icônes SVG', () => {
     gm.money = 80;
     gm.reputation = 10;
     ui.refreshGauges(gm);
-    expect((q('g-money').querySelector('.label') as HTMLElement).textContent).toBe(GAUGE_ICONS['g-money'] + ' 80');
+    const moneyLabel = q('g-money').querySelector('.label') as HTMLElement;
+    expect(moneyLabel.querySelector('svg')).not.toBeNull();
+    expect(moneyLabel.textContent?.trim()).toBe('80');
     expect((q('g-money').querySelector('.fill') as HTMLElement).style.width).not.toBe('');
     expect(q('g-rep').classList.contains('critical')).toBe(true); // réputation basse
-    expect(q('tier-badge').textContent).toBe('Niv. ' + gm.buildingLevel + ' \u00b7 ' + GameRules.levelName(gm.buildingLevel));
+    expect(q('tier-badge').textContent).toBe('Niv. ' + gm.buildingLevel + ' · ' + GameRules.levelName(gm.buildingLevel));
   });
 
   it('refreshGauges : jauge d’entretien g-upkeep = moyenne des parties communes, critique si basse', () => {
     gm.commonAreas = { hall: 80, paliers: 60, cave: 70, toit: 60 };
     ui.refreshGauges(gm);
-    expect((q('g-upkeep').querySelector('.label') as HTMLElement).textContent).toBe(GAUGE_ICONS['g-upkeep'] + ' 68');
+    const upLabel = q('g-upkeep').querySelector('.label') as HTMLElement;
+    expect(upLabel.querySelector('svg')).not.toBeNull();
+    expect(upLabel.textContent?.trim()).toBe('68');
     expect((q('g-upkeep').querySelector('.fill') as HTMLElement).style.width).toBe('68%');
     expect(q('g-upkeep').classList.contains('critical')).toBe(false);
     expect(q('g-upkeep').getAttribute('aria-valuenow')).toBe('68');
     gm.commonAreas = { hall: 5 };
     ui.refreshGauges(gm);
     expect(q('g-upkeep').classList.contains('critical')).toBe(true);
-    expect((q('g-upkeep').querySelector('.label') as HTMLElement).textContent).toBe(GAUGE_ICONS['g-upkeep'] + ' 5');
+    expect(upLabel.textContent?.trim()).toBe('5');
   });
 
   it('plus de barre de progression de la journée sous le HUD (#day-progress supprimée)', () => {
@@ -169,16 +173,22 @@ describe('UI.build/init + HUD', () => {
 
   it('setClock / refreshPause / refreshSpeed / refreshMysteries / setHudVisible / setEmpty', () => {
     ui.setClock(0.25, 'day');
-    expect(q('clock').textContent).toBe('\u2600\ufe0f 12h00');
+    expect(q('clock').textContent?.trim()).toBe('12h00');
+    expect(q('clock').querySelector('svg')).not.toBeNull();
     ui.setClock(0.8, 'night');
-    expect(q('clock').textContent).toBe('\ud83c\udf19 01h12');
+    expect(q('clock').textContent?.trim()).toBe('01h12');
+    expect(q('clock').querySelector('svg')).not.toBeNull();
     expect(q('day')).toBeNull();
     expect(q('tier-badge')).not.toBeNull();
     ui.refreshPause(gm);
-    expect(q('btn-pause').textContent).toBe('⏸');
+    const pauseSvg = q('btn-pause').innerHTML;
+    expect(pauseSvg).toContain('<svg');
+    expect(q('btn-pause').getAttribute('aria-label')).toBe('Pause');
     gm.paused = true;
     ui.refreshPause(gm);
-    expect(q('btn-pause').textContent).toBe('▶');
+    expect(q('btn-pause').innerHTML).toContain('<svg');
+    expect(q('btn-pause').innerHTML).not.toBe(pauseSvg);
+    expect(q('btn-pause').getAttribute('aria-label')).toBe('Reprendre');
     gm.speed = 3;
     ui.refreshSpeed(gm);
     expect(q('btn-speed').textContent).toBe('×3');
@@ -229,7 +239,7 @@ describe('UI (cartes et bulles de quêtes)', () => {
     expect(() => ui.updateBubbles([{ data: quest('q1'), apartment: null, cardEl: null, bubbleEl: null }], cam.camera, root)).not.toThrow();
   });
 
-  it('updateBubbles : quête planifiée dans le calendrier => compte à rebours masqué (📅, plus urgent)', () => {
+  it('updateBubbles : quête planifiée dans le calendrier => compte à rebours masqué (icône agenda SVG, plus urgent)', () => {
     const bubble = ui.spawnBubble(quest('q1'), 'Lucas', 'r1', () => {});
     const apt: any = { column: 0, criticality: 0.9, getBubbleAnchorWorld: () => new THREE.Vector3(0, 0.35, 0) };
     const p: PendingQuest = { data: quest('q1'), apartment: apt, cardEl: null, bubbleEl: bubble };
@@ -238,7 +248,7 @@ describe('UI (cartes et bulles de quêtes)', () => {
     ui.updateBubbles([p], cam.camera, root);
     expect(bubble.classList.contains('planned')).toBe(true);
     expect(bubble.classList.contains('urgent')).toBe(false);
-    expect(bubble.querySelector('.qb-badge')!.textContent).toBe('📅');
+    expect(bubble.querySelector('.qb-badge svg')).not.toBeNull();
     ui.removeBubble(bubble);
   });
 });
@@ -282,10 +292,11 @@ describe('UI (fiche quête via SheetView)', () => {
     expect(cb.onPostpone).toHaveBeenCalledWith(p);
   });
 
-  it('showSheet : les choix n’affichent plus de coût PA (heures dans le planning à la place, ⏱ en meta)', () => {
+  it('showSheet : les choix n’affichent plus de coût PA (heures dans le planning à la place, icône horloge SVG en meta)', () => {
     const p = pending(quest('q1'));
     ui.showSheet(p, 'Lucas');
-    expect(q('sh-meta').textContent).toContain('⏱ 1h');
+    expect(q('sh-meta').textContent).toContain('1h dans l’emploi du temps');
+    expect(q('sh-meta').querySelectorAll('svg').length).toBeGreaterThanOrEqual(2);
     expect(q('sh-choices').children[0].textContent).not.toContain('PA');
     expect((q('sh-choices').children[0].querySelector('input') as HTMLInputElement).disabled).toBe(false);
     gm.actionPoints = 0;
@@ -318,13 +329,13 @@ describe('UI (fiche quête via SheetView)', () => {
   });
 });
 
-  it('showSheet : boutons \u00ab Planifier dans l\u2019agenda \u00bb et \u00ab Le faire moi-m\u00eame \u00bb (qu\u00eate sp\u00e9cialiste)', () => {
+  it('showSheet : boutons « Planifier dans l’agenda » et « Le faire moi-même » (quête spécialiste)', () => {
     const p = pending(quest('fuite', { specialist: 'plombier' }));
     ui.showSheet(p, 'Lucas');
-    expect(q('sh-meta').textContent).toContain('\u23f1 1h');
+    expect(q('sh-meta').textContent).toContain('1h dans l’emploi du temps');
     expect((q('btn-plan') as HTMLButtonElement).classList.contains('hidden')).toBe(false);
     expect(q('btn-selfdone').classList.contains('hidden')).toBe(false);
-    expect(q('btn-selfdone').textContent).toContain('\u00d7' + CONFIG.selfDoneSatisfactionFactor);
+    expect(q('btn-selfdone').textContent).toContain('×' + CONFIG.selfDoneSatisfactionFactor);
     (q('btn-plan') as HTMLButtonElement).click();
     expect(cb.onPlan).toHaveBeenCalledWith(p);
     (q('btn-selfdone') as HTMLButtonElement).click();
@@ -338,20 +349,20 @@ describe('UI (overlays : toast, floatText, flash, game over, pause, réglages)',
     ui.toast('Bonjour');
     expect(q('toast').textContent).toBe('Bonjour');
     expect(q('toast').classList.contains('hidden')).toBe(false);
-    ui.floatText('+5 💰', 'pos');
+    ui.floatText('+5 F', 'pos');
     const f = q('float-layer').lastElementChild as HTMLElement;
     expect(f.className).toBe('float-text pos');
-    expect(f.textContent).toBe('+5 💰');
+    expect(f.textContent).toBe('+5 F');
     ui.flash('#ff0000');
     expect(q('flash').style.background).toBe('rgb(255, 0, 0)');
     expect(q('flash').classList.contains('go')).toBe(true);
   });
 
-  it('showGameOver : panneau + médaille + record', () => {
+  it('showGameOver : panneau + médaille SVG + record', () => {
     gm.day = 7;
     ui.showGameOver(gm);
     expect(q('gameover').classList.contains('hidden')).toBe(false);
-    expect(q('over-medal').textContent).toBeTruthy();
+    expect(q('over-medal').querySelector('svg')).not.toBeNull();
     expect(q('over-best').textContent).toContain('Nouveau record');
     (q('btn-restart') as HTMLButtonElement).click();
     expect(cb.onRestart).toHaveBeenCalledTimes(1);

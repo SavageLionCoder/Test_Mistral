@@ -1,28 +1,29 @@
 import * as THREE from 'three';
 import { ArtLoader } from '../utils/ArtLoader';
 import { Resident } from './Resident';
+import { buildRoomInterior3D, resolveRoomKey, roomPaletteFor } from './RoomPresets';
+import { MAT, parquetTexture, wallpaperTexture } from './WorldMaterials';
 import type { BuildingTier, QuestData, ResidentData } from '../core/types';
 
 export const ROOM_W = 1.78;
 export const ROOM_H = 1.24;
-export const ROOM_D = 0.56;
+/** Profondeur architecturale réelle de chaque appartement en vue en tranche 3D. */
+export const ROOM_D = 1.38;
 
 const ROOM_VARIANT_COUNT = 8;
-/** Tous les 20 résidents (8 de base + 12 du pool) disposent d'un intérieur dédié room_<id>.png. */
+/** Tous les 20 résidents (8 de base + 12 du pool) disposent d'un intérieur dédié. */
 export const RESIDENT_ROOM_IDS = new Set([
   'mme_dubois', 'lucas', 'martin', 'karim', 'mamie', 'couple1a', 'celeste', 'leon',
   'nina', 'roger', 'sarah_jeune', 'enzo', 'paul', 'ines',
   'leroy', 'hugo', 'sofia', 'amandine', 'bruno', 'vandenberg'
 ]);
-// Slight horizontal offset per room so each character stands naturally in open floor space
-const RESIDENT_X_OFFSETS = [0.08, -0.02, 0.0, 0.08, 0.02, 0.0, -0.06, 0.08];
+const RESIDENT_X_OFFSETS = [0.16, 0.06, -0.02, 0.08, -0.04, -0.10, 0.04, 0.14];
 
 export type LifeState = 'sleep' | 'tired' | 'infested' | 'shady';
 
-const LIFE_STATE_EMOJI: Record<LifeState, string> = { sleep: '💤', tired: '😠', infested: '🐀', shady: '🕶️' };
 const lifeStateTexCache = new Map<LifeState, THREE.CanvasTexture>();
 
-/** Icône d'état de vie (simulateur) dessinée en emoji sur canvas, mise en cache par état. */
+/** Badge d'état de vie vectoriel Art Déco (sans emoji OS) dessiné sur canvas. */
 function makeLifeStateTex(state: LifeState): THREE.CanvasTexture {
   const cached = lifeStateTexCache.get(state);
   if (cached) return cached;
@@ -31,10 +32,75 @@ function makeLifeStateTex(state: LifeState): THREE.CanvasTexture {
   c.height = 128;
   const ctx = c.getContext('2d');
   if (ctx) {
-    ctx.font = '84px serif';
-    ctx.textAlign = 'center';
-    ctx.textBaseline = 'middle';
-    ctx.fillText(LIFE_STATE_EMOJI[state], 64, 70);
+    // Médaillon octogonal émaillé + bordure laiton
+    const pts = [
+      [38, 12], [90, 12], [116, 38], [116, 90],
+      [90, 116], [38, 116], [12, 90], [12, 38]
+    ];
+    ctx.beginPath();
+    ctx.moveTo(pts[0][0], pts[0][1]);
+    for (let i = 1; i < pts.length; i++) ctx.lineTo(pts[i][0], pts[i][1]);
+    ctx.closePath();
+    ctx.fillStyle =
+      state === 'sleep' ? '#162d47' : state === 'tired' ? '#7a222c' : state === 'infested' ? '#59421d' : '#1d2428';
+    ctx.fill();
+    ctx.lineWidth = 6;
+    ctx.strokeStyle = '#ebd083';
+    ctx.stroke();
+
+    ctx.strokeStyle = '#fbf6e9';
+    ctx.fillStyle = '#fbf6e9';
+    ctx.lineWidth = 6;
+    ctx.lineCap = 'round';
+    ctx.lineJoin = 'round';
+
+    if (state === 'sleep') {
+      // Croissant de lune Art Déco
+      ctx.beginPath();
+      ctx.arc(60, 64, 24, 0.35 * Math.PI, 1.65 * Math.PI);
+      ctx.arc(74, 58, 20, 1.55 * Math.PI, 0.45 * Math.PI, true);
+      ctx.closePath();
+      ctx.fill();
+    } else if (state === 'tired') {
+      // Éclair de fatigue / tension
+      ctx.beginPath();
+      ctx.moveTo(72, 28);
+      ctx.lineTo(44, 66);
+      ctx.lineTo(64, 66);
+      ctx.lineTo(56, 100);
+      ctx.lineTo(86, 58);
+      ctx.lineTo(66, 58);
+      ctx.closePath();
+      ctx.fill();
+    } else if (state === 'infested') {
+      // Triangle d'alerte sanitaire Art Déco avec point d'exclamation
+      ctx.beginPath();
+      ctx.moveTo(64, 28);
+      ctx.lineTo(96, 92);
+      ctx.lineTo(32, 92);
+      ctx.closePath();
+      ctx.stroke();
+      ctx.fillRect(60, 50, 8, 22);
+      ctx.fillRect(60, 78, 8, 8);
+    } else {
+      // Chapeau feutre & lunettes Art Déco (profil louche / shady)
+      ctx.fillRect(32, 54, 64, 8);
+      ctx.beginPath();
+      ctx.moveTo(44, 54);
+      ctx.lineTo(50, 34);
+      ctx.lineTo(78, 34);
+      ctx.lineTo(84, 54);
+      ctx.closePath();
+      ctx.fill();
+      ctx.beginPath();
+      ctx.arc(48, 78, 11, 0, Math.PI * 2);
+      ctx.arc(80, 78, 11, 0, Math.PI * 2);
+      ctx.stroke();
+      ctx.beginPath();
+      ctx.moveTo(59, 78);
+      ctx.lineTo(69, 78);
+      ctx.stroke();
+    }
   }
   const tex = new THREE.CanvasTexture(c);
   tex.colorSpace = THREE.SRGBColorSpace;
@@ -48,8 +114,8 @@ function makeSoftGlowTex(r: number, g: number, b: number): THREE.CanvasTexture {
   c.height = 128;
   const ctx = c.getContext('2d')!;
   const grad = ctx.createRadialGradient(64, 64, 6, 64, 64, 62);
-  grad.addColorStop(0, `rgba(${r},${g},${b},0.65)`);
-  grad.addColorStop(0.55, `rgba(${r},${g},${b},0.20)`);
+  grad.addColorStop(0, `rgba(${r},${g},${b},0.55)`);
+  grad.addColorStop(0.55, `rgba(${r},${g},${b},0.16)`);
   grad.addColorStop(1, `rgba(${r},${g},${b},0)`);
   ctx.fillStyle = grad;
   ctx.fillRect(0, 0, 128, 128);
@@ -72,16 +138,18 @@ export class Apartment {
   resident: ResidentData | null;
 
   private pop = 0;
-  private backMat!: THREE.MeshBasicMaterial;
+  private backMat!: THREE.MeshStandardMaterial;
+  private sideMat!: THREE.MeshStandardMaterial;
+  private floorMat!: THREE.MeshStandardMaterial;
+  private darkCurtainMat!: THREE.MeshBasicMaterial;
   private warmOverlayMat!: THREE.MeshBasicMaterial;
   private questRimMat!: THREE.MeshBasicMaterial;
   private questRimGroup = new THREE.Group();
+  private interiorGroup = new THREE.Group();
   private tier: BuildingTier = 1;
   private trust = 0;
   private dayTint = 1;
-  /** étage verrouillé (niveau de l'immeuble insuffisant) -> rendu noir */
   private locked = false;
-  /** appartement inoccupé (vacant) -> rendu noir */
   private vacantVisual = false;
 
   constructor(
@@ -106,50 +174,87 @@ export class Apartment {
   async init(): Promise<void> {
     const g = this.group;
 
-    // 1. Art Deco illustrated room interior backdrop (bespoke per resident when available)
-    const roomIdx = this.index % ROOM_VARIANT_COUNT;
-    const roomTex = await ArtLoader.texture(this.roomAssetName(this.resident));
-    this.backMat = new THREE.MeshBasicMaterial({ map: roomTex, color: new THREE.Color(0xffffff) });
-    const backPlane = new THREE.Mesh(new THREE.PlaneGeometry(ROOM_W, ROOM_H), this.backMat);
-    backPlane.position.set(0, 0, -ROOM_D * 0.5);
-    backPlane.renderOrder = 1;
-    g.add(backPlane);
+    // Précharge l'asset référencé (maintient la compatibilité du cache & tests)
+    await ArtLoader.texture(this.roomAssetName(this.resident));
 
-    // 2. Subtle warm brass-lamp glow overlay inside room (modulated by evolution & trust)
+    const key = resolveRoomKey(this.resident?.id ?? null, this.index);
+    const pal = roomPaletteFor(key);
+
+    // 1. Caisson architectural 3D profond (mur de fond tapissé, murs latéraux, parquet chevrons, plafond)
+    this.backMat = new THREE.MeshStandardMaterial({
+      map: wallpaperTexture(pal.wallTop, pal.wallBot, pal.motif, pal.motifHex),
+      color: new THREE.Color(0xffffff),
+      roughness: 0.78,
+      metalness: 0.04
+    });
+    const backWall = new THREE.Mesh(new THREE.PlaneGeometry(ROOM_W, ROOM_H), this.backMat);
+    backWall.position.set(0, 0, -ROOM_D * 0.5 + 0.01);
+    backWall.receiveShadow = true;
+    g.add(backWall);
+
+    this.sideMat = new THREE.MeshStandardMaterial({ color: pal.sideHex, roughness: 0.82, metalness: 0.04 });
+    const ceilMat = new THREE.MeshStandardMaterial({ color: 0x241a13, roughness: 0.88, metalness: 0.02 });
+    const pTex = parquetTexture(pal.floorA, pal.floorB);
+    pTex.repeat.set(3, 2);
+    this.floorMat = new THREE.MeshStandardMaterial({ map: pTex, color: 0xffffff, roughness: 0.48, metalness: 0.05 });
+
+    const leftWall = new THREE.Mesh(new THREE.BoxGeometry(0.05, ROOM_H, ROOM_D), this.sideMat);
+    leftWall.position.set(-ROOM_W / 2 - 0.01, 0, 0);
+    leftWall.receiveShadow = true;
+    g.add(leftWall);
+
+    const rightWall = new THREE.Mesh(new THREE.BoxGeometry(0.05, ROOM_H, ROOM_D), this.sideMat);
+    rightWall.position.set(ROOM_W / 2 + 0.01, 0, 0);
+    rightWall.receiveShadow = true;
+    g.add(rightWall);
+
+    const ceilPlane = new THREE.Mesh(new THREE.BoxGeometry(ROOM_W + 0.04, 0.05, ROOM_D), ceilMat);
+    ceilPlane.position.set(0, ROOM_H / 2 + 0.01, 0);
+    g.add(ceilPlane);
+
+    const floorMesh = new THREE.Mesh(new THREE.BoxGeometry(ROOM_W + 0.04, 0.05, ROOM_D), this.floorMat);
+    floorMesh.position.set(0, -ROOM_H / 2 - 0.01, 0);
+    floorMesh.receiveShadow = true;
+    g.add(floorMesh);
+
+    // Plinthes et corniche laiton Art Déco en relief 3D
+    const baseboard = new THREE.Mesh(new THREE.BoxGeometry(ROOM_W - 0.02, 0.04, 0.03), MAT.brassDim());
+    baseboard.position.set(0, -ROOM_H / 2 + 0.035, -ROOM_D * 0.5 + 0.025);
+    g.add(baseboard);
+    const cornice = new THREE.Mesh(new THREE.BoxGeometry(ROOM_W - 0.02, 0.035, 0.035), MAT.brass());
+    cornice.position.set(0, ROOM_H / 2 - 0.03, -ROOM_D * 0.5 + 0.025);
+    g.add(cornice);
+
+    // 2. Mobilier 3D sur mesure du résident
+    this.rebuildInterior3D(key);
+    g.add(this.interiorGroup);
+
+    // 3. Halo chaud intérieur modulé par le cycle jour/nuit & la confiance
     this.warmOverlayMat = new THREE.MeshBasicMaterial({
-      map: makeSoftGlowTex(255, 206, 110),
+      map: makeSoftGlowTex(255, 206, 112),
       transparent: true,
       opacity: 0.22,
       blending: THREE.AdditiveBlending,
       depthWrite: false
     });
-    const warmGlow = new THREE.Mesh(new THREE.PlaneGeometry(ROOM_W * 1.05, ROOM_H * 1.05), this.warmOverlayMat);
-    warmGlow.position.set(0, 0.04, -ROOM_D * 0.45);
-    warmGlow.renderOrder = 2;
+    const warmGlow = new THREE.Mesh(new THREE.PlaneGeometry(ROOM_W * 1.02, ROOM_H * 1.02), this.warmOverlayMat);
+    warmGlow.position.set(0, 0.02, 0.42);
+    warmGlow.renderOrder = 3;
     g.add(warmGlow);
 
-    // 3. Recessed Art Deco interior cutaway walls (dark emerald-bronze & warm walnut)
-    const sideMat = new THREE.MeshLambertMaterial({ color: 0x22302d });
-    const ceilMat = new THREE.MeshLambertMaterial({ color: 0x192321 });
-    const floorMat = new THREE.MeshLambertMaterial({ color: 0x4d311c });
+    // Voile d'obscurcissement 3D pour appartement vacant / étage non débloqué
+    this.darkCurtainMat = new THREE.MeshBasicMaterial({
+      color: 0x05090a,
+      transparent: true,
+      opacity: 0,
+      depthWrite: false
+    });
+    const darkPlane = new THREE.Mesh(new THREE.PlaneGeometry(ROOM_W, ROOM_H), this.darkCurtainMat);
+    darkPlane.position.set(0, 0, ROOM_D * 0.5 - 0.02);
+    darkPlane.renderOrder = 5;
+    g.add(darkPlane);
 
-    const leftInner = new THREE.Mesh(new THREE.BoxGeometry(0.06, ROOM_H, ROOM_D), sideMat);
-    leftInner.position.set(-ROOM_W / 2 - 0.02, 0, 0);
-    g.add(leftInner);
-
-    const rightInner = new THREE.Mesh(new THREE.BoxGeometry(0.06, ROOM_H, ROOM_D), sideMat);
-    rightInner.position.set(ROOM_W / 2 + 0.02, 0, 0);
-    g.add(rightInner);
-
-    const ceilInner = new THREE.Mesh(new THREE.BoxGeometry(ROOM_W + 0.08, 0.06, ROOM_D), ceilMat);
-    ceilInner.position.set(0, ROOM_H / 2 + 0.02, 0);
-    g.add(ceilInner);
-
-    const floorInner = new THREE.Mesh(new THREE.BoxGeometry(ROOM_W + 0.08, 0.06, ROOM_D), floorMat);
-    floorInner.position.set(0, -ROOM_H / 2 - 0.02, 0);
-    g.add(floorInner);
-
-    // 4. Active quest subtle glowing inner border (invisible until quest active)
+    // 4. Bordure lumineuse de quête active
     this.questRimMat = new THREE.MeshBasicMaterial({
       color: 0xffc857,
       transparent: true,
@@ -157,61 +262,93 @@ export class Apartment {
       depthWrite: false
     });
     const t = 0.045;
+    const rimZ = ROOM_D * 0.5 + 0.03;
     const topBar = new THREE.Mesh(new THREE.PlaneGeometry(ROOM_W, t), this.questRimMat);
-    topBar.position.set(0, ROOM_H / 2 - t / 2, 0.14);
+    topBar.position.set(0, ROOM_H / 2 - t / 2, rimZ);
     const botBar = new THREE.Mesh(new THREE.PlaneGeometry(ROOM_W, t), this.questRimMat);
-    botBar.position.set(0, -ROOM_H / 2 + t / 2, 0.14);
-    const lBar = new THREE.Mesh(new THREE.PlaneGeometry(t, ROOM_H), this.questRimMat);
-    lBar.position.set(-ROOM_W / 2 + t / 2, 0, 0.14);
-    const rBar = new THREE.Mesh(new THREE.PlaneGeometry(t, ROOM_H), this.questRimMat);
-    rBar.position.set(ROOM_W / 2 - t / 2, 0, 0.14);
-    for (const b of [topBar, botBar, lBar, rBar]) {
-      b.renderOrder = 6;
-      this.questRimGroup.add(b);
-    }
+    botBar.position.set(0, -ROOM_H / 2 + t / 2, rimZ);
+    const leftBar = new THREE.Mesh(new THREE.PlaneGeometry(t, ROOM_H), this.questRimMat);
+    leftBar.position.set(-ROOM_W / 2 + t / 2, 0, rimZ);
+    const rightBar = new THREE.Mesh(new THREE.PlaneGeometry(t, ROOM_H), this.questRimMat);
+    rightBar.position.set(ROOM_W / 2 - t / 2, 0, rimZ);
+    this.questRimGroup.add(topBar, botBar, leftBar, rightBar);
+    this.questRimGroup.renderOrder = 8;
     this.questRimGroup.visible = false;
     g.add(this.questRimGroup);
 
-    // 5. Transparent clickable hitbox
-    this.hitbox = new THREE.Mesh(
-      new THREE.BoxGeometry(ROOM_W + 0.08, ROOM_H + 0.08, 0.8),
-      new THREE.MeshBasicMaterial({ transparent: true, opacity: 0, depthWrite: false })
-    );
-    this.hitbox.position.z = 0.15;
-    g.add(this.hitbox);
+    // 5. Personnage 3D debout sur le parquet à l'avant-plan de la pièce
+    if (this.resident) await this.mountResident(this.resident);
 
-    // 6. Resident standing inside the room on the floor
-    if (this.resident) {
-      this.residentObj = new Resident(this.resident);
-      await this.residentObj.init();
-      const xOff = RESIDENT_X_OFFSETS[roomIdx] ?? 0;
-      this.residentObj.group.position.set(xOff, 0, 0.02);
-      this.residentObj.setBaseY(-ROOM_H / 2 + 0.05);
-      g.add(this.residentObj.group);
-    }
-
-    // 7. Glossy 3D Quest Marker Sprite (pinned cleanly at outer upper corner)
+    // 6. Marqueur de quête
     this.marker = new THREE.Sprite(new THREE.SpriteMaterial({ transparent: true, depthTest: false }));
     this.marker.scale.set(0.46, 0.46, 1);
-    const cornerX = this.column === 0 ? -ROOM_W * 0.36 : ROOM_W * 0.36;
-    this.marker.position.set(cornerX, ROOM_H * 0.34, 0.38);
-    this.marker.renderOrder = 12;
+    this.marker.position.set(this.column === 0 ? -0.58 : 0.58, 0.36, ROOM_D * 0.5 + 0.08);
+    this.marker.renderOrder = 10;
     this.marker.visible = false;
     g.add(this.marker);
 
-    // 8. Life-state icon (LifeSimSystem) : coin opposé au marqueur de quête
+    // 7. Badge d'état de vie vectoriel Art Déco
     this.lifeSprite = new THREE.Sprite(new THREE.SpriteMaterial({ transparent: true, depthTest: false }));
-    this.lifeSprite.scale.set(0.3, 0.3, 1);
-    const lifeCornerX = this.column === 0 ? ROOM_W * 0.36 : -ROOM_W * 0.36;
-    this.lifeSprite.position.set(lifeCornerX, ROOM_H * 0.34, 0.38);
-    this.lifeSprite.renderOrder = 12;
+    this.lifeSprite.scale.set(0.28, 0.28, 1);
+    this.lifeSprite.position.set(this.column === 0 ? 0.62 : -0.62, 0.40, ROOM_D * 0.5 + 0.08);
+    this.lifeSprite.renderOrder = 9;
     this.lifeSprite.visible = false;
     g.add(this.lifeSprite);
 
-    this.applyLighting();
+    // 8. Hitbox tactile / souris alignée sur la face avant de la tranche
+    this.hitbox = new THREE.Mesh(
+      new THREE.PlaneGeometry(ROOM_W, ROOM_H),
+      new THREE.MeshBasicMaterial({ visible: false })
+    );
+    this.hitbox.position.z = ROOM_D * 0.5 + 0.05;
+    this.hitbox.userData = { apartment: this };
+    g.add(this.hitbox);
   }
 
-  /** Icône 3D d'état de vie au-dessus de l'appartement (null = aucune). */
+  private rebuildInterior3D(key: string): void {
+    while (this.interiorGroup.children.length > 0) {
+      this.interiorGroup.remove(this.interiorGroup.children[0]);
+    }
+    const built = buildRoomInterior3D(key, ROOM_H, ROOM_D);
+    this.interiorGroup.add(built);
+  }
+
+  private async mountResident(res: ResidentData): Promise<void> {
+    this.residentObj = new Resident(res);
+    await this.residentObj.init();
+    const xOff = RESIDENT_X_OFFSETS[this.index % RESIDENT_X_OFFSETS.length];
+    this.residentObj.group.position.set(xOff, -ROOM_H / 2 + 0.02, 0.22);
+    this.residentObj.setBaseY(-ROOM_H / 2 + 0.02);
+    this.group.add(this.residentObj.group);
+  }
+
+  /** Remplace le résident, met à jour le mobilier 3D et le papier peint de l'appartement. */
+  async setResident(res: ResidentData | null): Promise<void> {
+    if (this.residentObj) {
+      this.group.remove(this.residentObj.group);
+      this.residentObj = null;
+    }
+    this.resident = res;
+    await ArtLoader.texture(this.roomAssetName(res));
+    if (this.backMat) {
+      const key = res ? resolveRoomKey(res.id, this.index) : 'vacant';
+      const pal = roomPaletteFor(key);
+      this.backMat.map = wallpaperTexture(pal.wallTop, pal.wallBot, pal.motif, pal.motifHex);
+      this.backMat.needsUpdate = true;
+      this.sideMat.color.setHex(pal.sideHex);
+      const pTex = parquetTexture(pal.floorA, pal.floorB);
+      pTex.repeat.set(3, 2);
+      this.floorMat.map = pTex;
+      this.floorMat.needsUpdate = true;
+      this.rebuildInterior3D(key);
+    }
+    if (res) await this.mountResident(res);
+  }
+
+  setResidentPresent(present: boolean): void {
+    if (this.residentObj) this.residentObj.group.visible = present;
+  }
+
   setLifeState(state: LifeState | null): void {
     if (!this.lifeSprite) return;
     if (!state) {
@@ -220,141 +357,98 @@ export class Apartment {
     }
     const mat = this.lifeSprite.material as THREE.SpriteMaterial;
     mat.map = makeLifeStateTex(state);
-    mat.color.setRGB(1, 1, 1);
     mat.needsUpdate = true;
     this.lifeSprite.visible = true;
   }
 
   getBubbleAnchorWorld(): THREE.Vector3 {
     const outDir = this.column === 0 ? -1 : 1;
-    const world = new THREE.Vector3(outDir * (ROOM_W * 0.56), ROOM_H * 0.18, 0.4);
-    this.group.localToWorld(world);
-    return world;
+    return new THREE.Vector3(
+      this.group.position.x + outDir * ROOM_W * 0.48,
+      this.group.position.y + ROOM_H * 0.18,
+      this.group.position.z + ROOM_D * 0.5 + 0.1
+    );
+  }
+
+  async setQuest(q: QuestData | null): Promise<void> {
+    this.activeQuest = q;
+    this.criticality = 0;
+    if (!q) {
+      this.marker.visible = false;
+      this.questRimGroup.visible = false;
+      this.residentObj?.setMood('neutral');
+      return;
+    }
+    const tex = await ArtLoader.texture('marker_' + (q.marker ?? q.id));
+    const mat = this.marker.material as THREE.SpriteMaterial;
+    mat.map = tex;
+    mat.needsUpdate = true;
+    this.marker.visible = true;
+    this.questRimGroup.visible = true;
+    this.questRimMat.color.setHex(q.mystery ? 0xff9f1c : 0xffc857);
+    this.pop = 1;
+    this.residentObj?.setMood('angry');
   }
 
   setEvolution(tier: BuildingTier, trust: number): void {
     this.tier = tier;
     this.trust = trust;
     this.residentObj?.setTrust(trust);
-    this.applyLighting();
+    this.refreshLighting();
   }
 
-  setResidentPresent(present: boolean): void {
-    if (this.residentObj) this.residentObj.group.visible = present;
+  setCycleLighting(glowFactor: number): void {
+    this.dayTint = 1 - glowFactor * 0.10;
+    this.refreshLighting();
   }
 
-  /** Étage verrouillé : l'appartement est rendu noir (non débloqué par le niveau de l'immeuble). */
-  setLocked(locked: boolean): void {
-    this.locked = locked;
-    this.applyLighting();
+  setLocked(v: boolean): void {
+    this.locked = v;
+    this.refreshLighting();
   }
 
-  /** Appartement inoccupé (vacant) : rendu noir. */
-  setVacantVisual(vacant: boolean): void {
-    this.vacantVisual = vacant;
-    this.applyLighting();
+  setVacantVisual(v: boolean): void {
+    this.vacantVisual = v;
+    this.refreshLighting();
   }
 
-  /** Installe/retire le résident 3D (emménagement d'un nouvel étage débloqué ou arrivée du pool). */
-  async setResident(resident: ResidentData | null): Promise<void> {
-    this.resident = resident;
-    if (this.backMat) {
-      try {
-        this.backMat.map = await ArtLoader.texture(this.roomAssetName(resident));
-        this.backMat.needsUpdate = true;
-      } catch {
-        // Fallback silencieux si texture indisponible
-      }
-    }
-    if (this.residentObj && (!resident || this.residentObj.data.id !== resident.id)) {
-      this.group.remove(this.residentObj.group);
-      this.residentObj = null;
-    }
-    if (resident && !this.residentObj) {
-      this.residentObj = new Resident(resident);
-      await this.residentObj.init();
-      const roomIdx = this.index % ROOM_VARIANT_COUNT;
-      const xOff = RESIDENT_X_OFFSETS[roomIdx] ?? 0;
-      this.residentObj.group.position.set(xOff, 0, 0.02);
-      this.residentObj.setBaseY(-ROOM_H / 2 + 0.05);
-      this.group.add(this.residentObj.group);
-    }
-    this.applyLighting();
-  }
-
-  setCycleLighting(nightFactor: number): void {
-    this.dayTint = 1.06 - nightFactor * 0.06;
-    this.applyLighting(nightFactor);
-  }
-
-  private applyLighting(nightFactor = 1): void {
-    if (!this.backMat) return;
-    // Appartement inoccupé ou étage verrouillé : rendu noir
+  private refreshLighting(): void {
+    if (!this.backMat || !this.warmOverlayMat) return;
     if (this.locked || this.vacantVisual) {
-      this.backMat.color.setRGB(0.03, 0.035, 0.055);
+      this.backMat.color.setRGB(0.05, 0.06, 0.06);
       this.warmOverlayMat.opacity = 0;
+      if (this.darkCurtainMat) this.darkCurtainMat.opacity = 0.86;
       return;
     }
-    // Tier 0 dims rooms slightly; Tier 2-3 & high trust warm and brighten rooms!
-    const tierMul = this.tier === 0 ? 0.8 : this.tier === 1 ? 0.98 : this.tier === 2 ? 1.03 : 1.08;
-    const trustMul = 1 + this.trust * 0.03;
-    const v = Math.min(1.14, Math.max(0.72, tierMul * trustMul * this.dayTint));
-    // Cooler/brighter crisp light by day, richer golden amber glow at night
-    const blueTint = this.tier === 0 ? 1.02 : 0.93 + (1 - nightFactor) * 0.08;
-    this.backMat.color.setRGB(v, v * 0.99, v * blueTint);
-    const baseWarm = this.tier === 0 ? 0.06 : Math.min(0.44, 0.18 + this.tier * 0.05 + Math.max(0, this.trust) * 0.035);
-    this.warmOverlayMat.opacity = baseWarm * (0.35 + nightFactor * 0.65);
-  }
+    if (this.darkCurtainMat) this.darkCurtainMat.opacity = 0;
+    const base =
+      this.tier === 0 ? 0.72 : this.tier === 1 ? 0.94 : this.tier === 2 ? 1.02 : 1.08;
+    const trustBoost = Math.max(-0.12, Math.min(0.08, this.trust * 0.03));
+    const bright = Math.min(1.12, (base + trustBoost) * this.dayTint);
+    this.backMat.color.setRGB(bright, bright * 0.98, bright * 0.95);
 
-  async setQuest(q: QuestData | null): Promise<void> {
-    this.activeQuest = q;
-    this.criticality = 0;
-    if (q) {
-      let tex: THREE.Texture;
-      try {
-        tex = await ArtLoader.texture('marker_' + (q.marker ?? q.id));
-      } catch {
-        tex = await ArtLoader.texture('marker_dispute');
-      }
-      const mat = this.marker.material as THREE.SpriteMaterial;
-      mat.map = tex;
-      mat.color.setRGB(1, 1, 1);
-      mat.needsUpdate = true;
-      this.marker.visible = true;
-      this.marker.scale.set(0.46, 0.46, 1);
-      this.questRimGroup.visible = true;
-      this.questRimMat.color.setHex(q.mystery ? 0xff9f1c : 0xffd166);
-      this.pop = 1;
-    } else {
-      this.marker.visible = false;
-      this.questRimGroup.visible = false;
-    }
+    const warmBase = this.tier === 0 ? 0.05 : this.tier >= 3 ? 0.30 : 0.18;
+    const nightBoost = (1 - this.dayTint) * 1.4;
+    this.warmOverlayMat.opacity = Math.min(0.42, warmBase + Math.max(0, this.trust) * 0.035 + nightBoost);
   }
 
   tickCriticality(dt: number): void {
-    this.pop = Math.max(0, this.pop - dt * 2.5);
     if (!this.activeQuest) return;
     this.criticality = Math.min(1, this.criticality + dt / 25);
-    const base = 0.44 + this.criticality * 0.16;
-    const s = base * (1 + this.pop * 0.45);
-    this.marker.scale.set(s, s, 1);
-    const mat = this.marker.material as THREE.SpriteMaterial;
-    if (this.criticality > 0.7) {
-      mat.color.setRGB(1, 0.45, 0.4);
+    if (this.criticality > 0.7 && !this.activeQuest.mystery) {
       this.questRimMat.color.setHex(0xff5252);
-    } else {
-      mat.color.setRGB(1, 1, 1);
-      this.questRimMat.color.setHex(this.activeQuest.mystery ? 0xff9f1c : 0xffd166);
     }
   }
 
   animate(t: number, dt = 0.016): void {
-    this.residentObj?.update(t, dt);
-    if (this.activeQuest && this.questRimGroup.visible) {
-      const speed = this.criticality > 0.7 ? 7 : 3.2;
-      this.questRimMat.opacity = 0.35 + (Math.sin(t * speed) * 0.5 + 0.5) * 0.45;
-      const cornerX = this.column === 0 ? -ROOM_W * 0.36 : ROOM_W * 0.36;
-      this.marker.position.set(cornerX, ROOM_H * 0.34 + Math.sin(t * 3 + this.index) * 0.04, 0.38);
+    if (this.marker.visible) {
+      this.pop = Math.max(0, this.pop - 0.05);
+      const pulse = 1 + Math.sin(t * (4 + this.criticality * 6)) * 0.09 + this.pop * 0.45;
+      const s = 0.46 * pulse;
+      this.marker.scale.set(s, s, 1);
+      this.marker.position.y = 0.36 + Math.sin(t * 3 + this.index) * 0.04;
+      this.questRimMat.opacity = 0.35 + (Math.sin(t * (3.5 + this.criticality * 6)) * 0.5 + 0.5) * 0.45;
     }
+    this.residentObj?.animate(t, dt);
   }
 }

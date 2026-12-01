@@ -3,6 +3,7 @@ import { SaveSystem } from '../core/SaveSystem';
 import { loadSettings } from '../core/GameConfig';
 import type { Settings } from '../core/GameConfig';
 import { getApkUpdate } from '../updater';
+import { decoIcon } from './icons';
 import { gameOverText, medalFor } from './ux';
 import type { UICallbacks } from './viewModels';
 
@@ -75,9 +76,10 @@ export class OverlaysView {
   showGameOver(gm: GameManager): void {
     const isRecord = SaveSystem.submitScore(gm.day);
     const best = SaveSystem.getBest();
-    this.el['over-medal'].textContent = medalFor(gm.day);
+    this.el['over-medal'].innerHTML = medalFor(gm.day);
     this.el['over-text'].textContent = gameOverText(gm);
-    this.el['over-best'].textContent = (isRecord ? '🏆 Nouveau record ! ' : 'Record : ') + best + ' jour(s)';
+    this.el['over-best'].innerHTML =
+      (isRecord ? decoIcon('trophy', 'ico-sm') + ' Nouveau record ! ' : 'Record : ') + best + ' jour(s)';
     this.el['gameover'].classList.remove('hidden');
   }
 

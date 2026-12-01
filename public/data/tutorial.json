@@ -1,14 +1,14 @@
 [
   {
-    "title": "Bienvenue, concierge ! 👋",
+    "title": "Bienvenue, concierge",
     "text": "Une doléance arrive en bas de l'écran (ou sur l'immeuble). Touchez la carte ou l'appartement pour la lire."
   },
   {
-    "title": "Choisissez bien ⚖️",
-    "text": "Chaque choix affiche son impact avant de cliquer : 💰 argent, ⭐ réputation. La réputation ou l’argent à 0 = game over."
+    "title": "Choisissez bien",
+    "text": "Chaque choix affiche son impact avant de cliquer : finances et réputation. Si la réputation ou la trésorerie tombe à 0, la partie s’arrête."
   },
   {
-    "title": "Les mystères 🔍",
-    "text": "Un « ? » violet = enquête. Depuis la loge (bouton CONCIERGE en bas), onglet Indices 🔍 puis ENQUÊTER : zoomez, inspectez les 3 indices, puis désignez le coupable parmi 3 suspects."
+    "title": "Les mystères",
+    "text": "Un « ? » violet signale une enquête. Depuis la loge (bouton CONCIERGE en bas), ouvrez l’onglet Indices puis ENQUÊTER : zoomez, inspectez les 3 indices et désignez le coupable."
   }
 ]

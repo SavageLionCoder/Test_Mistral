@@ -212,7 +212,7 @@ async function init(): Promise<void> {
       if (gm.skillLevel('enquete') >= 3 && gm.useFreeSkillToday()) {
         const missing = gm.cases.find((c) => c.clue && !gm.clues.some((x) => x.startsWith(c.clue!)));
         gm.addClue(missing?.clue ?? 'Un nouveau témoignage émerge dans le hall.');
-        ui.toast('🔍 Indice révélé ! (' + gm.clues.length + ' au total)');
+        ui.toast('Indice révélé ! (' + gm.clues.length + ' au total)');
         ui.setClues(gm.clues, true);
         if (ui.openTab === 'clues') ui.showLodge('clues');
       } else {
@@ -381,9 +381,9 @@ async function init(): Promise<void> {
       const res = apt.resident;
       const life = res ? gm.getResidentLife(res.id) : null;
       const flags: string[] = [];
-      if (life?.infested) flags.push('🐀');
-      if (life && life.shadyVisits > 0) flags.push('🕶️');
-      if (life && life.warnings > 0) flags.push('⚠️×' + life.warnings);
+      if (life?.infested) flags.push('infesté');
+      if (life && life.shadyVisits > 0) flags.push('visites suspectes');
+      if (life && life.warnings > 0) flags.push('avert. ×' + life.warnings);
       return {
         label: building.labelOf(apt),
         name: res?.name ?? '—',

@@ -523,3 +523,32 @@ button { position: relative; overflow: hidden; font-family: inherit; }
   box-shadow: inset 0 0 0 2px #f2dc96, 0 3px 10px rgba(0, 0, 0, 0.55);
   filter: drop-shadow(0 0 2px #f2dc96) drop-shadow(0 3px 6px rgba(0, 0, 0, 0.55));
 }
+
+/* Icônes vectorielles SVG Art Déco (remplacement complet des emojis OS) */
+.deco-ico {
+  display: inline-block;
+  width: 1.05em;
+  height: 1.05em;
+  vertical-align: -0.18em;
+  flex-shrink: 0;
+  color: currentColor;
+}
+.deco-ico.ico-xs { width: 0.92em; height: 0.92em; vertical-align: -0.14em; }
+.deco-ico.ico-sm { width: 1.06em; height: 1.06em; vertical-align: -0.18em; }
+.deco-ico.ico-head { width: 1.15em; height: 1.15em; margin-right: 0.28rem; color: var(--deco-brass-bright); }
+.lodge-head .ico-head { color: #8c631c; }
+.deco-ico.ico-btn { width: 1.25rem; height: 1.25rem; vertical-align: middle; }
+.deco-ico.ico-gauge { width: 1.05rem; height: 1.05rem; color: #f6e3a8; filter: drop-shadow(0 1px 2px rgba(0, 0, 0, 0.65)); }
+.deco-ico.ico-medal { width: 3.1rem; height: 3.1rem; color: var(--deco-brass-bright); filter: drop-shadow(0 4px 12px rgba(212, 173, 82, 0.45)); }
+.deco-ico.ico-medal.silver { color: #d8dee6; }
+.deco-ico.ico-medal.bronze { color: #d48d56; }
+.gauge .label { gap: 0.28rem; }
+#clock { display: inline-flex; align-items: center; gap: 0.26rem; }
+.hbtn, .sheet-close, .inv-x { display: inline-flex; align-items: center; justify-content: center; }
+.delta { display: inline-flex; align-items: center; gap: 0.22rem; }
+.lodge-head h2, .admin-head h2, .inv-head h1 { display: inline-flex; align-items: center; gap: 0.25rem; }
+.lodge-pill { display: inline-flex; align-items: center; gap: 0.26rem; }
+.tbtn, #pausemenu button, .postpone-btn, .ph-spec-btn, .atab { display: inline-flex; align-items: center; justify-content: center; gap: 0.38rem; }
+.title-best, .title-building .b-name { display: inline-flex; align-items: center; gap: 0.28rem; }
+.gauge-ic { display: inline-flex; align-items: center; justify-content: center; color: var(--deco-brass); }
+

@@ -136,11 +136,11 @@ describe('Tutoriel — 3 étapes contextuelles persistées', () => {
     }
   });
 
-  it('les étapes couvrent les mécaniques clés (impacts 💵/⭐, enquête 🔍)', () => {
+  it('les étapes couvrent les mécaniques clés (finances/réputation, enquête)', () => {
     expect(STEPS[0].text).toContain('carte');
-    expect(STEPS[1].text).toContain('💰');
-    expect(STEPS[1].text).toContain('⭐');
-    expect(STEPS[2].title).toContain('🔍');
+    expect(STEPS[1].text).toContain('finances');
+    expect(STEPS[1].text).toContain('réputation');
+    expect(STEPS[2].title).toContain('mystères');
     expect(STEPS[2].text).toContain('3 indices');
   });
 

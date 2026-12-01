@@ -1,4 +1,5 @@
 import { ArtLoader } from '../utils/ArtLoader';
+import { decoIcon } from './icons';
 import { titleHtml } from './ux';
 import type { TitleInfo } from './ux';
 
@@ -34,7 +35,7 @@ export class TitleScreen {
     newGame?.addEventListener('click', () => {
       if (this.hasSave && !armed) {
         armed = true;
-        newGame.textContent = '⚠️ Confirmer : écraser la sauvegarde ?';
+        newGame.innerHTML = decoIcon('alert', 'ico-sm') + ' Confirmer : écraser la sauvegarde ?';
         newGame.classList.add('danger');
         timer = window.setTimeout(() => {
           armed = false;
