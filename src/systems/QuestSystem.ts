@@ -12,6 +12,7 @@ import { ScenarioRules } from '../core/ScenarioRules';
 import { callBridge } from '../ui/UiBridge';
 import type { Building } from '../world/Building';
 import { commonAreaLabel, specialQuest } from '../core/specialQuests';
+import { buildFilterCtx, categoriesToday, interpolateForSpawn, residentPickOk, spawnWeightFor } from './QuestDynamic';
 import { sfx, haptic } from '../audio';
 import type { DayPhase } from '../core/TimeSystem';
 import type { Apartment } from '../world/Apartment';
@@ -202,13 +203,15 @@ export class QuestSystem {
     if (!pool.length) return;
     const commonConciergeCount = this.queue.filter((p) => p.apartment === null && p.data.maintenance === undefined).length;
     const mysteryReady = gm.day - gm.lastMysteryDay >= CONFIG.mysteryCooldownDays;
+    const dynCtx = buildFilterCtx(this.building, this.phase, gm);
     const candidates = pool.filter(
       (q) =>
         GameRules.questAllowedInPhase(q, this.phase) &&
         (!q.mystery || mysteryReady) &&
         (this.isCommonQuest(q)
           ? q.maintenance !== undefined || commonConciergeCount < 2
-          : this.residentAvailable(q.residentId, q.urgence ?? 1) && SpawnRules.involvedResidentsPresent(this.building, q)) &&
+          : residentPickOk(q, dynCtx, (id: string, u: number) => this.residentAvailable(id, u), () => gm.residents.some((r) => this.residentAvailable(r.id, 1))) &&
+            SpawnRules.involvedResidentsPresent(this.building, q)) &&
         GameRules.canSpawnPoolQuest(q, {
           day: gm.day,
           spawnedOn: gm.questSpawnedOn,
@@ -220,11 +223,9 @@ export class QuestSystem {
     if (!candidates.length) return;
     const preferred = candidates.filter((q) => !q.residentId || !this.onSoftCooldown(q.residentId));
     const finalPool = preferred.length ? preferred : candidates;
-    // Pondération selon l'état du simulateur de vie : nuit bruyante -> quêtes de nuit, immeuble dégradé -> urgentes.
-    const ctx = { phase: this.phase, avgNoise: LifeRules.avgNoise(gm.life.building.noise), label: gm.life.building.label };
-    // Chantier 09 — Maison des Artistes : +30 % de poids sur les conflits (involves).
-    const conflictMul = ScenarioRules.conflictMultiplier(gm.scenarioId);
-    const pick = LifeRules.weightedPick(finalPool, (q) => LifeRules.spawnWeight(q, ctx) * (q.involves ? conflictMul : 1));
+    // Chantier 12 — pondération unifiée : vie + conflits scénario + anti-répétition (catégorie / inédit).
+    const cats = categoriesToday(gm, (id) => gm.questById(id));
+    const pick = LifeRules.weightedPick(finalPool, (q) => spawnWeightFor(q, gm, this.phase, cats, false)) ?? LifeRules.weightedPick(finalPool, (q) => spawnWeightFor(q, gm, this.phase, cats, true));
     if (pick) this.spawn(pick);
   }
 
@@ -312,12 +313,13 @@ export class QuestSystem {
       if (!gm.arcsStarted.includes(q.chain)) gm.arcsStarted.push(q.chain);
       gm.arcToday[q.chain] = (gm.arcToday[q.chain] ?? 0) + 1;
     }
-    const pending: PendingQuest = { data: q, apartment: apt, cardEl: null, bubbleEl: null, receivedDay: gm.day };
+    const data = interpolateForSpawn(q, apt, this.building, gm);
+    const pending: PendingQuest = { data, apartment: apt, cardEl: null, bubbleEl: null, receivedDay: gm.day };
     assignDeadline(pending, q.urgence ?? 1, gm.day, this.hourNow);
     const who = apt.resident?.name ?? '?';
     const resId = apt.resident?.id ?? q.residentId;
-    pending.cardEl = callBridge('spawnCard', q, who, () => this.open(pending));
-    pending.bubbleEl = callBridge('spawnBubble', q, who, resId, () => this.open(pending));
+    pending.cardEl = callBridge('spawnCard', data, who, () => this.open(pending));
+    pending.bubbleEl = callBridge('spawnBubble', data, who, resId, () => this.open(pending));
     this.queue.push(pending);
     this.afterSpawn(q, resId, who, GameRules.apartmentLabel(apt.floor, apt.column));
     return true;

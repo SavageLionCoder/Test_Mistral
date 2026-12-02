@@ -163,6 +163,33 @@ export interface QuestData {
   /** durée de l'action en heures (0 = simple discussion, 4 = très compliqué) ; défaut dérivé de ap/urgence (GameRules.questHours). */
   hours?: number;
   choices: QuestChoice[];
+  /** Chantier 12 — ciblage dynamique : résout le voisin impliqué parmi les résidents réellement présents. */
+  involvesQuery?: NeighborQuery;
+  /** Chantier 12 — prérequis unifiés (filtrage au tirage) ; rétrocompatible. */
+  requires?: QuestRequires;
+  /** Chantier 12 — catégorie anti-répétition (max 1 tirage par catégorie et par jour). */
+  category?: QuestCategory;
+}
+
+/** Chantier 12 — requêtes de voisinage résolues dynamiquement (géométrie / relations / rythme de vie). */
+export type NeighborQuery = 'above' | 'below' | 'sameFloor' | 'anyOther' | 'rival' | 'ally' | 'night' | 'noisy';
+
+export type QuestCategory = 'plomberie' | 'bruit' | 'colis' | 'proprete' | 'voisinage' | 'administratif' | 'securite' | 'mystere';
+
+export interface QuestRequires {
+  minLevel?: number;
+  maxLevel?: number;
+  raining?: boolean;
+  phase?: 'dawn' | 'day' | 'dusk' | 'night' | ('dawn' | 'day' | 'dusk' | 'night')[];
+  floorPosition?: 'ground' | 'top' | 'middle';
+  hasAbove?: boolean;
+  hasBelow?: boolean;
+  minOccupied?: number;
+  occupationKind?: OccupationKind;
+  schedule?: Schedule;
+  wealth?: Wealth;
+  lifeState?: 'unemployed' | 'tired' | 'lowMorale' | 'highMorale';
+  minTrust?: number;
 }
 
 export interface CaseData {
@@ -351,6 +378,8 @@ export interface TutorialStepData {
 
 export interface SaveData {
   v?: number;
+  /** Chantier 12 — antagoniste conservé par arc multi-parties (chain -> residentId). */
+  arcTargets?: Record<string, string>;
   money: number;
   reputation: number;
   day: number;

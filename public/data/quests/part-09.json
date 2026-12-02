@@ -36,7 +36,8 @@
     "urgence": 1,
     "ap": 1,
     "when": "day",
-    "xpTrack": "bricolage"
+    "xpTrack": "bricolage",
+    "category": "plomberie"
   },
   {
     "id": "celeste_arc2_p5",
@@ -73,7 +74,8 @@
     "urgence": 1,
     "ap": 1,
     "when": "day",
-    "xpTrack": "bricolage"
+    "xpTrack": "bricolage",
+    "category": "voisinage"
   },
   {
     "id": "leon_v1",
@@ -107,12 +109,13 @@
     ],
     "urgence": 2,
     "ap": 2,
-    "xpTrack": "mediation"
+    "xpTrack": "mediation",
+    "category": "proprete"
   },
   {
     "id": "leon_v2",
-    "title": "Câbles dans le palier du 3e",
-    "description": "Léo : « Célestine du palier a tiré des câbles électriques à travers le palier du 3e pour alimenter son matériel. On trébuche dessus. »",
+    "title": "Câbles dans le palier",
+    "description": "Léo : « Célestine du palier a tiré des câbles électriques à travers le palier pour alimenter son matériel. On trébuche dessus. »",
     "residentId": "leon",
     "mystery": false,
     "caseId": "",
@@ -141,7 +144,8 @@
     ],
     "urgence": 1,
     "ap": 1,
-    "xpTrack": "bricolage"
+    "xpTrack": "bricolage",
+    "category": "proprete"
   },
   {
     "id": "leon_v3",
@@ -175,7 +179,8 @@
     ],
     "urgence": 1,
     "ap": 1,
-    "xpTrack": "bricolage"
+    "xpTrack": "bricolage",
+    "category": "proprete"
   },
   {
     "id": "leon_v4",
@@ -210,12 +215,13 @@
     "urgence": 1,
     "ap": 1,
     "when": "night",
-    "xpTrack": "bricolage"
+    "xpTrack": "bricolage",
+    "category": "proprete"
   },
   {
     "id": "leon_v5",
     "title": "Disjoncteur qui saute",
-    "description": "Léo : « La cafetière de Célestine, laissée branchée sur la prise du palier du 3e, a fait sauter le disjoncteur cette nuit. »",
+    "description": "Léo : « La cafetière de Célestine, laissée branchée sur la prise du palier, a fait sauter le disjoncteur cette nuit. »",
     "residentId": "leon",
     "mystery": false,
     "caseId": "",
@@ -244,7 +250,8 @@
     ],
     "urgence": 1,
     "ap": 1,
-    "xpTrack": "bricolage"
+    "xpTrack": "bricolage",
+    "category": "plomberie"
   },
   {
     "id": "leon_v6",
@@ -278,7 +285,8 @@
     ],
     "urgence": 1,
     "ap": 1,
-    "xpTrack": "bricolage"
+    "xpTrack": "bricolage",
+    "category": "proprete"
   },
   {
     "id": "leon_v7",
@@ -312,7 +320,8 @@
     ],
     "urgence": 1,
     "ap": 1,
-    "xpTrack": "bricolage"
+    "xpTrack": "bricolage",
+    "category": "proprete"
   },
   {
     "id": "leon_v8",
@@ -346,7 +355,8 @@
     ],
     "urgence": 2,
     "ap": 2,
-    "xpTrack": "mediation"
+    "xpTrack": "mediation",
+    "category": "proprete"
   },
   {
     "id": "leon_v9",
@@ -380,7 +390,8 @@
     ],
     "urgence": 1,
     "ap": 1,
-    "xpTrack": "bricolage"
+    "xpTrack": "bricolage",
+    "category": "securite"
   },
   {
     "id": "leon_v10",
@@ -416,7 +427,8 @@
     "urgence": 1,
     "ap": 1,
     "when": "night",
-    "xpTrack": "bricolage"
+    "xpTrack": "bricolage",
+    "category": "proprete"
   },
   {
     "id": "leon_arc1_p1",
@@ -456,7 +468,8 @@
     "xpTrack": "bricolage",
     "requiresResidents": [
       "celeste"
-    ]
+    ],
+    "category": "plomberie"
   },
   {
     "id": "leon_arc1_p2",
@@ -493,12 +506,13 @@
     "next": "leon_arc1_p3",
     "urgence": 1,
     "ap": 1,
-    "xpTrack": "bricolage"
+    "xpTrack": "bricolage",
+    "category": "plomberie"
   },
   {
     "id": "leon_arc1_p3",
     "title": "Céleste glisse",
-    "description": "Prof. Céleste, voisine de palier, a glissé sur une flaque de café dans l'escalier.",
+    "description": "Sa voisine de palier, {target}, a glissé sur une flaque de café dans l'escalier.",
     "residentId": "leon",
     "mystery": false,
     "caseId": "",
@@ -530,7 +544,10 @@
     "next": "leon_arc1_p4",
     "urgence": 2,
     "ap": 2,
-    "xpTrack": "mediation"
+    "xpTrack": "mediation",
+    "involvesQuery": "sameFloor",
+    "involves": "celeste",
+    "category": "proprete"
   },
   {
     "id": "leon_arc1_p4",
@@ -568,7 +585,8 @@
     "next": "leon_arc1_p5",
     "urgence": 1,
     "ap": 1,
-    "xpTrack": "bricolage"
+    "xpTrack": "bricolage",
+    "category": "plomberie"
   },
   {
     "id": "leon_arc1_p5",
@@ -603,7 +621,8 @@
     ],
     "urgence": 1,
     "ap": 1,
-    "xpTrack": "bricolage"
+    "xpTrack": "bricolage",
+    "category": "proprete"
   },
   {
     "id": "leon_arc2_p1",
@@ -644,6 +663,7 @@
     "xpTrack": "bricolage",
     "requiresResidents": [
       "mamie"
-    ]
+    ],
+    "category": "plomberie"
   }
 ]

@@ -34,7 +34,8 @@
     "next": "leon_arc2_p3",
     "urgence": 1,
     "ap": 1,
-    "xpTrack": "bricolage"
+    "xpTrack": "bricolage",
+    "category": "plomberie"
   },
   {
     "id": "leon_arc2_p3",
@@ -71,7 +72,8 @@
     "next": "leon_arc2_p4",
     "urgence": 1,
     "ap": 1,
-    "xpTrack": "bricolage"
+    "xpTrack": "bricolage",
+    "category": "proprete"
   },
   {
     "id": "leon_arc2_p4",
@@ -108,7 +110,8 @@
     "next": "leon_arc2_p5",
     "urgence": 2,
     "ap": 2,
-    "xpTrack": "mediation"
+    "xpTrack": "mediation",
+    "category": "plomberie"
   },
   {
     "id": "leon_arc2_p5",
@@ -144,6 +147,7 @@
     ],
     "urgence": 1,
     "ap": 1,
-    "xpTrack": "bricolage"
+    "xpTrack": "bricolage",
+    "category": "plomberie"
   }
 ]

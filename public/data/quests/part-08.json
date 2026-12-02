@@ -32,7 +32,8 @@
     "urgence": 2,
     "ap": 2,
     "when": "day",
-    "xpTrack": "mediation"
+    "xpTrack": "mediation",
+    "category": "proprete"
   },
   {
     "id": "celeste_v2",
@@ -67,7 +68,8 @@
     ],
     "urgence": 2,
     "ap": 2,
-    "xpTrack": "mediation"
+    "xpTrack": "mediation",
+    "category": "plomberie"
   },
   {
     "id": "celeste_v3",
@@ -102,7 +104,8 @@
     "urgence": 1,
     "ap": 1,
     "when": "night",
-    "xpTrack": "bricolage"
+    "xpTrack": "bricolage",
+    "category": "proprete"
   },
   {
     "id": "celeste_v4",
@@ -137,7 +140,8 @@
     "urgence": 2,
     "ap": 2,
     "when": "night",
-    "xpTrack": "mediation"
+    "xpTrack": "mediation",
+    "category": "proprete"
   },
   {
     "id": "celeste_v5",
@@ -171,7 +175,8 @@
     ],
     "urgence": 1,
     "ap": 1,
-    "xpTrack": "bricolage"
+    "xpTrack": "bricolage",
+    "category": "proprete"
   },
   {
     "id": "celeste_v6",
@@ -206,7 +211,8 @@
     ],
     "urgence": 2,
     "ap": 2,
-    "xpTrack": "mediation"
+    "xpTrack": "mediation",
+    "category": "proprete"
   },
   {
     "id": "celeste_v7",
@@ -241,7 +247,8 @@
     "urgence": 1,
     "ap": 1,
     "when": "night",
-    "xpTrack": "bricolage"
+    "xpTrack": "bricolage",
+    "category": "proprete"
   },
   {
     "id": "celeste_v8",
@@ -275,7 +282,8 @@
     ],
     "urgence": 1,
     "ap": 1,
-    "xpTrack": "bricolage"
+    "xpTrack": "bricolage",
+    "category": "proprete"
   },
   {
     "id": "celeste_v9",
@@ -309,7 +317,8 @@
     ],
     "urgence": 3,
     "ap": 3,
-    "xpTrack": "mediation"
+    "xpTrack": "mediation",
+    "category": "plomberie"
   },
   {
     "id": "celeste_v10",
@@ -344,7 +353,8 @@
     ],
     "urgence": 1,
     "ap": 1,
-    "xpTrack": "bricolage"
+    "xpTrack": "bricolage",
+    "category": "proprete"
   },
   {
     "id": "celeste_arc1_p1",
@@ -385,7 +395,8 @@
     "xpTrack": "mediation",
     "requiresResidents": [
       "leon"
-    ]
+    ],
+    "category": "proprete"
   },
   {
     "id": "celeste_arc1_p2",
@@ -423,7 +434,8 @@
     "next": "celeste_arc1_p3",
     "urgence": 2,
     "ap": 2,
-    "xpTrack": "mediation"
+    "xpTrack": "mediation",
+    "category": "proprete"
   },
   {
     "id": "celeste_arc1_p3",
@@ -461,7 +473,8 @@
     "next": "celeste_arc1_p4",
     "urgence": 1,
     "ap": 1,
-    "xpTrack": "bricolage"
+    "xpTrack": "bricolage",
+    "category": "plomberie"
   },
   {
     "id": "celeste_arc1_p4",
@@ -497,7 +510,8 @@
     "next": "celeste_arc1_p5",
     "urgence": 1,
     "ap": 1,
-    "xpTrack": "bricolage"
+    "xpTrack": "bricolage",
+    "category": "voisinage"
   },
   {
     "id": "celeste_arc1_p5",
@@ -533,7 +547,8 @@
     ],
     "urgence": 1,
     "ap": 1,
-    "xpTrack": "bricolage"
+    "xpTrack": "bricolage",
+    "category": "proprete"
   },
   {
     "id": "celeste_arc2_p1",
@@ -572,7 +587,8 @@
     "urgence": 1,
     "ap": 1,
     "when": "day",
-    "xpTrack": "bricolage"
+    "xpTrack": "bricolage",
+    "category": "voisinage"
   },
   {
     "id": "celeste_arc2_p2",
@@ -611,7 +627,8 @@
     "urgence": 1,
     "ap": 1,
     "when": "day",
-    "xpTrack": "bricolage"
+    "xpTrack": "bricolage",
+    "category": "voisinage"
   },
   {
     "id": "celeste_arc2_p3",
@@ -649,6 +666,7 @@
     "urgence": 2,
     "ap": 2,
     "when": "day",
-    "xpTrack": "mediation"
+    "xpTrack": "mediation",
+    "category": "proprete"
   }
 ]

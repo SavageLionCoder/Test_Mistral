@@ -30,7 +30,14 @@ const ID_RE = /^[a-z0-9]+([-_][a-z0-9]+)*$/;
 const QUEST_KEYS = new Set([
   'id', 'title', 'description', 'residentId', 'mystery', 'caseId', 'choices',
   'marker', 'involves', 'chain', 'part', 'parts', 'next',
-  'urgence', 'ap', 'when', 'cascade', 'xpTrack', 'specialist', 'maintenance', 'areaId', 'requiresResidents', 'hours'
+  'urgence', 'ap', 'when', 'cascade', 'xpTrack', 'specialist', 'maintenance', 'areaId', 'requiresResidents', 'hours',
+  'involvesQuery', 'requires', 'category'
+]);
+const QUERIES = ['above', 'below', 'sameFloor', 'anyOther', 'rival', 'ally', 'night', 'noisy'];
+const CATEGORIES = ['plomberie', 'bruit', 'colis', 'proprete', 'voisinage', 'administratif', 'securite', 'mystere'];
+const REQUIRE_KEYS = new Set([
+  'minLevel', 'maxLevel', 'raining', 'phase', 'floorPosition', 'hasAbove', 'hasBelow', 'minOccupied',
+  'occupationKind', 'schedule', 'wealth', 'lifeState', 'minTrust'
 ]);
 const XP_TRACKS = ['bricolage', 'mediation', 'enquete'];
 const SPECIALISTS = ['plombier', 'serrurier', 'detective', 'nettoyage'];
@@ -47,6 +54,7 @@ function expectQuestShape(q: QuestData, label: string): void {
   expect(q.title.length, label).toBeGreaterThan(0);
   expect(q.description.length, label).toBeGreaterThan(0);
   if (q.maintenance !== undefined) expect(q.residentId, `${label} : maintenance sans résident`).toBe('');
+  else if (q.residentId === '*') expect(q.requires, `${label} : quête générique sans requires`).toBeDefined();
   else expect(residentIds.has(q.residentId), `${label} : residentId inconnu`).toBe(true);
   expect(typeof q.mystery, label).toBe('boolean');
   expect(typeof q.caseId, label).toBe('string');
@@ -67,6 +75,11 @@ function expectQuestShape(q: QuestData, label: string): void {
   // cascade cible une quête statique OU une quête générée (specialQuests.ts, ex. fuite_propagee)
   if (q.cascade !== undefined) expect(questIds.has(q.cascade) || specialQuest(q.cascade) !== undefined, label).toBe(true);
   if (q.involves !== undefined) expect(residentIds.has(q.involves), label).toBe(true);
+  if (q.involvesQuery !== undefined) expect(QUERIES, label).toContain(q.involvesQuery);
+  if (q.category !== undefined) expect(CATEGORIES, label).toContain(q.category);
+  if (q.requires !== undefined) {
+    for (const k of Object.keys(q.requires)) expect(REQUIRE_KEYS.has(k), `${label} : clé requires inconnue "${k}"`).toBe(true);
+  }
   if (q.requiresResidents !== undefined) {
     expect(Array.isArray(q.requiresResidents), label).toBe(true);
     for (const rid of q.requiresResidents) expect(residentIds.has(rid), `${label} : requiresResidents inconnu ${rid}`).toBe(true);
@@ -173,5 +186,44 @@ describe('cases.json : liens avec les quêtes mystère', () => {
       for (const s of c.cluePointsTo ?? []) expect(residentIds.has(s), `${c.id} cluePointsTo`).toBe(true);
       if (c.clueExonerates) expect(residentIds.has(c.clueExonerates), `${c.id} clueExonerates`).toBe(true);
     }
+  });
+});
+
+describe('Chantier 12 — assainissement : 0 hardcoding dans le catalogue', () => {
+  const HARD_LOCATION = /\b([1-4][AB]|RDC|3e|2e|1er)\b/i;
+
+  it('aucun emplacement figé (1A/2B/RDC/3e…) dans titre ou description', () => {
+    const offenders = quests.filter((q) => HARD_LOCATION.test(q.title) || HARD_LOCATION.test(q.description));
+    expect(offenders.map((q) => q.id)).toEqual([]);
+  });
+
+  it('aucun nom de voisin étranger non déclaré (impliqué ou neutre)', () => {
+    const byName = new Map(residents.map((r) => [r.name.toLowerCase(), r.id]));
+    const offenders: string[] = [];
+    for (const q of quests) {
+      const text = (q.title + ' ' + q.description).toLowerCase();
+      for (const [name, id] of byName) {
+        if (!text.includes(name)) continue;
+        const declared = id === q.residentId || id === q.involves || (q.requiresResidents ?? []).includes(id);
+        if (!declared) offenders.push(`${q.id} mentionne ${name}`);
+      }
+    }
+    expect(offenders).toEqual([]);
+  });
+
+  it('chaène interpolée : jetons autorisés seulement', () => {
+    const TOKEN_RE = /\{([a-zA-Z]+)\}/g;
+    const ALLOWED = new Set(['caller', 'callerApt', 'callerFloor', 'target', 'targetApt', 'targetFloor', 'above', 'below', 'sameFloor']);
+    for (const q of quests) {
+      const text = q.title + ' ' + q.description + ' ' + q.choices.map((c) => c.label + c.result).join(' ');
+      for (const m of text.matchAll(TOKEN_RE)) {
+        expect(ALLOWED.has(m[1]), `${q.id} : jeton inconnu {${m[1]}}`).toBe(true);
+      }
+    }
+  });
+
+  it('catégorie obligatoire sur tout le catalogue', () => {
+    const missing = quests.filter((q) => !q.category);
+    expect(missing.map((q) => q.id)).toEqual([]);
   });
 });

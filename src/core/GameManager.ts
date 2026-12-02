@@ -55,6 +55,8 @@ export class GameManager {
   freeSkillUsedDay = 0;
   questSpawnedOn: Record<string, number> = {};
   arcsStarted: string[] = [];
+  /** Chantier 12 — antagoniste conservé sur un arc multi-parties (chain -> residentId). */
+  arcTargets: Record<string, string> = {};
   arcToday: Record<string, number> = {};
   maintenanceDay = 0;
   maintenanceDoneToday = 0;
@@ -289,6 +291,7 @@ export class GameManager {
       freeSkillUsedDay: this.freeSkillUsedDay,
       questSpawnedOn: { ...this.questSpawnedOn },
       arcsStarted: [...this.arcsStarted],
+      arcTargets: { ...this.arcTargets },
       arcToday: { ...this.arcToday },
       maintenanceDay: this.maintenanceDay,
       maintenanceDoneToday: this.maintenanceDoneToday,
@@ -348,6 +351,7 @@ export class GameManager {
     this.freeSkillUsedDay = d.freeSkillUsedDay ?? 0;
     this.questSpawnedOn = d.questSpawnedOn ? { ...d.questSpawnedOn } : {};
     this.arcsStarted = d.arcsStarted ? [...d.arcsStarted] : [];
+    this.arcTargets = d.arcTargets ? { ...d.arcTargets } : {};
     this.arcToday = d.arcToday ? { ...d.arcToday } : {};
     this.maintenanceDay = d.maintenanceDay ?? 0;
     this.maintenanceDoneToday = this.maintenanceDay === this.day ? d.maintenanceDoneToday ?? 0 : 0;

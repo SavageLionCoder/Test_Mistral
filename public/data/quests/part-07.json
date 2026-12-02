@@ -2,7 +2,7 @@
   {
     "id": "couple1a_v3",
     "title": "Le caddie dans le hall",
-    "description": "Le couple du 2B : « Mamie du palier a laissé son caddie de courses au milieu du hall. »",
+    "description": "Le couple : « Mamie du palier a laissé son caddie de courses au milieu du hall. »",
     "residentId": "couple1a",
     "mystery": false,
     "caseId": "",
@@ -31,12 +31,13 @@
     ],
     "urgence": 1,
     "ap": 1,
-    "xpTrack": "mediation"
+    "xpTrack": "mediation",
+    "category": "proprete"
   },
   {
     "id": "couple1a_v4",
     "title": "Vapeur de la machine de Léo",
-    "description": "Le couple du 2B : « La machine de Léo, au-dessus, souffle de la vapeur dans l'escalier. On dirait un sauna. »",
+    "description": "Le couple : « La machine de Léo, au-dessus, souffle de la vapeur dans l'escalier. On dirait un sauna. »",
     "residentId": "couple1a",
     "mystery": false,
     "caseId": "",
@@ -66,12 +67,13 @@
     ],
     "urgence": 1,
     "ap": 1,
-    "xpTrack": "bricolage"
+    "xpTrack": "bricolage",
+    "category": "plomberie"
   },
   {
     "id": "couple1a_v5",
     "title": "Sonnette qui sonne en boucle",
-    "description": "Le couple du 2B : « La sonnette de Mamie, au palier, sonne en boucle depuis cette nuit. Quelqu'un a bloqué le bouton. »",
+    "description": "Le couple : « La sonnette de Mamie, au palier, sonne en boucle depuis cette nuit. Quelqu'un a bloqué le bouton. »",
     "residentId": "couple1a",
     "mystery": false,
     "caseId": "",
@@ -100,12 +102,13 @@
     ],
     "urgence": 1,
     "ap": 1,
-    "xpTrack": "bricolage"
+    "xpTrack": "bricolage",
+    "category": "proprete"
   },
   {
     "id": "couple1a_v6",
     "title": "Machine à bulles dans le couloir",
-    "description": "Le couple du 2B : « Léo du dessus teste une machine à bulles dans le couloir du 3e. Il y a de la mousse partout. »",
+    "description": "Le couple : « Léo du dessus teste une machine à bulles dans le couloir. Il y a de la mousse partout. »",
     "residentId": "couple1a",
     "mystery": false,
     "caseId": "",
@@ -135,12 +138,13 @@
     ],
     "urgence": 1,
     "ap": 1,
-    "xpTrack": "bricolage"
+    "xpTrack": "bricolage",
+    "category": "plomberie"
   },
   {
     "id": "couple1a_v7",
     "title": "Linge dans la cage d'escalier",
-    "description": "Le couple du 2B : « Mamie du palier fait sécher son linge dans la cage d'escalier. Ce n'est pas autorisé dans les parties communes. »",
+    "description": "Le couple : « Mamie du palier fait sécher son linge dans la cage d'escalier. Ce n'est pas autorisé dans les parties communes. »",
     "residentId": "couple1a",
     "mystery": false,
     "caseId": "",
@@ -169,12 +173,13 @@
     ],
     "urgence": 1,
     "ap": 1,
-    "xpTrack": "bricolage"
+    "xpTrack": "bricolage",
+    "category": "proprete"
   },
   {
     "id": "couple1a_v8",
     "title": "Tableau qui tremble",
-    "description": "Le couple du 2B : « Léo du dessus visse quelque chose dans le mur mitoyen : notre grand tableau tremble. »",
+    "description": "Le couple : « Léo du dessus visse quelque chose dans le mur mitoyen : notre grand tableau tremble. »",
     "residentId": "couple1a",
     "mystery": false,
     "caseId": "",
@@ -204,12 +209,13 @@
     ],
     "urgence": 1,
     "ap": 1,
-    "xpTrack": "bricolage"
+    "xpTrack": "bricolage",
+    "category": "plomberie"
   },
   {
     "id": "couple1a_v9",
     "title": "Minou à la porte de la loge",
-    "description": "Le couple du 2B : « Minou, le chat de Mamie, a gratté la porte de la loge toute la nuit. Il veut entrer. »",
+    "description": "Le couple : « Minou, le chat de Mamie, a gratté la porte de la loge toute la nuit. Il veut entrer. »",
     "residentId": "couple1a",
     "mystery": false,
     "caseId": "",
@@ -238,12 +244,13 @@
     ],
     "urgence": 1,
     "ap": 1,
-    "xpTrack": "bricolage"
+    "xpTrack": "bricolage",
+    "category": "voisinage"
   },
   {
     "id": "couple1a_v10",
     "title": "Tambour à 6h du matin",
-    "description": "Le couple du 2B : « À 6h précises, un bruit de tambour vient du dessus. C'est Léo qui teste un prototype. »",
+    "description": "Le couple : « À 6h précises, un bruit de tambour vient du dessus. C'est Léo qui teste un prototype. »",
     "residentId": "couple1a",
     "mystery": false,
     "caseId": "",
@@ -273,12 +280,13 @@
     "urgence": 2,
     "ap": 2,
     "when": "day",
-    "xpTrack": "mediation"
+    "xpTrack": "mediation",
+    "category": "bruit"
   },
   {
     "id": "couple1a_arc1_p1",
     "title": "Perceuse le samedi matin",
-    "description": "Le couple du 2B lance les travaux : première perceuse à 8h précises, samedi.",
+    "description": "Le couple lance les travaux : première perceuse à 8h précises, samedi.",
     "residentId": "couple1a",
     "mystery": false,
     "caseId": "",
@@ -315,7 +323,8 @@
     "requiresResidents": [
       "mamie",
       "leon"
-    ]
+    ],
+    "category": "bruit"
   },
   {
     "id": "couple1a_arc1_p2",
@@ -352,7 +361,8 @@
     "next": "couple1a_arc1_p3",
     "urgence": 1,
     "ap": 1,
-    "xpTrack": "bricolage"
+    "xpTrack": "bricolage",
+    "category": "proprete"
   },
   {
     "id": "couple1a_arc1_p3",
@@ -389,12 +399,13 @@
     "next": "couple1a_arc1_p4",
     "urgence": 1,
     "ap": 1,
-    "xpTrack": "bricolage"
+    "xpTrack": "bricolage",
+    "category": "bruit"
   },
   {
     "id": "couple1a_arc1_p4",
     "title": "L'affiche des horaires",
-    "description": "Un papier « HORAIRES DE TRAVAUX DU 2B » est affiché dans le hall, signé par tous.",
+    "description": "Un papier « HORAIRES DE TRAVAUX » est affiché dans le hall, signé par tous.",
     "residentId": "couple1a",
     "mystery": false,
     "caseId": "",
@@ -426,12 +437,13 @@
     "next": "couple1a_arc1_p5",
     "urgence": 1,
     "ap": 1,
-    "xpTrack": "mediation"
+    "xpTrack": "mediation",
+    "category": "proprete"
   },
   {
     "id": "couple1a_arc1_p5",
-    "title": "Crémaillère du 2B rénové",
-    "description": "Les travaux sont finis ! Le couple du 2B organise une crémaillère et invite tout l'immeuble.",
+    "title": "Crémaillère rénovée",
+    "description": "Les travaux sont finis ! Le couple organise une crémaillère et invite tout l'immeuble.",
     "residentId": "couple1a",
     "mystery": false,
     "caseId": "",
@@ -462,12 +474,13 @@
     ],
     "urgence": 1,
     "ap": 1,
-    "xpTrack": "bricolage"
+    "xpTrack": "bricolage",
+    "category": "voisinage"
   },
   {
     "id": "couple1a_arc2_p1",
     "title": "Un grand tableau",
-    "description": "Sarah accroche un grand tableau au-dessus du canapé du 2B. « C'est notre fierté. »",
+    "description": "Sarah accroche un grand tableau au-dessus du canapé. « C'est notre fierté. »",
     "residentId": "couple1a",
     "mystery": false,
     "caseId": "",
@@ -503,7 +516,8 @@
     "xpTrack": "bricolage",
     "requiresResidents": [
       "mamie"
-    ]
+    ],
+    "category": "plomberie"
   },
   {
     "id": "couple1a_arc2_p2",
@@ -540,7 +554,8 @@
     "next": "couple1a_arc2_p3",
     "urgence": 1,
     "ap": 1,
-    "xpTrack": "bricolage"
+    "xpTrack": "bricolage",
+    "category": "plomberie"
   },
   {
     "id": "couple1a_arc2_p3",
@@ -579,7 +594,8 @@
     "urgence": 1,
     "ap": 1,
     "when": "night",
-    "xpTrack": "bricolage"
+    "xpTrack": "bricolage",
+    "category": "plomberie"
   },
   {
     "id": "couple1a_arc2_p4",
@@ -617,7 +633,8 @@
     "next": "couple1a_arc2_p5",
     "urgence": 1,
     "ap": 1,
-    "xpTrack": "bricolage"
+    "xpTrack": "bricolage",
+    "category": "proprete"
   },
   {
     "id": "couple1a_arc2_p5",
@@ -653,6 +670,7 @@
     ],
     "urgence": 1,
     "ap": 1,
-    "xpTrack": "bricolage"
+    "xpTrack": "bricolage",
+    "category": "plomberie"
   }
 ]

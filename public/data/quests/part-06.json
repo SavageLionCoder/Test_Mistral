@@ -2,7 +2,7 @@
   {
     "id": "mamie_v5",
     "title": "Porte du hall laissée ouverte",
-    "description": "Mamie : « Le couple du 2B a laissé la porte du hall ouverte toute la nuit. N'importe qui pouvait entrer dans l'immeuble. »",
+    "description": "Mamie : « Le couple du palier, {target}, a laissé la porte du hall ouverte toute la nuit. N'importe qui pouvait entrer dans l'immeuble. »",
     "residentId": "mamie",
     "mystery": false,
     "caseId": "",
@@ -31,12 +31,14 @@
     ],
     "urgence": 1,
     "ap": 1,
-    "xpTrack": "bricolage"
+    "xpTrack": "bricolage",
+    "involvesQuery": "sameFloor",
+    "category": "securite"
   },
   {
     "id": "mamie_v6",
     "title": "Porte qui claque toute la nuit",
-    "description": "Mamie : « La porte de Célestine, au 3e, claque toute la nuit et réveille tout le palier. »",
+    "description": "Mamie : « La porte de Célestine, au-dessus, claque toute la nuit et réveille tout le palier. »",
     "residentId": "mamie",
     "mystery": false,
     "caseId": "",
@@ -65,12 +67,14 @@
     ],
     "urgence": 1,
     "ap": 1,
-    "xpTrack": "bricolage"
+    "xpTrack": "bricolage",
+    "involvesQuery": "above",
+    "category": "proprete"
   },
   {
     "id": "mamie_v7",
-    "title": "Odeur de peinture du 2B",
-    "description": "Mamie : « Depuis la rénovation du 2B, à côté, ça sent la peinture dans tout le palier. »",
+    "title": "Odeur de peinture du logement voisin",
+    "description": "Mamie : « Depuis la rénovation du logement voisin, à côté, ça sent la peinture dans tout le palier. »",
     "residentId": "mamie",
     "mystery": false,
     "caseId": "",
@@ -99,7 +103,8 @@
     ],
     "urgence": 1,
     "ap": 1,
-    "xpTrack": "bricolage"
+    "xpTrack": "bricolage",
+    "category": "proprete"
   },
   {
     "id": "mamie_v8",
@@ -133,12 +138,13 @@
     "urgence": 1,
     "ap": 1,
     "when": "night",
-    "xpTrack": "bricolage"
+    "xpTrack": "bricolage",
+    "category": "voisinage"
   },
   {
     "id": "mamie_v9",
     "title": "Chaussures dans le palier",
-    "description": "Mamie : « Le couple du 2B laisse ses chaussures au milieu du palier du 2e. Avec ma canne, je ne passe plus. »",
+    "description": "Mamie : « Le couple du palier laisse ses chaussures au milieu du palier. Avec ma canne, je ne passe plus. »",
     "residentId": "mamie",
     "mystery": false,
     "caseId": "",
@@ -167,7 +173,8 @@
     ],
     "urgence": 1,
     "ap": 1,
-    "xpTrack": "bricolage"
+    "xpTrack": "bricolage",
+    "category": "proprete"
   },
   {
     "id": "mamie_v10",
@@ -203,7 +210,8 @@
     "urgence": 1,
     "ap": 1,
     "when": "night",
-    "xpTrack": "bricolage"
+    "xpTrack": "bricolage",
+    "category": "proprete"
   },
   {
     "id": "mamie_arc1_p1",
@@ -243,7 +251,8 @@
     "xpTrack": "bricolage",
     "requiresResidents": [
       "celeste"
-    ]
+    ],
+    "category": "securite"
   },
   {
     "id": "mamie_arc1_p2",
@@ -280,12 +289,13 @@
     "next": "mamie_arc1_p3",
     "urgence": 1,
     "ap": 1,
-    "xpTrack": "mediation"
+    "xpTrack": "mediation",
+    "category": "administratif"
   },
   {
     "id": "mamie_arc1_p3",
-    "title": "Croquettes vides près du 3e",
-    "description": "Un indice : le bol de croquettes de Mamie est vide, posé près de l'escalier du 3e étage.",
+    "title": "Croquettes vides près de l'escalier",
+    "description": "Un indice : le bol de croquettes de Mamie est vide, posé près de l'escalier de l'étage.",
     "residentId": "mamie",
     "mystery": false,
     "caseId": "",
@@ -317,12 +327,13 @@
     "next": "mamie_arc1_p4",
     "urgence": 1,
     "ap": 1,
-    "xpTrack": "bricolage"
+    "xpTrack": "bricolage",
+    "category": "proprete"
   },
   {
     "id": "mamie_arc1_p4",
     "title": "Minou chez Céleste",
-    "description": "Minou a été recueilli sur le balcon de Prof. Céleste, au 3e, en train d'observer les étoiles avec elle.",
+    "description": "Minou a été recueilli sur le balcon de Céleste, au-dessus, en train d'observer les étoiles avec elle.",
     "residentId": "mamie",
     "mystery": false,
     "caseId": "",
@@ -355,12 +366,15 @@
     "next": "mamie_arc1_p5",
     "urgence": 1,
     "ap": 1,
-    "xpTrack": "bricolage"
+    "xpTrack": "bricolage",
+    "involvesQuery": "above",
+    "involves": "celeste",
+    "category": "voisinage"
   },
   {
     "id": "mamie_arc1_p5",
     "title": "Minou rentre, tout le monde fête ça",
-    "description": "Minou est rentré à la maison. Mamie offre un gâteau à Prof. Céleste pour la remercier.",
+    "description": "Minou est rentré à la maison. Mamie offre un gâteau à Céleste pour la remercier.",
     "residentId": "mamie",
     "mystery": false,
     "caseId": "",
@@ -391,12 +405,15 @@
     ],
     "urgence": 1,
     "ap": 1,
-    "xpTrack": "bricolage"
+    "xpTrack": "bricolage",
+    "involvesQuery": "above",
+    "involves": "celeste",
+    "category": "plomberie"
   },
   {
     "id": "mamie_arc2_p1",
     "title": "Flaque dans l’escalier",
-    "description": "Mamie : « Il y a une flaque d’eau au milieu de l’escalier, entre le 2e et le 3e. Quelqu’un va glisser ! »",
+    "description": "Mamie : « Il y a une flaque d’eau au milieu de l’escalier, dans l'escalier. Quelqu’un va glisser ! »",
     "residentId": "mamie",
     "mystery": false,
     "caseId": "",
@@ -429,7 +446,8 @@
     "urgence": 1,
     "ap": 1,
     "xpTrack": "bricolage",
-    "specialist": "plombier"
+    "specialist": "plombier",
+    "category": "plomberie"
   },
   {
     "id": "mamie_arc2_p2",
@@ -468,12 +486,13 @@
     "urgence": 1,
     "ap": 1,
     "xpTrack": "bricolage",
-    "specialist": "plombier"
+    "specialist": "plombier",
+    "category": "plomberie"
   },
   {
     "id": "mamie_arc2_p3",
     "title": "Canalisation du palier qui fuit",
-    "description": "La fuite vient d’une canalisation du palier du 3e : l’eau coule dans l’escalier.",
+    "description": "La fuite vient d’une canalisation du palier : l’eau coule dans l’escalier.",
     "residentId": "mamie",
     "mystery": false,
     "caseId": "",
@@ -506,7 +525,8 @@
     "urgence": 1,
     "ap": 1,
     "xpTrack": "bricolage",
-    "specialist": "plombier"
+    "specialist": "plombier",
+    "category": "plomberie"
   },
   {
     "id": "mamie_arc2_p4",
@@ -543,7 +563,8 @@
     "next": "mamie_arc2_p5",
     "urgence": 2,
     "ap": 2,
-    "xpTrack": "mediation"
+    "xpTrack": "mediation",
+    "category": "plomberie"
   },
   {
     "id": "mamie_arc2_p5",
@@ -580,12 +601,13 @@
     "urgence": 1,
     "ap": 1,
     "xpTrack": "bricolage",
-    "specialist": "plombier"
+    "specialist": "plombier",
+    "category": "plomberie"
   },
   {
     "id": "couple1a_v1",
     "title": "Mamie frappe au sol",
-    "description": "Le couple du 2B : « Mamie, notre voisine de palier, frappe au sol avec sa canne quand on fait un peu de bruit. »",
+    "description": "Le couple : « Mamie, notre voisine de palier, frappe au sol avec sa canne quand on fait un peu de bruit. »",
     "residentId": "couple1a",
     "mystery": false,
     "caseId": "",
@@ -614,12 +636,13 @@
     ],
     "urgence": 2,
     "ap": 2,
-    "xpTrack": "mediation"
+    "xpTrack": "mediation",
+    "category": "proprete"
   },
   {
     "id": "couple1a_v2",
     "title": "Perceuse de Léo à 7h",
-    "description": "Le couple du 2B : « Léo, au-dessus, perce à 7h le dimanche. Notre grasse matinée est ruinée. »",
+    "description": "Le couple : « Léo, au-dessus, perce à 7h le dimanche. Notre grasse matinée est ruinée. »",
     "residentId": "couple1a",
     "mystery": false,
     "caseId": "",
@@ -650,6 +673,7 @@
     "urgence": 1,
     "ap": 1,
     "when": "day",
-    "xpTrack": "bricolage"
+    "xpTrack": "bricolage",
+    "category": "bruit"
   }
 ]

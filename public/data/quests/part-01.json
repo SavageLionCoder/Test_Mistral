@@ -33,7 +33,8 @@
     "cascade": "fuite_propagee",
     "requiresResidents": [
       "martin"
-    ]
+    ],
+    "category": "plomberie"
   },
   {
     "id": "colis",
@@ -67,7 +68,8 @@
     "urgence": 3,
     "ap": 3,
     "when": "night",
-    "xpTrack": "enquete"
+    "xpTrack": "enquete",
+    "category": "mystere"
   },
   {
     "id": "dispute",
@@ -103,7 +105,8 @@
     "xpTrack": "mediation",
     "requiresResidents": [
       "mamie"
-    ]
+    ],
+    "category": "bruit"
   },
   {
     "id": "chat",
@@ -136,7 +139,8 @@
     "urgence": 3,
     "ap": 3,
     "when": "day",
-    "xpTrack": "mediation"
+    "xpTrack": "mediation",
+    "category": "securite"
   },
   {
     "id": "facture",
@@ -169,7 +173,8 @@
     "urgence": 2,
     "ap": 2,
     "when": "day",
-    "xpTrack": "mediation"
+    "xpTrack": "mediation",
+    "category": "administratif"
   },
   {
     "id": "automate",
@@ -201,7 +206,8 @@
     ],
     "urgence": 3,
     "ap": 3,
-    "xpTrack": "bricolage"
+    "xpTrack": "bricolage",
+    "category": "plomberie"
   },
   {
     "id": "telescope",
@@ -222,7 +228,8 @@
     "urgence": 3,
     "ap": 3,
     "when": "night",
-    "xpTrack": "enquete"
+    "xpTrack": "enquete",
+    "category": "mystere"
   },
   {
     "id": "mme_dubois_v1",
@@ -256,7 +263,8 @@
     ],
     "urgence": 1,
     "ap": 1,
-    "xpTrack": "bricolage"
+    "xpTrack": "bricolage",
+    "category": "proprete"
   },
   {
     "id": "mme_dubois_v2",
@@ -291,7 +299,8 @@
     ],
     "urgence": 3,
     "ap": 3,
-    "xpTrack": "bricolage"
+    "xpTrack": "bricolage",
+    "category": "plomberie"
   },
   {
     "id": "mme_dubois_v3",
@@ -325,7 +334,8 @@
     ],
     "urgence": 2,
     "ap": 2,
-    "xpTrack": "mediation"
+    "xpTrack": "mediation",
+    "category": "proprete"
   },
   {
     "id": "mme_dubois_v4",
@@ -360,7 +370,8 @@
     "urgence": 1,
     "ap": 1,
     "when": "night",
-    "xpTrack": "bricolage"
+    "xpTrack": "bricolage",
+    "category": "voisinage"
   },
   {
     "id": "mme_dubois_v5",
@@ -394,7 +405,8 @@
     ],
     "urgence": 1,
     "ap": 1,
-    "xpTrack": "mediation"
+    "xpTrack": "mediation",
+    "category": "securite"
   },
   {
     "id": "mme_dubois_v6",
@@ -429,7 +441,8 @@
     "urgence": 1,
     "ap": 1,
     "when": "day",
-    "xpTrack": "bricolage"
+    "xpTrack": "bricolage",
+    "category": "proprete"
   },
   {
     "id": "mme_dubois_v7",
@@ -465,12 +478,13 @@
     "urgence": 2,
     "ap": 2,
     "when": "night",
-    "xpTrack": "mediation"
+    "xpTrack": "mediation",
+    "category": "proprete"
   },
   {
     "id": "mme_dubois_v8",
     "title": "Jouets dans l'escalier",
-    "description": "Mme Dubois : « Théo Martin laisse les jouets de Rose dans l'escalier entre le RDC et le 1er. »",
+    "description": "Mme Dubois : « Théo Martin laisse les jouets de Rose dans l'escalier dans l'escalier. »",
     "residentId": "mme_dubois",
     "mystery": false,
     "caseId": "",
@@ -499,7 +513,8 @@
     ],
     "urgence": 1,
     "ap": 1,
-    "xpTrack": "bricolage"
+    "xpTrack": "bricolage",
+    "category": "proprete"
   },
   {
     "id": "mme_dubois_v9",
@@ -533,7 +548,8 @@
     ],
     "urgence": 1,
     "ap": 1,
-    "xpTrack": "bricolage"
+    "xpTrack": "bricolage",
+    "category": "voisinage"
   },
   {
     "id": "mme_dubois_v10",
@@ -569,7 +585,8 @@
     "urgence": 2,
     "ap": 2,
     "when": "night",
-    "xpTrack": "mediation"
+    "xpTrack": "mediation",
+    "category": "bruit"
   },
   {
     "id": "mme_dubois_arc1_p1",
@@ -609,7 +626,8 @@
     "xpTrack": "mediation",
     "requiresResidents": [
       "lucas"
-    ]
+    ],
+    "category": "proprete"
   },
   {
     "id": "mme_dubois_arc1_p2",
@@ -647,6 +665,7 @@
     "urgence": 1,
     "ap": 1,
     "when": "night",
-    "xpTrack": "bricolage"
+    "xpTrack": "bricolage",
+    "category": "proprete"
   }
 ]

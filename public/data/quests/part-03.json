@@ -38,7 +38,8 @@
     "xpTrack": "mediation",
     "requiresResidents": [
       "karim"
-    ]
+    ],
+    "category": "colis"
   },
   {
     "id": "lucas_arc2_p2",
@@ -76,12 +77,13 @@
     "urgence": 1,
     "ap": 1,
     "when": "day",
-    "xpTrack": "bricolage"
+    "xpTrack": "bricolage",
+    "category": "proprete"
   },
   {
     "id": "lucas_arc2_p3",
     "title": "Livré chez le voisin du dessus",
-    "description": "Le livreur jure avoir déposé le colis chez le voisin du dessus, Karim.",
+    "description": "Le livreur jure avoir déposé le colis chez le voisin du dessus, {target}.",
     "residentId": "lucas",
     "mystery": false,
     "caseId": "",
@@ -115,7 +117,10 @@
     "urgence": 2,
     "ap": 2,
     "when": "day",
-    "xpTrack": "mediation"
+    "xpTrack": "mediation",
+    "involvesQuery": "above",
+    "involves": "karim",
+    "category": "colis"
   },
   {
     "id": "lucas_arc2_p4",
@@ -154,12 +159,13 @@
     "urgence": 1,
     "ap": 1,
     "when": "day",
-    "xpTrack": "mediation"
+    "xpTrack": "mediation",
+    "category": "colis"
   },
   {
     "id": "lucas_arc2_p5",
     "title": "Remboursé et réconcilié",
-    "description": "Le vendeur rembourse, et Lucas offre un café à Karim pour se réconcilier.",
+    "description": "Le vendeur rembourse, et Lucas offre un café à {target} pour se réconcilier.",
     "residentId": "lucas",
     "mystery": false,
     "caseId": "",
@@ -190,7 +196,10 @@
     ],
     "urgence": 1,
     "ap": 1,
-    "xpTrack": "bricolage"
+    "xpTrack": "bricolage",
+    "involvesQuery": "above",
+    "involves": "karim",
+    "category": "voisinage"
   },
   {
     "id": "martin_v1",
@@ -225,7 +234,8 @@
     "urgence": 2,
     "ap": 2,
     "when": "night",
-    "xpTrack": "mediation"
+    "xpTrack": "mediation",
+    "category": "proprete"
   },
   {
     "id": "martin_v2",
@@ -259,7 +269,8 @@
     "urgence": 1,
     "ap": 1,
     "when": "night",
-    "xpTrack": "bricolage"
+    "xpTrack": "bricolage",
+    "category": "voisinage"
   },
   {
     "id": "martin_v3",
@@ -293,7 +304,8 @@
     ],
     "urgence": 1,
     "ap": 1,
-    "xpTrack": "bricolage"
+    "xpTrack": "bricolage",
+    "category": "proprete"
   },
   {
     "id": "martin_v4",
@@ -327,7 +339,8 @@
     ],
     "urgence": 1,
     "ap": 1,
-    "xpTrack": "mediation"
+    "xpTrack": "mediation",
+    "category": "proprete"
   },
   {
     "id": "martin_v5",
@@ -363,12 +376,13 @@
     "urgence": 1,
     "ap": 1,
     "when": "day",
-    "xpTrack": "mediation"
+    "xpTrack": "mediation",
+    "category": "colis"
   },
   {
     "id": "martin_v6",
     "title": "Arrosage du dessus",
-    "description": "Les Martin : « Mamie arrose ses plantes du 2A et l'eau coule sur notre balcon, au 1er. »",
+    "description": "Les Martin : « Mamie arrose ses plantes du dessus et l'eau coule sur notre balcon. »",
     "residentId": "martin",
     "mystery": false,
     "caseId": "",
@@ -398,7 +412,8 @@
     ],
     "urgence": 1,
     "ap": 1,
-    "xpTrack": "bricolage"
+    "xpTrack": "bricolage",
+    "category": "plomberie"
   },
   {
     "id": "martin_v7",
@@ -433,7 +448,8 @@
     "urgence": 1,
     "ap": 1,
     "when": "night",
-    "xpTrack": "bricolage"
+    "xpTrack": "bricolage",
+    "category": "proprete"
   },
   {
     "id": "martin_v8",
@@ -469,6 +485,7 @@
     "urgence": 1,
     "ap": 1,
     "when": "day",
-    "xpTrack": "bricolage"
+    "xpTrack": "bricolage",
+    "category": "voisinage"
   }
 ]

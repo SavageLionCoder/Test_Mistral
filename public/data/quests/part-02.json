@@ -34,7 +34,8 @@
     "next": "mme_dubois_arc1_p4",
     "urgence": 1,
     "ap": 1,
-    "xpTrack": "mediation"
+    "xpTrack": "mediation",
+    "category": "administratif"
   },
   {
     "id": "mme_dubois_arc1_p4",
@@ -71,7 +72,8 @@
     "next": "mme_dubois_arc1_p5",
     "urgence": 1,
     "ap": 1,
-    "xpTrack": "bricolage"
+    "xpTrack": "bricolage",
+    "category": "plomberie"
   },
   {
     "id": "mme_dubois_arc1_p5",
@@ -108,7 +110,8 @@
     ],
     "urgence": 1,
     "ap": 1,
-    "xpTrack": "bricolage"
+    "xpTrack": "bricolage",
+    "category": "proprete"
   },
   {
     "id": "mme_dubois_arc2_p1",
@@ -149,7 +152,8 @@
     "xpTrack": "bricolage",
     "requiresResidents": [
       "martin"
-    ]
+    ],
+    "category": "plomberie"
   },
   {
     "id": "mme_dubois_arc2_p2",
@@ -187,7 +191,8 @@
     "next": "mme_dubois_arc2_p3",
     "urgence": 3,
     "ap": 3,
-    "xpTrack": "bricolage"
+    "xpTrack": "bricolage",
+    "category": "plomberie"
   },
   {
     "id": "mme_dubois_arc2_p3",
@@ -225,7 +230,8 @@
     "next": "mme_dubois_arc2_p4",
     "urgence": 3,
     "ap": 3,
-    "xpTrack": "bricolage"
+    "xpTrack": "bricolage",
+    "category": "plomberie"
   },
   {
     "id": "mme_dubois_arc2_p4",
@@ -263,7 +269,9 @@
     "next": "mme_dubois_arc2_p5",
     "urgence": 1,
     "ap": 1,
-    "xpTrack": "bricolage"
+    "xpTrack": "bricolage",
+    "involves": "martin",
+    "category": "plomberie"
   },
   {
     "id": "mme_dubois_arc2_p5",
@@ -299,7 +307,8 @@
     ],
     "urgence": 3,
     "ap": 3,
-    "xpTrack": "bricolage"
+    "xpTrack": "bricolage",
+    "category": "plomberie"
   },
   {
     "id": "lucas_v1",
@@ -334,7 +343,8 @@
     "urgence": 2,
     "ap": 2,
     "when": "day",
-    "xpTrack": "mediation"
+    "xpTrack": "mediation",
+    "category": "proprete"
   },
   {
     "id": "lucas_v2",
@@ -369,7 +379,8 @@
     "urgence": 1,
     "ap": 1,
     "when": "night",
-    "xpTrack": "bricolage"
+    "xpTrack": "bricolage",
+    "category": "bruit"
   },
   {
     "id": "lucas_v3",
@@ -404,12 +415,13 @@
     ],
     "urgence": 1,
     "ap": 1,
-    "xpTrack": "bricolage"
+    "xpTrack": "bricolage",
+    "category": "voisinage"
   },
   {
     "id": "lucas_v4",
-    "title": "Odeur de friture du 1er étage",
-    "description": "Lucas : « Depuis chez Karim, au-dessus, une odeur de friture envahit mon appartement. »",
+    "title": "Odeur de friture du dessus",
+    "description": "Lucas : « Depuis chez {target}, au-dessus, une odeur de friture envahit mon appartement. »",
     "residentId": "lucas",
     "mystery": false,
     "caseId": "",
@@ -438,7 +450,9 @@
     ],
     "urgence": 1,
     "ap": 1,
-    "xpTrack": "bricolage"
+    "xpTrack": "bricolage",
+    "involvesQuery": "above",
+    "category": "voisinage"
   },
   {
     "id": "lucas_v5",
@@ -472,7 +486,8 @@
     ],
     "urgence": 1,
     "ap": 1,
-    "xpTrack": "bricolage"
+    "xpTrack": "bricolage",
+    "category": "proprete"
   },
   {
     "id": "lucas_v6",
@@ -507,7 +522,8 @@
     "urgence": 1,
     "ap": 1,
     "when": "day",
-    "xpTrack": "bricolage"
+    "xpTrack": "bricolage",
+    "category": "colis"
   },
   {
     "id": "lucas_v7",
@@ -542,7 +558,8 @@
     ],
     "urgence": 2,
     "ap": 2,
-    "xpTrack": "mediation"
+    "xpTrack": "mediation",
+    "category": "proprete"
   },
   {
     "id": "lucas_v8",
@@ -577,7 +594,8 @@
     "urgence": 1,
     "ap": 1,
     "when": "day",
-    "xpTrack": "mediation"
+    "xpTrack": "mediation",
+    "category": "colis"
   },
   {
     "id": "lucas_v9",
@@ -612,7 +630,8 @@
     ],
     "urgence": 1,
     "ap": 1,
-    "xpTrack": "bricolage"
+    "xpTrack": "bricolage",
+    "category": "proprete"
   },
   {
     "id": "lucas_v10",
@@ -646,6 +665,7 @@
     ],
     "urgence": 1,
     "ap": 1,
-    "xpTrack": "bricolage"
+    "xpTrack": "bricolage",
+    "category": "voisinage"
   }
 ]

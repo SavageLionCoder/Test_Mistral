@@ -32,12 +32,13 @@
     "urgence": 1,
     "ap": 1,
     "when": "day",
-    "xpTrack": "mediation"
+    "xpTrack": "mediation",
+    "category": "colis"
   },
   {
     "id": "karim_v8",
-    "title": "Cartons du 2B dans le palier",
-    "description": "Karim : « Le couple du 2B a laissé ses cartons de déménagement dans le palier du 1er étage. »",
+    "title": "Cartons du dessus dans le palier",
+    "description": "Karim : « Le couple du dessus a laissé ses cartons de déménagement dans le palier. »",
     "residentId": "karim",
     "mystery": false,
     "caseId": "",
@@ -66,12 +67,14 @@
     ],
     "urgence": 1,
     "ap": 1,
-    "xpTrack": "bricolage"
+    "xpTrack": "bricolage",
+    "involvesQuery": "above",
+    "category": "proprete"
   },
   {
     "id": "karim_v9",
     "title": "Poussette devant la sortie de secours",
-    "description": "Karim : « La poussette des Martin, du palier, est garée juste devant la sortie de secours du RDC. »",
+    "description": "Karim : « La poussette des Martin, du palier, est garée juste devant la sortie de secours du rez-de-chaussée. »",
     "residentId": "karim",
     "mystery": false,
     "caseId": "",
@@ -101,12 +104,13 @@
     ],
     "urgence": 1,
     "ap": 1,
-    "xpTrack": "bricolage"
+    "xpTrack": "bricolage",
+    "category": "securite"
   },
   {
     "id": "karim_v10",
-    "title": "Fuite de la douche du 2B",
-    "description": "Karim : « La douche du 2B, au-dessus, fuit. Ça goutte sur mon plafond de salle de bain. »",
+    "title": "Fuite de la douche du dessus",
+    "description": "Karim : « La douche du dessus fuit. Ça goutte sur mon plafond de salle de bain. »",
     "residentId": "karim",
     "mystery": false,
     "caseId": "",
@@ -136,7 +140,9 @@
     ],
     "urgence": 3,
     "ap": 3,
-    "xpTrack": "bricolage"
+    "xpTrack": "bricolage",
+    "involvesQuery": "above",
+    "category": "plomberie"
   },
   {
     "id": "karim_arc1_p1",
@@ -177,12 +183,13 @@
     "xpTrack": "bricolage",
     "requiresResidents": [
       "martin"
-    ]
+    ],
+    "category": "plomberie"
   },
   {
     "id": "karim_arc1_p2",
-    "title": "Frappe au mur des Martin",
-    "description": "Les Martin, du palier, frappent au mur. Trois coups. Puis cinq.",
+    "title": "Frappe au mur voisin",
+    "description": "Les voisins du palier frappent au mur. Trois coups. Puis cinq.",
     "residentId": "karim",
     "mystery": false,
     "caseId": "",
@@ -215,7 +222,8 @@
     "next": "karim_arc1_p3",
     "urgence": 1,
     "ap": 1,
-    "xpTrack": "bricolage"
+    "xpTrack": "bricolage",
+    "category": "proprete"
   },
   {
     "id": "karim_arc1_p3",
@@ -253,7 +261,8 @@
     "next": "karim_arc1_p4",
     "urgence": 1,
     "ap": 1,
-    "xpTrack": "bricolage"
+    "xpTrack": "bricolage",
+    "category": "proprete"
   },
   {
     "id": "karim_arc1_p4",
@@ -290,7 +299,8 @@
     "next": "karim_arc1_p5",
     "urgence": 2,
     "ap": 2,
-    "xpTrack": "mediation"
+    "xpTrack": "mediation",
+    "category": "proprete"
   },
   {
     "id": "karim_arc1_p5",
@@ -325,12 +335,13 @@
     ],
     "urgence": 1,
     "ap": 1,
-    "xpTrack": "bricolage"
+    "xpTrack": "bricolage",
+    "category": "proprete"
   },
   {
     "id": "karim_arc2_p1",
     "title": "Vélo dans l'escalier",
-    "description": "Karim : « Mon vélo de livraison bloque l'escalier entre le 1er et le 2e. »",
+    "description": "Karim : « Mon vélo de livraison bloque l'escalier. »",
     "residentId": "karim",
     "mystery": false,
     "caseId": "",
@@ -365,7 +376,8 @@
     "xpTrack": "bricolage",
     "requiresResidents": [
       "couple1a"
-    ]
+    ],
+    "category": "colis"
   },
   {
     "id": "karim_arc2_p2",
@@ -402,7 +414,8 @@
     "next": "karim_arc2_p3",
     "urgence": 1,
     "ap": 1,
-    "xpTrack": "bricolage"
+    "xpTrack": "bricolage",
+    "category": "securite"
   },
   {
     "id": "karim_arc2_p3",
@@ -439,12 +452,13 @@
     "next": "karim_arc2_p4",
     "urgence": 1,
     "ap": 1,
-    "xpTrack": "bricolage"
+    "xpTrack": "bricolage",
+    "category": "plomberie"
   },
   {
     "id": "karim_arc2_p4",
-    "title": "Vélo « emprunté » par le 2B",
-    "description": "Le vélo de Karim a disparu. Retrouvé chez le couple du 2B : ils l'avaient pris « pour aller chercher du pain ».",
+    "title": "Vélo « emprunté » par le dessus",
+    "description": "Le vélo de Karim a disparu. Retrouvé chez le couple du dessus, {target} : ils l'avaient pris « pour aller chercher du pain ».",
     "residentId": "karim",
     "mystery": false,
     "caseId": "",
@@ -477,12 +491,15 @@
     "next": "karim_arc2_p5",
     "urgence": 3,
     "ap": 3,
-    "xpTrack": "bricolage"
+    "xpTrack": "bricolage",
+    "involvesQuery": "above",
+    "involves": "couple1a",
+    "category": "securite"
   },
   {
     "id": "karim_arc2_p5",
     "title": "Roulez jeunesse",
-    "description": "Karim a récupéré son vélo, le couple du 2B a fait des crêpes pour se faire pardonner.",
+    "description": "Karim a récupéré son vélo, le couple du dessus, {target}, a fait des crêpes pour se faire pardonner.",
     "residentId": "karim",
     "mystery": false,
     "caseId": "",
@@ -513,12 +530,15 @@
     ],
     "urgence": 1,
     "ap": 1,
-    "xpTrack": "bricolage"
+    "xpTrack": "bricolage",
+    "involvesQuery": "above",
+    "involves": "couple1a",
+    "category": "voisinage"
   },
   {
     "id": "mamie_v1",
     "title": "La perceuse du samedi matin",
-    "description": "Mamie : « Sarah et Jonas, le couple du 2B à côté, percent le samedi à 8h. Moi, je fais la sieste le samedi. »",
+    "description": "Mamie : « Sarah et Jonas, le couple du palier, {target}, percent le samedi à 8h. Moi, je fais la sieste le samedi. »",
     "residentId": "mamie",
     "mystery": false,
     "caseId": "",
@@ -548,12 +568,14 @@
     "urgence": 1,
     "ap": 1,
     "when": "day",
-    "xpTrack": "bricolage"
+    "xpTrack": "bricolage",
+    "involvesQuery": "sameFloor",
+    "category": "proprete"
   },
   {
     "id": "mamie_v2",
-    "title": "Chute d'objet du 3e",
-    "description": "Mamie : « Un morceau de télescope est tombé du balcon de Célestine, au 3e, sur le palier du 2e. J'ai failli le prendre sur la tête ! »",
+    "title": "Chute d'objet du dessus",
+    "description": "Mamie : « Un morceau de télescope est tombé du balcon de Célestine, au-dessus, sur le palier. J'ai failli le prendre sur la tête ! »",
     "residentId": "mamie",
     "mystery": false,
     "caseId": "",
@@ -582,12 +604,14 @@
     ],
     "urgence": 1,
     "ap": 1,
-    "xpTrack": "bricolage"
+    "xpTrack": "bricolage",
+    "involvesQuery": "above",
+    "category": "plomberie"
   },
   {
     "id": "mamie_v3",
     "title": "Le landau dans le hall",
-    "description": "Mamie : « Le couple du 2B laisse leur landau dans le hall. Je ne passe plus avec ma canne. »",
+    "description": "Mamie : « Le couple du palier laisse leur landau dans le hall. Je ne passe plus avec ma canne. »",
     "residentId": "mamie",
     "mystery": false,
     "caseId": "",
@@ -616,12 +640,14 @@
     ],
     "urgence": 1,
     "ap": 1,
-    "xpTrack": "bricolage"
+    "xpTrack": "bricolage",
+    "involvesQuery": "sameFloor",
+    "category": "proprete"
   },
   {
     "id": "mamie_v4",
     "title": "Bruits étranges la nuit",
-    "description": "Mamie : « La nuit, du 3e étage au-dessus, j'entends des bruits métalliques. Comme un robot qui danse. »",
+    "description": "Mamie : « La nuit, de l'étage au-dessus, j'entends des bruits métalliques. Comme un robot qui danse. »",
     "residentId": "mamie",
     "mystery": false,
     "caseId": "",
@@ -651,6 +677,7 @@
     "urgence": 2,
     "ap": 2,
     "when": "night",
-    "xpTrack": "mediation"
+    "xpTrack": "mediation",
+    "category": "bruit"
   }
 ]

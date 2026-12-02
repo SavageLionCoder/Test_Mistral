@@ -72,7 +72,7 @@ describe('quests/ : 10 quetes voisin + arcs de 5 parties par personnage', () => 
       const mine = quests.filter((q) => q.residentId === r.id);
       const voisin = mine.filter((q) => q.involves);
       const arcs = mine.filter((q) => q.chain);
-      expect(voisin.length, `${r.id} voisins`).toBe(10);
+      expect(voisin.length, `${r.id} voisins`).toBeGreaterThanOrEqual(10); // Chantier 12 : ciblage dynamique, +involves autorisés
       expect(arcs.length, `${r.id} arcs`).toBeGreaterThan(0);
       expect(arcs.length % 5, `${r.id} arcs`).toBe(0);
       for (const q of voisin) {

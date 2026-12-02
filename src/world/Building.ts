@@ -1,5 +1,6 @@
 import * as THREE from 'three';
 import { Apartment, ROOM_D, ROOM_H, ROOM_W } from './Apartment';
+import { floorPosition, neighborOf } from './neighbors';
 import { BuildingWorks, makeGlowSprite } from './BuildingWorks';
 import { BuildingEvolution } from './BuildingEvolution';
 import { DioramaStreet } from './DioramaStreet';
@@ -488,6 +489,16 @@ export class Building {
 
   labelOf(apt: Apartment): string {
     return GameRules.apartmentLabel(apt.floor, apt.column);
+  }
+
+  /** Chantier 12 — voisin occupé au-dessus / en dessous / même palier (délégué à neighbors.ts). */
+  neighborOf(apt: Apartment, relation: 'above' | 'below' | 'sameFloor', unavailable: ReadonlySet<string> = new Set()): Apartment | null {
+    return neighborOf(apt, this.apartments, relation, unavailable) as Apartment | null;
+  }
+
+  /** Chantier 12 — position d'étage relative aux étages débloqués. */
+  floorPositionOf(apt: Apartment, unlockedFloors = 4): 'ground' | 'top' | 'middle' {
+    return floorPosition(apt, unlockedFloors);
   }
 
   /** Point d'ancrage 3D dans les parties communes (hall, couloir/paliers, cave, toit) pour les tâches d'entretien indépendantes des locataires. */
