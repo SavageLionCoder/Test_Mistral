@@ -7,6 +7,7 @@ import { assignDeadline } from '../core/DeadlineRules';
 import { SpawnRules } from './SpawnRules';
 import { RelationRules } from '../core/RelationRules';
 import { adjustedHours } from '../core/ProactiveActions';
+import { LodgeUpgrades } from '../core/LodgeUpgrades';
 import { callBridge } from '../ui/UiBridge';
 import type { Building } from '../world/Building';
 import { commonAreaLabel, specialQuest } from '../core/specialQuests';
@@ -422,11 +423,16 @@ export class QuestSystem {
       daysDelayed: opts.daysDelayed ?? 0,
       trust: resId ? gm.getTrust(resId) : 0,
       selfDone: !!opts.selfDone
-    });
+    }, gm.lodgeUpgrades);
     if (rewardMoney > 0) money += rewardMoney;
     gm.applyDeltas(money, eff.reputation);
     gm.questsResolved++;
     gm.resolvedToday++;
+    // Chantier 08 — registre de loge : prime d'enchaînement dès 3 tâches résolues dans la journée.
+    if (LodgeUpgrades.hasUpgrade(gm.lodgeUpgrades, 'registre_cuir') && gm.resolvedToday >= 3) {
+      gm.applyDeltas(4, 1);
+      callBridge('floatText', '+4 F  +1 rép. (enchaînement)', 'pos');
+    }
     if (isMaintenanceDo) gm.registerMaintenanceDone();
     if (p.data.xpTrack) {
       const xpGain = p.data.xpTrack === 'mediation' && p.data.involves ? 2 : 1;
@@ -466,7 +472,7 @@ export class QuestSystem {
     const toastMsg = bonusNotes.length ? eff.result + ' [' + bonusNotes.join(', ') + ']' : eff.result;
     callBridge('toast', toastMsg);
     // Risque de récidive le lendemain lorsqu'on bricole soi-même une grosse panne nécessitant un spécialiste.
-    if (opts.selfDone && p.data.specialist && Math.random() < BalanceRules.selfDoneRelapseChance(gm.skillLevel('bricolage'))) {
+    if (opts.selfDone && p.data.specialist && Math.random() < BalanceRules.selfDoneRelapseChance(gm.skillLevel('bricolage'), gm.lodgeUpgrades)) {
       this.followupsNextDay.push({ questId: p.data.cascade ?? p.data.id, apartmentIndex: p.apartment?.index, residentId: resId ?? p.data.residentId });
       callBridge('toast', 'Bricolage provisoire : sans spécialiste, la panne risque de revenir demain !');
     }

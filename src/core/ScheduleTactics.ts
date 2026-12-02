@@ -40,11 +40,12 @@ export class ScheduleTactics {
     resident: ResidentData | null | undefined,
     trust: number,
     slot: PlanningSlotId,
-    urgence = 1
+    urgence = 1,
+    trustThreshold = 2
   ): boolean {
     if (!resident) return true;
     if (urgence >= 3) return true;
-    if (trust >= 2) return true;
+    if (trust >= trustThreshold) return true;
     const sched = resident.schedule ?? 'home';
     if (sched === 'home') return true;
     if (sched === 'day') return slot === 'soir';

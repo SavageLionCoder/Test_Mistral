@@ -3,6 +3,7 @@ import { BalanceRules } from '../core/BalanceRules';
 import { ScheduleTactics } from '../core/ScheduleTactics';
 import { executeProactive, proactiveActionDef, proactiveQuestData } from '../core/ProactiveActions';
 import { adjustedHours } from '../core/ProactiveActions';
+import { LodgeUpgrades } from '../core/LodgeUpgrades';
 import { GameManager } from '../core/GameManager';
 import { GameRules } from '../core/GameRules';
 import { callBridge } from '../ui/UiBridge';
@@ -101,7 +102,9 @@ export class ScheduleSystem {
       sfx.error();
       return false;
     }
-    const baseHours = adjustedHours(pending.data, pending.selfDone ? null : pending.chosenChoice, gm.skillLevel('bricolage'));
+    let baseHours = adjustedHours(pending.data, pending.selfDone ? null : pending.chosenChoice, gm.skillLevel('bricolage'));
+    // Chantier 08 — chariot d'entretien pro : -1h (min 1h) sur les tâches d'entretien.
+    if (pending.data.maintenance !== undefined && baseHours >= 2 && LodgeUpgrades.hasUpgrade(gm.lodgeUpgrades, 'chariot_pro')) baseHours -= 1;
     const today = day === gm.day;
     const baseSchedule = gm.schedule;
     const floorOf = (e: ScheduledEntry): number | null =>
@@ -116,13 +119,13 @@ export class ScheduleSystem {
         ScheduleTactics.hasSlotSynergy(baseSchedule, day, sl, questFloor, floorOf)
       ).hours;
     const slotAccessible = (sl: PlanningSlotId): boolean =>
-      ScheduleTactics.canAccessApartmentInSlot(resident, trust, sl, urgence);
+      ScheduleTactics.canAccessApartmentInSlot(resident, trust, sl, urgence, LodgeUpgrades.trustKeyThreshold(gm.lodgeUpgrades));
     if (!slotId) {
       const fit = CONFIG.planningSlots.find(
         (sl) =>
           slotAccessible(sl.id) &&
           !(this.events?.isSlotBlocked(day, sl.id, pending.data) ?? false) &&
-          BalanceRules.canPlanInSlotAt(baseSchedule, day, sl.id, slotHours(sl.id), gm.day, this.nowHour, undefined, gm.overtimePenaltyDays)
+          BalanceRules.canPlanInSlotAt(baseSchedule, day, sl.id, slotHours(sl.id), gm.day, this.nowHour, undefined, gm.overtimePenaltyDays, gm.lodgeUpgrades)
       );
       if (!fit) {
         callBridge(
@@ -153,7 +156,7 @@ export class ScheduleSystem {
     const synergy = ScheduleTactics.hasSlotSynergy(baseSchedule, day, slotId, questFloor, floorOf);
     const effect = ScheduleTactics.applySlotSynergy(baseHours, synergy);
     const hours = effect.hours;
-    const effRem = BalanceRules.slotEffectiveRemaining(baseSchedule, day, slotId, gm.day, this.nowHour, undefined, gm.overtimePenaltyDays);
+    const effRem = BalanceRules.slotEffectiveRemaining(baseSchedule, day, slotId, gm.day, this.nowHour, undefined, gm.overtimePenaltyDays, gm.lodgeUpgrades);
     let overtime = false;
     if (hours > 0 && effRem < hours) {
       // Les heures sup ne s'appliquent qu'aux créneaux entiers des jours à venir (jamais au créneau en cours).
@@ -224,7 +227,7 @@ export class ScheduleSystem {
       sfx.error();
       return false;
     }
-    const effRem = BalanceRules.slotEffectiveRemaining(gm.schedule, day, slot, gm.day, this.nowHour, undefined, gm.overtimePenaltyDays);
+    const effRem = BalanceRules.slotEffectiveRemaining(gm.schedule, day, slot, gm.day, this.nowHour, undefined, gm.overtimePenaltyDays, gm.lodgeUpgrades);
     if (effRem < def.hours) {
       callBridge('toast', 'Temps insuffisant sur ' + GameRules.slotDef(slot).label + ' J' + day + ' pour « ' + def.label + ' ».');
       sfx.error();

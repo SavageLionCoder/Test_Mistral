@@ -84,6 +84,8 @@ export class GameManager {
   candidatePoolIds: string[] = [];
   /** Chantier 07 — dossiers d'emménagement en attente de choix : { ids: [2 candidats], offerDay }. */
   pendingCandidates: Record<string, { ids: string[]; offerDay: number }> = {};
+  /** Chantier 08 — équipements permanents de la loge installés (lodge_upgrades.json). */
+  lodgeUpgrades: string[] = [];
   /** Simulateur de vie : état par résident + état environnemental de l'immeuble. */
   life: LifeSave = { residents: {}, building: LifeRules.defaultBuildingLife() };
 
@@ -291,6 +293,7 @@ export class GameManager {
       schedule: this.schedule.map((e) => ({ ...e })),
       overtimePenaltyDays: [...this.overtimePenaltyDays],
       residentPlacement: Object.fromEntries(this.residents.map((r) => [String(r.apartment), r.id])),
+      lodgeUpgrades: [...this.lodgeUpgrades],
       candidatePoolIds: [...this.candidatePoolIds],
       pendingCandidates: Object.fromEntries(Object.entries(this.pendingCandidates).map(([k, v]) => [k, { ids: [...v.ids], offerDay: v.offerDay }])),
       upcomingEvent: this.upcomingEvent ? { ...this.upcomingEvent } : null,
@@ -349,6 +352,7 @@ export class GameManager {
     this.upcomingEvent = d.upcomingEvent ? { ...d.upcomingEvent } : null;
     this.lastEventDay = d.lastEventDay ?? -1;
     this.residentPlacement = d.residentPlacement ? { ...d.residentPlacement } : {};
+    this.lodgeUpgrades = d.lodgeUpgrades ? [...d.lodgeUpgrades] : [];
     this.candidatePoolIds = d.candidatePoolIds ? [...d.candidatePoolIds] : [];
     this.pendingCandidates = d.pendingCandidates
       ? Object.fromEntries(Object.entries(d.pendingCandidates).map(([k, v]) => [k, { ids: [...v.ids], offerDay: v.offerDay ?? 0 }]))

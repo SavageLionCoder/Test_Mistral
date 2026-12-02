@@ -385,6 +385,7 @@ export interface SaveData {
   residentPlacement?: Record<string, string>;
   candidatePoolIds?: string[];
   pendingCandidates?: Record<string, { ids: string[]; offerDay: number }>;
+  lodgeUpgrades?: string[];
   specialistDiscountUntilDay?: number;
   preventiveShieldDay?: number;
   freeRepairUsedDay?: number;

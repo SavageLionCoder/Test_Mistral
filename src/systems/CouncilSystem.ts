@@ -1,5 +1,6 @@
 import { GameManager } from '../core/GameManager';
 import { GameRules } from '../core/GameRules';
+import { LodgeUpgrades } from '../core/LodgeUpgrades';
 import { CONFIG } from '../core/GameConfig';
 import { callBridge } from '../ui/UiBridge';
 import { sfx, haptic } from '../audio';
@@ -95,7 +96,7 @@ export class CouncilSystem {
       sfx.error();
       return;
     }
-    const accepted = Math.random() < GameRules.councilVoteChance(gm.reputation, this.avgTrust(), this.blocBonus());
+    const accepted = Math.random() < GameRules.councilVoteChance(gm.reputation, this.avgTrust(), this.blocBonus()) + LodgeUpgrades.councilVoteBonus(gm.lodgeUpgrades);
     if (accepted) {
       gm.applyDeltas(-p.cost, p.reputation);
       if (p.trustAll !== 0) {
@@ -128,7 +129,7 @@ export class CouncilSystem {
     const gm = GameManager.instance;
     const r = gm.residents.find((x) => x.id === residentId);
     if (!r || gm.getLiked(residentId) > 0) return;
-    const accepted = Math.random() < GameRules.councilVoteChance(gm.reputation, this.avgTrust(), this.blocBonus());
+    const accepted = Math.random() < GameRules.councilVoteChance(gm.reputation, this.avgTrust(), this.blocBonus()) + LodgeUpgrades.councilVoteBonus(gm.lodgeUpgrades);
     if (accepted) {
       sfx.error();
       callBridge('toast', r.name + ' est exclu par le conseil : il quitte l\u2019immeuble !');

@@ -85,7 +85,7 @@ export class UI {
       'btn-admin-pause',
       'admin-backdrop', 'admin', 'btn-admin-close', 'admin-tabs', 'adm-meta', 'adm-log-status', 'btn-admin-log',
       'adm-gauges', 'adm-quests', 'adm-council', 'adm-characters', 'adm-misc', 'adm-planning',
-      'planner-backdrop', 'planner', 'pl-day', 'btn-planner-close', 'pl-pick-hint', 'pl-planning', 'ag-proactive', 'im-candidates',
+      'planner-backdrop', 'planner', 'pl-day', 'btn-planner-close', 'pl-pick-hint', 'pl-planning', 'ag-proactive', 'im-candidates', 'im-lodge-upgrades',
       'toast'
     ]) {
       this.el[id] = root.querySelector('#' + id) as HTMLElement;

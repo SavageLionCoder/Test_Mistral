@@ -1,6 +1,7 @@
 import { CONFIG } from '../core/GameConfig';
 import { GameManager } from '../core/GameManager';
 import { GameRules } from '../core/GameRules';
+import { LodgeUpgrades } from '../core/LodgeUpgrades';
 import { maintenanceQuest } from '../core/specialQuests';
 import { callBridge } from '../ui/UiBridge';
 import { QuestSystem } from './QuestSystem';

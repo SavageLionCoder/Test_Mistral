@@ -517,3 +517,15 @@
 .casting-candidate:active { transform: scale(0.99); }
 .casting-sub, .casting-notes { font-size: 0.56rem; color: var(--ink-muted); font-weight: 600; }
 .casting-accept { font-size: 0.6rem; font-weight: 800; color: #146b52; margin-top: 0.1rem; }
+
+/* Chantier 08 — équipement de la loge */
+.lodge-upgrades { margin: 0.3rem 0; }
+.lodge-upgrades-head { font-size: 0.68rem; font-weight: 800; color: var(--ink-muted); margin-bottom: 0.25rem; }
+.lodge-upgrades-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 0.3rem; }
+.lodge-upgrade { text-align: left; font-size: 0.62rem; padding: 0.32rem 0.4rem; border-radius: 0.3rem; border: 1px solid rgba(16, 43, 39, 0.2); display: flex; flex-direction: column; gap: 0.12rem; background: rgba(255, 244, 214, 0.6); }
+.lodge-upgrade.buyable { border: 1px dashed rgba(20, 107, 82, 0.6); background: rgba(232, 247, 239, 0.85); }
+.lodge-upgrade.owned { border-color: rgba(20, 107, 82, 0.7); background: rgba(20, 107, 82, 0.1); }
+.lodge-upgrade.locked { opacity: 0.55; }
+.lodge-upgrade-effect { font-size: 0.55rem; color: var(--ink-muted); font-weight: 600; }
+.lodge-upgrade-state { font-size: 0.58rem; font-weight: 800; }
+.lodge-upgrade-state.ok { color: #146b52; }

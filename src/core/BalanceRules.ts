@@ -1,4 +1,5 @@
 import { CONFIG } from './GameConfig';
+import { LodgeUpgrades } from './LodgeUpgrades';
 import { GameRules } from './GameRules';
 import type { PlanningSlotDef, PlanningSlotId, QuestChoice, QuestData, ScheduledEntry } from './types';
 
@@ -34,11 +35,12 @@ export class BalanceRules {
     currentDay: number,
     nowHour: number,
     slots: PlanningSlotDef[] = CONFIG.planningSlots,
-    overtimePenaltyDays: number[] = []
+    overtimePenaltyDays: number[] = [],
+    lodgeUpgrades: string[] = []
   ): number {
     const used = GameRules.hoursUsedInSlot(schedule, day, slotId);
     const penalty = slotId === 'matin' && overtimePenaltyDays.includes(day) ? 1 : 0;
-    const cap = Math.max(0, GameRules.slotCapacity(slotId, slots) - penalty);
+    const cap = Math.max(0, GameRules.slotCapacity(slotId, slots) + (slotId === 'matin' ? LodgeUpgrades.morningBonusHours(lodgeUpgrades) : 0) - penalty);
     if (day > currentDay) return Math.max(0, cap - used);
     if (day < currentDay) return 0;
     const clockLeft = BalanceRules.slotClockRemaining(nowHour, slotId, slots);
@@ -54,18 +56,19 @@ export class BalanceRules {
     currentDay: number,
     nowHour: number,
     slots: PlanningSlotDef[] = CONFIG.planningSlots,
-    overtimePenaltyDays: number[] = []
+    overtimePenaltyDays: number[] = [],
+    lodgeUpgrades: string[] = []
   ): boolean {
     if (day < currentDay) return false;
     if (day === currentDay && BalanceRules.slotClockRemaining(nowHour, slotId, slots) <= 0) return false;
-    return hours <= 0 || BalanceRules.slotEffectiveRemaining(schedule, day, slotId, currentDay, nowHour, slots, overtimePenaltyDays) >= hours;
+    return hours <= 0 || BalanceRules.slotEffectiveRemaining(schedule, day, slotId, currentDay, nowHour, slots, overtimePenaltyDays, lodgeUpgrades) >= hours;
   }
 
   /**
    * Indemnité / pourboire versé à la caisse de l'immeuble lorsqu'une tâche est accomplie positivement.
    * Calibrée pour équilibrer la trésorerie sans annuler le coût des choix payants.
    */
-  static taskRewardMoney(q: QuestData, c: QuestChoice, ctx: TaskRewardContext): number {
+  static taskRewardMoney(q: QuestData, c: QuestChoice, ctx: TaskRewardContext, lodgeUpgrades: string[] = []): number {
     if (c.reputation <= 0) return 0;
     const h = GameRules.choiceHours(q, c);
     // Choix payant : pas de remboursement déguisé, seule une urgence majeure donne un petit dédommagement syndic.
@@ -77,13 +80,15 @@ export class BalanceRules {
     if (ctx.daysDelayed === 0 && h >= 1) bonus += 1;
     if (ctx.trust >= 2) bonus += 1;
     if (ctx.selfDone) bonus = Math.max(1, Math.floor(bonus * 0.5));
+    // Chantier 08 — trousseau passe-partout : +1 F sur les indemnités de tâche.
+    if (LodgeUpgrades.hasUpgrade(lodgeUpgrades, 'passe_partout')) bonus += 1;
     return Math.min(5, bonus);
   }
 
   /** Probabilité de récidive le lendemain si le concierge bricole lui-même une panne nécessitant un spécialiste. */
-  static selfDoneRelapseChance(bricolageLevel: number): number {
+  static selfDoneRelapseChance(bricolageLevel: number, lodgeUpgrades: string[] = []): number {
     const table = [0.45, 0.3, 0.15, 0];
-    return table[Math.max(0, Math.min(table.length - 1, bricolageLevel))];
+    return table[Math.max(0, Math.min(table.length - 1, bricolageLevel))] * LodgeUpgrades.relapseMultiplier(lodgeUpgrades);
   }
 
   /** Prime de fin de journée si au moins 2 tâches ont été accomplies sans refus ni escalade. */

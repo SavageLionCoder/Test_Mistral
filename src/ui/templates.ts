@@ -136,6 +136,7 @@ export const ROOT_HTML = `<div id="bubbles-layer"></div>
         <div id="im-next" class="im-maint"></div>
         <div class="im-life" id="im-life"></div>
         <div class="lodge-section">Appartements</div>
+        <div id="im-lodge-upgrades" class="lodge-upgrades"></div>
         <div id="im-candidates"></div>
         <div id="im-apts"></div>
         <div class="lodge-section">Entretien de l’immeuble (tâches dans la file, max 2/jour)</div>

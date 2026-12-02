@@ -3,6 +3,7 @@ import { BalanceRules } from '../core/BalanceRules';
 import { GameManager } from '../core/GameManager';
 import { GameRules } from '../core/GameRules';
 import { LifeRules } from '../core/LifeRules';
+import { LodgeUpgrades } from '../core/LodgeUpgrades';
 import { callBridge } from '../ui/UiBridge';
 import type { Building } from '../world/Building';
 import { QuestSystem } from './QuestSystem';
@@ -126,7 +127,7 @@ export class OccupancySystem {
         sfx.newQuest();
         const kind = Math.random() < 0.5 ? 'arroser_plantes' : 'recuperer_courrier';
         this.quests.spawnSpecial(kind, apt, apt.resident.id);
-        if (Math.random() < 0.25) this.quests.spawnSpecial('cambriolage', apt, apt.resident.id);
+        if (Math.random() < 0.25 && !LodgeUpgrades.hasUpgrade(gm.lodgeUpgrades, 'boites_blindees')) this.quests.spawnSpecial('cambriolage', apt, apt.resident.id);
         continue;
       }
       if (apt.resident && gm.getMorale(apt.resident.id) <= 0) {
@@ -293,6 +294,8 @@ export class OccupancySystem {
     }
     const resident: ResidentData = { ...res, apartment: apt.index };
     gm.residents.push(resident);
+    // Chantier 08 — samovar & salon d'accueil : +1 confiance de départ au nouveau locataire.
+    if (LodgeUpgrades.hasUpgrade(gm.lodgeUpgrades, 'salon_the')) gm.adjustTrust(resident.id, 1);
     apt.resident = resident;
     void apt.setResident(resident);
     gm.setApartmentStatus(apt.index, 'present');

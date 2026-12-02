@@ -3,10 +3,29 @@ import { GameRules } from '../core/GameRules';
 import { CONFIG } from '../core/GameConfig';
 import { LifeRules } from '../core/LifeRules';
 import { ResidentDraft } from '../core/ResidentDraft';
-import type { AreaView, AptView, CandidateOfferView, ImmeubleView, SkillView } from './viewModels';
+import type { AreaView, AptView, CandidateOfferView, ImmeubleView, LodgeUpgradeView, SkillView } from './viewModels';
 import type { NextLevelInfo } from '../systems/BuildingLevelSystem';
 import type { Building } from '../world/Building';
 import type { BuildingData, ResidentData, SkillTrackData } from '../core/types';
+
+export interface LodgeUpgradeListDeps {
+  gm: GameManager;
+  upgradeList: { id: string; name: string; cost: number; effect: string; minLevel: number }[];
+}
+
+/** Chantier 08 — vue des équipements de la loge (état installé / achetable). */
+export function lodgeUpgradesView(deps: LodgeUpgradeListDeps): LodgeUpgradeView[] {
+  const { gm, upgradeList } = deps;
+  return upgradeList.map((u) => ({
+    id: u.id,
+    name: u.name,
+    cost: u.cost,
+    effect: u.effect,
+    minLevel: u.minLevel,
+    owned: gm.lodgeUpgrades.includes(u.id),
+    affordable: gm.money >= u.cost && gm.buildingLevel >= u.minLevel && !gm.lodgeUpgrades.includes(u.id)
+  }));
+}
 
 export interface ImmeubleViewDeps {
   gm: GameManager;
@@ -15,6 +34,7 @@ export interface ImmeubleViewDeps {
   skillTracks: SkillTrackData[];
   nextLevel: () => NextLevelInfo | null;
   poolList: ResidentData[];
+  upgradeList?: LodgeUpgradeView[];
 }
 
 /** Chantier 07 — dossiers d'emménagement en attente (cartes de candidats lisibles). */
@@ -96,6 +116,7 @@ export function immeubleViewOf(deps: ImmeubleViewDeps): ImmeubleView {
     labelText: LifeRules.labelText(gm.life.building.label),
     security: Math.round(gm.life.building.security),
     avgNoise: Math.round(LifeRules.avgNoise(gm.life.building.noise)),
-    candidateOffers: candidateOffersView(gm, building, deps.poolList)
+    candidateOffers: candidateOffersView(gm, building, deps.poolList),
+    lodgeUpgrades: deps.upgradeList
   };
 }

@@ -36,6 +36,8 @@ export interface UICallbacks {
   onProactiveAction?: (id: string) => void;
   /** Chantier 07 — accepter un dossier de candidat à l'emménagement. */
   onInstallCandidate?: (aptIndex: number, residentId: string) => void;
+  /** Chantier 08 — acheter un équipement permanent de la loge. */
+  onBuyLodgeUpgrade?: (id: string) => void;
   onSchedulePick: (day: number, slot?: PlanningSlotId) => void;
   onPlannerClose: () => void;
   onSelfDone: (p: PendingQuest) => void;
@@ -109,10 +111,22 @@ export interface CandidateOfferView {
   cards: CandidateCardView[];
 }
 
+export interface LodgeUpgradeView {
+  id: string;
+  name: string;
+  cost: number;
+  effect: string;
+  minLevel: number;
+  owned: boolean;
+  affordable: boolean;
+}
+
 export interface ImmeubleView {
   apartments: AptView[];
   /** Chantier 07 — dossiers d'emménagement en attente de choix du joueur. */
   candidateOffers?: CandidateOfferView[];
+  /** Chantier 08 — équipements de la loge (grille d'achat). */
+  lodgeUpgrades?: LodgeUpgradeView[];
   areas: AreaView[];
   skills: SkillView[];
   maintenanceDone: number;

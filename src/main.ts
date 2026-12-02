@@ -31,7 +31,9 @@ import { UI } from './ui/UI';
 import type { AptView, AreaView, ContractView, ImmeubleView, LodgeItem, LodgeTab, PlanningDayView, ScheduleEntryView, SkillView } from './ui/UI';
 import { TitleScreen } from './ui/TitleScreen';
 import { contractView, makePlanningViews } from './ui/ViewFactories';
-import { immeubleViewOf } from './ui/ImmeubleViews';
+import { immeubleViewOf, lodgeUpgradesView } from './ui/ImmeubleViews';
+import { LodgeUpgrades } from './core/LodgeUpgrades';
+import type { LodgeUpgradeData } from './core/LodgeUpgrades';
 import { ResidentDraft } from './core/ResidentDraft';
 import { Tutorial } from './ui/Tutorial';
 import { initLiveUpdate } from './updater';
@@ -56,7 +58,7 @@ async function init(): Promise<void> {
   await world.loadBackground();
 
   const gm = new GameManager();
-  const [residents, caseList, buildingData, councilList, contractList, skillList, poolList, questIndex, tutorialSteps, maintenanceList, poolQuestListA, poolQuestListB, conciergeQuestList, eventList] =
+  const [residents, caseList, buildingData, councilList, contractList, skillList, poolList, questIndex, tutorialSteps, maintenanceList, poolQuestListA, poolQuestListB, conciergeQuestList, eventList, lodgeUpgradeList] =
     await Promise.all([
       ArtLoader.data<ResidentData[]>('residents.json'),
       ArtLoader.data<CaseData[]>('cases.json'),
@@ -71,7 +73,8 @@ async function init(): Promise<void> {
       ArtLoader.data<QuestData[]>('pool_quests_a.json'),
       ArtLoader.data<QuestData[]>('pool_quests_b.json'),
       ArtLoader.data<QuestData[]>('concierge_quests.json'),
-      ArtLoader.data<BuildingEventData[]>('events.json')
+      ArtLoader.data<BuildingEventData[]>('events.json'),
+      ArtLoader.data<LodgeUpgradeData[]>('lodge_upgrades.json')
     ]);
   const questList = (await Promise.all(questIndex.map((f) => ArtLoader.data<QuestData[]>('quests/' + f)))).flat();
   gm.allResidents = residents;
@@ -272,6 +275,21 @@ async function init(): Promise<void> {
     },
     onSelfDone: (p) => questSystem.resolveSelfDone(p),
     onCalm: (p) => { if (questSystem.calm(p)) { ui.refreshLodgeItems(lodgeItems()); } },
+    onBuyLodgeUpgrade: (id) => {
+      const up = lodgeUpgradeList.find((u) => u.id === id);
+      if (!up || !LodgeUpgrades.canBuy(up, gm.money, gm.buildingLevel, gm.lodgeUpgrades)) {
+        ui.toast('Équipement indisponible (fonds ou niveau d\u2019immeuble insuffisant).');
+        sfx.error();
+        return;
+      }
+      gm.applyDeltas(-up.cost, 0);
+      gm.lodgeUpgrades.push(up.id);
+      gm.save();
+      sfx.win();
+      ui.toast('« ' + up.name + ' » installé dans la loge : ' + up.effect);
+      balance.record('lodge_upgrade_bought', { id: up.id, cost: up.cost });
+      ui.setImmeuble(immeubleView());
+    },
     onInstallCandidate: (aptIndex, residentId) => {
       if (occupancy.installCandidate(aptIndex, residentId)) {
         ui.setImmeuble(immeubleView());
@@ -352,7 +370,7 @@ async function init(): Promise<void> {
   function overdueView(): ScheduleEntryView[] { return planningViews().overdueView(); }
 
   function immeubleView(): ImmeubleView {
-    return immeubleViewOf({ gm, building, buildingData, skillTracks, poolList, nextLevel: () => buildingLevels.nextLevelInfo() });
+    return immeubleViewOf({ gm, building, buildingData, skillTracks, poolList, nextLevel: () => buildingLevels.nextLevelInfo(), upgradeList: lodgeUpgradesView({ gm, upgradeList: lodgeUpgradeList }) });
   }
 
   function refreshConciergeBadge(): void {

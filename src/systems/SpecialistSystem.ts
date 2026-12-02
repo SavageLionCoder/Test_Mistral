@@ -1,6 +1,7 @@
 import { CONFIG, SPECIALIST_KIND_META } from '../core/GameConfig';
 import { GameManager } from '../core/GameManager';
 import { GameRules } from '../core/GameRules';
+import { LodgeUpgrades } from '../core/LodgeUpgrades';
 import { callBridge } from '../ui/UiBridge';
 import { QuestSystem } from './QuestSystem';
 import type { PendingQuest } from './QuestSystem';
@@ -31,6 +32,7 @@ export class SpecialistSystem {
       return false;
     }
     let cost = kind === 'nettoyage' ? CONFIG.cleaningCompanyCost : GameRules.specialistTierCost(tier);
+    cost = Math.ceil(cost * LodgeUpgrades.specialistDiscountFactor(gm.lodgeUpgrades));
     // Chantier 05 — bon de devis négocié : -30 % sur le prochain spécialiste (une fois).
     const hasVoucher = kind !== 'nettoyage' && gm.specialistDiscountUntilDay >= gm.day && gm.specialistDiscountUntilDay > 0;
     if (hasVoucher) cost = Math.ceil(cost * 0.7);
@@ -39,7 +41,9 @@ export class SpecialistSystem {
       sfx.error();
       return false;
     }
-    const delay = GameRules.specialistDelay(tier);
+    const baseDelay = GameRules.specialistDelay(tier);
+    // Chantier 08 — standard en laiton : -1j de délai (jamais sur l'intervention immédiate).
+    const delay = baseDelay === 0 ? 0 : Math.max(1, baseDelay + LodgeUpgrades.specialistDelayBonus(gm.lodgeUpgrades));
     gm.applyDeltas(-cost, 0);
     if (hasVoucher) {
       gm.specialistDiscountUntilDay = 0;

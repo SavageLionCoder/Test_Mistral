@@ -3,6 +3,7 @@ import { BalanceRules } from '../core/BalanceRules';
 import { GameManager } from '../core/GameManager';
 import { GameRules } from '../core/GameRules';
 import { LifeRules } from '../core/LifeRules';
+import { LodgeUpgrades } from '../core/LodgeUpgrades';
 import { callBridge } from '../ui/UiBridge';
 import type { Building } from '../world/Building';
 import { QuestSystem } from './QuestSystem';
@@ -40,6 +41,9 @@ export class EconomySystem {
     }
     const extraFloors = Math.max(0, GameRules.unlockedFloorCount(gm.buildingLevel, gm.building?.floors ?? 4) - 1);
     const upkeep = CONFIG.dailyUpkeep + extraFloors * CONFIG.upkeepPerExtraFloor;
+    // Chantier 08 — boîtes aux lettres sécurisées : frais de gardiennage quotidiens.
+    const guardIncome = LodgeUpgrades.dailyPassiveIncome(gm.lodgeUpgrades);
+    if (guardIncome > 0) rent += guardIncome;
     const dm = rent - upkeep - loanRepay;
     if (dm !== 0) {
       gm.applyDeltas(dm, 0);
