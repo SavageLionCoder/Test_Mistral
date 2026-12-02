@@ -44,7 +44,19 @@ Exemples concrets à inclure :
 - Afficher un **bandeau d'événement annoncé** en haut de l'Agenda (`⏳ Dans 2j · Inspection sanitaire : parties communes ≥ 70`) avec indicateur en temps réel vert/orange (prêt / à préparer).
 - Afficher une petite pastille discrète sur le HUD à côté du jour (`J5 · ⛈ J7`).
 
-## Critères d'acceptation & tests
+## Démarche TDD (Rouge → Vert → Refactor) & Critères d'acceptation
+
+1. **Rouge (tests d’abord)** : Créer `tests/BuildingEventSystem.test.ts` (cycle annonce J → exécution J+2, succès/échec, persistance `upcomingEvent`, validation `public/data/events.json`) et confirmer l’échec initial.
+   ```bash
+   npx vitest run tests/BuildingEventSystem.test.ts tests/SaveSystem.test.ts
+   ```
+2. **Vert (implémentation minimale)** : Créer `public/data/events.json`, `src/systems/BuildingEventSystem.ts`, la persistance `SaveSystem` et le bandeau dans `PlanningView` / HUD.
+3. **Refactor & garde-fous** : vérifier qu’aucun fichier modifié ne dépasse **700 lignes** (`tests/FileSize.test.ts`) puis exécuter la validation complète :
+   ```bash
+   npm run typecheck && npm test && npm run build
+   ```
+
+### Checklist de tests à valider
 - Nouveau fichier `tests/BuildingEventSystem.test.ts` :
   - programmation à partir de J3 avec cooldown 4 jours ;
   - résolution succès vs échec (incluant spawn de quêtes de crise) ;

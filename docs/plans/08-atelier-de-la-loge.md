@@ -40,7 +40,19 @@ Créer un fichier JSON contenant **8 équipements Art Déco** déblocables selon
 - Ajouter une section compacte **« Équipement de la loge »** dans l'onglet **Immeuble** (grille 2 colonnes de cartes avec icône, effet résumé, prix, état *Installé ✓* ou bouton *Acheter*).
 - Toast + son `sfx.win()` + entrée `lodge_upgrade_bought` dans le log équilibrage à l'achat.
 
-## Critères d'acceptation & tests
+## Démarche TDD (Rouge → Vert → Refactor) & Critères d'acceptation
+
+1. **Rouge (tests d’abord)** : Créer `tests/LodgeUpgrades.test.ts` (schéma `lodge_upgrades.json`, conditions d’achat, effets `espresso`/`standard_laiton`/`boites_blindees`/`caisse_outils`, sauvegarde) et vérifier l’échec initial.
+   ```bash
+   npx vitest run tests/LodgeUpgrades.test.ts tests/SaveSystem.test.ts
+   ```
+2. **Vert (implémentation minimale)** : Créer `public/data/lodge_upgrades.json`, `src/core/LodgeUpgrades.ts`, les branchements 1 ligne dans les systèmes et la grille d’achat dans `LodgeView`.
+3. **Refactor & garde-fous** : vérifier qu’aucun fichier modifié ne dépasse **700 lignes** (`tests/FileSize.test.ts`) puis exécuter la validation complète :
+   ```bash
+   npm run typecheck && npm test && npm run build
+   ```
+
+### Checklist de tests à valider
 - Nouveau fichier `tests/LodgeUpgrades.test.ts` :
   - validation du schéma `public/data/lodge_upgrades.json` ;
   - achat impossible si fonds insuffisants, niveau trop bas ou déjà acheté ;

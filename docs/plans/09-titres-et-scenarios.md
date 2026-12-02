@@ -37,7 +37,19 @@ Créer 4 scénarios sélectionnables sur `TitleScreen` (le 1er débloqué par d�
 - Sur `TitleScreen` : sélecteur horizontal compact des 4 scénarios (titre, pastille difficulté, 2 puces d'effets) avant le bouton *Nouvelle partie*.
 - Sur l'écran de fin (`#gameover` / écran victoire) : afficher le **Titre de Prestige**, le **Score**, un mini-récap 4 chiffres (Jours, Niveau, Quêtes résolues, Série max) et le meilleur score sur ce scénario.
 
-## Critères d'acceptation & tests
+## Démarche TDD (Rouge → Vert → Refactor) & Critères d'acceptation
+
+1. **Rouge (tests d’abord)** : Créer `tests/PrestigeAndScenarios.test.ts` (schéma `scenarios.json`, `applyOverrides` immuable, 6 titres de prestige, score, Hall of Fame) et vérifier l’échec initial.
+   ```bash
+   npx vitest run tests/PrestigeAndScenarios.test.ts tests/SaveSystem.test.ts
+   ```
+2. **Vert (implémentation minimale)** : Créer `public/data/scenarios.json`, `src/core/ScenarioRules.ts`, `src/core/PrestigeRules.ts` puis intégrer `TitleScreen` et `OverlaysView`.
+3. **Refactor & garde-fous** : vérifier qu’aucun fichier modifié ne dépasse **700 lignes** (`tests/FileSize.test.ts`) puis exécuter la validation complète :
+   ```bash
+   npm run typecheck && npm test && npm run build
+   ```
+
+### Checklist de tests à valider
 - Nouveau fichier `tests/PrestigeAndScenarios.test.ts` :
   - validation de `public/data/scenarios.json` ;
   - `ScenarioRules.applyOverrides` modifie correctement les paramètres sans muter `CONFIG` global ;

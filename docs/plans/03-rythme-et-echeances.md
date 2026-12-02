@@ -31,7 +31,19 @@
 - Dans `IncidentSystem`, dériver `criticality` du ratio `(temps écoulé / durée totale avant deadline)` au lieu d'un compteur arbitraire en secondes, et escalader dès que `(gm.day, nowHour) >= (deadlineDay, deadlineHour)`.
 - Afficher dans `SheetView` et `LodgeView` (Standard) un badge clair : `Expire aujourd'hui à 20h` ou `Expire J+1 à 11h`.
 
-## Critères d'acceptation & tests
+## Démarche TDD (Rouge → Vert → Refactor) & Critères d'acceptation
+
+1. **Rouge (tests d’abord)** : Écrire d’abord les tests de `TimeSystem.skipNight()`, du gel pendant `gm.readingModal` et de l’escalade à `(deadlineDay, deadlineHour)` dans `tests/TimeSystem.test.ts` et `tests/IncidentSystem.test.ts`.
+   ```bash
+   npx vitest run tests/TimeSystem.test.ts tests/IncidentSystem.test.ts tests/UiCore.test.ts
+   ```
+2. **Vert (implémentation minimale)** : Implémenter `skipNight()`, `gm.readingModal`, le calcul `deadlineDay/deadlineHour` et les retours HUD/Sheet jusqu’au vert.
+3. **Refactor & garde-fous** : vérifier qu’aucun fichier modifié ne dépasse **700 lignes** (`tests/FileSize.test.ts`) puis exécuter la validation complète :
+   ```bash
+   npm run typecheck && npm test && npm run build
+   ```
+
+### Checklist de tests à valider
 - `tests/TimeSystem.test.ts` : tester `skipNight()` avant minuit (déclenche `onNewDay` 1 seule fois, arrive à ~06h50) et après minuit (ne redéclenche pas `onNewDay`).
 - `tests/IncidentSystem.test.ts` : tester gel pendant `gm.readingModal === true` + escalade exacte à l'heure de `deadline`.
 - Vérifier `tests/FileSize.test.ts` (`≤ 700` lignes).

@@ -53,7 +53,19 @@ Rendre l'ensemble du catalogue de quêtes **100 % compatible avec les résidents
 - Créer `tools/audit-quests.mjs` (CLI Node) affichant : choix dominants, mentions d'étages/noms en dur, répartition `xpTrack`/`specialist`/`urgence`/`category`, et (si chemin d'un log JSON de partie passé en argument) les choix pris à `> 90 %`.
 - Ajouter dans `tests/QuestSchema.test.ts` une assertion vérifiant **0 emplacement en dur** et **0 nom d'autre résident non déclaré** dans tout le catalogue.
 
-## Critères d'acceptation & tests
+## Démarche TDD (Rouge → Vert → Refactor) & Critères d'acceptation
+
+1. **Rouge (tests d’abord)** : Créer `tests/QuestDynamic.test.ts` (`QuestText`, `Building.neighborOf`, `QuestFilter.isEligible`, `arcTargets`, anti-répétition `category`) et ajouter les garde-fous anti-hardcoding dans `QuestSchema.test.ts` pour constater les échecs initiaux.
+   ```bash
+   npx vitest run tests/QuestDynamic.test.ts tests/QuestSchema.test.ts
+   ```
+2. **Vert (implémentation minimale)** : Implémenter `QuestText.ts`, `QuestFilter.ts`, `Building.neighborOf`, `tools/audit-quests.mjs` puis assainir les 73 emplacements et 22 noms en dur jusqu’au vert.
+3. **Refactor & garde-fous** : vérifier qu’aucun fichier modifié ne dépasse **700 lignes** (`tests/FileSize.test.ts`) puis exécuter la validation complète :
+   ```bash
+   npm run typecheck && npm test && npm run build
+   ```
+
+### Checklist de tests à valider
 - Nouveau `tests/QuestDynamic.test.ts` : interpolation `{caller}/{target}/{callerApt}`, résolution `above/below/sameFloor`, conservation `gm.arcTargets` sur un arc multi-parties, `QuestFilter.isEligible`, anti-répétition `category` et pondération inédites.
 - `node tools/audit-quests.mjs` retourne `0` emplacement en dur et `0` nom étranger non déclaré.
 - `npm run typecheck && npm test && npm run build` 100 % verts.

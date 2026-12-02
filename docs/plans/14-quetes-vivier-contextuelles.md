@@ -33,7 +33,19 @@ Créer `public/data/generic_quests.json` (~24 quêtes `residentId: "*"`, ≤ 500
 - **Rééquilibrage spécialistes (#31)** :
   - Garantir dans les nouveaux lots au moins **+6 pannes `serrurier`**, **+6 affaires `detective`**, **+6 sinistres `nettoyage`** (dégât poubelles, suie, inondation hall), et trancher proprement le cas `electricien` (soit ajouter le bouton métier `electricien` dans `GameConfig` + `LodgeView`, soit mapper explicitement les pannes électriques sur un spécialiste dédié et le tester).
 
-## Critères d'acceptation & tests
+## Démarche TDD (Rouge → Vert → Refactor) & Critères d'acceptation
+
+1. **Rouge (tests d’abord)** : Mettre à jour `tests/PoolContent.test.ts` pour exiger `>= 8` quêtes et 1 arc par résident du pool, `>= 24` quêtes immeuble et la présence des lots génériques/météo/spécialistes ; vérifier l’échec initial.
+   ```bash
+   npx vitest run tests/PoolContent.test.ts tests/QuestSchema.test.ts tests/FileSize.test.ts
+   ```
+2. **Vert (implémentation minimale)** : Rédiger `pool_quests_c/d/e.json`, `generic_quests.json`, `weather_quests.json`, étendre `concierge_quests` et brancher leur chargement proprement.
+3. **Refactor & garde-fous** : vérifier qu’aucun fichier modifié ne dépasse **700 lignes** (`tests/FileSize.test.ts`) puis exécuter la validation complète :
+   ```bash
+   npm run typecheck && npm test && npm run build
+   ```
+
+### Checklist de tests à valider
 - Mise à jour de `main.ts` (chargement des nouveaux fichiers JSON sans dépasser 700 lignes — extraire `src/core/DataLoader.ts` si nécessaire).
 - `tests/PoolContent.test.ts` : chaque résident du pool dispose d'au moins 8 quêtes et 1 arc narratif ; `concierge_quests` compte ≥ 24 quêtes.
 - `tests/QuestSchema.test.ts` + `node tools/audit-quests.mjs` : 0 erreur de schéma, 0 choix dominant, 0 nom/étage en dur, répartition équilibrée des spécialistes.

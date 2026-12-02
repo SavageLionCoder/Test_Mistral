@@ -22,7 +22,19 @@ Reconnecter les systèmes de gestion au **diorama 3D Art Déco** pour que chaque
 - Ajouter une méthode `DioramaStreet.setSpecialistParked(kind: SpecialistKind | null)` affichant une petite camionnette Art Déco stylisée (primitives Three.js légères, < 25 meshes, code couleur par métier : bleu plombier, jaune électricien, cuivre serrurier, vert nettoyage) garée devant la façade pendant la journée d'arrivée d'un spécialiste.
 - Synchroniser dans `SpecialistSystem.onNewDay()` / `main.ts` à chaque changement de jour ou fin d'intervention.
 
-## Critères d'acceptation & tests
+## Démarche TDD (Rouge → Vert → Refactor) & Critères d'acceptation
+
+1. **Rouge (tests d’abord)** : Ajouter les tests de `.in-progress` sur bulle active (`tests/UiCore.test.ts`), `DioramaStreet.setSpecialistParked` et réactions de propreté 3D (`tests/World.test.ts`) et vérifier l’échec initial.
+   ```bash
+   npx vitest run tests/World.test.ts tests/UiCore.test.ts
+   ```
+2. **Vert (implémentation minimale)** : Implémenter la barre d’avancement sur bulle, les états visuels `Apartment`/`BuildingEvolution` et la camionnette dans `DioramaStreet`.
+3. **Refactor & garde-fous** : vérifier qu’aucun fichier modifié ne dépasse **700 lignes** (`tests/FileSize.test.ts`) puis exécuter la validation complète :
+   ```bash
+   npm run typecheck && npm test && npm run build
+   ```
+
+### Checklist de tests à valider
 - `tests/World.test.ts` :
   - vérifier `DioramaStreet.setSpecialistParked('plombier')` (affiche le groupe) puis `null` (masque sans fuite mémoire) ;
   - vérifier la réaction visuelle sur état dégradé vs propre des parties communes.

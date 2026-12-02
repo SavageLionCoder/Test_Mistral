@@ -38,7 +38,19 @@ S'appuyer sur l'architecture existante (`LEVEL_FRAME_COLORS`, `BuildingWorks`, `
 ### 3. Ambiance audio évolutive (`3.20` — `src/audio/`)
 - Ajuster subtilement les sons d'ambiance synthétisés selon le standing (discret souffle/grésillement en état *Délaissé* vs accord Art Déco chaleureux au lever du jour en *Bourgeois / Prestige*), respectant strictement le bouton Sons.
 
-## Critères d'acceptation & tests
+## Démarche TDD (Rouge → Vert → Refactor) & Critères d'acceptation
+
+1. **Rouge (tests d’abord)** : Créer `tests/StandingRules.test.ts` (5 paliers de standing, loyers/VIP, Arrêté d’insalubrité, Prix façade, fragilité pluie) et les tests 3D dans `World.test.ts`, puis confirmer l’échec initial.
+   ```bash
+   npx vitest run tests/StandingRules.test.ts tests/World.test.ts tests/EconomySystem.test.ts
+   ```
+2. **Vert (implémentation minimale)** : Implémenter `StandingRules.ts`, les branchements `EconomySystem`/`SaveSystem`, les évolutions 3D portrait dans `BuildingEvolution`/`DioramaStreet`/`Apartment` et l’audio.
+3. **Refactor & garde-fous** : vérifier qu’aucun fichier modifié ne dépasse **700 lignes** (`tests/FileSize.test.ts`) puis exécuter la validation complète :
+   ```bash
+   npm run typecheck && npm test && npm run build
+   ```
+
+### Checklist de tests à valider
 - Nouveau `tests/StandingRules.test.ts` :
   - calcul exact des 5 paliers de standing et des modificateurs de loyers ;
   - déclenchement et levée de l'*Arrêté d'insalubrité* (2j `< 25`, levé `>= 50`) ;

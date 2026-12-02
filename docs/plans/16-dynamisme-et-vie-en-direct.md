@@ -30,7 +30,19 @@ Respecter un budget mobile 60 FPS (géométries partagées, 0 allocation dans `u
 - **Pré-alerte sur fenêtre (`1.15`)** : 15 s avant le spawn d'une quête de bruit/fuite/cuisine, la fenêtre émet un léger picto d'indice (notes / goutte) cliquable en avance pour un bonus `+1 F` *Réactivité*.
 - **Couche audio contextuelle (`1.20`)** : dans `src/audio/`, jouer un court son synthétisé discret lié au type de tâche qui démarre ou se termine (clés, outil, eau, sonnette), désactivable via le réglage Sons existant.
 
-## Critères d'acceptation & tests
+## Démarche TDD (Rouge → Vert → Refactor) & Critères d'acceptation
+
+1. **Rouge (tests d’abord)** : Créer `tests/LivePulseSystem.test.ts` (avance rapide `⏭` avec arrêt sur événement, `flash_events.json`, promo artisan `-30 %`, salutation 1×/j) et les assertions 3D dans `tests/World.test.ts`, puis confirmer l’échec.
+   ```bash
+   npx vitest run tests/LivePulseSystem.test.ts tests/World.test.ts
+   ```
+2. **Vert (implémentation minimale)** : Implémenter `LivePulseSystem.ts`, `flash_events.json`, le bouton `⏭`, le déplacement 3D du concierge, les animations `DioramaStreet` et les sons contextuels.
+3. **Refactor & garde-fous** : vérifier qu’aucun fichier modifié ne dépasse **700 lignes** (`tests/FileSize.test.ts`) puis exécuter la validation complète :
+   ```bash
+   npm run typecheck && npm test && npm run build
+   ```
+
+### Checklist de tests à valider
 - Nouveau `tests/LivePulseSystem.test.ts` : avance rapide `⏭` s'arrête sur événement, résolution carte éclair `flash_events.json`, promo artisan flash `-30 %`, salutation quotidienne 1×/jour.
 - `tests/World.test.ts` : positionnement du concierge sur l'appartement actif et animations `DioramaStreet` sans allocation par frame.
 - `tests/FileSize.test.ts` (`≤ 700` lignes).

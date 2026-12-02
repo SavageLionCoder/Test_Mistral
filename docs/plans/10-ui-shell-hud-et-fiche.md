@@ -42,7 +42,19 @@ Rendre la navigation tactile naturelle (pouce en bas d'écran), stabiliser visue
   - Compacter le bloc `.who` en **2 lignes max** : portrait réduit (`48×48`), nom + appartement sur ligne 1, et **3 micro-chips** (`Conf. +1`, `Moral 72`, `Amitié 65`) sur ligne 2.
   - Rendre `#sh-life` et `#sh-lore` **repliés par défaut** derrière un discret bouton/lien `ⓘ Profil` (dépliable au tap) pour que `#sh-title`, `#sh-desc`, `#sh-choices` et `#sh-plan-actions` tiennent **au-dessus de la ligne de flottaison mobile sans scroller**.
 
-## Critères d'acceptation & tests
+## Démarche TDD (Rouge → Vert → Refactor) & Critères d'acceptation
+
+1. **Rouge (tests d’abord)** : Mettre à jour/ajouter les assertions TDD dans `UiLodge.test.ts` (`#lodge-tabs` en bas + libellés + badges), `UiCore.test.ts` (flux net `#g-money`, seuil `#g-rep`, classes `.prio-*`) et `UiSheet.test.ts` (profil replié par défaut) et vérifier qu’elles échouent.
+   ```bash
+   npx vitest run tests/UiLodge.test.ts tests/UiCore.test.ts tests/UiSheet.test.ts tests/DesignResponsive.test.ts
+   ```
+2. **Vert (implémentation minimale)** : Adapter `templates.ts`, `style.css`, `LodgeView.ts`, `UI.ts` et `SheetView.ts` jusqu’à ce que toutes les assertions passent.
+3. **Refactor & garde-fous** : vérifier qu’aucun fichier modifié ne dépasse **700 lignes** (`tests/FileSize.test.ts`) puis exécuter la validation complète :
+   ```bash
+   npm run typecheck && npm test && npm run build
+   ```
+
+### Checklist de tests à valider
 - `tests/UiLodge.test.ts` :
   - `#lodge-tabs` est bien en fin de `#lodge` avec 5 libellés visibles et 5 `.ltab-badge` mis à jour selon l'état ;
   - le panneau conserve une hauteur fixe et un contenu interne scrollable.

@@ -31,7 +31,19 @@ Extraire les nouvelles règles pures dans `src/core/AllianceRules.ts` :
 - **Action proactive « Médiation sur le palier » (`2.19`)** : ajoutée au panel d'actions proactives (Plan 05, `2h`, `0 F`) lorsqu'une *Guerre froide* existe — remonte leur lien de `+2`.
 - **Bonus « Réconciliation historique » (`2.20`)** : si une paire passe de `alliance <= -2` à `>= 1` (via médiation ou quête), déclencher une célébration (`+6 rép.`, `+8 F` cagnotte, `+15` moral à tout l'étage).
 
-## Critères d'acceptation & tests
+## Démarche TDD (Rouge → Vert → Refactor) & Critères d'acceptation
+
+1. **Rouge (tests d’abord)** : Créer `tests/AllianceMechanics.test.ts` (`residentVoteStance`, entraide vacances, Palier soudé, pétition de bloc, escalade 3 stades, médiation, Réconciliation) + test calque SVG dans `UiCore.test.ts`, et vérifier l’échec.
+   ```bash
+   npx vitest run tests/AllianceMechanics.test.ts tests/UiCore.test.ts tests/CouncilSystem.test.ts
+   ```
+2. **Vert (implémentation minimale)** : Implémenter `AllianceRules.ts`, `RelationOverlay.ts`, les branchements dans `AllianceSystem`/`OccupancySystem`/`CouncilSystem` et l’UI Conseil/Immeuble.
+3. **Refactor & garde-fous** : vérifier qu’aucun fichier modifié ne dépasse **700 lignes** (`tests/FileSize.test.ts`) puis exécuter la validation complète :
+   ```bash
+   npm run typecheck && npm test && npm run build
+   ```
+
+### Checklist de tests à valider
 - Nouveau `tests/AllianceMechanics.test.ts` :
   - `residentVoteStance` aligne le bloc d'alliés au conseil ;
   - entraide vacances supprime la quête plantes quand un allié `>= 2` est présent ;

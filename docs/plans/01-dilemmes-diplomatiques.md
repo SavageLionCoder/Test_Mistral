@@ -40,7 +40,19 @@ cleanliness?: number; // delta direct sur la propreté / parties communes (ex. +
 - Auditer les 25–30 quêtes de début de partie (Niv. 1–2, notamment les disputes avec `involves` et les choix à option gratuite dominante).
 - Vérifier que chaque quête auditée respecte la règle : **aucune option ne domine strictement une autre** sur les 3 axes (Temps, Argent, Relations/Réputation).
 
-## Critères d'acceptation & tests
+## Démarche TDD (Rouge → Vert → Refactor) & Critères d'acceptation
+
+1. **Rouge (tests d’abord)** : Créer `tests/RelationRules.test.ts` (résolution `choice.relations`, fallback dispute `involves`, rendu des pastilles nominatives dans `SheetView`) et lancer la commande ci-dessous pour vérifier l’échec initial.
+   ```bash
+   npx vitest run tests/RelationRules.test.ts tests/UiSheet.test.ts tests/QuestSchema.test.ts
+   ```
+2. **Vert (implémentation minimale)** : Implémenter `src/core/RelationRules.ts`, le branchement dans `QuestSystem` / `AllianceSystem`, l’affichage dans `SheetView` puis rééquilibrer les quêtes auditées.
+3. **Refactor & garde-fous** : vérifier qu’aucun fichier modifié ne dépasse **700 lignes** (`tests/FileSize.test.ts`) puis exécuter la validation complète :
+   ```bash
+   npm run typecheck && npm test && npm run build
+   ```
+
+### Checklist de tests à valider
 - Nouveau fichier `tests/RelationRules.test.ts` :
   - vérifie la résolution explicite `choice.relations` (`caller`, `involves`, `floor`, `all`),
   - vérifie le fallback automatique sur une dispute (`involves`),

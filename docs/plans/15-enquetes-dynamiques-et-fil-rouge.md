@@ -46,7 +46,19 @@ Enrichir `cases.json` de 2 à **10 templates dynamiques** (fichier ≤ 450 ligne
   - Une fois **5 indices globaux** réunis dans `gm.clues` (`#pane-clues`), débloquer un bouton doré **« Résoudre le Mystère des Lilas »** qui lance une affaire finale en 4 indices / 4 suspects tirés de la partie (`case_finale_lilas`).
   - Succès : récompense majeure (`+25 F`, `+12 rép.`, titre/trophée *« Maître Détective des Lilas »* persisté dans `gm.finalMysterySolved` et valorisé dans le Bilan de Prestige du Chantier 09).
 
-## Critères d'acceptation & tests
+## Démarche TDD (Rouge → Vert → Refactor) & Critères d'acceptation
+
+1. **Rouge (tests d’abord)** : Créer `tests/CaseGenerator.test.ts` (3 suspects présents, indices déductifs alignés sur étage/horaire réel, 10 affaires, 20+ mini-quêtes Enquête, Grande Enquête Finale à 5 indices) et vérifier l’échec initial.
+   ```bash
+   npx vitest run tests/CaseGenerator.test.ts tests/Investigation.test.ts tests/QuestSchema.test.ts
+   ```
+2. **Vert (implémentation minimale)** : Implémenter `src/core/CaseGenerator.ts`, étendre `cases.json`, créer `enquete_quests.json` et brancher `InvestigationController` + `#pane-clues`.
+3. **Refactor & garde-fous** : vérifier qu’aucun fichier modifié ne dépasse **700 lignes** (`tests/FileSize.test.ts`) puis exécuter la validation complète :
+   ```bash
+   npm run typecheck && npm test && npm run build
+   ```
+
+### Checklist de tests à valider
 - Nouveau `tests/CaseGenerator.test.ts` :
   - génère 3 suspects présents dans la partie (et gère le cas Niv. 1 à 2 résidents) ;
   - les indices déductifs correspondent exactement aux attributs réels (étage/horaire) du coupable tiré ;

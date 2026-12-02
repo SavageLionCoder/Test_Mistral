@@ -32,7 +32,19 @@ Assurer que **chaque nouvelle partie ait un casting et une géographie uniques**
   - Carte dédiée `Dossier d'emménagement · Appartement 2A` avec 2 cartes cliquables **« Accepter ce dossier »**.
   - Si le joueur ne choisit pas sous 2 jours, le syndic tranche (ou l'appartement reste vacant sans loyer — incitation naturelle à choisir vite !).
 
-## Critères d'acceptation & tests
+## Démarche TDD (Rouge → Vert → Refactor) & Critères d'acceptation
+
+1. **Rouge (tests d’abord)** : Créer `tests/ResidentDraft.test.ts` (tirage varié sans doublon, persistance `residentPlacement`, choix parmi 2 dossiers candidats) et confirmer l’échec initial.
+   ```bash
+   npx vitest run tests/ResidentDraft.test.ts tests/OccupancySystem.test.ts tests/SaveSystem.test.ts
+   ```
+2. **Vert (implémentation minimale)** : Implémenter `src/core/ResidentDraft.ts`, le branchement au démarrage (`main.ts` + `SaveSystem`), `OccupancySystem` et la carte de Casting dans `LodgeView`.
+3. **Refactor & garde-fous** : vérifier qu’aucun fichier modifié ne dépasse **700 lignes** (`tests/FileSize.test.ts`) puis exécuter la validation complète :
+   ```bash
+   npm run typecheck && npm test && npm run build
+   ```
+
+### Checklist de tests à valider
 - Nouveau fichier `tests/ResidentDraft.test.ts` :
   - deux parties avec `rng` différents produisent des résidents et emplacements différents ;
   - aucun résident dupliqué entre appartements et `candidatePool` ;

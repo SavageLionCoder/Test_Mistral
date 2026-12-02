@@ -47,7 +47,19 @@ risk?: {
 ### 4. Verrouillage automatique (`tests/QuestSchema.test.ts`)
 - Ajouter un test automatisé de **non-dominance stricte** vérifiant que sur tout le catalogue (hors choix bonus conditionnels), aucun choix standard ne domine strictement un autre choix de la même quête.
 
-## Critères d'acceptation & tests
+## Démarche TDD (Rouge → Vert → Refactor) & Critères d'acceptation
+
+1. **Rouge (tests d’abord)** : Créer `tests/ChoiceRules.test.ts` (`requiresSkill`/`requiresUpgrade`, `risk`, `choice.next`, `choice.cascade`) et activer le test de non-dominance stricte dans `tests/QuestSchema.test.ts` (doit échouer sur les 73 quêtes existantes).
+   ```bash
+   npx vitest run tests/ChoiceRules.test.ts tests/QuestSchema.test.ts
+   ```
+2. **Vert (implémentation minimale)** : Implémenter `ChoiceRules.ts`, le branchement `QuestSystem`/`SheetView`, corriger `telescope` et rééquilibrer les 73 quêtes + cascades/embranchements jusqu’au vert.
+3. **Refactor & garde-fous** : vérifier qu’aucun fichier modifié ne dépasse **700 lignes** (`tests/FileSize.test.ts`) puis exécuter la validation complète :
+   ```bash
+   npm run typecheck && npm test && npm run build
+   ```
+
+### Checklist de tests à valider
 - Nouveau `tests/ChoiceRules.test.ts` : test déblocage `requiresSkill`/`requiresUpgrade`, calcul et résolution `risk` (succès & échec + `failCascade`), embranchement `choice.next`, et `choice.cascade` vers `followupsNextDay`.
 - `tests/QuestSchema.test.ts` : passe avec **0 choix dominant** et **0 quête non-mystère à moins de 2 choix**.
 - `npm run typecheck && npm test && npm run build` 100 % verts.

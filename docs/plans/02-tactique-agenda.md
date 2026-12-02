@@ -35,7 +35,19 @@ Ajouter 3 mécaniques pures testables unitairement :
   - distinguer visuellement un créneau *Heures sup* (bordure ambre + label `+1h sup → Matin J+1 -1h`) ;
   - afficher le verrou *Absent* quand le résident n'est pas là et `trust < 2`.
 
-## Critères d'acceptation & tests
+## Démarche TDD (Rouge → Vert → Refactor) & Critères d'acceptation
+
+1. **Rouge (tests d’abord)** : Ajouter les tests de synergie d’étage, *Double des clés* (`trust >= 2`) et *Heures sup* (`overtimePenaltyDays`) dans `tests/BalanceRules.test.ts` et `tests/Planning.test.ts`, puis vérifier qu’ils échouent.
+   ```bash
+   npx vitest run tests/BalanceRules.test.ts tests/Planning.test.ts tests/UiLodge.test.ts
+   ```
+2. **Vert (implémentation minimale)** : Implémenter les règles pures dans `BalanceRules.ts`/`ScheduleTactics.ts`, les brancher dans `ScheduleSystem.ts` puis afficher les badges/verrous dans `PlanningView.ts`.
+3. **Refactor & garde-fous** : vérifier qu’aucun fichier modifié ne dépasse **700 lignes** (`tests/FileSize.test.ts`) puis exécuter la validation complète :
+   ```bash
+   npm run typecheck && npm test && npm run build
+   ```
+
+### Checklist de tests à valider
 - Étendre `tests/BalanceRules.test.ts` et `tests/Planning.test.ts` :
   - 2 tâches au même étage sur le même créneau déclenchent la synergie ;
   - résident `day` bloqué sur `matin` si `trust < 2`, débloqué dès `trust >= 2` ;

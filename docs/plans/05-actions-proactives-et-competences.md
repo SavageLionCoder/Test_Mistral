@@ -35,7 +35,19 @@ Relier chaque palier de `skills.json` à un effet mécanique fort et lisible :
 - Persister `specialistDiscountUntilDay`, `preventiveShieldDay`, `freeRepairUsedDay`, `freeCalmUsedDay` dans `SaveData` (optionnels).
 - Afficher les bonus actifs directement dans `SheetView` et `LodgeView` (ex. `-30 % devis négocié`, `-1h Bricoleur niv. 2`).
 
-## Critères d'acceptation & tests
+## Démarche TDD (Rouge → Vert → Refactor) & Critères d'acceptation
+
+1. **Rouge (tests d’abord)** : Créer `tests/ProactiveAndSkills.test.ts` (3 actions proactives, bon `-30 %`, Bricoleur/Médiateur/Enquêteur niv. 2–3) et vérifier les échecs initiaux.
+   ```bash
+   npx vitest run tests/ProactiveAndSkills.test.ts tests/Investigation.test.ts tests/UiSheet.test.ts
+   ```
+2. **Vert (implémentation minimale)** : Implémenter `src/core/ProactiveActions.ts`, mettre à jour `skills.json`, `QuestSystem`, `InvestigationController`, `SheetView` et `LodgeView`.
+3. **Refactor & garde-fous** : vérifier qu’aucun fichier modifié ne dépasse **700 lignes** (`tests/FileSize.test.ts`) puis exécuter la validation complète :
+   ```bash
+   npm run typecheck && npm test && npm run build
+   ```
+
+### Checklist de tests à valider
 - Nouveau fichier `tests/ProactiveAndSkills.test.ts` :
   - planification et exécution des 3 actions proactives ;
   - réduction `-30 %` spécialiste et consommation du bon ;

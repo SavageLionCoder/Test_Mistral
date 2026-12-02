@@ -6,7 +6,10 @@ Ce dossier rassemble **6 chantiers autonomes** prêts à être implémentés ind
 - **Limite stricte de taille** (`tests/FileSize.test.ts`) : tout fichier `.ts`, `.css`, `.md`, `.json`, `.html`, `.yml` doit faire **≤ 700 lignes**. Attention : `src/main.ts` (~692 l.), `src/core/GameRules.ts` (~694 l.) et `src/systems/QuestSystem.ts` (~687 l.) sont proches du plafond — placer toute nouvelle logique pure dans un module dédié (`src/core/BalanceRules.ts` ou un nouveau `*Rules.ts` / `*System.ts`).
 - **Catalogue quêtes** (`tests/QuestSchema.test.ts`) : `public/data/quests/part-*.json` est testé sur un total fixe de 162 quêtes ; les ajouts d'immeuble vont dans `public/data/concierge_quests.json` (ou nouveau JSON dédié).
 - **Rétrocompatibilité sauvegarde** : toute nouvelle donnée persistée dans `SaveData` (`src/core/types.ts` + `src/core/SaveSystem.ts`) doit être optionnelle avec valeur par défaut au chargement.
-- **Validation obligatoire** avant commit :
+- **Protocole TDD obligatoire (Rouge → Vert → Refactor)** sur **chaque** chantier :
+  1. **Rouge** : écrire d'abord les tests unitaires/intégration du chantier (nouveau fichier `tests/<Sujet>.test.ts` ou ajout dans les suites ciblées) et exécuter `npx vitest run <fichiers>` pour confirmer qu'ils échouent pour la bonne raison.
+  2. **Vert** : implémenter le code minimal (règles pures puis intégration systèmes/UI/données) jusqu'à faire passer ces tests au vert.
+  3. **Refactor** : nettoyer/extraire pour respecter `≤ 700` lignes par fichier, puis valider la suite complète :
   ```bash
   npm run typecheck && npm test && npm run build
   ```

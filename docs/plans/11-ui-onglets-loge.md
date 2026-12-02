@@ -51,7 +51,19 @@ Supprimer toutes les redondances visuelles entre onglets et transformer chaque v
 - **Masquer le gros CTA à 0 mystère (#12)** (`src/ui/LodgeView.ts`) :
   - Lorsque `pendingMysteries === 0`, masquer `#inv-lodge-wrap` et afficher à la place une ligne sobre : `Aucun mystère en attente` (+ `Prochain possible dès J+X` si le cooldown `mysteryCooldownDays` est actif).
 
-## Critères d'acceptation & tests
+## Démarche TDD (Rouge → Vert → Refactor) & Critères d'acceptation
+
+1. **Rouge (tests d’abord)** : Écrire d’abord dans `tests/UiLodge.test.ts` les assertions cibles des 5 onglets (ordre Agenda, Journée parfaite, 4 zones communes, checklist niveau, tarifs dynamiques Standard, barre vote Conseil, CTA Indices caché à 0) et constater l’échec.
+   ```bash
+   npx vitest run tests/UiLodge.test.ts tests/DesignResponsive.test.ts
+   ```
+2. **Vert (implémentation minimale)** : Refondre `templates.ts` et `LodgeView.ts` (en extrayant `src/ui/LodgeTabsView.ts` si nécessaire pour rester `<= 700` lignes) jusqu’au vert.
+3. **Refactor & garde-fous** : vérifier qu’aucun fichier modifié ne dépasse **700 lignes** (`tests/FileSize.test.ts`) puis exécuter la validation complète :
+   ```bash
+   npm run typecheck && npm test && npm run build
+   ```
+
+### Checklist de tests à valider
 - `tests/UiLodge.test.ts` (mettre à jour les sélecteurs nettoyés `#ph-spec-pending` / `#ph-quests` / `#ag-scroll-hint` et ajouter les assertions) :
   - Agenda : `#ag-planning` apparaît avant la liste d'interventions, la pastille *Journée parfaite* et la barre de progression du créneau actif s'affichent ;
   - Immeuble : 4 mini-jauges zones communes, checklist 3 conditions de niveau, lignes appartements avec loyer / alerte risque ;
