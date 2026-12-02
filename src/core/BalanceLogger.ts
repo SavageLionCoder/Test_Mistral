@@ -94,7 +94,6 @@ export interface BalanceReport {
       spawned: number;
       resolved: number;
       planned: number;
-      unscheduled: number;
       postponed: number;
       refused: number;
       escalated: number;
@@ -165,7 +164,6 @@ export class BalanceLogger {
     spawned: 0,
     resolved: 0,
     planned: 0,
-    unscheduled: 0,
     postponed: 0,
     refused: 0,
     escalated: 0,
@@ -281,7 +279,7 @@ export class BalanceLogger {
     this.startedAt = new Date(this.startedMs).toISOString();
     this.startDay = gm.day;
     this.events = [];
-    this.quests = { spawned: 0, resolved: 0, planned: 0, unscheduled: 0, postponed: 0, refused: 0, escalated: 0, selfDone: 0 };
+    this.quests = { spawned: 0, resolved: 0, planned: 0, postponed: 0, refused: 0, escalated: 0, selfDone: 0 };
     this.choiceDist = { freeChoicesPicked: 0, paidChoicesPicked: 0, negativeChoicesPicked: 0, selfDonePicked: 0, passiveZeroHourPicked: 0 };
     this.economy = { earnedFromQuests: 0, spentOnQuests: 0, spentOnSpecialists: 0, spentOnCouncil: 0, loansTaken: 0 };
     this.actions = {
@@ -351,7 +349,6 @@ export class BalanceLogger {
         upkeepPerExtraFloor: CONFIG.upkeepPerExtraFloor,
         rentPerApartment: CONFIG.rentPerApartment,
         refuseMalus: CONFIG.refuseMalus,
-        unscheduleMalus: CONFIG.unscheduleMalus,
         specialistTiers: CONFIG.specialistTiers,
         skillXpThresholds: CONFIG.skillXpThresholds,
         speedBonusByDelay: CONFIG.speedBonusByDelay,
@@ -429,7 +426,6 @@ export class BalanceLogger {
       if (r < 0) this.choiceDist.negativeChoicesPicked++;
       if (h === 0) this.choiceDist.passiveZeroHourPicked++;
     } else if (type === 'quest_planned') this.quests.planned++;
-    else if (type === 'quest_unscheduled') this.quests.unscheduled++;
     else if (type === 'quest_postponed') this.quests.postponed++;
     else if (type === 'quest_refused') this.quests.refused++;
     else if (type === 'quest_escalated') this.quests.escalated++;

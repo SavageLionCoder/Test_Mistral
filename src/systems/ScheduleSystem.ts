@@ -147,13 +147,6 @@ export class ScheduleSystem {
     return true;
   }
 
-  /** Les quêtes planifiées sont verrouillées : impossible de les supprimer ou modifier une fois inscrites à l'agenda. */
-  unschedule(_questId: string): boolean {
-    callBridge('toast', 'Une quête planifiée est verrouillée : impossible de la supprimer ou de la modifier.');
-    sfx.error();
-    return false;
-  }
-
   /** Suppression silencieuse (quête résolue ou échelonnée). */
   remove(questId: string): void {
     const gm = GameManager.instance;

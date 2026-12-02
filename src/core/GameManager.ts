@@ -199,7 +199,6 @@ export class GameManager {
   adjustAlliance(a: string, b: string, delta: number): void {
     const k = GameRules.pairKey(a, b);
     this.alliances[k] = Math.max(-3, Math.min(3, (this.alliances[k] ?? 0) + delta));
-    this.emit('alliances');
   }
 
   setPaused(p: boolean): void {

@@ -1,5 +1,6 @@
 import { describe, it, expect } from 'vitest';
 import { AdminStats } from '../src/core/AdminStats';
+import { snapshotFromManager, snapshotFromSave } from '../src/core/AdminSnapshot';
 import type { AdminData, AdminSnapshot } from '../src/core/AdminStats';
 import { GameManager } from '../src/core/GameManager';
 import { GameRules } from '../src/core/GameRules';
@@ -120,7 +121,7 @@ function makeSnap(over: Partial<AdminSnapshot> = {}): AdminSnapshot {
 
 describe('AdminStats — snapshots', () => {
   it('snapshotFromSave(null) : valeurs par défaut de CONFIG', () => {
-    const s = AdminStats.snapshotFromSave(null, 5);
+    const s = snapshotFromSave(null, 5);
     expect(s.money).toBe(CONFIG.startMoney);
     expect(s.reputation).toBe(CONFIG.startReputation);
     expect(s.day).toBe(1);
@@ -130,7 +131,7 @@ describe('AdminStats — snapshots', () => {
   });
 
   it('snapshotFromSave(save) : reprend les champs de la sauvegarde', () => {
-    const s = AdminStats.snapshotFromSave(
+    const s = snapshotFromSave(
       { money: 33, reputation: 44, day: 9, questsResolved: 7, trust: { r1: 1 }, council: { lastMeetingDay: 7, owned: ['p1'], meetingsHeld: 1 }, loan: { remaining: 3, perDay: 3 } },
       12
     );
@@ -150,7 +151,7 @@ describe('AdminStats — snapshots', () => {
     gm.speed = 2;
     gm.questsResolved = 4;
     gm.council = { lastMeetingDay: 0, owned: ['p1'], meetingsHeld: 0 };
-    const s = AdminStats.snapshotFromManager(gm, 8);
+    const s = snapshotFromManager(gm, 8);
     expect(s.money).toBe(21);
     expect(s.day).toBe(3);
     expect(s.speed).toBe(2);
@@ -306,7 +307,7 @@ describe('AdminStats — build', () => {
 
 describe('AdminStats — éléments ajoutés (morale/amitié, pool, file détaillée, conseil J+4)', () => {
   it('snapshots : morale, amitié, arcToday, entretien du jour, compétence gratuite, contrat actif, pause', () => {
-    const def = AdminStats.snapshotFromSave(null, 5);
+    const def = snapshotFromSave(null, 5);
     expect(def.morale).toEqual({});
     expect(def.liked).toEqual({});
     expect(def.arcToday).toEqual({});
@@ -314,7 +315,7 @@ describe('AdminStats — éléments ajoutés (morale/amitié, pool, file détail
     expect(def.freeSkillUsedDay).toBe(0);
     expect(def.contractActive).toBeNull();
     expect(def.paused).toBe(false);
-    const s = AdminStats.snapshotFromSave(
+    const s = snapshotFromSave(
       {
         day: 9, money: 10, reputation: 10, questsResolved: 1,
         morale: { r1: 10 }, liked: { r2: 0 }, arcToday: { arc1: 1 },
@@ -329,7 +330,7 @@ describe('AdminStats — éléments ajoutés (morale/amitié, pool, file détail
     expect(s.maintenanceDoneToday).toBe(2); // maintenanceDay === day
     expect(s.freeSkillUsedDay).toBe(9);
     expect(s.contractActive).toEqual({ id: 'ct1', weekStart: 8, progress: 2 });
-    const otherDay = AdminStats.snapshotFromSave({ day: 9, money: 1, reputation: 1, questsResolved: 0, maintenanceDay: 8, maintenanceDoneToday: 2 }, 3);
+    const otherDay = snapshotFromSave({ day: 9, money: 1, reputation: 1, questsResolved: 0, maintenanceDay: 8, maintenanceDoneToday: 2 }, 3);
     expect(otherDay.maintenanceDoneToday).toBe(0); // autre jour -> remis à 0
     const gm = new GameManager();
     gm.morale = { r1: 5 };
@@ -339,7 +340,7 @@ describe('AdminStats — éléments ajoutés (morale/amitié, pool, file détail
     gm.maintenanceDoneToday = 2;
     gm.freeSkillUsedDay = 3;
     gm.contract.active = { id: 'ct1', weekStart: 1, progress: 3 };
-    const live = AdminStats.snapshotFromManager(gm, 8);
+    const live = snapshotFromManager(gm, 8);
     expect(live.morale).toEqual({ r1: 5 });
     expect(live.liked).toEqual({ r2: 0 });
     expect(live.paused).toBe(true);
@@ -559,10 +560,10 @@ describe('AdminStats — lifesim & travaux visuels (PR #42/#43)', () => {
   });
 
   it('snapshotFromManager / snapshotFromSave : copient life', () => {
-    const snap = AdminStats.snapshotFromSave({ day: 3, life: LIFE } as never, 9);
+    const snap = snapshotFromSave({ day: 3, life: LIFE } as never, 9);
     expect(snap.life?.building.label).toBe('delabre');
     expect(snap.life?.residents.r1.infested).toBe(true);
-    const snap2 = AdminStats.snapshotFromSave({ day: 3 } as never, 9);
+    const snap2 = snapshotFromSave({ day: 3 } as never, 9);
     expect(snap2.life?.building.label).toBe('banal');
   });
 });

@@ -53,8 +53,6 @@ export const CONFIG = {
   speedBonusByDelay: [1, 0, 0],
   /** Malus de réputation si le joueur refuse une quête. */
   refuseMalus: 6,
-  /** Malus de réputation si le joueur annule un créneau déjà planifié (la quête retirée pénalise). */
-  unscheduleMalus: 4,
   /** Fraction du bonus de réputation conservée quand on fait soi-même une tâche d'artisan. */
   selfDoneSatisfactionFactor: 0.5,
   commonDecayPerDay: 3,
@@ -70,7 +68,6 @@ export const CONFIG = {
   cleanPerLevel: 20,
   cleanlinessStart: 10,
   cleanDecayPerDay: 3,
-  cleanPerRound: 6,
   cleanPerMaintenance: 7,
   cleanPerCleaning: 10,
   insalubrityRepPenalty: 5,

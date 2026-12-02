@@ -56,15 +56,12 @@ describe('GameManager (skills, alliances, indices, pause/vitesse, jour suivant)'
     expect(gm.useFreeSkillToday()).toBe(true);
   });
 
-  it('adjustAlliance : borné à [-3, 3] et émet alliances', () => {
+  it('adjustAlliance : borné à [-3, 3]', () => {
     const gm = new GameManager();
-    const events: string[] = [];
-    gm.on('alliances', () => events.push('alliances'));
     gm.adjustAlliance('a', 'b', 10);
     expect(gm.alliances['a|b']).toBe(3);
     gm.adjustAlliance('b', 'a', -10); // pairKey ordonne a|b
     expect(gm.alliances['a|b']).toBe(-3);
-    expect(events.length).toBe(2);
   });
 
   it('setPaused / setSpeed / nextDay : état + sauvegarde', () => {

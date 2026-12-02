@@ -21,7 +21,6 @@ export interface UICallbacks {
   onConcierge: (tab: LodgeTab) => void;
   onPostpone: (p: PendingQuest) => void;
   onContractChoose: (id: string) => void;
-  onRound: (areaId: string) => void;
   onCallSpecialist: (kind: SpecialistKind, tier: SpecialistTier, questId?: string) => void;
   onTakeLoan: () => void;
   onRevealClue: () => void;
@@ -33,7 +32,6 @@ export interface UICallbacks {
   onPlan: (p: PendingQuest) => void;
   onSchedulePick: (day: number, slot?: PlanningSlotId) => void;
   onPlannerClose: () => void;
-  onUnschedule: (questId: string) => void;
   onSelfDone: (p: PendingQuest) => void;
   onRefuse: (p: PendingQuest) => void;
   onToggleBalanceLog?: () => void;

@@ -44,7 +44,6 @@ function makeCallbacks(): UICallbacks {
     onConcierge: vi.fn(),
     onPostpone: vi.fn(),
     onContractChoose: vi.fn(),
-    onRound: vi.fn(),
     onCallSpecialist: vi.fn(),
     onTakeLoan: vi.fn(),
     onRevealClue: vi.fn(),
@@ -54,7 +53,6 @@ function makeCallbacks(): UICallbacks {
     onCancelInvestigation: vi.fn(),
     onPlan: vi.fn(),
     onSchedulePick: vi.fn(), onPlannerClose: vi.fn(),
-    onUnschedule: vi.fn(),
     onSelfDone: vi.fn(),
     onRefuse: vi.fn(),
     onAdmin: vi.fn(),
@@ -290,7 +288,7 @@ describe('LodgeView (loge du concierge)', () => {
     ui.clearSchedulePick();
   });
 
-  it('agenda : créneau plein non cliquable en mode pick ; chip cliquable -> onLodgeOpen, ✕ -> onUnschedule ; retard affiché', () => {
+  it('agenda : créneau plein non cliquable en mode pick ; chip verrouillée cliquable -> onLodgeOpen ; retard affiché', () => {
     const itF = item('fuite');
     const full = entryView({ hours: 4 });
     const late = entryView({ questId: 'fuite', day: 1, slot: 'soir', slotLabel: 'Soir', hours: 2, receivedDay: 1, daysDelayed: 0 });

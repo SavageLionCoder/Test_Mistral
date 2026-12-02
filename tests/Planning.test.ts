@@ -342,17 +342,6 @@ describe('ScheduleSystem — planifier / placer / exécuter', () => {
     expect(qs.queue.length).toBe(0);
   });
 
-  it('unschedule : verrouillé — une quête planifiée ne peut plus être supprimée ni refusée', () => {
-    spawnNow('q1');
-    sched.plan('q1', 2);
-    const rep0 = gm.reputation;
-    expect(sched.unschedule('q1')).toBe(false);
-    expect(gm.schedule.length).toBe(1);
-    expect(gm.reputation).toBe(rep0);
-    qs.refuse(qs.queue[0]);
-    expect(qs.queue.length).toBe(1);
-    expect(gm.schedule.length).toBe(1);
-  });
 
   it('rehydrate : respawn les quêtes planifiées dans la file après chargement (receivedDay conservé)', () => {
     gm.quests = [quest('q1')];

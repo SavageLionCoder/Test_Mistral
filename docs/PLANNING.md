@@ -34,12 +34,12 @@ Total : **10h/jour** (`CONFIG.planningSlots`).
 - **📅 Planifier dans l'agenda…** : l'écran dédié **📅 Planifier** s'ouvre (hors loge concierge) ; on clique
   l'en-tête d'un **jour** (J..J+4) et le **premier créneau de ce jour ayant assez d'heures
   restantes** est attribué automatiquement. Si aucun créneau du jour ne convient : soit on
-  choisit un autre jour, soit on **annule un créneau déjà pris** (✕ sur une puce → malus
-  `−CONFIG.unscheduleMalus` ⭑ pour la quête retirée), soit on **refuse** la quête
-  (bouton ❌ → malus `−CONFIG.refuseMalus` ⭑). Un ✕ sur une puce annule aussi la
-  planification (avec ce même malus).
+  choisit un autre jour, soit on **refuse** la quête
+  (bouton ❌ → malus `−CONFIG.refuseMalus` ⭑). Une quête une fois planifiée est
+  **verrouillée** : impossible de la replanifier ou de l'annuler.
 - **Coût des quêtes : les heures remplacent les PA.** Résoudre une quête ne coûte plus de
-  points d'action ; les PA restent pour les rondes, contrats et enquêtes (mystères).
+  points d'action ; les quêtes occupent des créneaux de l'agenda, contrats et enquêtes
+  (mystères) s'ajoutent en parallèle.
 
 ## 3. Exécution et bonus de vitesse
 
@@ -81,8 +81,8 @@ tag 📅 sur les quêtes de la file.
 ## 6. Où est le code
 
 - `core/GameRules.ts` : règles pures (créneaux, capacités, `questHours`, bonus de vitesse, grille).
-- `core/GameConfig.ts` : `planningSlots`, `planningDays`, `speedBonusByDelay`, `refuseMalus`, `unscheduleMalus`, `selfDoneSatisfactionFactor`.
-- `systems/ScheduleSystem.ts` : planifier (jour → créneau auto) / placeNow (créneau courant) / exécution au créneau / unschedule (malus) / rehydrate.
+- `core/GameConfig.ts` : `planningSlots`, `planningDays`, `speedBonusByDelay`, `refuseMalus`, `selfDoneSatisfactionFactor`.
+- `systems/ScheduleSystem.ts` : planifier (jour → créneau auto) / placeNow (créneau courant) / exécution au créneau / rehydrate.
 - `systems/QuestSystem.ts` : blocage nuit/créneau plein, 0 PA pour les quêtes, bonus de vitesse, `plan()`, `resolveSelfDone()`, `refuse()`.
 - `systems/SpecialistSystem.ts` : intervention = toutes les quêtes du type, créneaux libérés.
 - `ui/PlanningView.ts` + `ui/LodgeView.ts` : grille agenda + mode pick par jour. `ui/SheetView.ts` : boutons (Planifier / faire moi-même / refuser).

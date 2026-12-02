@@ -1,6 +1,6 @@
 import { GameManager } from './core/GameManager';
 import { GameRules } from './core/GameRules';
-import { AdminStats } from './core/AdminStats';
+import { AdminStats, snapshotFromManager, snapshotFromSave } from './core/AdminStats';
 import type { AdminData } from './core/AdminStats';
 import { TimeSystem } from './core/TimeSystem';
 import { SaveSystem } from './core/SaveSystem';
@@ -183,7 +183,6 @@ async function init(): Promise<void> {
     onConcierge: (tab) => openLodge(tab),
     onPostpone: (p) => questSystem.postpone(p),
     onContractChoose: (id) => { contracts.choose(id); balance.record('contract_chosen', { id }); openLodge('agenda'); },
-    onRound: () => {},
     onCallSpecialist: (kind, tier, questId) => {
       if (specialists.call(kind, tier, questId)) {
         balance.record('specialist_called', { kind, tier, cost: GameRules.specialistTierCost(tier), questId: questId ?? null });
@@ -239,7 +238,6 @@ async function init(): Promise<void> {
         refreshConciergeBadge();
       }
     },
-    onUnschedule: (questId) => { scheduler.unschedule(questId); },
     onSelfDone: (p) => questSystem.resolveSelfDone(p),
     onRefuse: (p) => questSystem.refuse(p),
     onAdmin: () => openAdmin(true),
@@ -472,8 +470,8 @@ async function init(): Promise<void> {
     if (fromPause) ui.hidePauseMenu();
     sfx.tap();
     const snap = started
-      ? AdminStats.snapshotFromManager(gm, SaveSystem.getBest())
-      : AdminStats.snapshotFromSave(SaveSystem.load(), SaveSystem.getBest());
+      ? snapshotFromManager(gm, SaveSystem.getBest())
+      : snapshotFromSave(SaveSystem.load(), SaveSystem.getBest());
     ui.showAdmin(AdminStats.build(snap, adminData()));
   }
 

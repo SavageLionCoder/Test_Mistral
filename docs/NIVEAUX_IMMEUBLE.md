@@ -27,7 +27,7 @@ réputation). Le niveau pilote la **propreté max** et le **déblocage des étag
 - Jauge `gm.cleanliness`, bornée `[0, maxClean(niveau)]`, sauvegardée (`SaveData.cleanliness`).
 - **Décroît** de `CONFIG.cleanDecayPerDay` chaque jour ; à 0 l’immeuble est **insalubre** :
   `-CONFIG.insalubrityRepPenalty` réputation et `-CONFIG.insalubrityMoralePenalty` moral de tous les voisins.
-- **Remonte** via : ronde (`cleanPerRound`), tâche d’entretien faite soi-même (`cleanPerMaintenance`),
+- **Remonte** via : tâche d’entretien faite soi-même (`cleanPerMaintenance`),
   société de nettoyage (`cleanPerCleaning`), et améliorations votées avec `cleanPerDay`
   (ex. `contrat_nettoyage` dans `council.json` → `GameRules.councilCleanPerDay`).
 

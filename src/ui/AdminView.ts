@@ -1,5 +1,5 @@
-import { CONFIG, SPECIALIST_KIND_META, SPECIALIST_TIER_META } from '../core/GameConfig';
 import { AdminPlanningView } from './AdminPlanningView';
+import { AdminMiscView } from './AdminMiscView';
 import { clockText, COUNCIL_KIND_META, GAUGE_ICONS, PHASE_META, TIER_NAMES, trustPill } from './ux';
 import { decoIcon } from './icons';
 import { deltaSpan, tagSpan } from './domHelpers';
@@ -57,9 +57,11 @@ export class AdminView {
   private vm: AdminViewModel | null = null;
 
   private planningView: AdminPlanningView;
+  private miscView: AdminMiscView;
 
   constructor(private el: Record<string, HTMLElement>) {
     this.planningView = new AdminPlanningView(el);
+    this.miscView = new AdminMiscView(el);
   }
 
   init(cb: Pick<UICallbacks, 'onAdminClose' | 'onToggleBalanceLog'>): void {
@@ -88,7 +90,7 @@ export class AdminView {
     this.renderQuests();
     this.renderCouncil();
     this.renderCharacters();
-    this.renderMisc();
+    this.miscView.render(vm);
     this.planningView.render(vm);
     this.el['admin-backdrop'].classList.remove('hidden');
     this.el['admin'].classList.remove('hidden');
@@ -438,195 +440,6 @@ export class AdminView {
       card.appendChild(qBox);
     }
     return card;
-  }
-
-  /** Onglet Planning : grille jours × créneaux (matin 4h / aprem 4h / soir 2h), retards, bonus décroissants. */
-  private renderMisc(): void {
-    const vm = this.vm;
-    if (!vm) return;
-    const m = vm.misc;
-    const pane = this.el['adm-misc'];
-    pane.innerHTML = '';
-
-    pane.appendChild(this.section('Appartements (' + m.apartments.length + ')'));
-    for (const a of m.apartments) {
-      const row = document.createElement('div');
-      row.className = 'adm-row apt ' + a.status;
-      const title = document.createElement('div');
-      title.className = 'adm-row-title';
-      title.textContent = a.label + ' · ' + a.resident;
-      const sub = document.createElement('div');
-      sub.className = 'adm-row-sub';
-      sub.textContent = STATUS_LABEL[a.status] ?? a.status;
-      if (a.daysLeft !== null) sub.textContent += ' · ' + a.daysLeft + ' j restant(s)';
-      row.append(title, sub);
-      pane.appendChild(row);
-    }
-
-    pane.appendChild(this.section('Résidents (' + m.residents.length + ')'));
-    for (const r of m.residents) {
-      const row = document.createElement('div');
-      row.className = 'adm-row';
-      const title = document.createElement('div');
-      title.className = 'adm-row-title';
-      title.textContent = r.apartment + ' · ' + r.name;
-      const sub = document.createElement('div');
-      sub.className = 'adm-row-sub';
-      sub.textContent = STATUS_LABEL[r.status] ?? r.status;
-      const pill = trustPill(r.trust);
-      const tp = document.createElement('span');
-      tp.className = 'trust-pill ' + pill.cls;
-      tp.textContent = pill.stars + pill.label;
-      sub.appendChild(tp);
-      row.append(title, sub, this.miniGauge('😊 moral ' + r.morale + ' — ' + r.moraleLabel, r.morale, r.morale < 20));
-      row.appendChild(this.miniGauge('🫶 aimé ' + r.liked + ' — ' + r.likedLabel + ' (baseline ' + r.baseline + ')', r.liked, r.liked <= 0));
-      pane.appendChild(row);
-    }
-
-    if (m.poolResidents.length) {
-      pane.appendChild(this.section('Pool de résidents (' + m.poolResidents.length + ') — candidats à l’emménagement'));
-      for (const p of m.poolResidents) {
-        const row = document.createElement('div');
-        row.className = 'adm-row';
-        const title = document.createElement('div');
-        title.className = 'adm-row-sub';
-        title.textContent = (p.installed ? '🏠 installé ' + p.apartment + ' · ' : '📦 ') + p.name;
-        row.appendChild(title);
-        pane.appendChild(row);
-      }
-    }
-
-    pane.appendChild(this.section('Parties communes (' + m.areas.length + ')'));
-    for (const a of m.areas) {
-      const row = document.createElement('div');
-      row.className = 'adm-row';
-      const title = document.createElement('div');
-      title.className = 'adm-row-title';
-      title.textContent = a.name + ' (' + Math.round(a.condition) + ')' + (a.needsInspection ? ' ⚠️' : '');
-      const bar = document.createElement('div');
-      bar.className = 'qb-bar';
-      const fill = document.createElement('div');
-      fill.className = 'qb-bar-fill' + (a.needsInspection ? ' low' : '');
-      fill.style.width = Math.max(4, a.condition) + '%';
-      bar.appendChild(fill);
-      row.append(title, bar);
-      pane.appendChild(row);
-    }
-
-    pane.appendChild(this.section('Entretien du jour : ' + m.maintenanceDone + '/' + m.maintenanceMax + ' tâches traitées'));
-
-    pane.appendChild(this.section('Spécialistes prévus (' + m.specialists.length + ')'));
-    if (!m.specialists.length) pane.appendChild(this.empty('Aucune intervention prévue.'));
-    for (const s of m.specialists) {
-      const row = document.createElement('div');
-      row.className = 'adm-row';
-      const title = document.createElement('div');
-      title.className = 'adm-row-title';
-      const km = SPECIALIST_KIND_META[s.kind];
-      const tm = SPECIALIST_TIER_META[s.tier];
-      title.textContent = 'J' + s.arrivalDay + ' · ' + tm.icon + ' ' + km.icon + ' ' + km.label + (s.questId ? ' · quête ' + s.questId : '');
-      row.appendChild(title);
-      pane.appendChild(row);
-    }
-
-    pane.appendChild(this.section('Contrat de la semaine'));
-    const cRow = document.createElement('div');
-    cRow.className = 'adm-row';
-    const cTitle = document.createElement('div');
-    cTitle.className = 'adm-row-title';
-    if (m.contract.active) {
-      const c = m.contract.active;
-      cTitle.textContent = '▶ Contrat actif : ' + c.title + ' (' + c.progress + '/' + c.target.value + ' ' + c.target.type + ')';
-      const bar = document.createElement('div');
-      bar.className = 'qb-bar';
-      const fill = document.createElement('div');
-      fill.className = 'qb-bar-fill';
-      fill.style.width = Math.min(100, Math.round((c.progress / c.target.value) * 100)) + '%';
-      bar.appendChild(fill);
-      const cSub = document.createElement('div');
-      cSub.className = 'adm-row-sub';
-      cSub.textContent = 'Récompense : +' + c.rewardMoney + ' 💰, +' + c.rewardReputation + ' ⭐';
-      cRow.append(cTitle, bar, cSub);
-    } else {
-      cTitle.textContent = 'Aucun contrat actif';
-      const cSub = document.createElement('div');
-      cSub.className = 'adm-row-sub';
-      cSub.textContent = 'Propositions : ' + (m.contract.offered.length ? m.contract.offered.join(', ') : 'aucune');
-      cRow.append(cTitle, cSub);
-    }
-    pane.appendChild(cRow);
-
-    pane.appendChild(this.section('Compétences (' + m.skills.length + ')' + (m.freeSkillUsedToday ? ' — utilisation gratuite utilisée aujourd’hui' : '')));
-    for (const s of m.skills) {
-      const row = document.createElement('div');
-      row.className = 'adm-row';
-      const title = document.createElement('div');
-      title.className = 'adm-row-title';
-      title.textContent = s.icon + ' ' + s.name + ' — niv. ' + s.level + (s.nextXp ? ' (' + s.xp + '/' + s.nextXp + ' XP → ' + s.nextLabel + ')' : ' (max)');
-      row.appendChild(title);
-      pane.appendChild(row);
-    }
-
-    pane.appendChild(this.section('Cas d’enquête (' + m.cases.length + ')'));
-    for (const c of m.cases) {
-      const row = document.createElement('div');
-      row.className = 'adm-row';
-      const title = document.createElement('div');
-      title.className = 'adm-row-title';
-      title.textContent = '🔍 ' + c.id + ' (quête ' + c.questId + ')';
-      const sub = document.createElement('div');
-      sub.className = 'adm-row-sub';
-      sub.textContent = c.clueCount + ' indices · ' + c.suspects + ' suspects · récompense ' + c.money + ' 💰 / ' + c.reputation + ' ⭐';
-      row.append(title, sub);
-      pane.appendChild(row);
-    }
-
-    pane.appendChild(this.section('Indices (' + m.clues.length + ')'));
-    if (!m.clues.length) pane.appendChild(this.empty('Aucun indice.'));
-    for (const c of m.clues) {
-      const row = document.createElement('div');
-      row.className = 'adm-row';
-      const title = document.createElement('div');
-      title.className = 'adm-row-sub';
-      title.textContent = '🕎 ' + c;
-      row.appendChild(title);
-      pane.appendChild(row);
-    }
-
-    pane.appendChild(this.section('Alliances (' + m.alliances.length + ')'));
-    if (!m.alliances.length) pane.appendChild(this.empty('Aucune alliance nouée.'));
-    for (const a of m.alliances) {
-      const row = document.createElement('div');
-      row.className = 'adm-row';
-      const title = document.createElement('div');
-      title.className = 'adm-row-sub';
-      title.textContent = '🤝 ' + a.pair + ' : ' + (a.value > 0 ? '+' : '') + a.value;
-      row.appendChild(title);
-      pane.appendChild(row);
-    }
-
-    pane.appendChild(this.section('Crédit bancaire'));
-    const loanRow = document.createElement('div');
-    loanRow.className = 'adm-row';
-    const loanTitle = document.createElement('div');
-    loanTitle.className = 'adm-row-sub';
-    loanTitle.textContent = m.loan ? '💳 En cours : ' + m.loan.remaining + ' 💰 restants (' + m.loan.perDay + '/jour)' : '💳 Aucun crédit en cours';
-    loanRow.appendChild(loanTitle);
-    pane.appendChild(loanRow);
-
-    pane.appendChild(this.section('Tâches d’entretien (' + m.maintenance.length + ')'));
-    for (const t of m.maintenance) {
-      const row = document.createElement('div');
-      row.className = 'adm-row';
-      const title = document.createElement('div');
-      title.className = 'adm-row-title';
-      title.textContent = t.icon + ' ' + t.name + ' (' + t.areaId + ')';
-      const sub = document.createElement('div');
-      sub.className = 'adm-row-sub';
-      sub.textContent = '⚡' + t.ap + ' · ' + t.money + ' 💰 · restaure +' + t.restore + ' · zone ' + t.areaId;
-      row.append(title, sub);
-      pane.appendChild(row);
-    }
   }
 
   private miniGauge(text: string, value: number, critical: boolean): HTMLElement {

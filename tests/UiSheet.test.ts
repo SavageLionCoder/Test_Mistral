@@ -25,9 +25,9 @@ function makeCallbacks(): UICallbacks {
     onChoice: vi.fn(), onInvestigate: vi.fn(), onDismissSheet: vi.fn(), onSuspect: vi.fn(), onClue: vi.fn(),
     onSpeed: vi.fn(), onMagnifier: vi.fn(), onRestart: vi.fn(), onQuitToTitle: vi.fn(), onResume: vi.fn(),
     onPauseMenuOpen: vi.fn(), onSettingsChanged: vi.fn(), onConcierge: vi.fn(), onPostpone: vi.fn(),
-    onContractChoose: vi.fn(), onRound: vi.fn(), onCallSpecialist: vi.fn(), onTakeLoan: vi.fn(),
+    onContractChoose: vi.fn(), onCallSpecialist: vi.fn(), onTakeLoan: vi.fn(),
     onRevealClue: vi.fn(), onCouncilPropose: vi.fn(), onLodgeClose: vi.fn(), onLodgeOpen: vi.fn(),
-    onCancelInvestigation: vi.fn(), onPlan: vi.fn(), onSchedulePick: vi.fn(), onPlannerClose: vi.fn(), onUnschedule: vi.fn(),
+    onCancelInvestigation: vi.fn(), onPlan: vi.fn(), onSchedulePick: vi.fn(), onPlannerClose: vi.fn(),
     onSelfDone: vi.fn(), onRefuse: vi.fn(), onAdmin: vi.fn(), onAdminClose: vi.fn()
   };
 }
