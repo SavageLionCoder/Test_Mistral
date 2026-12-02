@@ -1,0 +1,30 @@
+# Plans d'amélioration gameplay — Le Concierge
+
+Ce dossier rassemble **6 chantiers autonomes** prêts à être implémentés indépendamment par une IA ou un développeur (1 chantier = 1 PR / commit propre).
+
+## Règles projet impératives (à vérifier sur chaque chantier)
+- **Limite stricte de taille** (`tests/FileSize.test.ts`) : tout fichier `.ts`, `.css`, `.md`, `.json`, `.html`, `.yml` doit faire **≤ 700 lignes**. Attention : `src/main.ts` (~692 l.), `src/core/GameRules.ts` (~694 l.) et `src/systems/QuestSystem.ts` (~687 l.) sont proches du plafond — placer toute nouvelle logique pure dans un module dédié (`src/core/BalanceRules.ts` ou un nouveau `*Rules.ts` / `*System.ts`).
+- **Catalogue quêtes** (`tests/QuestSchema.test.ts`) : `public/data/quests/part-*.json` est testé sur un total fixe de 162 quêtes ; les ajouts d'immeuble vont dans `public/data/concierge_quests.json` (ou nouveau JSON dédié).
+- **Rétrocompatibilité sauvegarde** : toute nouvelle donnée persistée dans `SaveData` (`src/core/types.ts` + `src/core/SaveSystem.ts`) doit être optionnelle avec valeur par défaut au chargement.
+- **Validation obligatoire** avant commit :
+  ```bash
+  npm run typecheck && npm test && npm run build
+  ```
+
+## Ordre d'exécution recommandé
+
+| Priorité | Fichier | Objectif principal |
+|---|---|---|
+| 1 | [03-rythme-et-echeances.md](./03-rythme-et-echeances.md) | Vitesse ×1/×2, bouton *Passer la nuit*, pause en lecture, échéances lisibles en heures in-game |
+| 2 | [02-tactique-agenda.md](./02-tactique-agenda.md) | Synergies d'étage, *Double des clés* (confiance ≥ 2), *Heures sup* avec fatigue le lendemain |
+| 3 | [01-dilemmes-diplomatiques.md](./01-dilemmes-diplomatiques.md) | Effets relationnels asymétriques par voisin + pastilles d'impact visibles dans `SheetView` |
+| 4 | [04-evenements-annonces.md](./04-evenements-annonces.md) | Événements d'immeuble annoncés à J+2 (inspection, orage, VIP, coupure d'eau) |
+| 5 | [05-actions-proactives-et-competences.md](./05-actions-proactives-et-competences.md) | 3 actions proactives planifiables + compétences Niv. 2/3 réellement actives |
+| 6 | [06-facade-3d-reactive.md](./06-facade-3d-reactive.md) | Indicateurs de tâche en cours sur façade 3D, états visuels d'alerte, camionnette spécialiste |
+| 7 | [07-casting-et-tirage-aleatoire.md](./07-casting-et-tirage-aleatoire.md) | Tirage aléatoire des résidents/emplacements au départ + choix parmi 2 candidats à l'emménagement |
+| 8 | [08-atelier-de-la-loge.md](./08-atelier-de-la-loge.md) | 8 équipements permanents achetables pour la loge (builds & objectifs à court terme) |
+| 9 | [09-titres-et-scenarios.md](./09-titres-et-scenarios.md) | Titres de prestige, victoire Niv. 5 / Sans Fin, Hall of Fame & 4 scénarios d'immeubles |
+| 10 | [10-ui-shell-hud-et-fiche.md](./10-ui-shell-hud-et-fiche.md) | Panneau loge centré hauteur fixe + onglets en bas avec badges, HUD enrichi, fiche compacte mobile |
+| 11 | [11-ui-onglets-loge.md](./11-ui-onglets-loge.md) | Refonte des 5 onglets (Agenda, Immeuble, Standard, Conseil, Indices) : indicateurs clés & zéro doublon |
+
+
