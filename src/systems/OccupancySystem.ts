@@ -91,8 +91,17 @@ export class OccupancySystem {
       const cur = gm.apartments[key] ?? { status: 'present' as const };
       if (cur.status === 'locked') continue;
       if (cur.status === 'vacant') {
+        // Chantier 07 — casting d'emménagement : 2 dossiers proposés au joueur.
+        const offer = gm.pendingCandidates[key];
+        if (offer) {
+          if (gm.day - offer.offerDay >= 2) {
+            callBridge('toast', 'Le syndic tranche : un candidat s\u2019installe à l\u2019appartement ' + this.building.labelOf(apt) + '.');
+            this.installCandidate(apt.index, offer.ids[0]);
+          }
+          continue;
+        }
         const left = (cur.daysLeft ?? 1) - 1;
-        if (left <= 0) this.arriveNewResident(apt);
+        if (left <= 0) this.offerCandidates(apt);
         else gm.setApartmentStatus(apt.index, 'vacant', left);
         continue;
       }
@@ -248,29 +257,53 @@ export class OccupancySystem {
     gm.save();
   }
 
-  private arriveNewResident(apt: (typeof this.building.apartments)[number]): void {
+  /**
+   * Chantier 07 — fin de vacance : 2 dossiers de candidats tirés du vivier,
+   * le joueur choisit (ou le syndic tranche après 2 jours).
+   */
+  offerCandidates(apt: (typeof this.building.apartments)[number]): void {
     const gm = GameManager.instance;
     const used = new Set(gm.residents.map((r) => r.id));
-    // Le label de l'immeuble (simulateur de vie) filtre les arrivants : taudis -> pauvres/peu recommandables, prestige -> aisés.
     const candidates = LifeRules.poolCandidatesForLabel(
       gm.life.building.label,
       this.pool.filter((r) => !used.has(r.id))
     );
-    const pick = candidates.length ? candidates[Math.floor(Math.random() * candidates.length)] : undefined;
-    if (!pick) {
+    if (candidates.length < 1) {
       gm.setApartmentStatus(apt.index, 'present');
       return;
     }
-    const resident: ResidentData = { ...pick, apartment: apt.index };
+    const shuffled = [...candidates].sort(() => Math.random() - 0.5);
+    const ids = shuffled.slice(0, Math.min(2, shuffled.length)).map((r) => r.id);
+    gm.pendingCandidates[String(apt.index)] = { ids, offerDay: gm.day };
+    gm.emit('occupancy');
+    gm.save();
+    callBridge('toast', 'Dossier d\u2019emménagement · Appartement ' + this.building.labelOf(apt) + ' : 2 candidats à départager (onglet Immeuble).');
+    sfx.newQuest();
+  }
+
+  /** Installe le candidat choisi à l'appartement exact (mise à jour 3D incluse). */
+  installCandidate(aptIndex: number, residentId: string): boolean {
+    const gm = GameManager.instance;
+    const apt = this.building.apartments.find((a) => a.index === aptIndex);
+    const res = this.pool.find((r) => r.id === residentId) ?? (gm.allResidents ?? []).find((r) => r.id === residentId);
+    delete gm.pendingCandidates[String(aptIndex)];
+    if (!apt || !res) {
+      if (apt) gm.setApartmentStatus(apt.index, 'present');
+      return false;
+    }
+    const resident: ResidentData = { ...res, apartment: apt.index };
     gm.residents.push(resident);
     apt.resident = resident;
     void apt.setResident(resident);
     gm.setApartmentStatus(apt.index, 'present');
+    this.syncResidentVisual(apt);
+    gm.emit('occupancy');
     gm.save();
     callBridge('toast', resident.name + ' emménage dans l\u2019appartement ' + this.building.labelOf(apt) + ' !');
     sfx.win();
     this.quests.spawnSpecial('visite_appartement', apt, resident.id);
     const personal = gm.poolResidentQuests.filter((q) => q.residentId === resident.id);
     if (personal.length) this.quests.spawnQuest(personal[Math.floor(Math.random() * personal.length)]);
+    return true;
   }
 }

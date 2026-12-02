@@ -131,16 +131,20 @@ describe('OccupancySystem.init / updatePhase', () => {
 });
 
 describe('OccupancySystem.onNewDay', () => {
-  it('vacant : compte à rebours puis arrivée d’un nouveau résident du pool', () => {
+  it('vacant : compte à rebours puis dossier de 2 candidats (chantier 07), installation au choix', () => {
     vi.spyOn(Math, 'random').mockReturnValue(0);
     gm.setApartmentStatus(2, 'vacant', 1);
-    occ.setPool([resident('r9')]);
+    occ.setPool([resident('r9'), resident('r10')]);
     occ.onNewDay();
+    const offer = gm.pendingCandidates['2'];
+    expect(offer?.ids.length).toBe(2); // casting : 2 dossiers, pas d'installation automatique
+    expect(apts[2].resident).toBeNull();
+    expect(occ.installCandidate(2, offer!.ids[0])).toBe(true);
     expect(gm.getApartmentStatus(2)).toBe('present');
-    expect(apts[2].resident?.id).toBe('r9');
+    expect(apts[2].resident?.id).toBe(offer!.ids[0]);
     expect(apts[2].setResidentPresent).toHaveBeenLastCalledWith(true); // présent => visible
-    expect(gm.residents.some((r) => r.id === 'r9')).toBe(true);
-    expect(quests.spawnSpecial).toHaveBeenCalledWith('visite_appartement', apts[2], 'r9');
+    expect(gm.residents.some((r) => r.id === offer!.ids[0])).toBe(true);
+    expect(quests.spawnSpecial).toHaveBeenCalledWith('visite_appartement', apts[2], offer!.ids[0]);
   });
 
   it('vacant : sans candidat disponible, l’appartement redevient present', () => {

@@ -382,6 +382,9 @@ export interface SaveData {
   overtimePenaltyDays?: number[];
   upcomingEvent?: UpcomingEvent | null;
   lastEventDay?: number;
+  residentPlacement?: Record<string, string>;
+  candidatePoolIds?: string[];
+  pendingCandidates?: Record<string, { ids: string[]; offerDay: number }>;
   specialistDiscountUntilDay?: number;
   preventiveShieldDay?: number;
   freeRepairUsedDay?: number;

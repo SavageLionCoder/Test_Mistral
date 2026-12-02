@@ -78,6 +78,12 @@ export class GameManager {
   freeRepairUsedDay = 0;
   /** Chantier 05 — jour du dernier « Apaiser » (Médiateur niv. 3). */
   freeCalmUsedDay = 0;
+  /** Chantier 07 — affectation aléatoire { [aptIndex]: residentId } au démarrage (dérivée de residents à la sauvegarde). */
+  residentPlacement: Record<string, string> = {};
+  /** Chantier 07 — vivier non tiré au démarrage : futurs candidats. */
+  candidatePoolIds: string[] = [];
+  /** Chantier 07 — dossiers d'emménagement en attente de choix : { ids: [2 candidats], offerDay }. */
+  pendingCandidates: Record<string, { ids: string[]; offerDay: number }> = {};
   /** Simulateur de vie : état par résident + état environnemental de l'immeuble. */
   life: LifeSave = { residents: {}, building: LifeRules.defaultBuildingLife() };
 
@@ -284,6 +290,9 @@ export class GameManager {
       residentsSave: this.residents.map((r) => ({ ...r })),
       schedule: this.schedule.map((e) => ({ ...e })),
       overtimePenaltyDays: [...this.overtimePenaltyDays],
+      residentPlacement: Object.fromEntries(this.residents.map((r) => [String(r.apartment), r.id])),
+      candidatePoolIds: [...this.candidatePoolIds],
+      pendingCandidates: Object.fromEntries(Object.entries(this.pendingCandidates).map(([k, v]) => [k, { ids: [...v.ids], offerDay: v.offerDay }])),
       upcomingEvent: this.upcomingEvent ? { ...this.upcomingEvent } : null,
       lastEventDay: this.lastEventDay,
       specialistDiscountUntilDay: this.specialistDiscountUntilDay,
@@ -339,6 +348,11 @@ export class GameManager {
     this.overtimePenaltyDays = d.overtimePenaltyDays ? [...d.overtimePenaltyDays] : [];
     this.upcomingEvent = d.upcomingEvent ? { ...d.upcomingEvent } : null;
     this.lastEventDay = d.lastEventDay ?? -1;
+    this.residentPlacement = d.residentPlacement ? { ...d.residentPlacement } : {};
+    this.candidatePoolIds = d.candidatePoolIds ? [...d.candidatePoolIds] : [];
+    this.pendingCandidates = d.pendingCandidates
+      ? Object.fromEntries(Object.entries(d.pendingCandidates).map(([k, v]) => [k, { ids: [...v.ids], offerDay: v.offerDay ?? 0 }]))
+      : {};
     this.specialistDiscountUntilDay = d.specialistDiscountUntilDay ?? 0;
     this.preventiveShieldDay = d.preventiveShieldDay ?? 0;
     this.freeRepairUsedDay = d.freeRepairUsedDay ?? 0;

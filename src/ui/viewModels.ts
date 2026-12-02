@@ -34,6 +34,8 @@ export interface UICallbacks {
   onCalm?: (p: PendingQuest) => void;
   /** Chantier 05 — planifier une action proactive depuis la loge. */
   onProactiveAction?: (id: string) => void;
+  /** Chantier 07 — accepter un dossier de candidat à l'emménagement. */
+  onInstallCandidate?: (aptIndex: number, residentId: string) => void;
   onSchedulePick: (day: number, slot?: PlanningSlotId) => void;
   onPlannerClose: () => void;
   onSelfDone: (p: PendingQuest) => void;
@@ -91,8 +93,26 @@ export interface SkillView {
   nextLabel: string | null;
 }
 
+export interface CandidateCardView {
+  residentId: string;
+  name: string;
+  rentPerDay: number;
+  scheduleLabel: string;
+  occupation?: string;
+  synergyNotes: string[];
+}
+
+export interface CandidateOfferView {
+  aptIndex: number;
+  aptLabel: string;
+  deadlineDay: number;
+  cards: CandidateCardView[];
+}
+
 export interface ImmeubleView {
   apartments: AptView[];
+  /** Chantier 07 — dossiers d'emménagement en attente de choix du joueur. */
+  candidateOffers?: CandidateOfferView[];
   areas: AreaView[];
   skills: SkillView[];
   maintenanceDone: number;

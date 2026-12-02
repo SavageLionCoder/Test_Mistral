@@ -2,6 +2,7 @@ import { ArtLoader } from '../utils/ArtLoader';
 import { GameManager } from '../core/GameManager';
 import { deadlineLabel } from '../core/DeadlineRules';
 import { PROACTIVE_ACTIONS } from '../core/ProactiveActions';
+import type { CandidateOfferView } from './viewModels';
 import { GameRules } from '../core/GameRules';
 import { CONFIG, SPECIALIST_KIND_META, SPECIALIST_TIER_META } from '../core/GameConfig';
 import { COUNCIL_KIND_META, GAUGE_ICONS, PHASE_META, PHASE_ORDER, WORK_ELEMENT_META } from './ux';
@@ -303,6 +304,38 @@ export class LodgeView {
     }
   }
 
+  /** Chantier 07 — carte « Dossier d'emménagement » : 2 candidats cliquables. */
+  private renderCandidateOffers(offers: CandidateOfferView[]): void {
+    const box = this.el['im-candidates'];
+    if (!box) return;
+    box.innerHTML = '';
+    for (const offer of offers) {
+      const card = document.createElement('div');
+      card.className = 'casting-card';
+      const head = document.createElement('div');
+      head.className = 'casting-head';
+      head.textContent = 'Dossier d\u2019emménagement \u00b7 Appartement ' + offer.aptLabel + ' \u2014 choix avant J' + offer.deadlineDay;
+      card.appendChild(head);
+      const row = document.createElement('div');
+      row.className = 'casting-row';
+      for (const c of offer.cards) {
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.className = 'casting-candidate';
+        const notes = c.synergyNotes.length ? c.synergyNotes.join(' \u00b7 ') : 'Aucune synergie connue';
+        btn.innerHTML =
+          '<b>' + c.name + '</b> \u2014 ' + c.rentPerDay + ' F/j' +
+          '<span class="casting-sub">' + (c.occupation ? c.occupation + ' \u00b7 ' : '') + c.scheduleLabel + '</span>' +
+          '<span class="casting-notes">' + notes + '</span>' +
+          '<span class="casting-accept">Accepter ce dossier</span>';
+        btn.onclick = () => this.cb.onInstallCandidate?.(offer.aptIndex, c.residentId);
+        row.appendChild(btn);
+      }
+      card.appendChild(row);
+      box.appendChild(card);
+    }
+  }
+
   private renderImmeuble(vm: ImmeubleView): void {
     this.el['im-day'].textContent = 'J' + GameManager.instance.day;
     const levelEl = this.el['im-level'];
@@ -350,6 +383,7 @@ export class LodgeView {
       vacant: 'Vacant',
       locked: 'Verrouillé'
     };
+    this.renderCandidateOffers(vm.candidateOffers ?? []);
     const apts = this.el['im-apts'];
     apts.innerHTML = '';
     const sortedApts = [...vm.apartments].sort((a, b) => a.label.localeCompare(b.label, 'fr', { numeric: true }));

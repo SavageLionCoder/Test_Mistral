@@ -508,3 +508,12 @@
 .ag-proactive-btn:not(.disabled):active { transform: scale(0.99); }
 .ag-proactive-btn.disabled { opacity: 0.45; border-style: solid; }
 .ag-proactive-desc { font-size: 0.58rem; color: var(--ink-muted); font-weight: 600; }
+
+/* Chantier 07 — carte de casting d'emménagement */
+.casting-card { background: rgba(212, 173, 82, 0.14); border: 1px solid rgba(212, 173, 82, 0.5); border-radius: 0.36rem; padding: 0.4rem 0.5rem; margin-bottom: 0.4rem; }
+.casting-head { font-size: 0.68rem; font-weight: 800; color: #8a6a1f; margin-bottom: 0.28rem; }
+.casting-row { display: flex; gap: 0.36rem; }
+.casting-candidate { flex: 1; text-align: left; font-size: 0.66rem; padding: 0.34rem 0.42rem; border-radius: 0.28rem; border: 1px dashed rgba(20, 107, 82, 0.55); background: rgba(232, 247, 239, 0.8); display: flex; flex-direction: column; gap: 0.12rem; }
+.casting-candidate:active { transform: scale(0.99); }
+.casting-sub, .casting-notes { font-size: 0.56rem; color: var(--ink-muted); font-weight: 600; }
+.casting-accept { font-size: 0.6rem; font-weight: 800; color: #146b52; margin-top: 0.1rem; }

@@ -31,6 +31,8 @@ import { UI } from './ui/UI';
 import type { AptView, AreaView, ContractView, ImmeubleView, LodgeItem, LodgeTab, PlanningDayView, ScheduleEntryView, SkillView } from './ui/UI';
 import { TitleScreen } from './ui/TitleScreen';
 import { contractView, makePlanningViews } from './ui/ViewFactories';
+import { immeubleViewOf } from './ui/ImmeubleViews';
+import { ResidentDraft } from './core/ResidentDraft';
 import { Tutorial } from './ui/Tutorial';
 import { initLiveUpdate } from './updater';
 import { applySettings, CONFIG, loadSettings, saveSettings } from './core/GameConfig';
@@ -74,7 +76,13 @@ async function init(): Promise<void> {
   const questList = (await Promise.all(questIndex.map((f) => ArtLoader.data<QuestData[]>('quests/' + f)))).flat();
   gm.allResidents = residents;
   // Au départ (niveau 1) seuls les résidents du RDC sont installés ; les autres arrivent avec les étages débloqués
-  gm.residents = residents.filter((r) => GameRules.isFloorUnlocked(1, Math.floor(r.apartment / buildingData.columns)));
+  // Chantier 07 — casting aléatoire au démarrage : voisins et géographie uniques à chaque partie.
+  const cols = buildingData.columns || 2;
+  const unlockedIndices = Array.from({ length: cols * buildingData.floors }, (_, i) => i)
+    .filter((i) => GameRules.isFloorUnlocked(1, Math.floor(i / cols)));
+  const draft = ResidentDraft.draftInitialResidents(residents, poolList, unlockedIndices);
+  gm.residents = draft.placed;
+  gm.candidatePoolIds = draft.candidatePoolIds;
   gm.quests = questList;
   gm.poolQuests = GameRules.poolQuests(questList);
   gm.conciergeQuests = conciergeQuestList;
@@ -264,6 +272,12 @@ async function init(): Promise<void> {
     },
     onSelfDone: (p) => questSystem.resolveSelfDone(p),
     onCalm: (p) => { if (questSystem.calm(p)) { ui.refreshLodgeItems(lodgeItems()); } },
+    onInstallCandidate: (aptIndex, residentId) => {
+      if (occupancy.installCandidate(aptIndex, residentId)) {
+        ui.setImmeuble(immeubleView());
+        refreshConciergeBadge();
+      }
+    },
     onProactiveAction: (id) => {
       if (scheduler.planProactive(id, gm.day)) {
         const pv = planningView();
@@ -338,64 +352,7 @@ async function init(): Promise<void> {
   function overdueView(): ScheduleEntryView[] { return planningViews().overdueView(); }
 
   function immeubleView(): ImmeubleView {
-    const apartments: AptView[] = building.apartments.map((apt) => {
-      const res = apt.resident;
-      const life = res ? gm.getResidentLife(res.id) : null;
-      const flags: string[] = [];
-      if (life?.infested) flags.push('infesté');
-      if (life && life.shadyVisits > 0) flags.push('visites suspectes');
-      if (life && life.warnings > 0) flags.push('avert. ×' + life.warnings);
-      return {
-        label: building.labelOf(apt),
-        name: res?.name ?? '—',
-        status: gm.getApartmentStatus(apt.index),
-        trust: res ? gm.getTrust(res.id) : 0,
-        morale: res ? gm.getMorale(res.id) : CONFIG.gaugeStart,
-        liked: res ? gm.getLiked(res.id) : CONFIG.gaugeStart,
-        hasQuest: !!apt.activeQuest,
-        rest: life ? Math.round(life.rest) : undefined,
-        job: res?.occupation?.title,
-        career: life ? LifeRules.careerLabel(life.career) : undefined,
-        flags
-      };
-    });
-    const areas: AreaView[] = (gm.building.commonAreas ?? []).map((a) => ({
-      id: a.id,
-      name: a.name,
-      condition: gm.commonAreas[a.id] ?? a.condition
-    }));
-    const skills: SkillView[] = skillTracks.map((t) => {
-      const xp = GameRules.skillXp(gm.skills, t.id);
-      const level = GameRules.skillLevel(xp);
-      const next = t.levels[level] ?? null;
-      return {
-        id: t.id,
-        name: t.name,
-        icon: t.icon,
-        level,
-        xp,
-        nextXp: next ? next.xp : null,
-        nextLabel: next ? next.label : null
-      };
-    });
-    return {
-      apartments,
-      areas,
-      skills,
-      maintenanceDone: gm.maintenanceDoneToday,
-      maintenanceMax: CONFIG.maintenanceMaxPerDay,
-      level: gm.buildingLevel,
-      levelName: GameRules.levelName(gm.buildingLevel),
-      clean: gm.cleanliness,
-      cleanMax: GameRules.maxCleanForLevel(gm.buildingLevel),
-      floorsUnlocked: GameRules.unlockedFloorCount(gm.buildingLevel, buildingData.floors),
-      floorsTotal: buildingData.floors,
-      nextLevel: buildingLevels.nextLevelInfo(),
-      label: gm.life.building.label,
-      labelText: LifeRules.labelText(gm.life.building.label),
-      security: Math.round(gm.life.building.security),
-      avgNoise: Math.round(LifeRules.avgNoise(gm.life.building.noise))
-    };
+    return immeubleViewOf({ gm, building, buildingData, skillTracks, poolList, nextLevel: () => buildingLevels.nextLevelInfo() });
   }
 
   function refreshConciergeBadge(): void {
@@ -609,7 +566,7 @@ async function init(): Promise<void> {
     ui.setHudVisible(true);
     if (!newGame) gm.load();
     buildingLevels.init();
-    if (!newGame) await occupancy.syncResidents();
+    await occupancy.syncResidents();
     scheduler.rehydrate();
     gm.setPaused(false);
     syncEvolution();
