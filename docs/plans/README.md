@@ -26,5 +26,10 @@ Ce dossier rassemble **6 chantiers autonomes** prêts à être implémentés ind
 | 9 | [09-titres-et-scenarios.md](./09-titres-et-scenarios.md) | Titres de prestige, victoire Niv. 5 / Sans Fin, Hall of Fame & 4 scénarios d'immeubles |
 | 10 | [10-ui-shell-hud-et-fiche.md](./10-ui-shell-hud-et-fiche.md) | Panneau loge centré hauteur fixe + onglets en bas avec badges, HUD enrichi, fiche compacte mobile |
 | 11 | [11-ui-onglets-loge.md](./11-ui-onglets-loge.md) | Refonte des 5 onglets (Agenda, Immeuble, Standard, Conseil, Indices) : indicateurs clés & zéro doublon |
+| 12 | [12-quetes-moteur-dynamique.md](./12-quetes-moteur-dynamique.md) | Moteur d'interpolation `{caller}/{target}`, `involvesQuery`, `QuestFilter`, assainissement & script d'audit |
+| 13 | [13-quetes-choix-cascades-et-arcs.md](./13-quetes-choix-cascades-et-arcs.md) | Fin des 73 choix dominants, 25+ cascades, embranchements d'arcs, choix à risque & bonus de build |
+| 14 | [14-quetes-vivier-contextuelles.md](./14-quetes-vivier-contextuelles.md) | Équité pool (+60 quêtes & arcs), quêtes profil/météo/phase/niveau, spécialistes & 24 quêtes immeuble |
+| 15 | [15-enquetes-dynamiques-et-fil-rouge.md](./15-enquetes-dynamiques-et-fil-rouge.md) | 10 affaires dynamiques basées sur la géographie réelle, 20+ mini-quêtes Enquête & Grande Enquête Finale |
+
 
 
