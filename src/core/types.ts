@@ -58,6 +58,12 @@ export interface ScheduledEntry {
   /** Choix de résolution choisi par le joueur (sélecteur radio) : appliqué à l'exécution au lieu du meilleur choix. */
   choiceIndex?: number;
   selfDone?: boolean;
+  /** Chantier 02 — tournée optimisée : la tâche bénéficie du bonus d'étage/parties communes sur ce créneau. */
+  synergy?: boolean;
+  /** Chantier 02 — tâche d'1h avec synergie : +2 F / +1 rép. versés à la résolution. */
+  synergyBonus?: 'money';
+  /** Chantier 02 — heures supplémentaires : 1h de dépassement, le matin du jour suivant est réduit de 1h. */
+  overtime?: boolean;
   /** Heure de jeu à laquelle résoudre la tâche lorsqu'elle est planifiée pendant le créneau en cours. */
   resolveAtHour?: number;
 }
@@ -322,5 +328,7 @@ export interface SaveData {
   /** résidents effectivement installés (départ = ceux du RDC ; les autres arrivent avec les étages). */
   residentsSave?: ResidentData[];
   schedule?: ScheduledEntry[];
+  /** Chantier 02 — jours avec malus heures sup (créneau matin réduit de 1h). */
+  overtimePenaltyDays?: number[];
   life?: LifeSave;
 }

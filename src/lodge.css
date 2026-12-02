@@ -456,3 +456,26 @@
 .ag-grid-day.pickable:active { transform: scale(0.97); }
 .ag-grid-day.disabled { opacity: 0.45; }
 .postpone-btn.refuse { border-color: rgba(184, 34, 48, 0.52); color: #9e1b26; }
+
+/* Chantier 02 — tactique agenda : badges tournée / absent / heures sup */
+.ag-cell-tag {
+  font-size: 0.56rem;
+  font-weight: 800;
+  border-radius: 0.2rem;
+  padding: 0.08rem 0.24rem;
+  margin-top: 0.1rem;
+  display: inline-block;
+}
+.tag-synergy { background: rgba(20, 107, 82, 0.16); color: #146b52; }
+.tag-absent { background: rgba(158, 27, 38, 0.12); color: #9e1b26; }
+.tag-overtime { background: rgba(212, 173, 82, 0.25); color: #8a6a1f; }
+.ag-grid-cell.absent {
+  border-style: solid;
+  border-color: rgba(158, 27, 38, 0.42);
+  background: rgba(158, 27, 38, 0.05);
+}
+.ag-grid-cell.overtime {
+  border-style: dashed;
+  border-color: #d4ad52;
+  box-shadow: 0 0 0 2px rgba(212, 173, 82, 0.3);
+}

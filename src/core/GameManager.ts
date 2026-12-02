@@ -63,6 +63,8 @@ export class GameManager {
   cleanliness = CONFIG.cleanlinessStart;
   /** Quêtes placées dans l'agenda (jour + créneau), en attente d'exécution. */
   schedule: ScheduledEntry[] = [];
+  /** Chantier 02 — jours dont le créneau du matin est réduit de 1h (heures sup la veille). */
+  overtimePenaltyDays: number[] = [];
   /** Simulateur de vie : état par résident + état environnemental de l'immeuble. */
   life: LifeSave = { residents: {}, building: LifeRules.defaultBuildingLife() };
 
@@ -219,6 +221,7 @@ export class GameManager {
 
   nextDay(): void {
     this.day++;
+    this.overtimePenaltyDays = this.overtimePenaltyDays.filter((d) => d >= this.day);
     this.questSpawnedOn = {};
     this.arcToday = {};
     this.maintenanceDay = this.day;
@@ -267,6 +270,7 @@ export class GameManager {
       cleanliness: this.cleanliness,
       residentsSave: this.residents.map((r) => ({ ...r })),
       schedule: this.schedule.map((e) => ({ ...e })),
+      overtimePenaltyDays: [...this.overtimePenaltyDays],
       life: {
         residents: Object.fromEntries(Object.entries(this.life.residents).map(([k, v]) => [k, { ...v }])),
         building: { ...this.life.building, noise: { ...this.life.building.noise } }
@@ -313,6 +317,7 @@ export class GameManager {
     this.cleanliness = GameRules.clampClean(d.cleanliness ?? CONFIG.cleanlinessStart, this.buildingLevel);
     if (d.residentsSave?.length) this.residents = d.residentsSave.map((r) => ({ ...r }));
     this.schedule = d.schedule ? d.schedule.map((e) => ({ ...e })) : [];
+    this.overtimePenaltyDays = d.overtimePenaltyDays ? [...d.overtimePenaltyDays] : [];
     this.life = d.life
       ? {
           residents: Object.fromEntries(Object.entries(d.life.residents ?? {}).map(([k, v]) => [k, { ...v }])),

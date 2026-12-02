@@ -1,6 +1,7 @@
 import { describe, it, expect, beforeEach, afterEach, vi } from 'vitest';
 import { GameManager } from '../src/core/GameManager';
 import { GameRules } from '../src/core/GameRules';
+import { BalanceRules } from '../src/core/BalanceRules';
 import { CONFIG } from '../src/core/GameConfig';
 import { TimeSystem } from '../src/core/TimeSystem';
 import { SaveSystem } from '../src/core/SaveSystem';
@@ -445,4 +446,62 @@ describe('ScheduleSystem — planifier / placer / exécuter', () => {
     expect(p0.chosenChoice).toBeUndefined();
   });
 
+});
+
+describe('Chantier 02 — intégration tactique agenda (synergie, clés, heures sup)', () => {
+  it('plan : 2 quêtes du même étage sur le même créneau => -1h sur la 2e (synergy flag)', () => {
+    apts[0].floor = 1;
+    apts[1].floor = 1;
+    gm.quests.push(quest('s1', { hours: 2 }), quest('s2', { hours: 2 }));
+    spawnNow('s1', 0);
+    spawnNow('s2', 1);
+    sched.setNow(1, 9);
+    expect(sched.plan('s1', 2, 'matin')).toBe(true);
+    expect(sched.entryFor('s1')!.hours).toBe(2);
+    expect(sched.plan('s2', 2, 'matin')).toBe(true);
+    const e2 = sched.entryFor('s2')!;
+    expect(e2.hours).toBe(1); // synergie : -1h
+    expect(e2.synergy).toBe(true);
+  });
+
+  it('plan : tâche d’1h avec synergie => +2 F / +1 rép. à la résolution (synergyBonus)', () => {
+    apts[0].floor = 1;
+    apts[1].floor = 1;
+    gm.quests.push(quest('t1', { hours: 1 }), quest('t2', { hours: 1 }));
+    spawnNow('t1', 0);
+    spawnNow('t2', 1);
+    sched.setNow(1, 9);
+    expect(sched.plan('t1', 2, 'matin')).toBe(true);
+    expect(sched.plan('t2', 2, 'matin')).toBe(true);
+    const e2 = sched.entryFor('t2')!;
+    expect(e2.hours).toBe(1);
+    expect(e2.synergyBonus).toBe('money');
+  });
+
+  it('plan : résident absent (day) bloqué sur matin, débloqué avec trust >= 2 (double des clés)', () => {
+    apts[2].resident = { id: 'r3', name: 'Voisin r3', schedule: 'day' } as ResidentData;
+    gm.quests.push(quest('u1', { hours: 1 }));
+    spawnNow('u1', 2);
+    sched.setNow(1, 9);
+    expect(sched.plan('u1', 2, 'matin')).toBe(false); // absent, trust 0
+    gm.trust['r3'] = 2;
+    expect(sched.plan('u1', 2, 'matin')).toBe(true); // double des clés
+  });
+
+  it('plan : heures sup quand il manque exactement 1h => overtime + matin J+1 réduit de 1h', () => {
+    apts[0].floor = 0;
+    apts[2].floor = 2;
+    gm.quests.push(quest('vfill', { hours: 2 }), quest('v1', { hours: 3 }));
+    spawnNow('vfill', 0);
+    spawnNow('v1', 2);
+    sched.setNow(1, 9);
+    expect(sched.plan('vfill', 2, 'matin')).toBe(true); // il reste 2h au matin J2, il en faut 3 à v1
+    expect(sched.plan('v1', 2, 'matin')).toBe(true);
+    const e = sched.entryFor('v1')!;
+    expect(e.overtime).toBe(true);
+    expect(e.hours).toBe(3);
+    expect(gm.overtimePenaltyDays).toContain(3);
+    const rem = BalanceRules.slotEffectiveRemaining(gm.schedule, 3, 'matin', 1, 9, undefined, gm.overtimePenaltyDays);
+    expect(rem).toBe(3); // capacité 4h - 1h de malus
+  });
 });

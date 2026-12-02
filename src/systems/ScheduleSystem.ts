@@ -1,5 +1,6 @@
 import { CONFIG } from '../core/GameConfig';
 import { BalanceRules } from '../core/BalanceRules';
+import { ScheduleTactics } from '../core/ScheduleTactics';
 import { GameManager } from '../core/GameManager';
 import { GameRules } from '../core/GameRules';
 import { callBridge } from '../ui/UiBridge';
@@ -95,20 +96,35 @@ export class ScheduleSystem {
       sfx.error();
       return false;
     }
-    const hours = pending.selfDone
+    const baseHours = pending.selfDone
       ? GameRules.questHours(pending.data)
       : GameRules.choiceHours(pending.data, pending.chosenChoice);
     const today = day === gm.day;
     const baseSchedule = gm.schedule;
+    const floorOf = (e: ScheduledEntry): number | null =>
+      this.quests.queue.find((x) => x.data.id === e.questId)?.apartment?.floor ?? null;
+    const questFloor = pending.apartment?.floor ?? null;
+    const resident = pending.apartment?.resident ?? null;
+    const trust = resident ? gm.getTrust(resident.id) : 0;
+    const urgence = pending.data.urgence ?? 1;
+    const slotHours = (sl: PlanningSlotId): number =>
+      ScheduleTactics.applySlotSynergy(
+        baseHours,
+        ScheduleTactics.hasSlotSynergy(baseSchedule, day, sl, questFloor, floorOf)
+      ).hours;
+    const slotAccessible = (sl: PlanningSlotId): boolean =>
+      ScheduleTactics.canAccessApartmentInSlot(resident, trust, sl, urgence);
     if (!slotId) {
-      const fit = CONFIG.planningSlots.find((sl) =>
-        BalanceRules.canPlanInSlotAt(baseSchedule, day, sl.id, hours, gm.day, this.nowHour)
+      const fit = CONFIG.planningSlots.find(
+        (sl) =>
+          slotAccessible(sl.id) &&
+          BalanceRules.canPlanInSlotAt(baseSchedule, day, sl.id, slotHours(sl.id), gm.day, this.nowHour, undefined, gm.overtimePenaltyDays)
       );
       if (!fit) {
         callBridge(
           'toast',
           (today ? "Aucun créneau restant aujourd'hui (J" + day + ', il est ' + Math.floor(this.nowHour) + 'h) ' : 'Aucun créneau disponible le J' + day + ' ') +
-            'pour « ' + pending.data.title + ' » (' + hours + 'h requis) : choisissez un autre jour ou refusez la quête (malus).'
+            'pour « ' + pending.data.title + ' » (' + baseHours + 'h requis) : choisissez un autre jour ou refusez la quête (malus).'
         );
         sfx.error();
         return false;
@@ -120,11 +136,24 @@ export class ScheduleSystem {
       sfx.error();
       return false;
     }
-    const effRem = BalanceRules.slotEffectiveRemaining(baseSchedule, day, slotId, gm.day, this.nowHour);
-    if (hours > 0 && effRem < hours) {
-      callBridge('toast', 'Temps insuffisant : il reste ' + effRem + 'h disponibles sur ' + GameRules.slotDef(slotId).label + ' J' + day + ' (' + hours + 'h requis).');
+    if (!slotAccessible(slotId)) {
+      callBridge('toast', 'Locataire absent sur ' + GameRules.slotDef(slotId).label + ' (confiance 2 requise pour le double des clés).');
       sfx.error();
       return false;
+    }
+    const synergy = ScheduleTactics.hasSlotSynergy(baseSchedule, day, slotId, questFloor, floorOf);
+    const effect = ScheduleTactics.applySlotSynergy(baseHours, synergy);
+    const hours = effect.hours;
+    const effRem = BalanceRules.slotEffectiveRemaining(baseSchedule, day, slotId, gm.day, this.nowHour, undefined, gm.overtimePenaltyDays);
+    let overtime = false;
+    if (hours > 0 && effRem < hours) {
+      // Les heures sup ne s'appliquent qu'aux créneaux entiers des jours à venir (jamais au créneau en cours).
+      if (!(day > gm.day) || !ScheduleTactics.canPlanOvertime(effRem, hours)) {
+        callBridge('toast', 'Temps insuffisant : il reste ' + effRem + 'h disponibles sur ' + GameRules.slotDef(slotId).label + ' J' + day + ' (' + hours + 'h requis).');
+        sfx.error();
+        return false;
+      }
+      overtime = true;
     }
     const foundIdx = pending.chosenChoice
       ? pending.data.choices.findIndex((x) => x === pending.chosenChoice || x.label === pending.chosenChoice?.label)
@@ -144,8 +173,18 @@ export class ScheduleSystem {
       receivedDay: pending.receivedDay ?? gm.day,
       ...(choiceIndex >= 0 ? { choiceIndex } : {}),
       ...(selfDone ? { selfDone: true } : {}),
+      ...(synergy ? { synergy: true } : {}),
+      ...(effect.moneyBonus > 0 ? { synergyBonus: 'money' as const } : {}),
+      ...(overtime ? { overtime: true } : {}),
       ...(resolveAtHour !== undefined ? { resolveAtHour } : {})
     });
+    if (overtime) {
+      gm.overtimePenaltyDays.push(day + 1);
+      callBridge('toast', 'Heures sup acceptées : le créneau Matin J' + (day + 1) + ' est réduit de 1h.');
+    }
+    if (synergy) {
+      callBridge('toast', effect.moneyBonus > 0 ? '⚡ Tournée (+2 F, +1 rép.)' : '⚡ Tournée (-1h)');
+    }
     if (pending.apartment) pending.apartment.criticality = 0;
     pending.criticality = 0;
     callBridge('toast', '« ' + pending.data.title + ' » planifiée J' + day + ' · ' + s.label + ' (' + hours + 'h, ' + s.startHour + 'h–' + (s.startHour + s.hours) + 'h).');
@@ -186,6 +225,10 @@ export class ScheduleSystem {
         (delayed > 0 ? ' avec ' + delayed + ' j de retard (bonus rep. ' + chosen.reputation + ' → ' + effRep + ')' : '') + '.'
     );
     this.quests.resolveChoice(p, chosen, { daysDelayed: delayed, skipHours: true, selfDone: !!(e.selfDone || p.selfDone) });
+    if (e.synergyBonus === 'money') {
+      GameManager.instance.applyDeltas(2, 1);
+      callBridge('toast', '⚡ Tournée optimisée : +2 F, +1 réputation.');
+    }
   }
 
   /** Arrivée d'un créneau : résout automatiquement les quêtes planifiées dessus (bonus décroissant avec le retard). */

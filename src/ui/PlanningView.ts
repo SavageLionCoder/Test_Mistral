@@ -4,6 +4,8 @@ import { GameRules } from '../core/GameRules';
 import { TimeSystem } from '../core/TimeSystem';
 import { CONFIG, SPECIALIST_KIND_META, SPECIALIST_TIER_META } from '../core/GameConfig';
 import { decoIcon, slotIcon, specialistKindIcon, specialistTierIcon } from './icons';
+import { ScheduleTactics } from '../core/ScheduleTactics';
+import type { ScheduledEntry } from '../core/types';
 import type { PendingQuest } from '../systems/QuestSystem';
 import type { LodgeItem, PlanningDayView, PlanningSlotCellView, ScheduleEntryView, UICallbacks } from './viewModels';
 
@@ -127,7 +129,8 @@ export class PlanningView {
   private renderCell(day: number, cell: PlanningSlotCellView | undefined, nowHour: number | null): HTMLElement {
     const gm = GameManager.instance;
     const slotId = cell?.id ?? CONFIG.planningSlots[0].id;
-    const capacity = cell?.capacity ?? GameRules.slotCapacity(slotId);
+    const penalty = slotId === 'matin' && gm.overtimePenaltyDays.includes(day) ? 1 : 0;
+    const capacity = (cell?.capacity ?? GameRules.slotCapacity(slotId)) - penalty;
     const used = cell?.used ?? 0;
     const rawRem = cell?.remaining ?? capacity - used;
     const clockRem = nowHour !== null ? BalanceRules.slotClockRemaining(nowHour, slotId) : capacity;
@@ -135,19 +138,44 @@ export class PlanningView {
     const entries = cell?.entries ?? [];
     const isPast = nowHour !== null && clockRem <= 0;
     const isFull = !isPast && effectiveRem <= 0;
-    const need = this.pickHours();
-    const canPick = !!this.pick && day >= gm.day && !isPast && !isFull && effectiveRem >= need;
+    const baseNeed = this.pick
+      ? this.pick.selfDone
+        ? GameRules.questHours(this.pick.data)
+        : GameRules.choiceHours(this.pick.data, this.pick.chosenChoice)
+      : 0;
+    const pickFloor = this.pick?.apartment?.floor ?? null;
+    const floorOf = (e: ScheduledEntry): number | null =>
+      this.getItems().find((it) => it.quest.data.id === e.questId)?.quest.apartment?.floor ?? null;
+    const synergy = !!this.pick && ScheduleTactics.hasSlotSynergy(gm.schedule, day, slotId, pickFloor, floorOf);
+    const effNeed = ScheduleTactics.applySlotSynergy(baseNeed, synergy).hours;
+    const absent = !!this.pick?.apartment?.resident &&
+      !ScheduleTactics.canAccessApartmentInSlot(
+        this.pick!.apartment!.resident!,
+        gm.getTrust(this.pick!.apartment!.resident!.id),
+        slotId,
+        this.pick.data.urgence ?? 1
+      );
+    const overtime = !!this.pick && day > gm.day && !isPast && !isFull && !absent &&
+      ScheduleTactics.canPlanOvertime(effectiveRem, effNeed);
+    const canPick = !!this.pick && day >= gm.day && !isPast && !isFull && !absent && (effectiveRem >= effNeed || overtime);
     const el = document.createElement(canPick ? 'button' : 'div');
     if (canPick) {
       (el as HTMLButtonElement).type = 'button';
-      el.title = 'Planifier « ' + this.pick!.data.title + ' » le J' + day + ' (' + GameRules.slotDef(slotId).label + ')';
+      let title = 'Planifier « ' + this.pick!.data.title + ' » le J' + day + ' (' + GameRules.slotDef(slotId).label + ')';
+      if (synergy) title += ' · ⚡ Tournée ' + (effNeed < baseNeed ? '(-1h)' : '(+2 F)');
+      if (overtime) title += ' · +1h sup → Matin J+1 -1h';
+      el.title = title;
       el.onclick = () => this.getCb().onSchedulePick(day, slotId);
+    } else if (absent) {
+      el.title = 'Absent (confiance 2 requise pour le double des clés)';
     }
     el.className =
       'ag-grid-cell' +
       (cell?.current ? ' current' : '') +
       (isPast ? ' past' : '') +
       (isFull ? ' full' : '') +
+      (absent ? ' absent' : '') +
+      (overtime && canPick ? ' overtime' : '') +
       (canPick ? ' pickable' : this.pick ? ' disabled' : '');
     el.dataset.day = String(day);
     el.dataset.slot = slotId;
@@ -156,6 +184,24 @@ export class PlanningView {
     const inProgressNote = cell?.current && !isPast && clockRem < capacity ? ' · ' + effectiveRem + 'h disp.' : '';
     hours.textContent = used + '/' + capacity + 'h' + (isFull ? ' · complet' : inProgressNote);
     el.appendChild(hours);
+    if (this.pick && canPick && synergy) {
+      const tag = document.createElement('div');
+      tag.className = 'ag-cell-tag tag-synergy';
+      tag.textContent = effNeed < baseNeed ? '⚡ Tournée (-1h)' : '⚡ Tournée (+2 F)';
+      el.appendChild(tag);
+    }
+    if (this.pick && absent) {
+      const tag = document.createElement('div');
+      tag.className = 'ag-cell-tag tag-absent';
+      tag.textContent = 'Absent · clés requises';
+      el.appendChild(tag);
+    }
+    if (this.pick && overtime && canPick) {
+      const tag = document.createElement('div');
+      tag.className = 'ag-cell-tag tag-overtime';
+      tag.textContent = '+1h sup → Matin J+1 -1h';
+      el.appendChild(tag);
+    }
     for (const e of entries) el.appendChild(this.renderChip(e));
     return el;
   }

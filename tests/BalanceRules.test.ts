@@ -2,6 +2,7 @@ import { describe, it, expect, beforeEach, afterEach, vi } from 'vitest';
 import fs from 'node:fs';
 import path from 'node:path';
 import { BalanceRules } from '../src/core/BalanceRules';
+import { ScheduleTactics } from '../src/core/ScheduleTactics';
 import { CONFIG } from '../src/core/GameConfig';
 import { GameManager } from '../src/core/GameManager';
 import { QuestSystem } from '../src/systems/QuestSystem';
@@ -280,5 +281,51 @@ describe('Intégration v2 — créneau en cours, prime de journée, cooldown mys
     gm.reputation = 40; // 42 < 40 + 5 => filtré
     cs.onNewDay();
     expect(gm.contract.offered.sort()).toEqual(['hard_m', 'hard_r', 'q_c']);
+  });
+});
+
+describe('Chantier 02 — tactique agenda (règles pures ScheduleTactics)', () => {
+  it('synergie d\u2019étage : 2 tâches du même étage sur le même créneau => -1h (plancher 1h)', () => {
+    const sched: ScheduledEntry[] = [entry('a', 2, 'matin', 2)];
+    const floorOf = (e: ScheduledEntry) => (e.questId === 'a' ? 1 : 2);
+    expect(ScheduleTactics.hasSlotSynergy(sched, 2, 'matin', 1, floorOf)).toBe(true);
+    expect(ScheduleTactics.applySlotSynergy(3, true)).toEqual({ hours: 2, moneyBonus: 0, repBonus: 0 });
+    expect(ScheduleTactics.applySlotSynergy(1, true)).toEqual({ hours: 1, moneyBonus: 2, repBonus: 1 });
+    expect(ScheduleTactics.applySlotSynergy(3, false).hours).toBe(3);
+  });
+
+  it('une tâche des parties communes dans le créneau déclenche la synergie pour toute tâche d\u2019étage', () => {
+    const sched: ScheduledEntry[] = [entry('commune', 2, 'aprem', 1)];
+    const floorOf = () => null;
+    expect(ScheduleTactics.hasSlotSynergy(sched, 2, 'aprem', 3, floorOf)).toBe(true);
+    expect(ScheduleTactics.hasSlotSynergy(sched, 2, 'matin', 3, floorOf)).toBe(false);
+  });
+
+  it('étage différent, pas de tâche commune => pas de synergie', () => {
+    const sched: ScheduledEntry[] = [entry('a', 2, 'soir', 1)];
+    const floorOf = () => 4;
+    expect(ScheduleTactics.hasSlotSynergy(sched, 2, 'soir', 2, floorOf)).toBe(false);
+  });
+
+  it('Double des clés : résident day absent matin/aprem et présent soir ; night absent soir ; trust >= 2 débloque', () => {
+    const day = { id: 'r1', schedule: 'day' } as ResidentData;
+    const night = { id: 'r2', schedule: 'night' } as ResidentData;
+    const home = { id: 'r3', schedule: 'home' } as ResidentData;
+    expect(ScheduleTactics.canAccessApartmentInSlot(day, 0, 'matin')).toBe(false);
+    expect(ScheduleTactics.canAccessApartmentInSlot(day, 0, 'aprem')).toBe(false);
+    expect(ScheduleTactics.canAccessApartmentInSlot(day, 0, 'soir')).toBe(true);
+    expect(ScheduleTactics.canAccessApartmentInSlot(day, 2, 'matin')).toBe(true); // double des clés
+    expect(ScheduleTactics.canAccessApartmentInSlot(night, 0, 'soir')).toBe(false);
+    expect(ScheduleTactics.canAccessApartmentInSlot(night, 0, 'matin')).toBe(true);
+    expect(ScheduleTactics.canAccessApartmentInSlot(home, 0, 'matin')).toBe(true);
+    expect(ScheduleTactics.canAccessApartmentInSlot(null, 0, 'matin')).toBe(true); // parties communes
+    expect(ScheduleTactics.canAccessApartmentInSlot(day, 0, 'matin', 3)).toBe(true); // urgence >= 3
+  });
+
+  it('heures sup : autorisées seulement s\u2019il manque exactement 1h', () => {
+    expect(ScheduleTactics.canPlanOvertime(2, 3)).toBe(true);
+    expect(ScheduleTactics.canPlanOvertime(1, 3)).toBe(false);
+    expect(ScheduleTactics.canPlanOvertime(3, 3)).toBe(false);
+    expect(ScheduleTactics.canPlanOvertime(0, 1)).toBe(false);
   });
 });
