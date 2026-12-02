@@ -407,7 +407,7 @@
     "choices": [
       {
         "label": "Passer la serpillière tout de suite",
-        "money": -4,
+        "money": 0,
         "reputation": 4,
         "result": "Escalier sec en attendant. (-4 argent, +4 réputation)"
       },

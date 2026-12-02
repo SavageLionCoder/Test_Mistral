@@ -317,7 +317,7 @@
       },
       {
         "label": "Signaler au syndic",
-        "money": -4,
+        "money": 0,
         "reputation": 4,
         "result": "Le syndic rappelle la règle par écrit. (-4 argent, +4 réputation)"
       },

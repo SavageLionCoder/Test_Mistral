@@ -4,6 +4,8 @@ import { GameManager } from '../core/GameManager';
 import { GameRules } from '../core/GameRules';
 import { LifeRules } from '../core/LifeRules';
 import { assignDeadline } from '../core/DeadlineRules';
+import { SpawnRules } from './SpawnRules';
+import { RelationRules } from '../core/RelationRules';
 import { callBridge } from '../ui/UiBridge';
 import type { Building } from '../world/Building';
 import { commonAreaLabel, specialQuest } from '../core/specialQuests';
@@ -77,12 +79,12 @@ export class QuestSystem {
     this.phase = phase;
     while (this.followups.length && this.residentQueueCount() < CONFIG.maxQueue) {
       const f = this.followups[0];
-      if (this.awayForDays(f.residentId) || !this.canSpawnFollowup(f)) {
+      if (SpawnRules.awayForDays(this.building, f.residentId) || !this.canSpawnFollowup(f)) {
         this.followups.shift();
         this.followupsNextDay.push({ questId: f.id, residentId: f.residentId });
         continue;
       }
-      if (!GameRules.questAllowedInPhase(f, phase) || this.blocksSpawnNow(f.residentId, f.urgence ?? 1)) break;
+      if (!GameRules.questAllowedInPhase(f, phase) || SpawnRules.blocksSpawnNow(this.building, f.residentId, f.urgence ?? 1)) break;
       if (!this.spawn(f)) break;
       this.followups.shift();
     }
@@ -91,12 +93,12 @@ export class QuestSystem {
       if (f.q.maintenance === undefined && this.residentQueueCount() >= CONFIG.maxQueue) break;
       if (!GameRules.questAllowedInPhase(f.q, phase)) continue;
       const resId = f.residentId ?? f.q.residentId;
-      if (this.awayForDays(resId) || !this.canSpawnFollowup(f.q)) {
+      if (SpawnRules.awayForDays(this.building, resId) || !this.canSpawnFollowup(f.q)) {
         this.phaseQueue.splice(i, 1);
         this.followupsNextDay.push({ questId: f.q.id, apartmentIndex: f.apt?.index, residentId: resId });
         continue;
       }
-      if (this.blocksSpawnNow(resId, f.q.urgence ?? 1)) continue;
+      if (SpawnRules.blocksSpawnNow(this.building, resId, f.q.urgence ?? 1)) continue;
       this.phaseQueue.splice(i, 1);
       if (f.apt) {
         if (!f.apt.activeQuest) this.spawnAt(f.q, f.apt);
@@ -147,7 +149,7 @@ export class QuestSystem {
   private scheduleNextDay(q: QuestData, apartmentIndex?: number, residentId?: string): void {
     const resId = residentId ?? q.residentId;
     const apt = apartmentIndex !== undefined ? this.building.apartments[apartmentIndex] : undefined;
-    if (this.awayForDays(resId) || !this.canSpawnFollowup(q)) {
+    if (SpawnRules.awayForDays(this.building, resId) || !this.canSpawnFollowup(q)) {
       this.followupsNextDay.push({ questId: q.id, apartmentIndex, residentId: resId });
       return;
     }
@@ -155,7 +157,7 @@ export class QuestSystem {
       this.phaseQueue.push({ q, apt, residentId: resId });
       return;
     }
-    if (this.blocksSpawnNow(resId, q.urgence ?? 1)) {
+    if (SpawnRules.blocksSpawnNow(this.building, resId, q.urgence ?? 1)) {
       this.followupsNextDay.push({ questId: q.id, apartmentIndex, residentId: resId });
       return;
     }
@@ -167,61 +169,13 @@ export class QuestSystem {
   }
 
   /** Le voisin est absent pour plusieurs jours (vacances / vacance) ? */
-  private awayForDays(residentId: string): boolean {
-    if (!residentId) return false;
-    const apt = this.building.apartmentOfResident(residentId);
-    if (!apt) return false;
-    const status = GameManager.instance.getApartmentStatus(apt.index);
-    return status === 'vacant' || status === 'vacation';
-  }
-
-  /** Le voisin bloque-t-il une quête maintenant (absent, étage verrouillé sans résident installé, ou au travail sans urgence) ? Sans appartement connu : non (repli). */
-  private blocksSpawnNow(residentId: string, urgence: number): boolean {
-    if (!residentId) return false;
-    const apt = this.building.apartmentOfResident(residentId);
-    if (!apt) return false;
-    const status = GameManager.instance.getApartmentStatus(apt.index);
-    if (status === 'vacant' || status === 'vacation' || status === 'locked') return true;
-    if (status === 'work') return urgence < 2;
-    return false;
-  }
-
-  /** Un appartement héberge-t-il un résident effectivement installé et présent (étage débloqué, non vide, non en vacances) ? */
-  private isAptInhabited(apt: Apartment | null | undefined): boolean {
-    if (!apt || !apt.resident) return false;
-    const gm = GameManager.instance;
-    if (apt.floor !== undefined && !GameRules.isFloorUnlocked(gm.buildingLevel, apt.floor)) return false;
-    const status = gm.getApartmentStatus(apt.index);
-    return status !== 'locked' && status !== 'vacant' && status !== 'vacation';
-  }
-
-  /** Tous les autres voisins / appartements mentionnés par la quête (involves, requiresResidents, ou voisin du dessus) sont-ils habités ? */
-  private involvedResidentsPresent(q: QuestData): boolean {
-    if (q.maintenance !== undefined) return true;
-    const req: string[] = [];
-    if (q.involves) req.push(q.involves);
-    if (q.requiresResidents) req.push(...q.requiresResidents);
-    for (const rid of req) {
-      if (!this.isAptInhabited(this.building.apartmentOfResident(rid))) return false;
-    }
-    if (req.length === 0 && /(au-dessus|du dessus)/i.test(q.title + ' ' + q.description)) {
-      const ownerApt = this.building.apartmentOfResident(q.residentId);
-      if (ownerApt) {
-        const cols = GameManager.instance.building.columns || 2;
-        const above = this.building.apartments[ownerApt.index + cols];
-        if (above && !this.isAptInhabited(above)) return false;
-      }
-    }
-    return true;
-  }
-
   /** Le résident est-il disponible pour une quête du tirage aléatoire maintenant ? */
   private residentAvailable(residentId: string, urgence: number): boolean {
     const apt = this.building.apartmentOfResident(residentId);
     if (!apt || apt.activeQuest) return false;
     if (apt.floor !== undefined && !GameRules.isFloorUnlocked(GameManager.instance.buildingLevel, apt.floor)) return false;
     if (this.onResidentCooldown(residentId)) return false;
-    return !this.blocksSpawnNow(residentId, urgence);
+    return !SpawnRules.blocksSpawnNow(this.building, residentId, urgence);
   }
 
   /** Suite d'arc éligible aujourd'hui (pas déjà sortie le même jour, quota d'arc non atteint). */
@@ -251,7 +205,7 @@ export class QuestSystem {
         (!q.mystery || mysteryReady) &&
         (this.isCommonQuest(q)
           ? q.maintenance !== undefined || commonConciergeCount < 2
-          : this.residentAvailable(q.residentId, q.urgence ?? 1) && this.involvedResidentsPresent(q)) &&
+          : this.residentAvailable(q.residentId, q.urgence ?? 1) && SpawnRules.involvedResidentsPresent(this.building, q)) &&
         GameRules.canSpawnPoolQuest(q, {
           day: gm.day,
           spawnedOn: gm.questSpawnedOn,
@@ -272,12 +226,12 @@ export class QuestSystem {
   private spawn(q: QuestData): boolean {
     if (this.isCommonQuest(q)) return this.spawnCommon(q);
     if (this.residentQueueCount() >= CONFIG.maxQueue) return false;
-    if (!this.involvedResidentsPresent(q)) return false;
+    if (!SpawnRules.involvedResidentsPresent(this.building, q)) return false;
     const ownerApt = this.building.apartmentOfResident(q.residentId);
     let apt: Apartment | null = ownerApt;
     if (!ownerApt) {
       apt = this.firstFreePresent();
-    } else if (ownerApt.activeQuest || this.blocksSpawnNow(q.residentId, q.urgence ?? 1)) {
+    } else if (ownerApt.activeQuest || SpawnRules.blocksSpawnNow(this.building, q.residentId, q.urgence ?? 1)) {
       return false;
     }
     if (!apt) return false;
@@ -468,10 +422,23 @@ export class QuestSystem {
       const xpGain = p.data.xpTrack === 'mediation' && p.data.involves ? 2 : 1;
       gm.addXp(p.data.xpTrack, xpGain);
     }
+    // Chantier 01 — impacts relationnels explicites ou fallback dispute : deltas trust/liked par voisin.
+    const relDeltas = RelationRules.resolveChoiceRelations(p.data, c, gm.residents, p.apartment ? { floor: p.apartment.floor, resident: p.apartment.resident, columns: gm.building?.columns ?? 2 } : null);
+    const callerCovered = relDeltas.some((d) => d.residentId === resId);
+    for (const d of relDeltas) {
+      if (d.trust !== 0) gm.adjustTrust(d.residentId, d.trust);
+      if (d.liked !== 0) gm.adjustLiked(d.residentId, d.liked);
+    }
+    if (c.cleanliness) {
+      gm.cleanliness = GameRules.clampClean(gm.cleanliness + c.cleanliness, gm.buildingLevel);
+      gm.emit('clean');
+    }
     if (resId) {
-      let dt = eff.reputation > 0 ? 1 : eff.reputation < 0 ? -1 : 0;
-      if ((p.data.xpTrack ?? '') === 'mediation' && gm.skillLevel('mediation') >= 1 && dt > 0) dt += 1;
-      if (dt !== 0) gm.adjustTrust(resId, dt);
+      if (!callerCovered) {
+        let dt = eff.reputation > 0 ? 1 : eff.reputation < 0 ? -1 : 0;
+        if ((p.data.xpTrack ?? '') === 'mediation' && gm.skillLevel('mediation') >= 1 && dt > 0) dt += 1;
+        if (dt !== 0) gm.adjustTrust(resId, dt);
+      }
       const dm = eff.reputation > 0 ? CONFIG.moraleQuestGood : eff.reputation < 0 ? -CONFIG.moraleQuestBad : 0;
       if (dm !== 0) gm.adjustMorale(resId, dm);
     }
@@ -651,7 +618,7 @@ export class QuestSystem {
     callBridge('toast', 'Trop tard... le voisin est mécontent. (' + dr + ' réputation)');
     if (p.data.cascade) {
       const below = this.apartmentBelow(apt);
-      if (!below || this.isAptInhabited(below)) {
+      if (!below || SpawnRules.isAptInhabited(below)) {
         this.followupsNextDay.push({ questId: p.data.cascade, apartmentIndex: below?.index, residentId: below?.resident?.id ?? p.data.residentId });
         callBridge('toast', 'La fuite s’est propagée en dessous ! (quête demain)');
       }

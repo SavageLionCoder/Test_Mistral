@@ -17,15 +17,10 @@ export class AllianceSystem {
     if (!q.involves || !c) return;
     const a = q.residentId;
     const b = q.involves;
-    if (c.reputation > 0) {
-      gm.adjustAlliance(a, b, 1);
-      gm.adjustLiked(a, CONFIG.likedDisputeWin);
-      gm.adjustLiked(b, -CONFIG.likedDisputeLose);
-    } else if (c.reputation < 0) {
-      gm.adjustAlliance(a, b, -1);
-      gm.adjustLiked(a, -CONFIG.likedDisputeWin);
-      gm.adjustLiked(b, CONFIG.likedDisputeLose);
-    }
+    // Chantier 01 : les deltas de jauge « aimé » sont appliqués par RelationRules
+    // (explicites ou fallback) dans QuestSystem.resolveChoice — plus de double comptage ici.
+    if (c.reputation > 0) gm.adjustAlliance(a, b, 1);
+    else if (c.reputation < 0) gm.adjustAlliance(a, b, -1);
   }
 
   /** Taille du plus grand bloc uni aktuell (utilisé pour les votes du conseil). */

@@ -276,7 +276,7 @@
       {
         "label": "Payer l'amende du DJ",
         "money": -10,
-        "reputation": 4,
+        "reputation": 7,
         "result": "Amende payée, Karim est reconnaissant. (-10 argent, +4 réputation)"
       },
       {

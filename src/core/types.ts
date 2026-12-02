@@ -32,6 +32,17 @@ export interface QuestChoice {
   reputation: number;
   result: string;
   hours?: number;
+  /** Chantier 01 — impacts relationnels explicites par voisin (rétrocompatibles : absents des quêtes existantes). */
+  relations?: RelationDelta[];
+  /** Chantier 01 — delta direct sur la propreté de l'immeuble (ex. +6 ou -5). */
+  cleanliness?: number;
+}
+
+export interface RelationDelta {
+  /** 'caller' = demandeur, 'involves' = voisin impliqué, 'floor' = même étage, 'all' = tous */
+  target: 'caller' | 'involves' | 'floor' | 'all';
+  trust?: number;
+  liked?: number;
 }
 
 export type Urgency = 1 | 2 | 3;

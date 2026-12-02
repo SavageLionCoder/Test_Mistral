@@ -167,7 +167,7 @@
       {
         "label": "Appeler le plombier",
         "money": -10,
-        "reputation": 4,
+        "reputation": 7,
         "result": "Fuite colmatée provisoirement. (-10 argent, +4 réputation)"
       },
       {
@@ -210,7 +210,7 @@
       },
       {
         "label": "Peindre par-dessus",
-        "money": -4,
+        "money": -1,
         "reputation": -2,
         "result": "La tache ressort en deux jours. (-4 argent, -2 réputation)"
       },

@@ -150,3 +150,37 @@ describe('SheetView — branches de showSheet (PR #45)', () => {
     expect(q('btn-investigate').classList.contains('hidden')).toBe(false);
   });
 });
+
+describe('Chantier 01 — pastilles d\u2019impact par voisin dans la fiche', () => {
+  it('dispute avec involves : pastilles nominatives (+/- confiance) sous chaque choix', () => {
+    gm.residents = [
+      { id: 'r1', name: 'Lucas', color: '#f00', apartment: 0 } as any,
+      { id: 'r2', name: 'Mme Dubois', color: '#0f0', apartment: 1 } as any
+    ];
+    const data = quest('dispute', {
+      residentId: 'r1',
+      involves: 'r2',
+      choices: [
+        { label: 'Donner raison à Lucas', money: 0, reputation: 2, result: 'ok', hours: 0 },
+        { label: 'Médiation approfondie', money: 0, reputation: 1, result: 'ok', hours: 2 }
+      ]
+    });
+    ui.showSheet(pending(data), 'Lucas');
+    const pills = root.querySelectorAll('.rel-pill');
+    expect(pills.length).toBeGreaterThan(0);
+    const text = Array.from(pills).map((p) => p.textContent).join(' | ');
+    expect(text).toContain('Lucas +1');
+    expect(text).toContain('Mme Dubois -1');
+    expect(text).toContain('confiance');
+  });
+
+  it('choix avec cleanliness : pastille Propret\u00e9', () => {
+    const data = quest('nettoyage', {
+      residentId: 'r1',
+      choices: [{ label: 'Nettoyer à fond', money: -2, reputation: 1, result: 'ok', cleanliness: 6, hours: 1 }]
+    });
+    ui.showSheet(pending(data), 'Lucas');
+    const text = Array.from(root.querySelectorAll('.rel-pill')).map((p) => p.textContent).join(' | ');
+    expect(text).toContain('Propreté +6');
+  });
+});

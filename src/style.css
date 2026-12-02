@@ -636,3 +636,15 @@ button { position: relative; overflow: hidden; font-family: inherit; }
 .title-best, .title-building .b-name { display: inline-flex; align-items: center; gap: 0.28rem; }
 .gauge-ic { display: inline-flex; align-items: center; justify-content: center; color: var(--deco-brass); }
 
+
+/* Chantier 01 — pastilles d'impact par voisin (diplomatie visible) */
+.rel-pill {
+  display: inline-block;
+  font-size: 0.6rem;
+  font-weight: 800;
+  border-radius: 999px;
+  padding: 0.08rem 0.42rem;
+  margin-right: 0.22rem;
+}
+.rel-pill.pos { background: rgba(20, 107, 82, 0.14); color: #146b52; }
+.rel-pill.neg { background: rgba(158, 27, 38, 0.12); color: #9e1b26; }

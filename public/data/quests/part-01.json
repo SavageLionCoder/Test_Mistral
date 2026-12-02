@@ -150,7 +150,8 @@
         "label": "Échelonner le paiement",
         "money": -4,
         "reputation": 4,
-        "result": "Un accord est trouvé. (-4 argent, +4 réputation)"
+        "result": "Un accord est trouvé. (-4 argent, +4 réputation)",
+        "hours": 1
       },
       {
         "label": "Exiger le paiement immédiat",
@@ -310,7 +311,7 @@
       },
       {
         "label": "Appeler les pompiers par précaution",
-        "money": -5,
+        "money": -2,
         "reputation": -1,
         "result": "Fausse alerte : les pompiers repartent agacés. (-5 argent, -1 réputation)"
       },
@@ -338,8 +339,8 @@
     "choices": [
       {
         "label": "Monter leur parler calmement",
-        "money": -4,
-        "reputation": 4,
+        "money": 0,
+        "reputation": 3,
         "result": "Les Martin ont acheté un tapis. Le calme revient. (-4 argent, +4 réputation)"
       },
       {
@@ -631,7 +632,7 @@
       {
         "label": "Poser une caméra factice",
         "money": -9,
-        "reputation": 4,
+        "reputation": 6,
         "result": "Plus d'affiche sauvage. (-9 argent, +4 réputation)"
       },
       {

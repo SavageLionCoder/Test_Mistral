@@ -85,13 +85,13 @@ describe('AllianceSystem', () => {
 });
 
 describe('AllianceSystem (jauge "aimé" sur les disputes)', () => {
-  it('onQuestResolved dispute : gagnant +aimé, perdant -aimé (inverse si choix négatif)', () => {
+  it('onQuestResolved dispute : seules les alliances bougent (jauges « aimé » déléguées à RelationRules, chantier 01)', () => {
     const q = { id: 'd1', residentId: 'r1', involves: 'r2' } as Partial<QuestData>;
     allies.onQuestResolved(pending(q), { label: 'A', money: 0, reputation: 2, result: '' });
-    expect(gm.getLiked('r1')).toBe(CONFIG.gaugeStart + CONFIG.likedDisputeWin);
-    expect(gm.getLiked('r2')).toBe(CONFIG.gaugeStart - CONFIG.likedDisputeLose);
-    allies.onQuestResolved(pending(q), { label: 'B', money: 0, reputation: -2, result: '' });
-    expect(gm.getLiked('r1')).toBe(CONFIG.gaugeStart);
+    expect(gm.alliances['r1|r2']).toBe(1);
+    expect(gm.getLiked('r1')).toBe(CONFIG.gaugeStart); // pas de double comptage
     expect(gm.getLiked('r2')).toBe(CONFIG.gaugeStart);
+    allies.onQuestResolved(pending(q), { label: 'B', money: 0, reputation: -2, result: '' });
+    expect(gm.alliances['r1|r2']).toBe(0);
   });
 });

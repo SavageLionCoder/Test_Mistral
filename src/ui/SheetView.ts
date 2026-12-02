@@ -5,6 +5,7 @@ import { GameRules } from '../core/GameRules';
 import { CONFIG, SPECIALIST_KIND_META } from '../core/GameConfig';
 import { LifeRules } from '../core/LifeRules';
 import { deadlineLabel } from '../core/DeadlineRules';
+import { RelationRules } from '../core/RelationRules';
 import { deltaSpan } from './domHelpers';
 import { decoIcon } from './icons';
 import { GAUGE_ICONS, gaugeFillWidth, isGaugeCritical, questLabel, trustPill } from './ux';
@@ -201,6 +202,19 @@ export class SheetView {
       q.choices.forEach((c, i) => {
         const deltas = document.createElement('div');
         deltas.className = 'delta-line';
+        // Chantier 01 — pastilles d'impact par voisin (diplomatie visible avant de valider).
+        for (const d of RelationRules.resolveChoiceRelations(q, c, gm.residents.length ? gm.residents : gm.allResidents, p.apartment ? { floor: p.apartment.floor, resident: res ?? null, columns: gm.building?.columns ?? 2 } : null)) {
+          const pill = document.createElement('span');
+          pill.className = 'rel-pill ' + (d.trust + d.liked >= 0 ? 'pos' : 'neg');
+          pill.textContent = RelationRules.pillLabel(d);
+          deltas.appendChild(pill);
+        }
+        if (c.cleanliness) {
+          const clean = document.createElement('span');
+          clean.className = 'rel-pill ' + (c.cleanliness > 0 ? 'pos' : 'neg');
+          clean.textContent = 'Propreté ' + (c.cleanliness > 0 ? '+' : '') + c.cleanliness;
+          deltas.appendChild(clean);
+        }
         const effMoney = c.money < 0 && bricoDiscount ? c.money + 1 : c.money;
         const reward = BalanceRules.taskRewardMoney(q, c, { daysDelayed: 0, trust: resTrust, selfDone: false });
         deltas.appendChild(deltaSpan(effMoney, GAUGE_ICONS['g-money'], false));
