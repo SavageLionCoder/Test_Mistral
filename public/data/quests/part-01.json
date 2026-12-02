@@ -30,7 +30,10 @@
     "urgence": 3,
     "ap": 3,
     "xpTrack": "bricolage",
-    "cascade": "fuite_propagee"
+    "cascade": "fuite_propagee",
+    "requiresResidents": [
+      "martin"
+    ]
   },
   {
     "id": "colis",
@@ -97,7 +100,10 @@
     "urgence": 2,
     "ap": 2,
     "when": "night",
-    "xpTrack": "mediation"
+    "xpTrack": "mediation",
+    "requiresResidents": [
+      "mamie"
+    ]
   },
   {
     "id": "chat",
@@ -599,7 +605,10 @@
     "next": "mme_dubois_arc1_p2",
     "urgence": 1,
     "ap": 1,
-    "xpTrack": "mediation"
+    "xpTrack": "mediation",
+    "requiresResidents": [
+      "lucas"
+    ]
   },
   {
     "id": "mme_dubois_arc1_p2",

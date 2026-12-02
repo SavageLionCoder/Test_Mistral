@@ -242,7 +242,7 @@ describe('UI (cartes et bulles de quêtes)', () => {
     expect(() => ui.updateBubbles([{ data: quest('q1'), apartment: null, cardEl: null, bubbleEl: null }], cam.camera, root)).not.toThrow();
   });
 
-  it('updateBubbles : quête planifiée dans le calendrier => compte à rebours masqué (icône agenda SVG, plus urgent)', () => {
+  it('updateBubbles : quête planifiée réduite en badge compact (J2M) + tâche d’entretien ancrée dans le couloir sans appartement', () => {
     const bubble = ui.spawnBubble(quest('q1'), 'Lucas', 'r1', () => {});
     const apt: any = { column: 0, criticality: 0.9, getBubbleAnchorWorld: () => new THREE.Vector3(0, 0.35, 0) };
     const p: PendingQuest = { data: quest('q1'), apartment: apt, cardEl: null, bubbleEl: bubble };
@@ -252,7 +252,16 @@ describe('UI (cartes et bulles de quêtes)', () => {
     expect(bubble.classList.contains('planned')).toBe(true);
     expect(bubble.classList.contains('urgent')).toBe(false);
     expect(bubble.querySelector('.qb-badge svg')).not.toBeNull();
+    expect(bubble.querySelector('.qb-badge')!.textContent).toContain('J2M');
     ui.removeBubble(bubble);
+
+    const commonQ = quest('maint_hall_j1', { residentId: '', maintenance: 'balayer', areaId: 'hall' });
+    const cb = ui.spawnBubble(commonQ, 'Hall', '__common__', () => {});
+    expect(cb.classList.contains('common-area')).toBe(true);
+    const cp: PendingQuest = { data: commonQ, apartment: null, commonAreaId: 'hall', criticality: 0.2, cardEl: null, bubbleEl: cb };
+    ui.updateBubbles([cp], cam.camera, root, () => new THREE.Vector3(0, -1, 0.5));
+    expect(cb.style.transform).toContain('translate3d(');
+    ui.removeBubble(cb);
   });
 });
 

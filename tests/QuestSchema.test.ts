@@ -30,7 +30,7 @@ const ID_RE = /^[a-z0-9]+([-_][a-z0-9]+)*$/;
 const QUEST_KEYS = new Set([
   'id', 'title', 'description', 'residentId', 'mystery', 'caseId', 'choices',
   'marker', 'involves', 'chain', 'part', 'parts', 'next',
-  'urgence', 'ap', 'when', 'cascade', 'xpTrack', 'specialist', 'maintenance', 'hours'
+  'urgence', 'ap', 'when', 'cascade', 'xpTrack', 'specialist', 'maintenance', 'areaId', 'requiresResidents', 'hours'
 ]);
 const XP_TRACKS = ['bricolage', 'mediation', 'enquete'];
 const SPECIALISTS = ['plombier', 'serrurier', 'detective', 'nettoyage'];
@@ -46,7 +46,8 @@ function expectQuestShape(q: QuestData, label: string): void {
   expect(q.id, label).toMatch(ID_RE);
   expect(q.title.length, label).toBeGreaterThan(0);
   expect(q.description.length, label).toBeGreaterThan(0);
-  expect(residentIds.has(q.residentId), `${label} : residentId inconnu`).toBe(true);
+  if (q.maintenance !== undefined) expect(q.residentId, `${label} : maintenance sans résident`).toBe('');
+  else expect(residentIds.has(q.residentId), `${label} : residentId inconnu`).toBe(true);
   expect(typeof q.mystery, label).toBe('boolean');
   expect(typeof q.caseId, label).toBe('string');
   expect(Array.isArray(q.choices), label).toBe(true);
@@ -66,6 +67,10 @@ function expectQuestShape(q: QuestData, label: string): void {
   // cascade cible une quête statique OU une quête générée (specialQuests.ts, ex. fuite_propagee)
   if (q.cascade !== undefined) expect(questIds.has(q.cascade) || specialQuest(q.cascade) !== undefined, label).toBe(true);
   if (q.involves !== undefined) expect(residentIds.has(q.involves), label).toBe(true);
+  if (q.requiresResidents !== undefined) {
+    expect(Array.isArray(q.requiresResidents), label).toBe(true);
+    for (const rid of q.requiresResidents) expect(residentIds.has(rid), `${label} : requiresResidents inconnu ${rid}`).toBe(true);
+  }
   // sprite du marqueur (marker explicite, sinon l'id lui-même)
   expect(sprite('marker_' + (q.marker ?? q.id)), `${label} : sprite marker_${q.marker ?? q.id}.png`).toBe(true);
   for (const c of q.choices) {

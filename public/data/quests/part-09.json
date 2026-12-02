@@ -453,7 +453,10 @@
     "next": "leon_arc1_p2",
     "urgence": 1,
     "ap": 1,
-    "xpTrack": "bricolage"
+    "xpTrack": "bricolage",
+    "requiresResidents": [
+      "celeste"
+    ]
   },
   {
     "id": "leon_arc1_p2",
@@ -638,6 +641,9 @@
     "next": "leon_arc2_p2",
     "urgence": 1,
     "ap": 1,
-    "xpTrack": "bricolage"
+    "xpTrack": "bricolage",
+    "requiresResidents": [
+      "mamie"
+    ]
   }
 ]

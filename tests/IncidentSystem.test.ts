@@ -104,4 +104,16 @@ describe('IncidentSystem (escalade des quêtes ignorées)', () => {
     expect(apt.criticality).toBe(0);
     expect(quests.escalate).not.toHaveBeenCalled();
   });
+
+  it('tâche d’entretien sans appartement : monte en criticalité puis appelle escalateCommon (sauf si planifiée)', () => {
+    const building = { apartments: [] } as unknown as Building;
+    const p = { data: { id: 'maint_hall_j1', urgence: 1, maintenance: 'balayer' }, apartment: null, criticality: 0 };
+    const quests = { queue: [p], escalate: vi.fn(), escalateCommon: vi.fn() } as unknown as QuestSystem;
+    const inc = new IncidentSystem(building, quests);
+    inc.update(30);
+    expect(p.criticality).toBeGreaterThan(0.5);
+    expect(quests.escalateCommon).not.toHaveBeenCalled();
+    inc.update(30);
+    expect(quests.escalateCommon).toHaveBeenCalledWith(p);
+  });
 });

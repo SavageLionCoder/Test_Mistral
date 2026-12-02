@@ -33,38 +33,54 @@ export class SheetView {
     this.hooks.hideLodge();
     const q = p.data;
     const gm = GameManager.instance;
+    const isCommon = q.maintenance !== undefined && !p.apartment;
     this.el['sh-name'].textContent = who;
     const res = p.apartment?.resident;
     const portraitBox = this.el['sh-portrait'] as HTMLElement;
-    portraitBox.style.borderColor = res?.color ?? '#f4c563';
-    portraitBox.style.background = 'radial-gradient(circle, #184b42, #0b221f)';
+    portraitBox.style.borderColor = res?.color ?? (isCommon ? '#d4ad52' : '#f4c563');
+    portraitBox.style.background = isCommon
+      ? 'radial-gradient(circle, #21455c, #0d202e)'
+      : 'radial-gradient(circle, #184b42, #0b221f)';
     const pImg = this.el['sh-portrait-img'] as HTMLImageElement;
-    pImg.src = ArtLoader.base() + 'sprites/portrait_' + (res?.id ?? q.residentId) + '.png';
+    pImg.src = isCommon
+      ? ArtLoader.base() + 'sprites/marker_' + (q.marker ?? 'facture') + '.png'
+      : ArtLoader.base() + 'sprites/portrait_' + (res?.id ?? q.residentId) + '.png';
 
-    const trustVal = res ? gm.getTrust(res.id) : 0;
     const trustEl = this.el['sh-trust'];
-    const pill = trustPill(trustVal);
-    trustEl.textContent = pill.stars + pill.label;
-    trustEl.className = 'trust-pill ' + pill.cls;
-
-    if (res) {
-      const morale = gm.getMorale(res.id);
-      const liked = gm.getLiked(res.id);
-      this.setGauge('sh-morale', morale, GameRules.moraleLabel(morale));
-      this.setGauge('sh-liked', liked, GameRules.likedLabel(liked));
-      const life = gm.getResidentLife(res.id);
-      const flags: string[] = [];
-      if (life.infested) flags.push(decoIcon('bug', 'ico-xs') + ' infesté');
-      if (life.shadyVisits > 0) flags.push(decoIcon('shady', 'ico-xs') + ' suspect');
-      if (life.warnings > 0) flags.push(decoIcon('alert', 'ico-xs') + ' avert. ×' + life.warnings);
-      const occ = res.occupation ? decoIcon('briefcase', 'ico-xs') + ' ' + res.occupation.title + ' · ' : '';
-      this.el['sh-life'].innerHTML =
-        occ +
-        decoIcon('sleep', 'ico-xs') + ' repos ' + Math.round(life.rest) +
-        ' · ' + LifeRules.careerLabel(life.career) +
-        (flags.length ? ' · ' + flags.join(' · ') : '');
-    } else {
+    const moraleRow = this.el['sh-morale-fill']?.closest('.gauge-row') as HTMLElement | null;
+    const likedRow = this.el['sh-liked-fill']?.closest('.gauge-row') as HTMLElement | null;
+    if (isCommon) {
+      trustEl.textContent = 'Entretien de l’immeuble';
+      trustEl.className = 'trust-pill neu';
+      moraleRow?.classList.add('hidden');
+      likedRow?.classList.add('hidden');
       this.el['sh-life'].textContent = '';
+    } else {
+      moraleRow?.classList.remove('hidden');
+      likedRow?.classList.remove('hidden');
+      const trustVal = res ? gm.getTrust(res.id) : 0;
+      const pill = trustPill(trustVal);
+      trustEl.textContent = pill.stars + pill.label;
+      trustEl.className = 'trust-pill ' + pill.cls;
+      if (res) {
+        const morale = gm.getMorale(res.id);
+        const liked = gm.getLiked(res.id);
+        this.setGauge('sh-morale', morale, GameRules.moraleLabel(morale));
+        this.setGauge('sh-liked', liked, GameRules.likedLabel(liked));
+        const life = gm.getResidentLife(res.id);
+        const flags: string[] = [];
+        if (life.infested) flags.push(decoIcon('bug', 'ico-xs') + ' infesté');
+        if (life.shadyVisits > 0) flags.push(decoIcon('shady', 'ico-xs') + ' suspect');
+        if (life.warnings > 0) flags.push(decoIcon('alert', 'ico-xs') + ' avert. ×' + life.warnings);
+        const occ = res.occupation ? decoIcon('briefcase', 'ico-xs') + ' ' + res.occupation.title + ' · ' : '';
+        this.el['sh-life'].innerHTML =
+          occ +
+          decoIcon('sleep', 'ico-xs') + ' repos ' + Math.round(life.rest) +
+          ' · ' + LifeRules.careerLabel(life.career) +
+          (flags.length ? ' · ' + flags.join(' · ') : '');
+      } else {
+        this.el['sh-life'].textContent = '';
+      }
     }
 
     this.currentPending = p;
@@ -73,12 +89,13 @@ export class SheetView {
     const statusLabel: Record<string, string> = { present: 'présent', work: 'au travail', vacation: 'en vacances', vacant: 'à louer' };
     const hours = GameRules.questHours(q);
     const schedEntry = gm.schedule.find((e) => e.questId === q.id);
+    const isLocked = !!schedEntry;
     const isOverdue = !!schedEntry && schedEntry.day < gm.day;
     const schedSlot = schedEntry ? GameRules.slotDef(schedEntry.slot).label : '';
     const schedBadge = schedEntry
       ? isOverdue
-        ? ' · en retard (prévu J' + schedEntry.day + ' ' + schedSlot + ')'
-        : ' · planifiée J' + schedEntry.day + ' (' + schedSlot + ')'
+        ? ' · en retard (prévu J' + schedEntry.day + ' ' + schedSlot + ', verrouillée)'
+        : ' · planifiée J' + schedEntry.day + ' (' + schedSlot + ', verrouillée)'
       : '';
     this.el['sh-meta'].innerHTML =
       decoIcon('flame', 'ico-xs').repeat(urg) +
@@ -88,8 +105,7 @@ export class SheetView {
       (q.mystery
         ? decoIcon('spark', 'ico-xs') + ' Enquête'
         : decoIcon('clock', 'ico-xs') + ' ' + hours + 'h dans l’emploi du temps') +
-      ' · voisin ' +
-      (statusLabel[status] ?? status) +
+      (isCommon ? ' · parties communes' : ' · voisin ' + (statusLabel[status] ?? status)) +
       schedBadge;
 
     this.el['sh-title'].textContent = questLabel(q);
@@ -101,9 +117,13 @@ export class SheetView {
     const choicesEl = this.el['sh-choices'];
     choicesEl.innerHTML = '';
     const planBtn = this.el['btn-plan'] as HTMLButtonElement;
+    const refuseBtn = this.el['btn-refuse'] as HTMLButtonElement;
     const planActions = this.el['sh-plan-actions'];
     planActions.classList.toggle('hidden', q.mystery);
     planBtn.classList.remove('choice-ready');
+    // Une quête déjà planifiée ne peut plus être refusée ni supprimée.
+    refuseBtn.classList.toggle('hidden', isLocked);
+    refuseBtn.disabled = isLocked;
 
     const selectedHours = (val: string | null): number => {
       if (!val || val === '__selfdone__') return hours;
@@ -120,17 +140,9 @@ export class SheetView {
 
     const syncPlanLabel = (val: string | null = initialVal) => {
       const h = selectedHours(val);
-      if (isOverdue) {
-        planBtn.innerHTML = decoIcon('agenda', 'ico-sm') + ' Replanifier dans l’agenda (' + h + 'h)';
-        planBtn.title = 'Créneau J' + schedEntry!.day + ' dépassé : choisissez un nouveau créneau libre dans l’agenda.';
-      } else if (schedEntry) {
-        if (val !== null && val !== initialVal) {
-          planBtn.innerHTML = decoIcon('check', 'ico-sm') + ' Enregistrer ce choix (J' + schedEntry.day + ' · ' + schedSlot + ')';
-          planBtn.title = 'Mettre à jour le choix enregistré sans changer le créneau.';
-        } else {
-          planBtn.innerHTML = decoIcon('agenda', 'ico-sm') + ' Planifiée (J' + schedEntry.day + ' · ' + schedSlot + ')';
-          planBtn.title = 'Déjà planifiée : changez d’option ci-dessus ou gérez le créneau depuis l’onglet Agenda.';
-        }
+      if (schedEntry) {
+        planBtn.innerHTML = decoIcon('agenda', 'ico-sm') + ' Planifiée (J' + schedEntry.day + ' · ' + schedSlot + ') · verrouillée';
+        planBtn.title = 'Quête déjà planifiée : ni modifiable ni supprimable.';
       } else if (h === 0) {
         planBtn.innerHTML = decoIcon('check', 'ico-sm') + ' Valider cette décision';
         planBtn.title = 'Résolution immédiate (0h dans l’emploi du temps).';
@@ -143,26 +155,23 @@ export class SheetView {
 
     const addChoiceOption = (value: string, labelText: string, extraNode: HTMLElement | null) => {
       const lab = document.createElement('label');
-      lab.className = 'choice' + (value === initialVal ? ' selected' : '');
+      lab.className = 'choice' + (value === initialVal ? ' selected' : '') + (isLocked ? ' locked' : '');
       const radio = document.createElement('input');
       radio.type = 'radio';
       radio.name = 'sh-choice';
       radio.value = value;
       radio.checked = value === initialVal;
+      radio.disabled = isLocked;
       radio.className = 'choice-radio';
-      radio.onchange = () => {
-        for (const el of Array.from(choicesEl.querySelectorAll('.choice'))) el.classList.remove('selected');
-        lab.classList.add('selected');
-        syncPlanLabel(value);
-        if (!schedEntry || isOverdue) {
+      if (!isLocked) {
+        radio.onchange = () => {
+          for (const el of Array.from(choicesEl.querySelectorAll('.choice'))) el.classList.remove('selected');
+          lab.classList.add('selected');
+          syncPlanLabel(value);
           planBtn.disabled = false;
           planBtn.classList.add('choice-ready');
-        } else {
-          const changed = value !== initialVal;
-          planBtn.disabled = !changed;
-          planBtn.classList.toggle('choice-ready', changed);
-        }
-      };
+        };
+      }
       const label = document.createElement('div');
       label.className = 'choice-label';
       label.textContent = labelText;
@@ -217,35 +226,12 @@ export class SheetView {
     }
 
     const hasChoices = !q.mystery && q.choices.length > 0;
-    if (schedEntry && !isOverdue) {
-      planBtn.disabled = true;
-    } else {
-      planBtn.disabled = hasChoices && !initialVal;
-      if (initialVal && isOverdue) planBtn.classList.add('choice-ready');
-    }
+    planBtn.disabled = isLocked || hasChoices;
 
     planBtn.onclick = () => {
+      if (isLocked) return;
       const sel = choicesEl.querySelector('input[name="sh-choice"]:checked') as HTMLInputElement | null;
       if (hasChoices && !sel) return;
-      if (schedEntry && !isOverdue && sel) {
-        if (sel.value === '__selfdone__') {
-          const best = GameRules.bestChoice(q.choices);
-          p.selfDone = true;
-          p.chosenChoice = best;
-          schedEntry.selfDone = true;
-          schedEntry.choiceIndex = q.choices.indexOf(best);
-        } else {
-          const idx = Number(sel.value);
-          p.selfDone = false;
-          p.chosenChoice = q.choices[idx];
-          delete schedEntry.selfDone;
-          schedEntry.choiceIndex = idx;
-        }
-        gm.emit('schedule');
-        gm.save();
-        this.cb.onDismissSheet();
-        return;
-      }
       if (sel?.value === '__selfdone__') {
         if (hours === 0) {
           this.cb.onSelfDone(p);

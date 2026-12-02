@@ -382,7 +382,10 @@
     "urgence": 2,
     "ap": 2,
     "when": "night",
-    "xpTrack": "mediation"
+    "xpTrack": "mediation",
+    "requiresResidents": [
+      "leon"
+    ]
   },
   {
     "id": "celeste_arc1_p2",

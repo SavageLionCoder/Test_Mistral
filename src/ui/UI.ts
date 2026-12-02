@@ -274,18 +274,18 @@ export class UI {
 
   /** Floating white pill callout bubble matching the mockup! */
   spawnBubble(q: QuestData, who: string, residentId: string, onClick: () => void): HTMLElement {
+    const isCommon = residentId === '__common__' || q.maintenance !== undefined;
     const b = document.createElement('button');
     b.type = 'button';
-    b.className = 'quest-bubble' + (q.mystery ? ' mystery' : '');
+    b.className = 'quest-bubble' + (q.mystery ? ' mystery' : '') + (isCommon ? ' common-area' : '');
 
     const avatar = document.createElement('div');
     avatar.className = 'qb-avatar';
     const img = document.createElement('img');
-    // Alternate/show glossy quest icon or resident portrait cleanly
     img.src =
       ArtLoader.base() +
       'sprites/' +
-      (q.mystery ? 'marker_' + (q.marker ?? q.id) : 'portrait_' + residentId) +
+      (q.mystery || isCommon ? 'marker_' + (q.marker ?? q.id) : 'portrait_' + residentId) +
       '.png';
     img.alt = '';
     avatar.appendChild(img);
@@ -319,7 +319,12 @@ export class UI {
     el.classList.add('out');
     window.setTimeout(() => el.remove(), 200);
   }
-  updateBubbles(queue: PendingQuest[], camera: CameraLike, dom: HTMLElement): void {
+  updateBubbles(
+    queue: PendingQuest[],
+    camera: CameraLike,
+    dom: HTMLElement,
+    getCommonAnchor?: (areaId?: string) => Parameters<typeof projectToScreen>[1]
+  ): void {
     const w = dom.clientWidth || window.innerWidth;
     const h = dom.clientHeight || window.innerHeight;
     const isPortrait = isPortraitWidth(w);
@@ -327,33 +332,52 @@ export class UI {
     const minY = hudH > 0 ? hudH : BUBBLE_MIN_Y;
     const usedYLeft: number[] = [];
     const usedYRight: number[] = [];
+    const usedYCenter: number[] = [];
+    const slotInitial: Record<string, string> = { matin: 'M', aprem: 'A', soir: 'S' };
 
     for (const p of queue) {
       const el = p.bubbleEl;
       const apt = p.apartment;
-      if (!el || !apt) continue;
+      if (!el) continue;
+      const world = apt ? apt.getBubbleAnchorWorld() : getCommonAnchor?.(p.commonAreaId ?? p.data.areaId);
+      if (!world) continue;
 
-      const world = apt.getBubbleAnchorWorld();
-      const sp = projectToScreen(camera, world, dom);
-      const sx = sp.x;
-      const sy = sp.y;
-
-      const isLeft = apt.column === 0;
-      const bw = el.offsetWidth || (isPortrait ? BUBBLE_FALLBACK_SIZE.portraitW : BUBBLE_FALLBACK_SIZE.landscapeW);
-      const bh = el.offsetHeight || BUBBLE_FALLBACK_SIZE.h;
-
-      const list = isLeft ? usedYLeft : usedYRight;
-      const pos = computeBubblePos({ w, h, sx, sy, isLeft, bw, bh, usedY: list, minY });
-      el.style.transform = `translate3d(${pos.x}px, ${pos.y}px, 0)`;
-
-      const crit = apt.criticality;
       const gm = GameManager.instance;
       const schedEntry = gm.schedule.find((e) => e.questId === p.data.id);
       const scheduled = !!schedEntry;
       const overdue = !!schedEntry && schedEntry.day < gm.day;
+      const crit = apt ? apt.criticality : (p.criticality ?? 0);
+
       el.classList.toggle('planned', scheduled && !overdue);
       el.classList.toggle('overdue', overdue);
       el.classList.toggle('urgent', !scheduled && isUrgentBubble(crit));
+      if (scheduled && schedEntry) {
+        el.title = questLabel(p.data) + ' — J' + schedEntry.day + ' ' + GameRules.slotDef(schedEntry.slot).label + ' (verrouillée)';
+      } else {
+        el.title = '';
+      }
+
+      const sp = projectToScreen(camera, world, dom);
+      const sx = sp.x;
+      const sy = sp.y;
+      const bw = el.offsetWidth || (scheduled ? 52 : isPortrait ? BUBBLE_FALLBACK_SIZE.portraitW : BUBBLE_FALLBACK_SIZE.landscapeW);
+      const bh = el.offsetHeight || (scheduled ? 36 : BUBBLE_FALLBACK_SIZE.h);
+
+      if (!apt) {
+        let tx = Math.max(8, Math.min(w - bw - 8, sx - bw * 0.5));
+        let ty = Math.max(minY, Math.min(h - 140 - bh, sy - bh * 0.5));
+        for (const prevY of usedYCenter) {
+          if (Math.abs(ty - prevY) < bh + 8) ty = prevY + bh + 8;
+        }
+        usedYCenter.push(ty);
+        el.style.transform = `translate3d(${Math.round(tx)}px, ${Math.round(ty)}px, 0)`;
+      } else {
+        const isLeft = apt.column === 0;
+        const list = isLeft ? usedYLeft : usedYRight;
+        const pos = computeBubblePos({ w, h, sx, sy, isLeft, bw, bh, usedY: list, minY });
+        el.style.transform = `translate3d(${pos.x}px, ${pos.y}px, 0)`;
+      }
+
       if (p.cardEl) {
         p.cardEl.classList.toggle('planned', scheduled && !overdue);
         p.cardEl.classList.toggle('overdue', overdue);
@@ -369,15 +393,15 @@ export class UI {
         }
         if (cb) {
           cb.innerHTML = overdue ? decoIcon('clock', 'ico-xs') : decoIcon('agenda', 'ico-xs');
-          cb.title = overdue ? 'En retard — ouvrez pour replanifier' : 'Planifiée dans l’agenda';
+          cb.title = overdue ? 'En retard (verrouillée)' : 'Planifiée dans l’agenda (verrouillée)';
         }
       }
       const fill = el.querySelector('.qb-bar-fill') as HTMLElement | null;
       if (fill) fill.style.width = bubbleBarWidth(crit) + '%';
       const badge = el.querySelector('.qb-badge') as HTMLElement | null;
       if (badge) {
-        if (overdue) badge.innerHTML = decoIcon('clock', 'ico-xs');
-        else if (scheduled) badge.innerHTML = decoIcon('agenda', 'ico-xs');
+        if (overdue && schedEntry) badge.innerHTML = decoIcon('clock', 'ico-xs') + ' J' + schedEntry.day;
+        else if (scheduled && schedEntry) badge.innerHTML = decoIcon('agenda', 'ico-xs') + ' J' + schedEntry.day + (slotInitial[schedEntry.slot] ?? '');
         else badge.textContent = bubbleBadgeText(crit, p.data.mystery);
       }
     }

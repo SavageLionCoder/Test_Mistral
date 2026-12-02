@@ -159,9 +159,22 @@ function visiteAppartement(): QuestData {
   return q;
 }
 
+const COMMON_AREA_LABELS: Record<string, string> = {
+  hall: 'Hall',
+  paliers: 'Couloir & paliers',
+  cave: 'Cave',
+  toit: 'Toit',
+  '*': 'Parties communes'
+};
+
+/** Libellé d'affichage d'une zone de parties communes (tâches d'entretien indépendantes des locataires). */
+export function commonAreaLabel(areaId?: string): string {
+  return (areaId && COMMON_AREA_LABELS[areaId]) || 'Parties communes';
+}
+
 /**
- * Tâche d'entretien de l'immeuble proposée comme une quête (file, carte, bulle) :
- * le syndic (mme_dubois) la signale ; choices[0] = « la faire soi-même » (plafonné à
+ * Tâche d'entretien de l'immeuble indépendante des locataires (ancrée dans le couloir/hall/palier/toit) :
+ * contrainte supplémentaire parallèle aux doléances ; choices[0] = « la faire soi-même » (plafonné à
  * CONFIG.maintenanceMaxPerDay/jour), choices[1] = ignorer (l'immeuble se dégrade).
  */
 export function maintenanceQuest(task: MaintenanceTaskData, areaName: string, uid: string): QuestData {
@@ -169,13 +182,15 @@ export function maintenanceQuest(task: MaintenanceTaskData, areaName: string, ui
     id: 'maint_' + task.id + '_' + uid,
     title: task.name,
     description: task.description + ' (' + areaName + ')',
-    residentId: 'mme_dubois',
+    residentId: '',
     mystery: false,
     caseId: '',
     marker: 'facture',
     urgence: 1,
     ap: task.ap,
+    xpTrack: 'bricolage',
     maintenance: task.id,
+    areaId: task.areaId,
     choices: [
       {
         label: 'Faire la tâche moi-même',

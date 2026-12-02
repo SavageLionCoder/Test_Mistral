@@ -32,6 +32,8 @@ export class Building {
   private currentTier: BuildingTier = 1;
   private currentLevel = 1;
   private nightIntensity = 1;
+  private stairX = 0;
+  private floorsCount = 4;
   private works = new BuildingWorks();
   private evolution = new BuildingEvolution();
   private street = new DioramaStreet();
@@ -39,6 +41,7 @@ export class Building {
   async build(data: BuildingData, residents: ResidentData[], councilProposals: CouncilProposalData[] = []): Promise<void> {
     const cols = Math.max(1, data.columns);
     const floors = Math.max(1, data.floors);
+    this.floorsCount = floors;
     const stairAfterCol = Math.max(0, Math.floor(cols / 2) - 1);
 
     const colXs: number[] = [];
@@ -56,6 +59,7 @@ export class Building {
     const centerOffset = innerW / 2;
     for (let c = 0; c < cols; c++) colXs[c] -= centerOffset;
     stairX -= centerOffset;
+    this.stairX = stairX;
 
     const totalW = innerW + WALL_T * 2;
     const totalH = floors * FLOOR_STEP + SLAB_T;
@@ -465,6 +469,16 @@ export class Building {
 
   labelOf(apt: Apartment): string {
     return GameRules.apartmentLabel(apt.floor, apt.column);
+  }
+
+  /** Point d'ancrage 3D dans les parties communes (hall, couloir/paliers, cave, toit) pour les tâches d'entretien indépendantes des locataires. */
+  getCommonAreaAnchorWorld(areaId?: string): THREE.Vector3 {
+    let y = BASE_Y + this.totalHeight * 0.5;
+    if (areaId === 'hall') y = BASE_Y + SLAB_T + ROOM_H * 0.55;
+    else if (areaId === 'paliers') y = BASE_Y + SLAB_T + Math.min(1, this.floorsCount - 1) * FLOOR_STEP + ROOM_H * 0.55;
+    else if (areaId === 'cave') y = BASE_Y + 0.16;
+    else if (areaId === 'toit') y = BASE_Y + this.totalHeight + 0.25;
+    return this.group.localToWorld(new THREE.Vector3(this.stairX, y, ROOM_D * 0.52));
   }
 
   firstFree(): Apartment | null {

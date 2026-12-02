@@ -163,16 +163,47 @@ describe('QuestSystem (spawn des quêtes)', () => {
     expect(qs.queue.length).toBe(0);
   });
 
-  it('n’attribue jamais une quête nominative au mauvais voisin ; les tâches d’entretien retombent sur un appartement libre', () => {
+  it('n’attribue jamais une quête nominative au mauvais voisin ; les tâches d’entretien sont indépendantes des locataires (couloir/hall, contrainte supplémentaire)', () => {
     gm.quests = [quest('q1', { residentId: 'r1' }), quest('q2', { residentId: 'r1' })];
     gm.poolQuests = gm.quests;
     qs.update(CONFIG.questInterval);
     qs.update(CONFIG.questInterval);
     expect(qs.queue.length).toBe(1); // q2 de r1 ne déborde pas chez r2
     expect(qs.queue[0].apartment).toBe(apts[0]);
-    qs.spawnQuest(quest('m1', { residentId: 'r1', maintenance: 'balayer' }));
+    qs.spawnQuest(quest('m1', { residentId: '', maintenance: 'balayer', areaId: 'paliers' }));
     expect(qs.queue.length).toBe(2);
-    expect(qs.queue[1].apartment).toBe(apts[1]); // tâche d'entretien autorisée sur un autre appartement présent
+    expect(qs.queue[1].apartment).toBeNull(); // indépendante des locataires
+    expect(qs.queue[1].commonAreaId).toBe('paliers');
+    expect(apts[1].activeQuest).toBeNull(); // aucun appartement occupé
+  });
+
+  it('une quête parlant d’un autre appartement (involves, requiresResidents ou « du dessus ») n’apparaît que si l’appartement est habité', () => {
+    apts.forEach((a, i) => { a.floor = Math.floor(i / 2); });
+    gm.building = { columns: 2 } as any;
+    gm.buildingLevel = 1; // seul l'étage 0 (r1, r2) est débloqué ; r3/r4 (étage 1) sont vides/verrouillés
+    gm.setApartmentStatus(2, 'locked');
+    gm.setApartmentStatus(3, 'locked');
+    gm.quests = [
+      quest('odeur_friture', { residentId: 'r2', involves: 'r4', title: 'Odeur de friture', description: 'Odeur venant du dessus.' }),
+      quest('fuite_dessus', { residentId: 'r1', requiresResidents: ['r3'], title: 'Fuite', description: 'Ça fuit du dessus.' }),
+      quest('bruit_dessus', { residentId: 'r1', title: 'Bruit', description: 'Tapage au-dessus.' })
+    ];
+    gm.poolQuests = gm.quests;
+    qs.update(CONFIG.questInterval);
+    expect(qs.queue.length).toBe(0); // aucune ne doit apparaître tant que l'étage 1 est vide/verrouillé
+    // Déblocage étage 1 (niveau 2) + r3/r4 présents => les quêtes deviennent éligibles
+    gm.buildingLevel = 2;
+    gm.setApartmentStatus(2, 'present');
+    gm.setApartmentStatus(3, 'present');
+    qs.update(CONFIG.questInterval);
+    expect(qs.queue.length).toBe(1);
+    // Si r4 part en vacances, une quête impliquant r4 est bloquée
+    gm.setApartmentStatus(3, 'vacation', 3);
+    qs.finish(qs.queue[0]);
+    gm.quests = [quest('odeur_friture_2', { residentId: 'r2', involves: 'r4' })];
+    gm.poolQuests = gm.quests;
+    qs.update(CONFIG.questInterval);
+    expect(qs.queue.length).toBe(0);
   });
 });
 
@@ -312,12 +343,12 @@ describe('QuestSystem (anti-répétition : 1 quête/jour, arc unique, max 2 quê
     expect(qs.queue[0]?.data.id).toBe('a_p2');
   });
 
-  it('repli de spawn : jamais sur un appartement vacant ou en vacances', () => {
-    gm.quests = [quest('q1', { residentId: 'r1' }), quest('q2', { residentId: 'r1', maintenance: 'balayer' })];
+  it('repli de spawn : jamais sur un appartement vacant ou en vacances (et entretien sans appartement)', () => {
+    gm.quests = [quest('q1', { residentId: 'r1' }), quest('q2', { residentId: 'r2' })];
     gm.poolQuests = gm.quests;
     for (let i = 1; i < apts.length; i++) gm.setApartmentStatus(i, i === 2 ? 'vacation' : 'vacant', 3);
     qs.update(CONFIG.questInterval); // q1 -> apts[0]
-    qs.update(CONFIG.questInterval); // q2 : apts[0] occupé, repli interdit sur vacant/vacances
+    qs.update(CONFIG.questInterval); // q2 : r2 vacant, pas de spawn
     expect(qs.queue.length).toBe(1);
     gm.setApartmentStatus(1, 'present'); // r2 revient
     qs.update(CONFIG.questInterval);

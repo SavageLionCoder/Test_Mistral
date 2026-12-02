@@ -57,13 +57,14 @@ describe('GameRules — entretien de l’immeuble', () => {
   });
 });
 
-describe('maintenanceQuest (factory) — la tâche arrive comme une quête', () => {
-  it('QuestData avec champ maintenance, marker facture, syndic, 2 choix (faire / ignorer)', () => {
+describe('maintenanceQuest (factory) — la tâche arrive comme une quête indépendante des locataires', () => {
+  it('QuestData avec champ maintenance, marker facture, areaId, sans résident, 2 choix (faire / ignorer)', () => {
     const q = maintenanceQuest(TASKS[0], 'Hall', 'j1');
     expect(q.maintenance).toBe('balayer');
     expect(q.id).toBe('maint_balayer_j1');
     expect(q.marker).toBe('facture');
-    expect(q.residentId).toBe('mme_dubois');
+    expect(q.residentId).toBe('');
+    expect(q.areaId).toBe('hall');
     expect(q.mystery).toBe(false);
     expect(q.ap).toBe(1);
     expect(q.choices.length).toBe(2);

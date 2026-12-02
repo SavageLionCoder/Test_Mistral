@@ -82,19 +82,20 @@ export class ScheduleSystem {
       return false;
     }
     const existing = this.entryFor(questId);
-    if (existing && existing.day >= gm.day) {
-      callBridge('toast', '\u00ab ' + pending.data.title + ' \u00bb est d\u00e9j\u00e0 planifi\u00e9e (J' + existing.day + ').');
+    if (existing) {
+      callBridge('toast', '« ' + pending.data.title + ' » est déjà planifiée (J' + existing.day + ') et ne peut plus être modifiée.');
+      sfx.error();
       return false;
     }
     if (day < gm.day || day > gm.day + CONFIG.planningDays) {
-      callBridge('toast', 'On ne peut planifier que sur les ' + (CONFIG.planningDays + 1) + ' prochains jours (J' + gm.day + ' \u00e0 J' + (gm.day + CONFIG.planningDays) + ').');
+      callBridge('toast', 'On ne peut planifier que sur les ' + (CONFIG.planningDays + 1) + ' prochains jours (J' + gm.day + ' à J' + (gm.day + CONFIG.planningDays) + ').');
       sfx.error();
       return false;
     }
     const hours = GameRules.questHours(pending.data);
-    // Aujourd'hui, seuls les cr\u00e9neaux encore \u00e0 venir sont planifiables (un cr\u00e9neau pass\u00e9 ne s'ex\u00e9cutera jamais).
+    // Aujourd'hui, seuls les créneaux encore à venir sont planifiables (un créneau passé ne s'exécutera jamais).
     const today = day === gm.day;
-    const baseSchedule = existing ? gm.schedule.filter((e) => e.questId !== questId) : gm.schedule;
+    const baseSchedule = gm.schedule;
     if (!slotId) {
       const fit = CONFIG.planningSlots.find(
         (sl) => (!today || GameRules.slotIsUpcoming(this.nowHour, sl.id)) && GameRules.canFitSlot(baseSchedule, day, sl.id, hours)
@@ -102,8 +103,8 @@ export class ScheduleSystem {
       if (!fit) {
         callBridge(
           'toast',
-          (today ? "Aucun cr\u00e9neau restant aujourd'hui (J" + day + ', il est ' + Math.floor(this.nowHour) + 'h) ' : 'Aucun cr\u00e9neau disponible le J' + day + ' ') +
-            'pour \u00ab ' + pending.data.title + ' \u00bb (' + hours + 'h requis) : choisissez un autre jour, annulez un cr\u00e9neau pris (malus) ou refusez la qu\u00eate (malus).'
+          (today ? "Aucun créneau restant aujourd'hui (J" + day + ', il est ' + Math.floor(this.nowHour) + 'h) ' : 'Aucun créneau disponible le J' + day + ' ') +
+            'pour « ' + pending.data.title + ' » (' + hours + 'h requis) : choisissez un autre jour ou refusez la quête (malus).'
         );
         sfx.error();
         return false;
@@ -111,35 +112,34 @@ export class ScheduleSystem {
       slotId = fit.id;
     }
     if (today && !GameRules.slotIsUpcoming(this.nowHour, slotId)) {
-      callBridge('toast', 'Le cr\u00e9neau \u00ab ' + GameRules.slotDef(slotId).label + ' \u00bb est d\u00e9j\u00e0 pass\u00e9 aujourd\u2019hui (il est ' + Math.floor(this.nowHour) + 'h) : prenez un cr\u00e9neau \u00e0 venir ou un autre jour.');
+      callBridge('toast', 'Le créneau « ' + GameRules.slotDef(slotId).label + ' » est déjà passé aujourd’hui (il est ' + Math.floor(this.nowHour) + 'h) : prenez un créneau à venir ou un autre jour.');
       sfx.error();
       return false;
     }
     if (!GameRules.canFitSlot(baseSchedule, day, slotId, hours)) {
-      callBridge('toast', 'Cr\u00e9neau plein : il reste ' + GameRules.slotRemaining(baseSchedule, day, slotId) + 'h sur ' + GameRules.slotCapacity(slotId) + 'h (' + GameRules.slotDef(slotId).label + ' J' + day + ').');
+      callBridge('toast', 'Créneau plein : il reste ' + GameRules.slotRemaining(baseSchedule, day, slotId) + 'h sur ' + GameRules.slotCapacity(slotId) + 'h (' + GameRules.slotDef(slotId).label + ' J' + day + ').');
       sfx.error();
       return false;
     }
-    if (existing) gm.schedule = baseSchedule;
     // Choix sélectionné via le sélecteur radio de la fiche : mémorisé, appliqué à l'exécution du créneau.
     const foundIdx = pending.chosenChoice
       ? pending.data.choices.findIndex((x) => x === pending.chosenChoice || x.label === pending.chosenChoice?.label)
       : -1;
-    const choiceIndex = foundIdx >= 0 ? foundIdx : (existing?.choiceIndex ?? -1);
-    const selfDone = pending.selfDone ?? existing?.selfDone ?? false;
+    const choiceIndex = foundIdx >= 0 ? foundIdx : -1;
+    const selfDone = pending.selfDone ?? false;
     gm.schedule.push({
       questId,
       day,
       slot: slotId,
       hours,
-      receivedDay: existing?.receivedDay ?? pending.receivedDay ?? gm.day,
+      receivedDay: pending.receivedDay ?? gm.day,
       ...(choiceIndex >= 0 ? { choiceIndex } : {}),
       ...(selfDone ? { selfDone: true } : {})
     });
     if (pending.apartment) pending.apartment.criticality = 0; // planifiée : le compte à rebours disparaît
+    pending.criticality = 0;
     const s = GameRules.slotDef(slotId);
-    const verb = existing ? 'replanifiée' : 'planifiée';
-    callBridge('toast', '« ' + pending.data.title + ' » ' + verb + ' J' + day + ' · ' + s.label + ' (' + hours + 'h, ' + s.startHour + 'h–' + (s.startHour + s.hours) + 'h).');
+    callBridge('toast', '« ' + pending.data.title + ' » planifiée J' + day + ' · ' + s.label + ' (' + hours + 'h, ' + s.startHour + 'h–' + (s.startHour + s.hours) + 'h).');
     sfx.tap();
     haptic(10);
     gm.emit('schedule');
@@ -147,19 +147,11 @@ export class ScheduleSystem {
     return true;
   }
 
-  /** Retire une quête du planning (retour en file non planifiée). */
-  unschedule(questId: string): boolean {
-    const gm = GameManager.instance;
-    const before = gm.schedule.length;
-    gm.schedule = gm.schedule.filter((e) => e.questId !== questId);
-    if (gm.schedule.length === before) return false;
-    gm.applyDeltas(0, -CONFIG.unscheduleMalus);
-    callBridge('floatText', '-' + CONFIG.unscheduleMalus + ' ⭑', 'neg');
-    callBridge('toast', 'Planification annulée (−' + CONFIG.unscheduleMalus + ' ⭑) : la quête revient dans la file.');
-    sfx.tap();
-    gm.emit('schedule');
-    gm.save();
-    return true;
+  /** Les quêtes planifiées sont verrouillées : impossible de les supprimer ou modifier une fois inscrites à l'agenda. */
+  unschedule(_questId: string): boolean {
+    callBridge('toast', 'Une quête planifiée est verrouillée : impossible de la supprimer ou de la modifier.');
+    sfx.error();
+    return false;
   }
 
   /** Suppression silencieuse (quête résolue ou échelonnée). */
@@ -202,7 +194,7 @@ export class ScheduleSystem {
     gm.save();
   }
 
-  /** Changement de jour : signale les quêtes planifiées en retard (elles restent résolubles, avec le malus de délai). */
+  /** Changement de jour : signale les quêtes planifiées en retard et résout celles dont le créneau a été dépassé. */
   onNewDay(): void {
     const gm = GameManager.instance;
     const late = this.overdue();

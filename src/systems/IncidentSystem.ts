@@ -16,5 +16,12 @@ export class IncidentSystem {
       apt.tickCriticality(dt * gm.escalationFactor * urgence);
       if (apt.criticality >= 1) this.quests.escalate(apt);
     }
+    for (const p of [...(this.quests.queue ?? [])]) {
+      if (p.apartment !== null) continue;
+      if (gm.schedule.some((e) => e.questId === p.data.id)) continue;
+      const urgence = p.data.urgence ?? 1;
+      p.criticality = Math.min(1, (p.criticality ?? 0) + (dt * gm.escalationFactor * urgence) / 55);
+      if (p.criticality >= 1) this.quests.escalateCommon(p);
+    }
   }
 }

@@ -4,6 +4,7 @@ import { AdminStats } from './core/AdminStats';
 import type { AdminData } from './core/AdminStats';
 import { TimeSystem } from './core/TimeSystem';
 import { SaveSystem } from './core/SaveSystem';
+import { commonAreaLabel } from './core/specialQuests';
 import { ArtLoader } from './utils/ArtLoader';
 import { WorldScene } from './world/WorldScene';
 import { InputRaycaster } from './utils/InputRaycaster';
@@ -238,16 +239,7 @@ async function init(): Promise<void> {
         refreshConciergeBadge();
       }
     },
-    onUnschedule: (questId) => {
-      scheduler.unschedule(questId);
-      balance.record('quest_unscheduled', { questId, malus: -CONFIG.unscheduleMalus });
-      const pv = planningView();
-      ui.setPlanning(pv);
-      ui.setPlannerPlanning(pv, time.progress);
-      ui.sortQueue(questSystem.queue, (id) => gm.schedule.some((e) => e.questId === id));
-      ui.refreshLodgeItems(lodgeItems());
-      refreshConciergeBadge();
-    },
+    onUnschedule: (questId) => { scheduler.unschedule(questId); },
     onSelfDone: (p) => questSystem.resolveSelfDone(p),
     onRefuse: (p) => questSystem.refuse(p),
     onAdmin: () => openAdmin(true),
@@ -261,13 +253,15 @@ async function init(): Promise<void> {
     closePlanner();
   };
 
+  const questOwner = (p: PendingQuest): string => p.apartment?.resident?.name ?? commonAreaLabel(p.commonAreaId ?? p.data.areaId);
+
   const lodgeItems = (): LodgeItem[] =>
     questSystem.queue.map((p) => ({
       quest: p,
-      who: p.apartment?.resident?.name ?? '?',
-      aptLabel: p.apartment ? building.labelOf(p.apartment) : '—',
+      who: questOwner(p),
+      aptLabel: p.apartment ? building.labelOf(p.apartment) : commonAreaLabel(p.commonAreaId ?? p.data.areaId),
       mystery: p.data.mystery,
-      urgent: (p.apartment?.criticality ?? 0) > 0.65 && !gm.schedule.some((e) => e.questId === p.data.id) // planifi\u00e9e = plus urgent
+      urgent: ((p.apartment?.criticality ?? p.criticality ?? 0) > 0.65) && !gm.schedule.some((e) => e.questId === p.data.id)
     }));
 
   /** Écran dédié « Planifier » (calendrier), sans ouvrir la loge concierge. */
@@ -315,7 +309,7 @@ async function init(): Promise<void> {
     return {
       questId: e.questId,
       title: q?.title ?? e.questId,
-      who: p?.apartment?.resident?.name ?? '?',
+      who: p ? questOwner(p) : '?',
       day: e.day,
       slot: e.slot,
       slotLabel: def.label,
@@ -679,7 +673,7 @@ async function init(): Promise<void> {
     ui.setClock(time.progress, w.phase, gm.day);
     ui.refreshSkipNight(w.phase === 'night' && !questSystem.queue.some((p) => !gm.schedule.some((e) => e.questId === p.data.id)));
 
-    ui.updateBubbles(questSystem.queue, world.cam.camera, world.renderer.domElement);
+    ui.updateBubbles(questSystem.queue, world.cam.camera, world.renderer.domElement, (areaId) => building.getCommonAreaAnchorWorld(areaId));
     ui.refreshAgendaProgress(time.progress, w.phase, gm.day);
     scheduler.setNow(gm.day, realHour);
     const slotNow = GameRules.currentSlotId(time.progress);

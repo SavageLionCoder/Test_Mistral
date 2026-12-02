@@ -103,7 +103,10 @@
     "urgence": 1,
     "ap": 1,
     "when": "night",
-    "xpTrack": "bricolage"
+    "xpTrack": "bricolage",
+    "requiresResidents": [
+      "mme_dubois"
+    ]
   },
   {
     "id": "martin_arc1_p2",

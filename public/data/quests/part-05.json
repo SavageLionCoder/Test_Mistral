@@ -174,7 +174,10 @@
     "urgence": 3,
     "ap": 3,
     "when": "night",
-    "xpTrack": "bricolage"
+    "xpTrack": "bricolage",
+    "requiresResidents": [
+      "martin"
+    ]
   },
   {
     "id": "karim_arc1_p2",
@@ -359,7 +362,10 @@
     "next": "karim_arc2_p2",
     "urgence": 1,
     "ap": 1,
-    "xpTrack": "bricolage"
+    "xpTrack": "bricolage",
+    "requiresResidents": [
+      "couple1a"
+    ]
   },
   {
     "id": "karim_arc2_p2",

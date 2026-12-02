@@ -311,7 +311,11 @@
     "urgence": 1,
     "ap": 1,
     "when": "day",
-    "xpTrack": "bricolage"
+    "xpTrack": "bricolage",
+    "requiresResidents": [
+      "mamie",
+      "leon"
+    ]
   },
   {
     "id": "couple1a_arc1_p2",
@@ -496,7 +500,10 @@
     "next": "couple1a_arc2_p2",
     "urgence": 1,
     "ap": 1,
-    "xpTrack": "bricolage"
+    "xpTrack": "bricolage",
+    "requiresResidents": [
+      "mamie"
+    ]
   },
   {
     "id": "couple1a_arc2_p2",

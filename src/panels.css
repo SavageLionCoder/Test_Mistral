@@ -147,6 +147,9 @@
   background: linear-gradient(180deg, #e5f5ee, #c8e8da);
   box-shadow: inset 0 0 0 1px rgba(20, 89, 72, 0.35), 0 0 0 2px rgba(212, 173, 82, 0.45);
 }
+.choice.locked { cursor: default; opacity: 0.65; }
+.choice.locked.selected { opacity: 1; }
+.choice.locked:active { transform: none; }
 .postpone-btn.validate,
 .postpone-btn.choice-ready {
   background: linear-gradient(180deg, #1f735e 0%, #134d40 60%, #0d362d 100%);

@@ -98,6 +98,10 @@ export interface QuestData {
   specialist?: SpecialistKind;
   /** id de la tâche d'entretien (maintenance.json) si c'est une tâche d'immeuble ; choices[0] = « la faire soi-même ». */
   maintenance?: string;
+  /** zone des parties communes ciblée (hall, paliers, cave, toit, *) pour ancrer la bulle dans le couloir/hall hors appartements. */
+  areaId?: string;
+  /** résidents supplémentaires devant habiter l'immeuble (hors vide/verrouillé/vacances) pour déclencher cette quête. */
+  requiresResidents?: string[];
   /** durée de l'action en heures (0 = simple discussion, 4 = très compliqué) ; défaut dérivé de ap/urgence (GameRules.questHours). */
   hours?: number;
   choices: QuestChoice[];

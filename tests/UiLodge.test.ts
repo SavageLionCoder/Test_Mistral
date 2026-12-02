@@ -308,14 +308,10 @@ describe('LodgeView (loge du concierge)', () => {
     expect(q('ag-planning').textContent).toContain('En retard (1)');
     expect(q('ag-planning').textContent).toContain('Vieux truc');
     const chip = q('ag-planning').querySelector('.ag-cell-chip') as HTMLElement;
+    expect(chip.classList.contains('locked')).toBe(true);
     (chip.querySelector('.ag-chip-open') as HTMLButtonElement).click();
     expect(cb.onLodgeOpen).toHaveBeenCalledWith(itF.quest);
-    const xBtn = chip.querySelector('.ag-chip-x') as HTMLButtonElement;
-    xBtn.click();
-    expect(xBtn.classList.contains('confirm')).toBe(true);
-    expect(cb.onUnschedule).not.toHaveBeenCalled();
-    xBtn.click();
-    expect(cb.onUnschedule).toHaveBeenCalledWith('fuite');
+    expect(chip.querySelector('.ag-chip-x')).toBeNull();
   });
 
   it('onglet conseil : réunion du jour, propositions cliquables, désactivées si fonds insuffisants', () => {

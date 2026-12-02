@@ -35,7 +35,10 @@
     "urgence": 1,
     "ap": 1,
     "when": "day",
-    "xpTrack": "mediation"
+    "xpTrack": "mediation",
+    "requiresResidents": [
+      "karim"
+    ]
   },
   {
     "id": "lucas_arc2_p2",

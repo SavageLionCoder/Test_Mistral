@@ -240,7 +240,10 @@
     "next": "mamie_arc1_p2",
     "urgence": 3,
     "ap": 3,
-    "xpTrack": "bricolage"
+    "xpTrack": "bricolage",
+    "requiresResidents": [
+      "celeste"
+    ]
   },
   {
     "id": "mamie_arc1_p2",

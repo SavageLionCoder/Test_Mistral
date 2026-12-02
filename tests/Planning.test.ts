@@ -251,12 +251,12 @@ describe('ScheduleSystem — planifier / placer / exécuter', () => {
     gm.schedule = [entry('a', 3, 'matin', 4), entry('b', 3, 'aprem', 4), entry('c', 3, 'soir', 2)];
     spawnNow('q3', 2);
     expect(sched.plan('q3', 3)).toBe(false);
-    // Quête en retard (planifiée J1, on est J3) => replanifiable sans malus
+    // Une quête déjà planifiée (même en retard) est verrouillée : impossible de la modifier
     gm.day = 3;
     sched.setNow(3, 9);
     gm.schedule = [entry('q1', 1, 'matin', 1, 1)];
-    expect(sched.plan('q1', 3, 'aprem')).toBe(true);
-    expect(sched.entryFor('q1')).toMatchObject({ questId: 'q1', day: 3, slot: 'aprem', receivedDay: 1 });
+    expect(sched.plan('q1', 3, 'aprem')).toBe(false);
+    expect(sched.entryFor('q1')).toMatchObject({ questId: 'q1', day: 1, slot: 'matin', receivedDay: 1 });
   });
 
   it('placeNow : réserve dans le créneau courant (matin à 9h), 0h ne réserve rien', () => {
@@ -342,14 +342,16 @@ describe('ScheduleSystem — planifier / placer / exécuter', () => {
     expect(qs.queue.length).toBe(0);
   });
 
-  it('unschedule : retire la quête du planning avec malus de réputation', () => {
+  it('unschedule : verrouillé — une quête planifiée ne peut plus être supprimée ni refusée', () => {
     spawnNow('q1');
     sched.plan('q1', 2);
     const rep0 = gm.reputation;
-    expect(sched.unschedule('q1')).toBe(true);
-    expect(gm.schedule.length).toBe(0);
-    expect(gm.reputation).toBe(rep0 - CONFIG.unscheduleMalus);
     expect(sched.unschedule('q1')).toBe(false);
+    expect(gm.schedule.length).toBe(1);
+    expect(gm.reputation).toBe(rep0);
+    qs.refuse(qs.queue[0]);
+    expect(qs.queue.length).toBe(1);
+    expect(gm.schedule.length).toBe(1);
   });
 
   it('rehydrate : respawn les quêtes planifiées dans la file après chargement (receivedDay conservé)', () => {

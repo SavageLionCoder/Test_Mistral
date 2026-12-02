@@ -58,7 +58,7 @@ export class PlanningView {
         document.createTextNode(
           'En retard (' + overdue.length + ') : ' +
             overdue.map((e) => '« ' + e.title + ' » (prévu J' + e.day + ' ' + e.slotLabel + ', -' + e.daysDelayed + ' j de bonus)').join(', ') +
-            ' — ouvrez la doléance pour replanifier.'
+            '.'
         )
       );
       box.appendChild(late);
@@ -157,45 +157,19 @@ export class PlanningView {
     const cb = this.getCb();
     const pending = this.getItems().find((it) => it.quest.data.id === e.questId)?.quest;
     const chip = document.createElement('div');
-    chip.className = 'ag-cell-chip' + (e.overdue ? ' overdue' : '');
+    chip.className = 'ag-cell-chip locked' + (e.overdue ? ' overdue' : '');
     const label = document.createElement('button');
     label.type = 'button';
     label.className = 'ag-chip-open';
     label.textContent = e.title + ' · ' + e.hours + 'h';
     label.title =
-      (pending ? 'Ouvrir la fiche — ' : '') +
+      (pending ? 'Consulter la fiche (verrouillée) — ' : '') +
       'reçue J' + e.receivedDay +
       (e.daysDelayed > 0 ? ' · retard ' + e.daysDelayed + ' j' : '') +
       (e.repAfterDelay !== null ? ' · bonus rép. ' + e.repAfterDelay : '');
     if (pending) label.onclick = () => cb.onLodgeOpen(pending);
     else label.disabled = true;
     chip.appendChild(label);
-    const x = document.createElement('button');
-    x.type = 'button';
-    x.className = 'ag-chip-x';
-    x.innerHTML = decoIcon('close', 'ico-xs');
-    x.title = 'Annuler la planification (−' + CONFIG.unscheduleMalus + ' rép.)';
-    let armed = false;
-    let armTimer: number | null = null;
-    x.onclick = (ev) => {
-      ev.stopPropagation();
-      if (!armed) {
-        armed = true;
-        x.classList.add('confirm');
-        x.textContent = '−' + CONFIG.unscheduleMalus + ' ?';
-        x.title = 'Appuyez encore pour confirmer l’annulation (−' + CONFIG.unscheduleMalus + ' rép.)';
-        armTimer = window.setTimeout(() => {
-          armed = false;
-          x.classList.remove('confirm');
-          x.innerHTML = decoIcon('close', 'ico-xs');
-          x.title = 'Annuler la planification (−' + CONFIG.unscheduleMalus + ' rép.)';
-        }, 4000);
-        return;
-      }
-      if (armTimer !== null) window.clearTimeout(armTimer);
-      cb.onUnschedule(e.questId);
-    };
-    chip.appendChild(x);
     return chip;
   }
 }

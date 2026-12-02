@@ -118,19 +118,27 @@ describe('SheetView — branches de showSheet (PR #45)', () => {
     // mystère avec spécialiste => pas d'option selfdone
     ui.showSheet(pending(quest('myst', { mystery: true, caseId: 'c1', specialist: 'plombier' })), 'Lucas');
     expect(q('sh-choices').querySelector('input[value="__selfdone__"]')).toBeNull();
-    // quête déjà planifiée dans le futur => btn-plan désactivé
+    // quête déjà planifiée (futur ou retard) => radios désactivés, btn-plan verrouillé, btn-refuse caché
     gm.day = 3;
-    gm.schedule = [{ questId: 'q1', day: 4, slot: 'matin', hours: 1, receivedDay: 3 }];
+    gm.schedule = [{ questId: 'q1', day: 4, slot: 'matin', hours: 1, receivedDay: 3, choiceIndex: 0 }];
     ui.showSheet(pending(quest('q1', { hours: 1 })), 'Lucas');
     expect((q('btn-plan') as HTMLButtonElement).disabled).toBe(true);
+    expect(q('btn-plan').textContent).toContain('verrouillée');
+    expect(q('btn-refuse').classList.contains('hidden')).toBe(true);
+    expect((q('sh-choices').querySelector('input[type="radio"]') as HTMLInputElement).disabled).toBe(true);
     expect(q('sh-meta').textContent).toContain('planifiée J4');
-    // quête en retard => btn-plan actif dès qu'un choix est coché avec libellé Replanifier
-    gm.schedule = [{ questId: 'q1', day: 1, slot: 'matin', hours: 1, receivedDay: 1 }];
+    // même en retard => toujours verrouillée (non modifiable ni supprimable)
+    gm.schedule = [{ questId: 'q1', day: 1, slot: 'matin', hours: 1, receivedDay: 1, choiceIndex: 0 }];
     ui.showSheet(pending(quest('q1', { hours: 1 })), 'Lucas');
-    (q('sh-choices').querySelector('input[type="radio"]') as HTMLInputElement).click();
-    expect((q('btn-plan') as HTMLButtonElement).disabled).toBe(false);
-    expect(q('btn-plan').textContent).toContain('Replanifier');
+    expect((q('btn-plan') as HTMLButtonElement).disabled).toBe(true);
+    expect((q('sh-choices').querySelector('input[type="radio"]') as HTMLInputElement).disabled).toBe(true);
+    expect(q('btn-refuse').classList.contains('hidden')).toBe(true);
     expect(q('sh-meta').textContent).toContain('en retard');
+    // tâche d'entretien indépendante des locataires => pas de jauges voisin, méta parties communes
+    gm.schedule = [];
+    ui.showSheet(pending(quest('maint_hall', { residentId: '', maintenance: 'balayer', areaId: 'hall' }), false), 'Hall');
+    expect(q('sh-meta').textContent).toContain('parties communes');
+    expect(q('sh-trust').textContent).toContain('Entretien');
   });
 
   it('fiche mystère : meta « Enquête », aucun choix rendu, bouton enquête visible', () => {
