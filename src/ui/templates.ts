@@ -90,7 +90,7 @@ export const ROOT_HTML = `<div id="bubbles-layer"></div>
           <h2>${decoIcon('agenda', 'ico-head')} Agenda</h2>
           <span class="lodge-pill" id="ag-day">${decoIcon('night', 'ico-sm')} J1</span>
         </div>
-        <div class="lodge-section">Contrat de la semaine (syndic)</div>
+        <div id="ag-perfect" class="ag-perfect"></div>
         <div id="ag-contract"></div>
         <div class="lodge-section">Emploi du temps</div>
         <div id="ag-pick-hint" class="ag-pick-hint hidden"></div>
@@ -98,7 +98,6 @@ export const ROOT_HTML = `<div id="bubbles-layer"></div>
         <div id="ag-planning"></div>
         <div class="lodge-section">Interventions prévues (spécialistes)</div>
         <div id="ag-spec"></div>
-        <div class="ag-scroll-hint">Faites défiler pour voir toutes les interventions</div>
       </div>
       <div id="phone" class="lodge-pane hidden">
         <div class="lodge-head">
@@ -116,10 +115,7 @@ export const ROOT_HTML = `<div id="bubbles-layer"></div>
           <button class="ph-spec-btn" data-kind="detective">${decoIcon('detective', 'ico-sm')} Détective privé</button>
           <button class="ph-spec-btn" data-kind="nettoyage">${decoIcon('upkeep', 'ico-sm')} Société de nettoyage</button>
         </div>
-        <div class="lodge-section" id="ph-quests-title">Doléances à confier à un spécialiste (0)</div>
-        <div id="ph-quests"></div>
-        <div class="lodge-section">Interventions prévues</div>
-        <div id="ph-spec-pending"></div>
+        <div id="ph-spec-link" class="lodge-empty"></div>
         <div class="lodge-section">Crédit bancaire</div>
         <div id="ph-loan"><button id="btn-loan" class="ph-spec-btn">${decoIcon('bank', 'ico-sm')} Emprunter 30 ${decoIcon('money', 'ico-xs')} (remboursé 3/jour)</button></div>
       </div>
@@ -129,6 +125,7 @@ export const ROOT_HTML = `<div id="bubbles-layer"></div>
           <span class="lodge-pill" id="cs-pill"></span>
         </div>
         <div class="cs-next" id="cs-next"></div>
+        <div id="cs-odds" class="cs-odds hidden"></div>
         <div class="lodge-section hidden" id="cs-proposals-title">Ordre du jour</div>
         <div id="cs-proposals" class="hidden"></div>
         <div id="cs-proposals-empty" class="lodge-empty hidden">Toutes les propositions ont déjà été adoptées.</div>
@@ -142,6 +139,7 @@ export const ROOT_HTML = `<div id="bubbles-layer"></div>
         <div class="lodge-head"><h2>${decoIcon('building', 'ico-head')} Immeuble</h2><span class="lodge-pill" id="im-day"></span></div>
         <div class="lodge-section">Niveau de l'immeuble</div>
         <div id="im-level" class="im-level"></div>
+        <div id="im-zones" class="im-zones"></div>
         <div class="qb-bar im-clean-bar"><div id="im-clean-fill" class="qb-bar-fill"></div></div>
         <div id="im-clean-label" class="im-maint"></div>
         <div id="im-next" class="im-maint"></div>
@@ -165,6 +163,7 @@ export const ROOT_HTML = `<div id="bubbles-layer"></div>
             <span id="inv-lodge-badge" class="cta-badge hidden">0</span>
           </button>
         </div>
+        <div id="cl-none" class="lodge-empty hidden"></div>
         <div class="lodge-section">Mystère du hall — chaque enquête résolue rapporte un indice</div>
         <div id="cl-list"></div>
         <div id="cl-empty" class="lodge-empty hidden">Aucun indice pour l’instant. Résolvez des mystères.</div>

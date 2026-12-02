@@ -2,6 +2,7 @@ import { GameManager } from '../core/GameManager';
 import { GameRules } from '../core/GameRules';
 import { CONFIG } from '../core/GameConfig';
 import { LifeRules } from '../core/LifeRules';
+import { ScenarioRules } from '../core/ScenarioRules';
 import { ResidentDraft } from '../core/ResidentDraft';
 import type { AreaView, AptView, CandidateOfferView, ImmeubleView, LodgeUpgradeView, SkillView } from './viewModels';
 import type { NextLevelInfo } from '../systems/BuildingLevelSystem';
@@ -35,6 +36,8 @@ export interface ImmeubleViewDeps {
   nextLevel: () => NextLevelInfo | null;
   poolList: ResidentData[];
   upgradeList?: LodgeUpgradeView[];
+  /** Chantier 11 — flux net quotidien (loyers - charges - crédit). */
+  netFlux?: () => number;
 }
 
 /** Chantier 07 — dossiers d'emménagement en attente (cartes de candidats lisibles). */
@@ -61,6 +64,7 @@ export function immeubleViewOf(deps: ImmeubleViewDeps): ImmeubleView {
   const { gm, building, buildingData, skillTracks } = deps;
   const apartments: AptView[] = building.apartments.map((apt) => {
     const res = apt.resident;
+    const status = gm.getApartmentStatus(apt.index);
     const life = res ? gm.getResidentLife(res.id) : null;
     const flags: string[] = [];
     if (life?.infested) flags.push('infesté');
@@ -69,7 +73,7 @@ export function immeubleViewOf(deps: ImmeubleViewDeps): ImmeubleView {
     return {
       label: building.labelOf(apt),
       name: res?.name ?? '—',
-      status: gm.getApartmentStatus(apt.index),
+      status,
       trust: res ? gm.getTrust(res.id) : 0,
       morale: res ? gm.getMorale(res.id) : CONFIG.gaugeStart,
       liked: res ? gm.getLiked(res.id) : CONFIG.gaugeStart,
@@ -77,7 +81,10 @@ export function immeubleViewOf(deps: ImmeubleViewDeps): ImmeubleView {
       rest: life ? Math.round(life.rest) : undefined,
       job: res?.occupation?.title,
       career: life ? LifeRules.careerLabel(life.career) : undefined,
-      flags
+      flags,
+      rentPerDay: res && status !== 'vacant' && status !== 'locked'
+        ? Math.max(0, GameRules.rentFor(status, gm.getTrust(res.id), LifeRules.rentForResident(res, life ?? gm.getResidentLife(res.id))) + ScenarioRules.rentDelta(gm.scenarioId))
+        : undefined
     };
   });
   const areas: AreaView[] = (gm.building.commonAreas ?? []).map((a) => ({
@@ -117,6 +124,7 @@ export function immeubleViewOf(deps: ImmeubleViewDeps): ImmeubleView {
     security: Math.round(gm.life.building.security),
     avgNoise: Math.round(LifeRules.avgNoise(gm.life.building.noise)),
     candidateOffers: candidateOffersView(gm, building, deps.poolList),
-    lodgeUpgrades: deps.upgradeList
+    lodgeUpgrades: deps.upgradeList,
+    netFlux: deps.netFlux?.()
   };
 }

@@ -11,6 +11,19 @@ import { deltaSpan, tagSpan } from './domHelpers';
 import type { ApartmentStatus, CouncilProposalData, CouncilView, SpecialistKind, SpecialistSave, SpecialistTier } from '../core/types';
 import type { DayPhase } from '../core/TimeSystem';
 import { PlanningView } from './PlanningView';
+import {
+  aptRepairs,
+  councilRowClass,
+  renderContractBanner,
+  renderCouncilOdds,
+  renderDayStatus,
+  renderLevelChecklist,
+  renderNoMystery,
+  renderPerfectDay,
+  renderSpecLink,
+  renderZones,
+  specButtonLabel
+} from './LodgeTabsView';
 import type { AgendaView, ContractView, ImmeubleView, LodgeItem, LodgeTab, PlanningDayView, ScheduleEntryView, UICallbacks } from './viewModels';
 import type { PendingQuest } from '../systems/QuestSystem';
 
@@ -24,6 +37,8 @@ export class LodgeView {
   private lastContract: ContractView | null = null;
   private lastClues: string[] | null = null;
   private canReveal = false;
+  private pendingMysteries = 0;
+  private mysteryCooldown = 0;
   private specTier: SpecialistTier = 'standard';
 
   private planning: PlanningView;
@@ -72,7 +87,8 @@ export class LodgeView {
       this.el['phone'].classList.remove('hidden');
       if (this.lastItems) this.renderPhoneItems(this.lastItems);
       this.renderSpecCall();
-      this.renderSpecialistsPending();
+      renderSpecLink(this.el['ph-spec-link'], () => this.switchTab('agenda'));
+      this.renderLoan();
     } else if (tab === 'council') {
       this.el['council'].classList.remove('hidden');
       if (this.lastCouncil) this.renderCouncil(this.lastCouncil);
@@ -90,7 +106,13 @@ export class LodgeView {
   showCouncil(vm: CouncilView): void { this.lastCouncil = vm; this.showLodge('council'); }
   showImmeuble(vm: ImmeubleView): void { this.lastImmeuble = vm; this.showLodge('immeuble'); }
   setContract(vm: ContractView): void { this.lastContract = vm; if (this.lodgeTab === 'agenda') this.renderContract(vm); }
-  setClues(clues: string[], canReveal: boolean): void { this.lastClues = clues; this.canReveal = canReveal; if (this.lodgeTab === 'clues') this.renderClues(); }
+  setClues(clues: string[], canReveal: boolean, opts?: { pendingMysteries?: number; cooldownDays?: number }): void {
+    this.lastClues = clues;
+    this.canReveal = canReveal;
+    this.pendingMysteries = opts?.pendingMysteries ?? this.pendingMysteries;
+    this.mysteryCooldown = opts?.cooldownDays ?? this.mysteryCooldown;
+    this.renderClues();
+  }
   setAgendaData(vm: AgendaView, items: LodgeItem[]): void {
     this.lastAgenda = { vm, items };
     this.lastItems = items;
@@ -150,11 +172,13 @@ export class LodgeView {
   refreshAgendaProgress(progress: number, phase: DayPhase, day: number): void {
     if (this.lastAgenda) this.lastAgenda.vm = { ...this.lastAgenda.vm, progress, phase, day };
     if (this.lodgeTab !== 'agenda') return;
-    const key = day + '|' + phase;
+    const planned = GameManager.instance.schedule.filter((e) => e.day === day).length;
+    const late = GameManager.instance.schedule.filter((e) => e.day < day).length;
+    const key = day + '|' + phase + '|' + planned + '|' + late;
     if (key === this.lastProgressKey) return;
     this.lastProgressKey = key;
-    const meta = PHASE_META[phase];
-    this.el['ag-day'].innerHTML = meta.icon + ' J' + day + ' · ' + meta.label;
+    void PHASE_META[phase];
+    renderDayStatus(this.el['ag-day'], day);
   }
 
   /** Chantier 10 — micro-badges des onglets (compteurs réels). */
@@ -204,6 +228,7 @@ export class LodgeView {
     this.renderCouncil(vm);
   }
   private renderCouncil(vm: CouncilView): void {
+    renderCouncilOdds(this.el['cs-odds'], vm);
     const interval = CONFIG.councilInterval;
     const examples = [interval, interval * 2, interval * 3].map((d) => 'J' + d).join(', ');
     this.el['cs-pill'].textContent = vm.meetingActive ? 'Réunion J' + vm.day : 'Prochaine : J' + vm.nextMeetingDay;
@@ -241,7 +266,7 @@ export class LodgeView {
     const meta = COUNCIL_KIND_META[p.kind];
     const row = document.createElement('button');
     row.type = 'button';
-    row.className = 'cs-row ' + p.kind;
+    row.className = councilRowClass(p);
     const kind = document.createElement('span');
     kind.className = 'cs-kind';
     kind.innerHTML = meta.icon;
@@ -278,64 +303,14 @@ export class LodgeView {
   }
 
   private renderContract(vm: ContractView): void {
-    const box = this.el['ag-contract'];
-    box.innerHTML = '';
-    if (vm.active) {
-      const c = vm.active;
-      const card = document.createElement('div');
-      card.className = 'contract-card active';
-      const t = document.createElement('div');
-      t.className = 'contract-title';
-      t.textContent = c.def.title;
-      const d = document.createElement('div');
-      d.className = 'contract-desc';
-      d.textContent = c.def.description;
-      const bar = document.createElement('div');
-      bar.className = 'qb-bar';
-      const fill = document.createElement('div');
-      fill.className = 'qb-bar-fill';
-      fill.style.width = Math.min(100, Math.round((c.progress / c.def.target.value) * 100)) + '%';
-      bar.appendChild(fill);
-      const prog = document.createElement('div');
-      prog.className = 'contract-progress';
-      const deadline = GameRules.nextCouncilDay(GameManager.instance.day);
-      prog.textContent = 'Progression : ' + c.progress + ' / ' + c.def.target.value + ' · Fin : J' + deadline;
-      card.append(t, d, bar, prog);
-      box.appendChild(card);
-    } else if (vm.offered.length) {
-      for (const c of vm.offered) {
-        const b = document.createElement('button');
-        b.type = 'button';
-        b.className = 'contract-card offer';
-        const head = document.createElement('div');
-        head.className = 'contract-head';
-        const t = document.createElement('div');
-        t.className = 'contract-title';
-        t.textContent = c.title;
-        const pick = document.createElement('span');
-        pick.className = 'contract-pick';
-        pick.textContent = 'Choisir';
-        head.append(t, pick);
-        const d = document.createElement('div');
-        d.className = 'contract-desc';
-        d.innerHTML =
-          c.description +
-          ' — +' + c.rewardMoney + ' ' + decoIcon('money', 'ico-xs') +
-          ', +' + c.rewardReputation + ' ' + decoIcon('reputation', 'ico-xs') + ' si réussi';
-        b.append(head, d);
-        b.onclick = () => this.cb.onContractChoose(c.id);
-        box.appendChild(b);
-      }
-    } else {
-      const e = document.createElement('div');
-      e.className = 'lodge-empty';
-      e.textContent = 'Aucun contrat proposé cette semaine.';
-      box.appendChild(e);
-    }
+    renderContractBanner(this.el['ag-contract'], vm, (id) => this.cb.onContractChoose(id));
   }
 
   private renderImmeuble(vm: ImmeubleView): void {
-    this.el['im-day'].textContent = 'J' + GameManager.instance.day;
+    const flux = vm.netFlux;
+    this.el['im-day'].textContent = flux === undefined ? '' : (flux > 0 ? '+' : '') + flux + ' F/j';
+    this.el['im-day'].classList.toggle('pos', (flux ?? 0) > 0);
+    this.el['im-day'].classList.toggle('neg', (flux ?? 0) < 0);
     const levelEl = this.el['im-level'];
     levelEl.innerHTML = '';
     const badge = document.createElement('img');
@@ -354,15 +329,8 @@ export class LodgeView {
     this.el['im-clean-label'].innerHTML =
       decoIcon('upkeep', 'ico-xs') + ' Propreté : ' + vm.clean + ' / ' + vm.cleanMax +
       (GameRules.isInsalubrious(vm.clean) ? ' — INSALUBRE !' : '');
-    if (vm.nextLevel) {
-      const n = vm.nextLevel;
-      this.el['im-next'].textContent =
-        'Niveau ' + n.level + ' : réputation ' + n.haveReputation + '/' + n.reputation +
-        ' · améliorations votées ' + n.haveImprovements + '/' + n.improvements +
-        (n.canUp ? ' — conditions réunies !' : '');
-    } else {
-      this.el['im-next'].textContent = 'Niveau max atteint (' + vm.levelName + ').';
-    }
+    renderLevelChecklist(this.el['im-next'], vm);
+    renderZones(this.el['im-zones'], vm.areas);
     this.el['im-life'].innerHTML =
       'Label : ' + vm.labelText +
       ' · ' + decoIcon('shield', 'ico-xs') + ' sécurité ' + Math.round(vm.security) +
@@ -416,6 +384,8 @@ export class LodgeView {
         if (a.flags && a.flags.length) parts.push('<span class="im-stat">' + a.flags.join(' ') + '</span>');
         sub.innerHTML = parts.join(' · ');
       }
+      const marks = aptRepairs(a);
+      if (marks) name.appendChild(marks);
       info.append(name, sub);
       row.append(ic, info);
       apts.appendChild(row);
@@ -444,6 +414,8 @@ export class LodgeView {
   private renderClues(): void {
     const gm = GameManager.instance;
     const clues = this.lastClues ?? gm.clues;
+    renderNoMystery(this.el['cl-none'], this.pendingMysteries, this.mysteryCooldown);
+    this.el['inv-lodge-wrap'].classList.toggle('hidden', this.pendingMysteries <= 0);
     this.el['cl-count'].textContent = clues.length > 0 ? String(clues.length) : '';
     this.el['cl-count'].classList.toggle('hidden', clues.length === 0);
     const list = this.el['cl-list'];
@@ -484,7 +456,6 @@ export class LodgeView {
       b.onclick = () => {
         this.specTier = tier;
         this.renderSpecCall();
-        if (this.lastItems) this.renderPhoneQuests(this.lastItems);
       };
       tiers.appendChild(b);
     }
@@ -495,9 +466,7 @@ export class LodgeView {
       const cost = kind === 'nettoyage' ? CONFIG.cleaningCompanyCost : GameRules.specialistTierCost(this.specTier);
       const alreadyPlanned = gm.specialists.some((s) => s.kind === kind);
       const hasMatchingQuest = kind === 'nettoyage' || items.some((it) => it.quest.data.specialist === kind);
-      btn.innerHTML =
-        specialistKindIcon(kind) + ' ' + meta.label + ' · -' + cost + ' ' + decoIcon('money', 'ico-xs') +
-        (alreadyPlanned ? ' (déjà prévu)' : '');
+      btn.innerHTML = specButtonLabel(kind, this.specTier, alreadyPlanned, hasMatchingQuest, items);
       if (alreadyPlanned) {
         btn.disabled = true;
         btn.title = meta.label + ' déjà programmé.';
@@ -521,59 +490,9 @@ export class LodgeView {
     box.appendChild(d);
   }
 
-  /** Doléances en attente qu'un spécialiste peut traiter : appel lié à la quête. */
-  private renderPhoneQuests(items: LodgeItem[]): void {
+  /** Chantier 11 — bouton crédit (détaché de l'ancienne section interventions). */
+  private renderLoan(): void {
     const gm = GameManager.instance;
-    const linked = items.filter((it) => it.quest.data.specialist);
-    this.el['ph-quests-title'].textContent = 'Doléances à confier à un spécialiste (' + linked.length + ')';
-    const list = this.el['ph-quests'];
-    list.innerHTML = '';
-    if (linked.length === 0) return this.emptyInto(list, 'Aucune doléance ne requiert un spécialiste pour l’instant.');
-    for (const it of linked) {
-      const kind = it.quest.data.specialist as SpecialistKind;
-      const meta = SPECIALIST_KIND_META[kind];
-      const already = gm.specialists.some((s) => s.kind === kind && (!s.questId || s.questId === it.quest.data.id));
-      const row = document.createElement('div');
-      row.className = 'ph-quest-row';
-      const info = document.createElement('div');
-      info.className = 'ph-quest-info';
-      const title = document.createElement('div');
-      title.className = 'ph-quest-title';
-      title.textContent = it.quest.data.title;
-      const sub = document.createElement('div');
-      sub.className = 'ph-quest-sub';
-      sub.textContent = (it.aptLabel !== '—' ? 'Appart ' + it.aptLabel + ' · ' : '') + it.who;
-      info.append(title, sub);
-      const btn = document.createElement('button');
-      btn.type = 'button';
-      btn.className = 'ph-quest-call';
-      const cost = GameRules.specialistTierCost(this.specTier);
-      btn.innerHTML = already
-        ? specialistKindIcon(kind) + ' Prévu'
-        : specialistKindIcon(kind) + ' Appeler (-' + cost + ' ' + decoIcon('money', 'ico-xs') + ')';
-      btn.title = already ? meta.label + ' déjà appelé' : meta.label + ' · palier ' + SPECIALIST_TIER_META[this.specTier].label;
-      btn.disabled = already || gm.money < cost;
-      btn.onclick = () => this.cb.onCallSpecialist(kind, this.specTier, it.quest.data.id);
-      row.append(info, btn);
-      list.appendChild(row);
-    }
-  }
-
-  private renderSpecialistsPending(): void {
-    const gm = GameManager.instance;
-    const box = this.el['ph-spec-pending'];
-    box.innerHTML = '';
-    const sorted = [...gm.specialists].sort((a, b) => a.arrivalDay - b.arrivalDay);
-    if (sorted.length === 0) this.emptyInto(box, 'Aucune intervention planifiée.');
-    for (const s of sorted) {
-      const d = document.createElement('div');
-      d.className = 'ph-spec-pending';
-      const kindMeta = SPECIALIST_KIND_META[s.kind];
-      const questTitle = s.questId ? gm.questById(s.questId)?.title : undefined;
-      d.innerHTML = specialistTierIcon(s.tier ?? 'standard') + ' J' + s.arrivalDay + ' · ' + specialistKindIcon(s.kind) + ' ';
-      d.appendChild(document.createTextNode(kindMeta.label + (questTitle ? ' « ' + questTitle + ' »' : '')));
-      box.appendChild(d);
-    }
     const loanBtn = this.el['btn-loan'] as HTMLButtonElement;
     loanBtn.disabled = !!gm.loan;
     loanBtn.innerHTML = gm.loan
@@ -597,6 +516,7 @@ export class LodgeView {
   private renderAgenda(vm: AgendaView, _items: LodgeItem[]): void {
     this.lastProgressKey = '';
     this.refreshAgendaProgress(vm.progress, vm.phase, vm.day);
+    renderPerfectDay(this.el['ag-perfect']);
     this.renderProactiveActions();
     this.renderPlanning(vm.planning, vm.overdue ?? [], vm.progress);
     this.renderSpecialists(vm.planning);
@@ -654,7 +574,6 @@ export class LodgeView {
     list.innerHTML = '';
     this.el['ph-empty'].classList.toggle('hidden', unplanned.length > 0);
     for (const it of unplanned) list.appendChild(this.buildPhoneRow(it));
-    this.renderPhoneQuests(items);
   }
 
   private buildPhoneRow(it: LodgeItem): HTMLElement {

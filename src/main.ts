@@ -249,7 +249,7 @@ async function init(): Promise<void> {
         const missing = gm.cases.find((c) => c.clue && !gm.clues.some((x) => x.startsWith(c.clue!)));
         gm.addClue(missing?.clue ?? 'Un nouveau témoignage émerge dans le hall.');
         ui.toast('Indice révélé ! (' + gm.clues.length + ' au total)');
-        ui.setClues(gm.clues, true);
+        ui.setClues(gm.clues, true, mysteryOpts());
         if (ui.openTab === 'clues') ui.showLodge('clues');
       } else {
         ui.toast('Nécessite Enquêteur niv. 3 (1 utilisation/jour).');
@@ -371,7 +371,7 @@ async function init(): Promise<void> {
     ui.refreshPause(gm);
     sfx.tap();
     ui.setContract(contractView(gm, contracts, contractList));
-    ui.setClues(gm.clues, gm.skillLevel('enquete') >= 3);
+    ui.setClues(gm.clues, gm.skillLevel('enquete') >= 3, mysteryOpts());
     ui.setAgendaData({ day: gm.day, phase: time.cycleWeights.phase, progress: time.progress, planning: planningView(), overdue: overdueView() }, lodgeItems());
     ui.setCouncil(councilSystem.view());
     ui.setImmeuble(immeubleView());
@@ -383,7 +383,11 @@ async function init(): Promise<void> {
   function overdueView(): ScheduleEntryView[] { return planningViews().overdueView(); }
 
   function immeubleView(): ImmeubleView {
-    return immeubleViewOf({ gm, building, buildingData, skillTracks, poolList, nextLevel: () => buildingLevels.nextLevelInfo(), upgradeList: lodgeUpgradesView({ gm, upgradeList: lodgeUpgradeList }) });
+    return immeubleViewOf({ gm, building, buildingData, skillTracks, poolList, nextLevel: () => buildingLevels.nextLevelInfo(), upgradeList: lodgeUpgradesView({ gm, upgradeList: lodgeUpgradeList }), netFlux: () => economy.dailyNetFlux() });
+  }
+
+  function mysteryOpts(): { pendingMysteries: number; cooldownDays: number } {
+    return { pendingMysteries: questSystem.queue.filter((p) => p.data.mystery).length, cooldownDays: Math.max(0, CONFIG.mysteryCooldownDays - (gm.day - gm.lastMysteryDay)) };
   }
 
   function refreshConciergeBadge(): void {
@@ -530,7 +534,7 @@ async function init(): Promise<void> {
     ui.setPlannerPlanning(planningView(), time.progress);
     refreshConciergeBadge();
   });
-  gm.on('clues', () => ui.setClues(gm.clues, gm.skillLevel('enquete') >= 3));
+  gm.on('clues', () => ui.setClues(gm.clues, gm.skillLevel('enquete') >= 3, mysteryOpts()));
   gm.on('skills', refreshImmeubleIfOpen);
   gm.on('occupancy', refreshImmeubleIfOpen);
   gm.on('maintenance', refreshImmeubleIfOpen);
@@ -618,7 +622,7 @@ async function init(): Promise<void> {
     occupancy.init();
     commonAreas.init();
     ui.setContract(contractView(gm, contracts, contractList));
-    ui.setClues(gm.clues, gm.skillLevel('enquete') >= 3);
+    ui.setClues(gm.clues, gm.skillLevel('enquete') >= 3, mysteryOpts());
     refreshConciergeBadge();
     ui.hideLodge();
     ui.setEmpty(true);

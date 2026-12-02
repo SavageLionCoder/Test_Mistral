@@ -202,6 +202,19 @@ export class PlanningView {
     const inProgressNote = cell?.current && !isPast && clockRem < capacity ? ' · ' + effectiveRem + 'h disp.' : '';
     hours.textContent = used + '/' + capacity + 'h' + (isFull ? ' · complet' : inProgressNote);
     el.appendChild(hours);
+    if (cell?.current && nowHour !== null && !isPast && clockRem < capacity) {
+      const prog = document.createElement('div');
+      prog.className = 'ag-cell-progress';
+      const fill = document.createElement('div');
+      fill.className = 'ag-cell-progress-fill';
+      fill.style.width = Math.round(((capacity - clockRem) / capacity) * 100) + '%';
+      prog.appendChild(fill);
+      el.appendChild(prog);
+      const now = document.createElement('div');
+      now.className = 'ag-cell-now';
+      now.textContent = 'En cours · reste ' + clockRem + 'h';
+      el.appendChild(now);
+    }
     if (this.pick && canPick && synergy) {
       const tag = document.createElement('div');
       tag.className = 'ag-cell-tag tag-synergy';

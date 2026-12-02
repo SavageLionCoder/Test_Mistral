@@ -103,6 +103,61 @@ afterEach(() => {
   vi.restoreAllMocks();
 });
 
+const entryView = (over: Partial<ScheduleEntryView> = {}): ScheduleEntryView => ({
+  questId: 'fuite',
+  title: 'Quête fuite',
+  who: 'Lucas',
+  day: 1,
+  slot: 'matin',
+  slotLabel: 'Matin',
+  hours: 2,
+  receivedDay: 1,
+  daysDelayed: 0,
+  repAfterDelay: 5,
+  overdue: false,
+  ...over
+});
+
+const planningWith = (days: number, entries: ScheduleEntryView[] = [], specialists: { day: number; s: any }[] = []): PlanningDayView[] =>
+  Array.from({ length: days }, (_, i) => {
+    const day = 1 + i;
+    return {
+      day,
+      isToday: day === 1,
+      specialists: specialists.filter((x) => x.day === day).map((x) => x.s),
+      slots: CONFIG.planningSlots.map((s) => {
+        const mine = entries.filter((e) => e.day === day && e.slot === s.id);
+        const used = mine.reduce((a, e) => a + e.hours, 0);
+        return {
+          id: s.id,
+          label: s.label,
+          icon: s.icon,
+          startHour: s.startHour,
+          capacity: s.hours,
+          used,
+          remaining: s.hours - used,
+          current: false,
+          entries: mine
+        };
+      })
+    };
+  });
+
+it('agenda : grille emploi du temps (jours x créneaux 4h/4h/2h) + spécialistes + refresh via setPlanning', () => {
+  gm.quests = [quest('fuite')];
+  const planning = planningWith(4, [entryView()], [{ day: 2, s: { kind: 'plombier', arrivalDay: 2, tier: 'urgence', questId: 'fuite' } }]);
+  ui.showAgenda({ day: 1, phase: 'day', progress: 0, planning, overdue: [] }, [item('fuite')]);
+  expect(q('ag-planning').querySelectorAll('.ag-grid-row').length).toBe(1 + CONFIG.planningSlots.length);
+  expect(q('ag-planning').querySelectorAll('.ag-grid-day').length).toBe(4);
+  const cell = q('ag-planning').querySelector('.ag-grid-cell[data-day="1"][data-slot="matin"]') as HTMLElement;
+  expect(cell.textContent).toContain('2/4h');
+  expect(cell.querySelector('.ag-cell-chip')!.textContent).toContain('Quête fuite');
+  expect(q('ag-spec').textContent).toContain('J2');
+  expect(q('ag-spec').textContent).toContain('Plombier');
+  ui.setPlanning(planningWith(4));
+  expect(q('ag-planning').querySelectorAll('.ag-cell-chip').length).toBe(0);
+});
+
 describe('LodgeView (loge du concierge)', () => {
   it('showAgenda : onglet agenda allégé (sans Rondes de la loge ni Rendez-vous redondants)', () => {
     const it1 = item('q1');
@@ -113,7 +168,7 @@ describe('LodgeView (loge du concierge)', () => {
     expect(q('agenda').classList.contains('hidden')).toBe(false);
     expect(q('ag-items')).toBeNull();
     expect(q('ag-routines')).toBeNull();
-    expect(q('ag-day').textContent).toContain('J1');
+    expect(q('ag-day').textContent).toContain('planifi');
     expect(q('ag-planning')).not.toBeNull();
   });
 
@@ -128,7 +183,7 @@ describe('LodgeView (loge du concierge)', () => {
     expect(cb.onLodgeOpen).toHaveBeenCalledWith(expect.objectContaining({ data: expect.objectContaining({ id: 'q1' }) }));
     gm.specialists = [{ kind: 'plombier', arrivalDay: 3 }];
     ui.switchTab('phone'); // re-render avec spécialistes en attente
-    expect(q('ph-spec-pending').children.length).toBe(1);
+    expect(q('ph-spec-link').textContent).toContain('1 intervention');
     expect((q('btn-loan') as HTMLButtonElement).disabled).toBe(false);
     (q('btn-loan') as HTMLButtonElement).click();
     expect(cb.onTakeLoan).toHaveBeenCalledTimes(1);
@@ -151,17 +206,14 @@ describe('LodgeView (loge du concierge)', () => {
     expect(tiers.length).toBe(3);
     expect((root.querySelector('.ph-tier-btn[data-tier="standard"]') as HTMLElement).classList.contains('active')).toBe(true);
     const plom = root.querySelector('.ph-spec-btn[data-kind="plombier"]') as HTMLButtonElement;
-    expect(plom.textContent).toContain('-' + CONFIG.specialistTiers.standard.cost);
+    expect(plom.textContent).toContain(CONFIG.specialistTiers.standard.cost + ' F');
+    expect(plom.textContent).toContain('J+');
     (root.querySelector('.ph-tier-btn[data-tier="eco"]') as HTMLButtonElement).click();
     expect((root.querySelector('.ph-tier-btn[data-tier="eco"]') as HTMLElement).classList.contains('active')).toBe(true);
-    expect(plom.textContent).toContain('-' + CONFIG.specialistTiers.eco.cost);
+    expect(plom.textContent).toContain(CONFIG.specialistTiers.eco.cost + ' F');
     plom.click();
     expect(cb.onCallSpecialist).toHaveBeenCalledWith('plombier', 'eco');
-    expect(q('ph-quests-title').textContent).toContain('(1)');
-    expect(q('ph-quests').children.length).toBe(1);
-    expect((q('ph-quests').children[0] as HTMLElement).textContent).toContain('Fuite d’eau');
-    (q('ph-quests').querySelector('.ph-quest-call') as HTMLButtonElement).click();
-    expect(cb.onCallSpecialist).toHaveBeenCalledWith('plombier', 'eco', 'fuite');
+    expect(q('ph-quests')).toBeNull(); // Chantier 11 : doléances gérées depuis la fiche
   });
 
   it('phone : palier urgence désactivé si fonds insuffisants', () => {
@@ -172,61 +224,6 @@ describe('LodgeView (loge du concierge)', () => {
     const plom = root.querySelector('.ph-spec-btn[data-kind="plombier"]') as HTMLButtonElement;
     plom.click(); // palier standard encore abordable
     expect(cb.onCallSpecialist).toHaveBeenCalledWith('plombier', 'standard');
-  });
-
-  const entryView = (over: Partial<ScheduleEntryView> = {}): ScheduleEntryView => ({
-    questId: 'fuite',
-    title: 'Quête fuite',
-    who: 'Lucas',
-    day: 1,
-    slot: 'matin',
-    slotLabel: 'Matin',
-    hours: 2,
-    receivedDay: 1,
-    daysDelayed: 0,
-    repAfterDelay: 5,
-    overdue: false,
-    ...over
-  });
-
-  const planningWith = (days: number, entries: ScheduleEntryView[] = [], specialists: { day: number; s: any }[] = []): PlanningDayView[] =>
-    Array.from({ length: days }, (_, i) => {
-      const day = 1 + i;
-      return {
-        day,
-        isToday: day === 1,
-        specialists: specialists.filter((x) => x.day === day).map((x) => x.s),
-        slots: CONFIG.planningSlots.map((s) => {
-          const mine = entries.filter((e) => e.day === day && e.slot === s.id);
-          const used = mine.reduce((a, e) => a + e.hours, 0);
-          return {
-            id: s.id,
-            label: s.label,
-            icon: s.icon,
-            startHour: s.startHour,
-            capacity: s.hours,
-            used,
-            remaining: s.hours - used,
-            current: false,
-            entries: mine
-          };
-        })
-      };
-    });
-
-  it('agenda : grille emploi du temps (jours x créneaux 4h/4h/2h) + spécialistes + refresh via setPlanning', () => {
-    gm.quests = [quest('fuite')];
-    const planning = planningWith(4, [entryView()], [{ day: 2, s: { kind: 'plombier', arrivalDay: 2, tier: 'urgence', questId: 'fuite' } }]);
-    ui.showAgenda({ day: 1, phase: 'day', progress: 0, planning, overdue: [] }, [item('fuite')]);
-    expect(q('ag-planning').querySelectorAll('.ag-grid-row').length).toBe(1 + CONFIG.planningSlots.length);
-    expect(q('ag-planning').querySelectorAll('.ag-grid-day').length).toBe(4);
-    const cell = q('ag-planning').querySelector('.ag-grid-cell[data-day="1"][data-slot="matin"]') as HTMLElement;
-    expect(cell.textContent).toContain('2/4h');
-    expect(cell.querySelector('.ag-cell-chip')!.textContent).toContain('Quête fuite');
-    expect(q('ag-spec').textContent).toContain('J2');
-    expect(q('ag-spec').textContent).toContain('Plombier');
-    ui.setPlanning(planningWith(4));
-    expect(q('ag-planning').querySelectorAll('.ag-cell-chip').length).toBe(0);
   });
 
   it('agenda : mode planification (beginSchedulePick) — cellules réservables cliquables, puis clearSchedulePick', () => {
@@ -248,11 +245,11 @@ describe('LodgeView (loge du concierge)', () => {
       apartments: [{ label: '0B', name: 'Lucas', status: 'present', trust: 0, morale: 55, liked: 55, hasQuest: false }],
       areas: [{ id: 'hall', name: 'Hall', condition: 64 }],
       skills: [], maintenanceDone: 0, maintenanceMax: 2, level: 1, levelName: 'Insalubre', clean: 64, cleanMax: 100,
-      floorsUnlocked: 1, floorsTotal: 4, nextLevel: null, label: 'banal' as BuildingLabel, labelText: 'Ordinaire', security: 60, avgNoise: 0
+      floorsUnlocked: 1, floorsTotal: 4, nextLevel: null, label: 'banal' as BuildingLabel, labelText: 'Ordinaire', security: 60, avgNoise: 0, netFlux: 4
     });
     ui.setCouncil({ day: 1, nextMeetingDay: 4, meetingActive: false, money: 50, proposals: [], rules: [], improvements: [] });
     (root.querySelector('#lodge-tabs [data-tab="immeuble"]') as HTMLButtonElement).click();
-    expect(q('im-day').textContent).toBe('J1');
+    expect(q('im-day').textContent).toContain('F/j');
     expect(q('im-apts').children.length).toBe(1);
     (root.querySelector('#lodge-tabs [data-tab="council"]') as HTMLButtonElement).click();
     expect(q('cs-pill').textContent).toContain('J4');
@@ -369,10 +366,11 @@ describe('LodgeView (loge du concierge)', () => {
       label: 'banal' as BuildingLabel,
       labelText: 'Ordinaire',
       security: 70,
-      avgNoise: 0
+      avgNoise: 0,
+      netFlux: -2
     });
     expect(q('pane-immeuble').classList.contains('hidden')).toBe(false);
-    expect(q('im-day').textContent).toBe('J1');
+    expect(q('im-day').textContent).toContain('F/j');
     expect(q('im-apts').children.length).toBe(1);
     const aptRow = q('im-apts').children[0] as HTMLElement;
     expect(aptRow.textContent).toContain('A1');
@@ -383,7 +381,7 @@ describe('LodgeView (loge du concierge)', () => {
   });
 
   it('onglet immeuble : compteur d’entretien du jour « X/2 » (les tâches arrivent comme des quêtes)', () => {
-    const baseVm = { apartments: [], areas: [], skills: [], level: 1, levelName: 'Insalubre', clean: 10, cleanMax: 20, floorsUnlocked: 1, floorsTotal: 4, nextLevel: null, label: 'banal' as BuildingLabel, labelText: 'Ordinaire', security: 70, avgNoise: 0 };
+    const baseVm = { apartments: [], areas: [], skills: [], level: 1, levelName: 'Insalubre', clean: 10, cleanMax: 20, floorsUnlocked: 1, floorsTotal: 4, nextLevel: null, label: 'banal' as BuildingLabel, labelText: 'Ordinaire', security: 70, avgNoise: 0, netFlux: 4 };
     ui.showImmeuble({ ...baseVm, maintenanceDone: 1, maintenanceMax: 2 });
     expect(q('im-maint').textContent).toContain('1/2');
     expect(q('im-maint').textContent).toContain('2'); // max affich\u00e9
@@ -402,8 +400,9 @@ describe('LodgeView (loge du concierge)', () => {
     };
     ui.showAgenda({ day: 1, phase: 'day', progress: 0, planning: [], overdue: [] }, []);
     ui.setContract({ offered: [c1], active: null });
-    expect(q('ag-contract').children.length).toBe(1);
-    (q('ag-contract').children[0] as HTMLElement).click();
+    expect(q('ag-contract').querySelector('.contract-banner')!.textContent).toContain('Choisir un contrat (1 offre)');
+    (q('ag-contract').querySelector('.contract-banner') as HTMLButtonElement).click();
+    (q('ag-contract').querySelector('.contract-card.offer') as HTMLElement).click();
     expect(cb.onContractChoose).toHaveBeenCalledWith('c1');
     ui.setContract({ offered: [], active: { def: c1, progress: 1 } });
     expect(q('ag-contract').querySelector('.contract-progress')!.textContent).toBe('Progression : 1 / 2 · Fin : J3');
@@ -563,4 +562,118 @@ describe('Chantier 10 — shell de la loge : onglets en bas, libellés, badges',
     ui.refreshLodgeTabBadges({ agenda: false, phone: 0, council: false, immeuble: 0, clues: 0 });
     for (const b of badges) expect(b.classList.contains('hidden')).toBe(true);
   });
+
+describe('Chantier 11 \u2014 refonte des onglets de la loge', () => {
+  it('Agenda : planning avant interventions, pilule statut du jour, pastille journ\u00e9e parfaite, pas de scroll-hint', () => {
+    ui.showAgenda({ day: 1, phase: 'day', progress: 0.5, planning: planningWith(2), overdue: [] }, [item('q1')]);
+    expect(root.querySelector('.ag-scroll-hint')).toBeNull();
+    const agenda = q('agenda');
+    const bannerEl = agenda.querySelector('#ag-contract') as HTMLElement;
+    const planningEl = agenda.querySelector('#ag-planning') as HTMLElement;
+    const specEl = agenda.querySelector('#ag-spec') as HTMLElement;
+    expect(bannerEl.compareDocumentPosition(planningEl) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+    expect(planningEl.compareDocumentPosition(specEl) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+    expect(q('ag-day').textContent).toContain('planifi');
+    expect(q('ag-perfect').textContent).toContain('Journ\u00e9e parfaite : 0/2');
+    gm.resolvedToday = 2;
+    ui.setAgendaData({ day: 1, phase: 'day', progress: 0.5, planning: planningWith(2), overdue: [] }, [item('q1')]);
+    expect(q('ag-perfect').classList.contains('ok')).toBe(true);
+    gm.resolvedToday = 1;
+    gm.refusedToday = 1;
+    ui.setAgendaData({ day: 1, phase: 'day', progress: 0.5, planning: planningWith(2), overdue: [] }, [item('q1')]);
+    expect(q('ag-perfect').classList.contains('missed')).toBe(true);
+  });
+
+  it('Agenda : barre de progression du cr\u00e9neau actif \u00ab En cours \u00b7 reste Xh \u00bb', () => {
+    const planning = planningWith(2);
+    (planning[0].slots[2] as unknown as { current: boolean }).current = true; // Soir en cours
+    ui.showAgenda({ day: 1, phase: 'day', progress: TimeSystem.progressAtHour(19.5), planning, overdue: [] }, [item('q1')]);
+    const cur = q('ag-planning').querySelector('.ag-grid-cell.current') as HTMLElement;
+    expect(cur.querySelector('.ag-cell-progress')).not.toBeNull();
+    expect(cur.textContent).toContain('En cours');
+    expect(cur.textContent).toContain('reste');
+  });
+
+  it('Immeuble : flux net dans la pilule, checklist 3 conditions, 4 mini-jauges zones, loyer + alerte par appartement', () => {
+    ui.showImmeuble({
+      apartments: [
+        { label: 'A1', name: 'Lucas', status: 'present', trust: 2, morale: 55, liked: 55, hasQuest: false, rentPerDay: 4 },
+        { label: 'A2', name: 'Macha', status: 'present', trust: 0, morale: 12, liked: 64, hasQuest: false, rentPerDay: 0 }
+      ],
+      areas: [
+        { id: 'hall', name: 'Hall', condition: 85 },
+        { id: 'paliers', name: 'Paliers', condition: 55 },
+        { id: 'cave', name: 'Cave', condition: 25 },
+        { id: 'toit', name: 'Toit', condition: 70 }
+      ],
+      skills: [], maintenanceDone: 0, maintenanceMax: 2, level: 1, levelName: 'Insalubre', clean: 64, cleanMax: 100,
+      floorsUnlocked: 1, floorsTotal: 4,
+      nextLevel: { level: 2, reputation: 45, improvements: 1, haveReputation: 50, haveImprovements: 0, canUp: false },
+      label: 'banal' as BuildingLabel, labelText: 'Ordinaire', security: 60, avgNoise: 0, netFlux: 4
+    });
+    expect(q('im-day').textContent).toContain('+4 F/j');
+    const checks = q('im-next').querySelectorAll('.im-check') as NodeListOf<HTMLElement>;
+    expect(checks.length).toBe(3);
+    expect(checks[0].textContent).toContain('R\u00e9putation : 50 / 45');
+    expect(checks[0].classList.contains('done')).toBe(true);
+    expect(checks[1].textContent).toContain('Am\u00e9liorations vot\u00e9es : 0 / 1');
+    expect(checks[1].classList.contains('done')).toBe(false);
+    expect(checks[2].textContent).toContain('Propret\u00e9');
+    const zones = q('im-zones').querySelectorAll('.im-zone') as NodeListOf<HTMLElement>;
+    expect(zones.length).toBe(4);
+    expect(zones[0].classList.contains('ok')).toBe(true);
+    expect(zones[1].classList.contains('warn')).toBe(true);
+    expect(zones[2].classList.contains('low')).toBe(true);
+    const rows = q('im-apts').querySelectorAll('.im-apt');
+    expect(rows[0].textContent).toContain('+4 F/j');
+    expect(rows[0].textContent).toContain('\ud83d\udd11'); // confiance >= 2
+    expect(rows[0].querySelector('.im-apt-alert')).toBeNull();
+    expect(rows[1].textContent).toContain('Impay\u00e9');
+    expect(rows[1].querySelector('.im-apt-alert')).not.toBeNull();
+  });
+
+  it('Standard : lien \u00ab voir Agenda \u00bb, tarifs dynamiques, \u00ab Aucune panne \u00bb sans dol\u00e9ance', () => {
+    ui.showPhone([item('fuite', { specialist: 'plombier', title: 'Fuite d\u2019eau' })]);
+    expect(q('ph-quests')).toBeNull();
+    expect(q('ph-spec-pending')).toBeNull();
+    expect(q('ph-spec-link').textContent).toContain('Aucune intervention');
+    gm.specialists = [{ kind: 'plombier', arrivalDay: 3 }];
+    ui.switchTab('phone');
+    expect(q('ph-spec-link').textContent).toContain('1 intervention');
+    (q('ph-spec-link').querySelector('button.ph-spec-link') as HTMLButtonElement).click();
+    expect(ui.openTab).toBe('agenda');
+    ui.switchTab('phone');
+    const plom = root.querySelector('.ph-spec-btn[data-kind="plombier"]') as HTMLButtonElement;
+    expect(plom.textContent).toContain(CONFIG.specialistTiers.standard.cost + ' F');
+    expect(plom.textContent).toMatch(/J\+\d/);
+    const det = root.querySelector('.ph-spec-btn[data-kind="detective"]') as HTMLButtonElement;
+    expect(det.disabled).toBe(true);
+    expect(det.textContent).toContain('Aucune panne');
+  });
+
+  it('Conseil : barre de chances d\u2019adoption + mise en valeur des am\u00e9liorations', () => {
+    const p1: CouncilProposalData = { id: 'p1', kind: 'improvement', title: 'R\u00e9nover le hall', description: 'd', cost: 10, reputation: 1, moneyPerDay: 0, calm: false, trustAll: 0, accepted: 'ok', rejected: 'ko' };
+    ui.showCouncil({
+      day: 4, nextMeetingDay: 8, meetingActive: true, money: 50, proposals: [p1], rules: [], improvements: [],
+      odds: { total: 74, rep: 20, trust: 12, bloc: 6 }
+    });
+    expect(q('cs-odds').classList.contains('hidden')).toBe(false);
+    expect(q('cs-odds').textContent).toContain('Chances d\u2019adoption : 74 %');
+    expect(q('cs-odds').textContent).toContain('R\u00e9p. +20 %');
+    expect(q('cs-odds').textContent).toContain('Confiance +12 %');
+    const row = q('cs-proposals').querySelector('.cs-row') as HTMLElement;
+    expect(row.classList.contains('cs-row-improvement')).toBe(true);
+  });
+
+  it('Indices : CTA masqu\u00e9 \u00e0 0 myst\u00e8re, ligne sobre + cooldown', () => {
+    ui.setClues(['Indice A'], true, { pendingMysteries: 2 });
+    expect(q('inv-lodge-wrap').classList.contains('hidden')).toBe(false);
+    expect(q('cl-none').classList.contains('hidden')).toBe(true);
+    ui.setClues([], false, { pendingMysteries: 0, cooldownDays: 2 });
+    expect(q('inv-lodge-wrap').classList.contains('hidden')).toBe(true);
+    expect(q('cl-none').classList.contains('hidden')).toBe(false);
+    expect(q('cl-none').textContent).toContain('Aucun myst\u00e8re en attente');
+    expect(q('cl-none').textContent).toContain('J+2');
+  });
+});
 });

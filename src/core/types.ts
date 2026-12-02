@@ -260,6 +260,8 @@ export interface CouncilView {
   proposals: CouncilProposalData[];
   rules: CouncilProposalData[];
   improvements: CouncilProposalData[];
+  /** Chantier 11 — chances d'adoption d'une proposition (pourcents, détail par facteur). */
+  odds?: { total: number; rep: number; trust: number; bloc: number };
 }
 
 export type ApartmentStatus = 'present' | 'work' | 'vacation' | 'vacant' | 'locked';

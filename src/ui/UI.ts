@@ -456,8 +456,8 @@ export class UI {
     this.lodge.setContract(vm);
   }
 
-  setClues(clues: string[], canReveal: boolean): void {
-    this.lodge.setClues(clues, canReveal);
+  setClues(clues: string[], canReveal: boolean, opts?: { pendingMysteries?: number; cooldownDays?: number }): void {
+    this.lodge.setClues(clues, canReveal, opts);
   }
 
   setPlanning(planning: PlanningDayView[]): void {

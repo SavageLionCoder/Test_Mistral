@@ -44,10 +44,25 @@ export class CouncilSystem {
     const gm = GameManager.instance;
     const meetingActive = this.isMeetingDue();
     if (meetingActive && this.agenda.length === 0) this.agenda = this.drawAgenda();
+    const odds = meetingActive
+      ? (() => {
+          const chance = Math.max(
+            0.05,
+            Math.min(0.95, GameRules.councilVoteChance(gm.reputation, this.avgTrust(), this.blocBonus()) + LodgeUpgrades.councilVoteBonus(gm.lodgeUpgrades))
+          );
+          return {
+            total: Math.round(chance * 100),
+            rep: Math.round((gm.reputation / 250) * 100),
+            trust: Math.round(this.avgTrust() * 12 * 100),
+            bloc: Math.round(this.blocBonus() * 6 * 100)
+          };
+        })()
+      : undefined;
     return {
       day: gm.day,
       nextMeetingDay: GameRules.nextCouncilDay(gm.day, ScenarioRules.councilEveryDays(gm.scenarioId, CONFIG.councilInterval)),
       meetingActive,
+      odds,
       money: gm.money,
       proposals: meetingActive
         ? [

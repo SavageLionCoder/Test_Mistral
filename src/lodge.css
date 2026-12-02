@@ -565,3 +565,36 @@
   justify-content: center;
   padding: 0 0.12rem;
 }
+
+/* ----- Chantier 11 : refonte des onglets ----- */
+.ag-perfect { font-size: 0.6rem; font-weight: 700; border-radius: 999px; padding: 0.18rem 0.6rem; background: rgba(16, 43, 39, 0.08); color: var(--ink-muted, #6f6a60); }
+.ag-perfect.ok { background: rgba(20, 107, 82, 0.16); color: #146b52; }
+.ag-perfect.missed { background: rgba(158, 27, 38, 0.12); color: #9e1b26; }
+.contract-banner { display: flex; align-items: center; gap: 0.4rem; font-size: 0.66rem; font-weight: 800; border-radius: 10px; padding: 0.35rem 0.6rem; margin-bottom: 0.4rem; background: rgba(20, 18, 15, 0.06); text-align: left; width: 100%; }
+.contract-banner.offer { background: linear-gradient(90deg, rgba(212, 173, 82, 0.28), rgba(212, 173, 82, 0.1)); color: #6b5420; border: 1px solid rgba(212, 173, 82, 0.55); cursor: pointer; }
+.contract-banner .contract-progress { font-size: 0.58rem; font-weight: 600; opacity: 0.75; }
+.contract-line { font-size: 0.66rem; font-weight: 800; }
+.contract-banner .qb-bar { margin: 0.2rem 0; }
+.ag-cell-progress { position: relative; height: 3px; border-radius: 2px; background: rgba(16, 43, 39, 0.12); overflow: hidden; margin-top: 0.15rem; }
+.ag-cell-progress-fill { height: 100%; background: #146b52; }
+.ag-cell-now { font-size: 0.54rem; font-weight: 800; color: #146b52; margin-top: 0.1rem; }
+.im-zones { display: flex; gap: 0.35rem; margin: 0.3rem 0 0.5rem; }
+.im-zone { flex: 1; font-size: 0.56rem; }
+.im-zone-bar { height: 4px; border-radius: 3px; background: rgba(16, 43, 39, 0.12); overflow: hidden; }
+.im-zone-fill { height: 100%; }
+.im-zone.ok .im-zone-fill { background: #146b52; }
+.im-zone.warn .im-zone-fill { background: #d4ad52; }
+.im-zone.low .im-zone-fill { background: #9e1b26; }
+.im-zone-label { display: block; margin-top: 0.12rem; color: var(--ink-muted, #6f6a60); }
+.im-check { font-size: 0.62rem; font-weight: 700; color: var(--ink-muted, #6f6a60); }
+.im-check.done { color: #146b52; }
+.im-apt-rent.unpaid { color: #9e1b26; font-weight: 800; }
+.im-apt-alert { background: rgba(158, 27, 38, 0.14); color: #9e1b26; font-size: 0.54rem; font-weight: 800; border-radius: 999px; padding: 0.04rem 0.4rem; }
+.ph-spec-link { font-size: 0.64rem; font-weight: 800; color: #146b52; background: none; border: none; padding: 0; cursor: pointer; text-decoration: underline; }
+.cs-odds { border-radius: 10px; background: rgba(20, 107, 82, 0.1); padding: 0.35rem 0.6rem; margin-bottom: 0.45rem; }
+.cs-odds-head { font-size: 0.66rem; font-weight: 800; }
+.cs-odds-bar { height: 4px; border-radius: 3px; background: rgba(16, 43, 39, 0.12); overflow: hidden; margin: 0.22rem 0; }
+.cs-odds-fill { height: 100%; background: #146b52; }
+.cs-odds-detail { font-size: 0.56rem; color: var(--ink-muted, #6f6a60); }
+.cs-row-improvement { border: 1px solid rgba(212, 173, 82, 0.65); box-shadow: 0 0 0 1px rgba(212, 173, 82, 0.25); }
+#ag-day.late { background: rgba(158, 27, 38, 0.16); color: #9e1b26; }

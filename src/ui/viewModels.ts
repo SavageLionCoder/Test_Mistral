@@ -75,6 +75,8 @@ export interface AptView {
   morale: number;
   liked: number;
   hasQuest: boolean;
+  /** Chantier 11 — loyer journalier (0 = impayé) ; undefined si ni loué ni à jour. */
+  rentPerDay?: number;
   rest?: number;
   job?: string;
   career?: string;
@@ -127,6 +129,8 @@ export interface LodgeUpgradeView {
 
 export interface ImmeubleView {
   apartments: AptView[];
+  /** Chantier 11 — flux net quotidien (loyers - charges - crédit) pour la pilule d'en-tête. */
+  netFlux?: number;
   /** Chantier 07 — dossiers d'emménagement en attente de choix du joueur. */
   candidateOffers?: CandidateOfferView[];
   /** Chantier 08 — équipements de la loge (grille d'achat). */
