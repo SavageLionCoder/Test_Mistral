@@ -274,7 +274,7 @@ export class UI {
 
   /** Floating white pill callout bubble matching the mockup! */
   spawnBubble(q: QuestData, who: string, residentId: string, onClick: () => void): HTMLElement {
-    const isCommon = residentId === '__common__' || q.maintenance !== undefined;
+    const isCommon = residentId === '__common__' || q.maintenance !== undefined || (!!q.areaId && !q.residentId);
     const b = document.createElement('button');
     b.type = 'button';
     b.className = 'quest-bubble' + (q.mystery ? ' mystery' : '') + (isCommon ? ' common-area' : '');

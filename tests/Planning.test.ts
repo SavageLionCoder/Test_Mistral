@@ -79,11 +79,11 @@ describe('GameRules — planning (créneaux, durées, décroissance)', () => {
     expect(GameRules.questHours(quest('a', { hours: -2 }))).toBe(0);
   });
 
-  it('questHours : défaut dérivé de ap/urgence (0h = médiation simple, 4h = urgence 3)', () => {
+  it('questHours : défaut dérivé de ap/urgence (1h min par défaut, 4h = urgence 3)', () => {
     expect(GameRules.questHours(quest('a', { ap: 1, urgence: 1, xpTrack: 'bricolage' }))).toBe(1);
     expect(GameRules.questHours(quest('a', { ap: 2, urgence: 2 }))).toBe(2);
     expect(GameRules.questHours(quest('a', { ap: 3, urgence: 3 }))).toBe(4);
-    expect(GameRules.questHours(quest('a', { ap: 1, urgence: 1, xpTrack: 'mediation' }))).toBe(0);
+    expect(GameRules.questHours(quest('a', { ap: 1, urgence: 1, xpTrack: 'mediation' }))).toBe(1);
   });
 
   it('slotOfHour : matin 7h-11h, aprem 13h-17h, soir 19h-21h, null hors créneaux', () => {
@@ -265,7 +265,7 @@ describe('ScheduleSystem — planifier / placer / exécuter', () => {
     expect(sched.placeNow('q1')).toEqual({ day: 1, slot: 'matin' });
     expect(GameRules.hoursUsedInSlot(gm.schedule, 1, 'matin')).toBe(1);
     gm.schedule = [];
-    gm.quests.push(quest('q0', { ap: 1, urgence: 1, xpTrack: 'mediation' }));
+    gm.quests.push(quest('q0', { ap: 1, urgence: 1, hours: 0 }));
     qs.spawnAt(gm.questById('q0')!, apts[1]);
     expect(sched.placeNow('q0')).toBeNull();
     expect(gm.schedule.length).toBe(0);
@@ -372,7 +372,7 @@ describe('ScheduleSystem — planifier / placer / exécuter', () => {
     expect(qs.queue.length).toBe(1);
     expect(gm.questsResolved).toBe(0);
     expect(uiBridgeMock.toast).toHaveBeenCalledWith(expect.stringContaining('nuit'));
-    gm.quests.push(quest('q0', { ap: 1, urgence: 1, xpTrack: 'mediation' }));
+    gm.quests.push(quest('q0', { ap: 1, urgence: 1, hours: 0 }));
     qs.spawnAt(gm.questById('q0')!, apts[1]);
     const p0 = qs.queue.find((x) => x.data.id === 'q0')!;
     qs.resolveChoice(p0, p0.data.choices[0]);
@@ -436,8 +436,8 @@ describe('ScheduleSystem — planifier / placer / exécuter', () => {
     expect(gm.reputation).toBe(rep0 - 3); // le choix B est appliqué (pas le meilleur choix A)
     expect(qs.queue.length).toBe(0);
     expect(gm.questsResolved).toBe(1);
-    // quête de 0h (médiation ap 1) : résolution immédiate
-    gm.quests.push(quest('q0', { ap: 1, urgence: 1, xpTrack: 'mediation' }));
+    // quête de 0h explicite : résolution immédiate
+    gm.quests.push(quest('q0', { ap: 1, urgence: 1, hours: 0 }));
     qs.spawnAt(gm.questById('q0')!, apts[1]);
     const p0 = qs.queue[0];
     expect(qs.choose(p0, p0.data.choices[0])).toBe(false);

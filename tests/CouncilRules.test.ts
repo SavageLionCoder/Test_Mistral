@@ -46,22 +46,22 @@ const proposals: CouncilProposalData[] = [
 ];
 
 describe('Conseil syndical (GameRules)', () => {
-  it('se réunit tous les 4 jours (J4, J8…) selon CONFIG.councilInterval', () => {
-    expect(CONFIG.councilInterval).toBe(4);
-    expect(GameRules.isCouncilDay(4)).toBe(true);
-    expect(GameRules.isCouncilDay(8)).toBe(true);
-    expect(GameRules.isCouncilDay(12)).toBe(true);
-    expect(GameRules.isCouncilDay(3)).toBe(false);
+  it('se réunit tous les 3 jours (J3, J6…) selon CONFIG.councilInterval', () => {
+    expect(CONFIG.councilInterval).toBe(3);
+    expect(GameRules.isCouncilDay(3)).toBe(true);
+    expect(GameRules.isCouncilDay(6)).toBe(true);
+    expect(GameRules.isCouncilDay(9)).toBe(true);
+    expect(GameRules.isCouncilDay(4)).toBe(false);
     expect(GameRules.isCouncilDay(1)).toBe(false);
     expect(GameRules.isCouncilDay(0)).toBe(false);
   });
 
   it('nextCouncilDay donne la prochaine réunion strictement après le jour courant', () => {
-    expect(GameRules.nextCouncilDay(1)).toBe(4);
-    expect(GameRules.nextCouncilDay(3)).toBe(4);
-    expect(GameRules.nextCouncilDay(4)).toBe(8);
-    expect(GameRules.nextCouncilDay(7)).toBe(8);
-    expect(GameRules.nextCouncilDay(8)).toBe(12);
+    expect(GameRules.nextCouncilDay(1)).toBe(3);
+    expect(GameRules.nextCouncilDay(2)).toBe(3);
+    expect(GameRules.nextCouncilDay(3)).toBe(6);
+    expect(GameRules.nextCouncilDay(5)).toBe(6);
+    expect(GameRules.nextCouncilDay(6)).toBe(9);
   });
 
   it('councilAcceptChance reste bornée et croît avec la réputation et la confiance', () => {

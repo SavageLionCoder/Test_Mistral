@@ -562,12 +562,11 @@ export class GameRules {
 
   // ----- Planning : agenda façon Outlook (créneaux 4h matin / 4h après-midi / 2h soir) -----
 
-  /** Durée d'une action en heures (0 = simple discussion, 4 = très compliqué). Champ `hours` prioritaire, sinon dérivé de ap/urgence. */
+  /** Durée d'une action en heures (0 = explicitement instantanée, 1..4 = temps dans l'agenda). */
   static questHours(q: QuestData): number {
     if (q.hours !== undefined) return Math.max(0, Math.min(4, Math.round(q.hours)));
     const ap = GameRules.questApCost(q);
-    if (ap <= 1 && (q.xpTrack ?? '') === 'mediation') return 0;
-    return Math.min(4, ap + ((q.urgence ?? 1) >= 3 ? 1 : 0));
+    return Math.max(1, Math.min(4, ap + ((q.urgence ?? 1) >= 3 ? 1 : 0)));
   }
 
   /** Durée effective d'une option précise : 0h pour une option passive/immédiate ; gain de temps sur option payante déléguée. */

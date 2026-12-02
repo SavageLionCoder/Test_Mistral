@@ -1,4 +1,5 @@
 import { CONFIG } from '../core/GameConfig';
+import { BalanceRules } from '../core/BalanceRules';
 import { GameManager } from '../core/GameManager';
 import { GameRules } from '../core/GameRules';
 import { LifeRules } from '../core/LifeRules';
@@ -226,14 +227,23 @@ export class QuestSystem {
     });
   }
 
+  private isCommonQuest(q: QuestData): boolean {
+    return q.maintenance !== undefined || (!!q.areaId && !q.residentId);
+  }
+
   private trySpawn(): void {
     const gm = GameManager.instance;
-    const pool = [...(gm.poolQuests.length ? gm.poolQuests : gm.quests), ...gm.poolResidentQuests];
+    const pool = [...(gm.poolQuests.length ? gm.poolQuests : gm.quests), ...gm.poolResidentQuests, ...gm.conciergeQuests];
     if (!pool.length) return;
+    const commonConciergeCount = this.queue.filter((p) => p.apartment === null && p.data.maintenance === undefined).length;
+    const mysteryReady = gm.day - gm.lastMysteryDay >= CONFIG.mysteryCooldownDays;
     const candidates = pool.filter(
       (q) =>
         GameRules.questAllowedInPhase(q, this.phase) &&
-        (q.maintenance !== undefined || (this.residentAvailable(q.residentId, q.urgence ?? 1) && this.involvedResidentsPresent(q))) &&
+        (!q.mystery || mysteryReady) &&
+        (this.isCommonQuest(q)
+          ? q.maintenance !== undefined || commonConciergeCount < 2
+          : this.residentAvailable(q.residentId, q.urgence ?? 1) && this.involvedResidentsPresent(q)) &&
         GameRules.canSpawnPoolQuest(q, {
           day: gm.day,
           spawnedOn: gm.questSpawnedOn,
@@ -252,7 +262,7 @@ export class QuestSystem {
   }
 
   private spawn(q: QuestData): boolean {
-    if (q.maintenance !== undefined) return this.spawnCommon(q);
+    if (this.isCommonQuest(q)) return this.spawnCommon(q);
     if (this.residentQueueCount() >= CONFIG.maxQueue) return false;
     if (!this.involvedResidentsPresent(q)) return false;
     const ownerApt = this.building.apartmentOfResident(q.residentId);
@@ -266,12 +276,13 @@ export class QuestSystem {
     return this.spawnAt(q, apt);
   }
 
-  /** Tâche d'entretien des parties communes : totalement indépendante des locataires et de leurs appartements. */
+  /** Tâche des parties communes / conciergerie : totalement indépendante des locataires et de leurs appartements. */
   private spawnCommon(q: QuestData): boolean {
     const gm = GameManager.instance;
     if (this.queue.some((p) => p.data.id === q.id)) return false;
     if (GameRules.questSpawnedOnDay(gm.questSpawnedOn, q.id, gm.day)) return false;
     gm.questSpawnedOn[q.id] = gm.day;
+    if (q.mystery) gm.lastMysteryDay = gm.day;
     const areaId = q.areaId ?? 'hall';
     const who = commonAreaLabel(areaId);
     const pending: PendingQuest = {
@@ -325,6 +336,7 @@ export class QuestSystem {
     if (GameRules.questSpawnedOnDay(gm.questSpawnedOn, q.id, gm.day)) return false;
     void apt.setQuest(q);
     gm.questSpawnedOn[q.id] = gm.day;
+    if (q.mystery) gm.lastMysteryDay = gm.day;
     if (q.chain) {
       if (!gm.arcsStarted.includes(q.chain)) gm.arcsStarted.push(q.chain);
       gm.arcToday[q.chain] = (gm.arcToday[q.chain] ?? 0) + 1;
@@ -402,7 +414,7 @@ export class QuestSystem {
     if (isMaintenanceDo && !GameRules.canDoMaintenance(gm.maintenanceDoneToday)) {
       callBridge(
         'toast',
-        'Maximum ' + CONFIG.maintenanceMaxPerDay + ' t\u00e2ches d\u2019entretien par jour : reportez-la ou appelez une soci\u00e9t\u00e9 de nettoyage (Standard).'
+        'Maximum ' + CONFIG.maintenanceMaxPerDay + ' tâches d’entretien par jour : reportez-la ou appelez une société de nettoyage (Standard).'
       );
       sfx.error();
       return;
@@ -415,8 +427,8 @@ export class QuestSystem {
         callBridge(
           'toast',
           slot
-            ? 'Le cr\u00e9neau \u00ab ' + GameRules.slotDef(slot).label + ' \u00bb est plein (' + GameRules.slotRemaining(gm.schedule, gm.day, slot) + 'h restantes) : planifiez \u00ab ' + p.data.title + ' \u00bb dans un autre cr\u00e9neau.'
-            : 'Hors cr\u00e9neaux (nuit) : \u00ab ' + p.data.title + ' \u00bb (' + hours + 'h) ne peut se faire que dans un cr\u00e9neau \u2014 planifiez-la dans les jours suivants.'
+            ? 'Le créneau « ' + GameRules.slotDef(slot).label + ' » est plein (' + GameRules.slotRemaining(gm.schedule, gm.day, slot) + 'h restantes) : planifiez « ' + p.data.title + ' » dans un autre créneau.'
+            : 'Hors créneaux (nuit) : « ' + p.data.title + ' » (' + hours + 'h) ne peut se faire que dans un créneau — planifiez-la dans les jours suivants.'
         );
         sfx.error();
         return;
@@ -428,18 +440,24 @@ export class QuestSystem {
     rep = GameRules.reputationAfterDelay(rep, opts.daysDelayed ?? 0);
     const speedBonus = rep - baseRepAfterSelf;
     const eff = { ...c, reputation: rep };
+    const resId = p.apartment?.resident?.id;
     let money = eff.money;
     const bricoSaved = money < 0 && (p.data.xpTrack ?? 'bricolage') === 'bricolage' && gm.skillLevel('bricolage') >= 1 ? 1 : 0;
     if (bricoSaved) money += bricoSaved;
+    const rewardMoney = BalanceRules.taskRewardMoney(p.data, eff, {
+      daysDelayed: opts.daysDelayed ?? 0,
+      trust: resId ? gm.getTrust(resId) : 0,
+      selfDone: !!opts.selfDone
+    });
+    if (rewardMoney > 0) money += rewardMoney;
     gm.applyDeltas(money, eff.reputation);
     gm.questsResolved++;
+    gm.resolvedToday++;
     if (isMaintenanceDo) gm.registerMaintenanceDone();
     if (p.data.xpTrack) {
       const xpGain = p.data.xpTrack === 'mediation' && p.data.involves ? 2 : 1;
       gm.addXp(p.data.xpTrack, xpGain);
     }
-
-    const resId = p.apartment?.resident?.id;
     if (resId) {
       let dt = eff.reputation > 0 ? 1 : eff.reputation < 0 ? -1 : 0;
       if ((p.data.xpTrack ?? '') === 'mediation' && gm.skillLevel('mediation') >= 1 && dt > 0) dt += 1;
@@ -457,36 +475,24 @@ export class QuestSystem {
     const bonusNotes: string[] = [];
     if (speedBonus > 0) bonusNotes.push('+' + speedBonus + ' vitesse');
     if (bricoSaved > 0) bonusNotes.push('+1 F bricolage');
+    if (rewardMoney > 0) bonusNotes.push('+' + rewardMoney + ' F résidence');
     const toastMsg = bonusNotes.length ? eff.result + ' [' + bonusNotes.join(', ') + ']' : eff.result;
     callBridge('toast', toastMsg);
+    // Risque de récidive le lendemain lorsqu'on bricole soi-même une grosse panne nécessitant un spécialiste.
+    if (opts.selfDone && p.data.specialist && Math.random() < BalanceRules.selfDoneRelapseChance(gm.skillLevel('bricolage'))) {
+      this.followupsNextDay.push({ questId: p.data.cascade ?? p.data.id, apartmentIndex: p.apartment?.index, residentId: resId ?? p.data.residentId });
+      callBridge('toast', 'Bricolage provisoire : sans spécialiste, la panne risque de revenir demain !');
+    }
     callBridge('hideSheet');
     const chosenIndex = p.data.choices.findIndex((x) => x === c || x.label === c.label);
     this.onBalanceEvent?.('quest_resolved', {
-      id: p.data.id,
-      title: p.data.title,
-      residentId: resId ?? p.data.residentId,
+      id: p.data.id, title: p.data.title, residentId: resId ?? p.data.residentId,
       residentName: p.apartment?.resident?.name ?? null,
       apartment: p.apartment ? GameRules.apartmentLabel(p.apartment.floor, p.apartment.column) : null,
-      involves: p.data.involves ?? null,
-      specialist: p.data.specialist ?? null,
-      xpTrack: p.data.xpTrack ?? null,
-      chosenIndex,
-      choiceLabel: eff.label,
-      baseMoney: c.money,
-      money,
-      baseReputation: c.reputation,
-      speedBonus,
-      reputation: eff.reputation,
-      hours,
-      selfDone: !!opts.selfDone,
-      daysDelayed: opts.daysDelayed ?? 0,
-      availableChoices: p.data.choices.map((ch, idx) => ({
-        index: idx,
-        label: ch.label,
-        money: ch.money,
-        reputation: ch.reputation,
-        hours: GameRules.choiceHours(p.data, ch)
-      }))
+      involves: p.data.involves ?? null, specialist: p.data.specialist ?? null, xpTrack: p.data.xpTrack ?? null,
+      chosenIndex, choiceLabel: eff.label, baseMoney: c.money, rewardMoney, money,
+      baseReputation: c.reputation, speedBonus, reputation: eff.reputation, hours,
+      selfDone: !!opts.selfDone, daysDelayed: opts.daysDelayed ?? 0, availableChoices: this.choiceSummaries(p.data)
     });
     this.onQuestResolved?.(p, eff);
     this.finish(p);
@@ -497,9 +503,7 @@ export class QuestSystem {
     }
   }
 
-  /** Choix du joueur (sélecteur radio de la fiche) : choix à heures > 0 => planification forcée
-   *  (le choix est mémorisé, la quête reste en file et sera appliquée à l'exécution du créneau) ;
-   *  choix passif ou de 0h => résolution immédiate. Retourne true si la planification est forcée. */
+  /** Choix du joueur (sélecteur radio de la fiche) : choix à heures > 0 => planification forcée ; 0h => résolution immédiate. */
   choose(p: PendingQuest, c: QuestChoice): boolean {
     if (!p.data.mystery && GameRules.choiceHours(p.data, c) > 0) {
       p.chosenChoice = c;
@@ -515,11 +519,8 @@ export class QuestSystem {
     const ok = this.scheduler.plan(p.data.id, day, slotId);
     if (ok) {
       this.onBalanceEvent?.('quest_planned', {
-        id: p.data.id,
-        title: p.data.title,
-        day,
-        slot: slotId ?? 'auto',
-        hours: GameRules.questHours(p.data)
+        id: p.data.id, title: p.data.title, day, slot: slotId ?? 'auto',
+        hours: p.selfDone ? GameRules.questHours(p.data) : GameRules.choiceHours(p.data, p.chosenChoice)
       });
       callBridge('hideSheet');
       GameManager.instance.setPaused(false);
@@ -531,7 +532,7 @@ export class QuestSystem {
   resolveSelfDone(p: PendingQuest): void {
     const hours = GameRules.questHours(p.data);
     const best = GameRules.bestChoice(p.data.choices);
-    callBridge('toast', '\u00ab ' + p.data.title + ' \u00bb fait par vous-m\u00eame : ' + hours + 'h dans l\u2019emploi du temps, satisfaction r\u00e9duite (bonus r\u00e9p. \u00d7' + CONFIG.selfDoneSatisfactionFactor + ').');
+    callBridge('toast', '« ' + p.data.title + ' » fait par vous-même : ' + hours + 'h dans l’emploi du temps, satisfaction réduite (bonus rép. ×' + CONFIG.selfDoneSatisfactionFactor + ').');
     this.resolveChoice(p, best, { selfDone: true });
   }
 
@@ -543,6 +544,7 @@ export class QuestSystem {
       callBridge('toast', 'Quête déjà planifiée : impossible de la supprimer ou de la modifier.');
       return;
     }
+    gm.refusedToday++;
     gm.applyDeltas(0, -CONFIG.refuseMalus);
     const resId = p.apartment?.resident?.id;
     if (resId) {
@@ -600,15 +602,20 @@ export class QuestSystem {
     if (c.reputation !== 0) callBridge('floatText', (c.reputation > 0 ? '+' : '') + c.reputation + ' rép.', c.reputation > 0 ? 'pos' : 'neg');
   }
 
-  /** Escalade d'une tâche d'entretien des parties communes expirée (sans locataire impliqué). */
+  /** Escalade d'une tâche des parties communes expirée (sans locataire impliqué). */
   escalateCommon(p: PendingQuest): void {
     const gm = GameManager.instance;
+    gm.escalatedToday++;
     const dr = -3;
     gm.applyDeltas(0, dr);
     sfx.error();
     haptic([40, 40]);
     callBridge('floatText', dr + ' rép.', 'neg');
-    this.onBalanceEvent?.('quest_escalated', { id: p.data.id, title: p.data.title, residentId: '', malus: dr, cascade: null });
+    if (p.data.cascade) {
+      this.followupsNextDay.push({ questId: p.data.cascade, residentId: '' });
+      callBridge('toast', 'Problème non traité dans les communs : il reviendra demain !');
+    }
+    this.onBalanceEvent?.('quest_escalated', { id: p.data.id, title: p.data.title, residentId: '', malus: dr, cascade: p.data.cascade ?? null });
     this.onQuestResolved?.(p, null);
     this.finish(p);
   }
@@ -617,6 +624,7 @@ export class QuestSystem {
     const p = this.queue.find((x) => x.apartment === apt);
     if (!p) return;
     const gm = GameManager.instance;
+    gm.escalatedToday++;
     let dr = -5;
     if (gm.skillLevel('mediation') >= 2) dr += 2;
     gm.applyDeltas(0, dr);

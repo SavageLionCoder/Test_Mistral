@@ -5,9 +5,12 @@ export const CONFIG = {
   questInterval: 15,
   residentQuestCooldown: 10,
   nightQuestIntervalMultiplier: 2,
-  councilInterval: 4,
+  councilInterval: 3,
   maxQueue: 6,
   maxArcQuestsPerDay: 2,
+  mysteryCooldownDays: 3,
+  investigationFailMoney: -2,
+  investigationFailReputation: -3,
   startMoney: 32,
   startReputation: 40,
   dailyUpkeep: 6,
@@ -42,7 +45,7 @@ export const CONFIG = {
     standard: { cost: 15, minDelay: 1, maxDelay: 2 },
     urgence: { cost: 32, minDelay: 0, maxDelay: 0 }
   },
-  planningDays: 4,
+  planningDays: 2,
   /** Créneaux de l'emploi du temps (agenda façon Outlook) : matin 4h, après-midi 4h, soir 2h. */
   planningSlots: [
     { id: 'matin', label: 'Matin', icon: 'Aube', startHour: 7, hours: 4 },
@@ -75,7 +78,7 @@ export const CONFIG = {
   insalubrityWarnRatio: 0.3,
   unlockArrivalMinDays: 1,
   unlockArrivalMaxDays: 2,
-  levelReputation: [0, 48, 64, 78, 92],
+  levelReputation: [0, 45, 66, 82, 94],
   levelImprovements: [0, 1, 2, 3, 4],
   // ----- Simulateur de vie (LifeSimSystem / LifeRules) -----
   lifeSleepStartHour: 22,

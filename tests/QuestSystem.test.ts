@@ -214,14 +214,14 @@ describe('QuestSystem (résolution et escalade)', () => {
     qs.update(CONFIG.questInterval);
     const p = qs.queue[0];
     qs.resolveChoice(p, p.data.choices[0]);
-    expect(gm.money).toBe(CONFIG.startMoney + 5);
+    expect(gm.money).toBe(CONFIG.startMoney + 5 + 3); // +5 choix, +3 F indemnité résidence
     expect(gm.reputation).toBe(CONFIG.startReputation + 5 + CONFIG.speedBonusByDelay[0]); // +5 choix, +1 vitesse jour même
     expect(gm.questsResolved).toBe(1);
     expect(gm.getTrust('r1')).toBe(1);
     expect(qs.queue.length).toBe(0);
     expect(apts[0].activeQuest).toBeNull();
     expect(apts[0].residentObj.setMood).toHaveBeenCalledWith('happy');
-    expect(uiBridgeMock.toast).toHaveBeenCalledWith('ok [+1 vitesse]');
+    expect(uiBridgeMock.toast).toHaveBeenCalledWith('ok [+1 vitesse, +3 F résidence]');
     qs.update(0.1);
     expect(qs.queue.length).toBe(1);
     expect(qs.queue[0].data.id).toBe('q2');

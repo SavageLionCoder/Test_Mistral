@@ -1,4 +1,5 @@
 import { CONFIG } from '../core/GameConfig';
+import { BalanceRules } from '../core/BalanceRules';
 import { GameManager } from '../core/GameManager';
 import { GameRules } from '../core/GameRules';
 import { LifeRules } from '../core/LifeRules';
@@ -9,7 +10,7 @@ import { sfx } from '../audio';
 
 /**
  * Économie : charges quotidiennes, loyers par appartement loué (retenus si confiance <= -1),
- * et crédit bancaire (30 empruntés, remboursés 3/jour).
+ * prime de journée parfaite, et crédit bancaire (30 empruntés, remboursés 3/jour).
  */
 export class EconomySystem {
   constructor(private building: Building, private quests: QuestSystem) {}
@@ -34,7 +35,7 @@ export class EconomySystem {
       gm.loan.remaining -= loanRepay;
       if (gm.loan.remaining <= 0) {
         gm.loan = null;
-        callBridge('toast', 'Cr\u00e9dit rembours\u00e9. Libert\u00e9 !');
+        callBridge('toast', 'Crédit remboursé. Liberté !');
       }
     }
     const extraFloors = Math.max(0, GameRules.unlockedFloorCount(gm.buildingLevel, gm.building?.floors ?? 4) - 1);
@@ -42,8 +43,17 @@ export class EconomySystem {
     const dm = rent - upkeep - loanRepay;
     if (dm !== 0) {
       gm.applyDeltas(dm, 0);
-      if (dm > 0) callBridge('floatText', '+' + dm + ' F (loyers - charges' + (loanRepay ? ' - cr\u00e9dit' : '') + ')', 'pos');
+      if (dm > 0) callBridge('floatText', '+' + dm + ' F (loyers - charges' + (loanRepay ? ' - crédit' : '') + ')', 'pos');
       else callBridge('floatText', dm + ' F (charges/loyers)', 'neg');
+    }
+    const perfect = BalanceRules.perfectDayBonus(gm.resolvedToday, gm.refusedToday, gm.escalatedToday);
+    gm.resolvedToday = 0;
+    gm.refusedToday = 0;
+    gm.escalatedToday = 0;
+    if (perfect && !gm.gameOver) {
+      gm.applyDeltas(perfect.money, perfect.reputation);
+      callBridge('floatText', '+' + perfect.money + ' F  +' + perfect.reputation + ' rép. (journée parfaite)', 'pos');
+      callBridge('toast', 'Journée parfaite ! Prime de la résidence (+' + perfect.money + ' F, +' + perfect.reputation + ' rép.).');
     }
     for (const resId of withheld) {
       const apt = this.building.apartmentOfResident(resId);

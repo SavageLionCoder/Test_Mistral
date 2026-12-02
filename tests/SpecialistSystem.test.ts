@@ -177,17 +177,16 @@ describe('SpecialistSystem.onNewDay (intervention)', () => {
 });
 
 describe('SpecialistSystem.planning', () => {
-  it('retourne les CONFIG.planningDays prochains jours (J+1..J+4) avec les interventions au bon jour', () => {
+  it('retourne les CONFIG.planningDays prochains jours (J+1..J+2) avec les interventions au bon jour', () => {
     gm.specialists = [
       { kind: 'plombier', arrivalDay: gm.day + 1, tier: 'standard', questId: 'fuite' },
-      { kind: 'serrurier', arrivalDay: gm.day + 4, tier: 'eco' }
+      { kind: 'serrurier', arrivalDay: gm.day + 2, tier: 'eco' }
     ];
     const p = spec.planning();
-    expect(p.map((d) => d.day)).toEqual([gm.day + 1, gm.day + 2, gm.day + 3, gm.day + 4]);
+    expect(p.map((d) => d.day)).toEqual([gm.day + 1, gm.day + 2]);
     expect(p[0].items[0].kind).toBe('plombier');
     expect(p[0].items[0].questId).toBe('fuite');
-    expect(p[1].items).toEqual([]);
-    expect(p[3].items[0].kind).toBe('serrurier');
+    expect(p[1].items[0].kind).toBe('serrurier');
   });
 });
 

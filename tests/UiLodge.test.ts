@@ -270,20 +270,27 @@ describe('LodgeView (loge du concierge)', () => {
     ui.clearSchedulePick();
   });
 
-  it('agenda mode pick en journée (12h) et créneau entamé (19h12) : créneaux entamés/passés grisés et verrouillés', () => {
+  it('agenda mode pick en journée (12h) et créneau en cours (19h12 vs 20h30) : planifiable tant qu’assez d’heures restent', () => {
     const it1 = item('q1');
     ui.showAgenda({ day: 1, phase: 'day', progress: TimeSystem.progressAtHour(12), planning: planningWith(2), overdue: [] }, [it1]);
     ui.beginSchedulePick(it1.quest);
     expect(q('ag-planning').querySelector('.ag-grid-cell.pickable[data-day="1"][data-slot="aprem"]')).toBeTruthy();
     expect(q('ag-planning').querySelectorAll('.ag-grid-cell[data-day="1"].past').length).toBe(1); // seul le matin est passé
     ui.clearSchedulePick();
+    // À 19h12 il reste 1h entière sur le créneau Soir (19h-21h) => une tâche de 1h peut s'y planifier
     ui.showAgenda({ day: 1, phase: 'day', progress: TimeSystem.progressAtHour(19.2), planning: planningWith(2), overdue: [] }, [it1]);
     ui.beginSchedulePick(it1.quest);
     const soirCell = q('ag-planning').querySelector('.ag-grid-cell[data-day="1"][data-slot="soir"]') as HTMLButtonElement;
-    expect(soirCell.classList.contains('past')).toBe(true);
-    expect(soirCell.classList.contains('pickable')).toBe(false);
+    expect(soirCell.classList.contains('pickable')).toBe(true);
+    ui.clearSchedulePick();
+    // À 20h30 il reste 0h entière => le créneau Soir est passé / verrouillé
+    ui.showAgenda({ day: 1, phase: 'day', progress: TimeSystem.progressAtHour(20.5), planning: planningWith(2), overdue: [] }, [it1]);
+    ui.beginSchedulePick(it1.quest);
+    const soirLate = q('ag-planning').querySelector('.ag-grid-cell[data-day="1"][data-slot="soir"]') as HTMLButtonElement;
+    expect(soirLate.classList.contains('past')).toBe(true);
+    expect(soirLate.classList.contains('pickable')).toBe(false);
     vi.mocked(cb.onSchedulePick).mockClear();
-    soirCell.click();
+    soirLate.click();
     expect(cb.onSchedulePick).not.toHaveBeenCalled();
     ui.clearSchedulePick();
   });
@@ -399,7 +406,7 @@ describe('LodgeView (loge du concierge)', () => {
     (q('ag-contract').children[0] as HTMLElement).click();
     expect(cb.onContractChoose).toHaveBeenCalledWith('c1');
     ui.setContract({ offered: [], active: { def: c1, progress: 1 } });
-    expect(q('ag-contract').querySelector('.contract-progress')!.textContent).toBe('Progression : 1 / 2 · Fin : J4');
+    expect(q('ag-contract').querySelector('.contract-progress')!.textContent).toBe('Progression : 1 / 2 · Fin : J3');
     ui.setContract({ offered: [], active: null });
     expect(q('ag-contract').textContent).toContain('Aucun contrat');
   });

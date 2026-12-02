@@ -223,11 +223,11 @@ describe('AdminStats — quêtes', () => {
 });
 
 describe('AdminStats — conseil syndical', () => {
-  it('councilSection : réunion due J8, prochaine J12, revenus, vote, propositions avec état adopté', () => {
-    const c = AdminStats.councilSection(makeSnap({ day: 8 }), makeData());
-    expect(c.day).toBe(8);
+  it('councilSection : réunion due J6, prochaine J9, revenus, vote, propositions avec état adopté', () => {
+    const c = AdminStats.councilSection(makeSnap({ day: 6 }), makeData());
+    expect(c.day).toBe(6);
     expect(c.meetingDue).toBe(true);
-    expect(c.nextMeetingDay).toBe(12);
+    expect(c.nextMeetingDay).toBe(9);
     expect(c.lastMeetingDay).toBe(0);
     expect(c.meetingsHeld).toBe(1);
     expect(c.dailyIncome).toBe(1); // p2 -> +1/jour
@@ -243,9 +243,9 @@ describe('AdminStats — conseil syndical', () => {
   });
 
   it('councilSection : pas de réunion due si déjà tenue ce jour-là', () => {
-    const c = AdminStats.councilSection(makeSnap({ day: 8, council: { lastMeetingDay: 8, owned: [], meetingsHeld: 1 } }), makeData());
+    const c = AdminStats.councilSection(makeSnap({ day: 6, council: { lastMeetingDay: 6, owned: [], meetingsHeld: 1 } }), makeData());
     expect(c.meetingDue).toBe(false);
-    expect(c.nextMeetingDay).toBe(12);
+    expect(c.nextMeetingDay).toBe(9);
     expect(c.dailyIncome).toBe(0);
   });
 

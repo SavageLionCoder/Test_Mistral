@@ -52,7 +52,7 @@ async function init(): Promise<void> {
   await world.loadBackground();
 
   const gm = new GameManager();
-  const [residents, caseList, buildingData, councilList, contractList, skillList, poolList, questIndex, tutorialSteps, maintenanceList, poolQuestListA, poolQuestListB] =
+  const [residents, caseList, buildingData, councilList, contractList, skillList, poolList, questIndex, tutorialSteps, maintenanceList, poolQuestListA, poolQuestListB, conciergeQuestList] =
     await Promise.all([
       ArtLoader.data<ResidentData[]>('residents.json'),
       ArtLoader.data<CaseData[]>('cases.json'),
@@ -65,7 +65,8 @@ async function init(): Promise<void> {
       ArtLoader.data<TutorialStepData[]>('tutorial.json'),
       ArtLoader.data<MaintenanceTaskData[]>('maintenance.json'),
       ArtLoader.data<QuestData[]>('pool_quests_a.json'),
-      ArtLoader.data<QuestData[]>('pool_quests_b.json')
+      ArtLoader.data<QuestData[]>('pool_quests_b.json'),
+      ArtLoader.data<QuestData[]>('concierge_quests.json')
     ]);
   const questList = (await Promise.all(questIndex.map((f) => ArtLoader.data<QuestData[]>('quests/' + f)))).flat();
   gm.allResidents = residents;
@@ -73,6 +74,7 @@ async function init(): Promise<void> {
   gm.residents = residents.filter((r) => GameRules.isFloorUnlocked(1, Math.floor(r.apartment / buildingData.columns)));
   gm.quests = questList;
   gm.poolQuests = GameRules.poolQuests(questList);
+  gm.conciergeQuests = conciergeQuestList;
   gm.poolResidentQuests = [...poolQuestListA, ...poolQuestListB];
   gm.cases = caseList;
   gm.building = buildingData;

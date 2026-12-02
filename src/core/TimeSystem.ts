@@ -15,8 +15,8 @@ function smoothstep(edge0: number, edge1: number, x: number): number {
 }
 
 export class TimeSystem {
-  // Démarre en soirée étoilée (ambiance maquette) puis enchaîne aube → jour → crépuscule → nuit.
-  private t = CONFIG.dayDuration * 0.72;
+  // Démarre le Jour 1 à 08h00 (en plein matin, avec 3h disponibles sur le créneau Matin 7h–11h).
+  private t = CONFIG.dayDuration * ((8 - 6) / 24);
   raining = false;
 
   static readonly MIDNIGHT_PROGRESS = 0.75;

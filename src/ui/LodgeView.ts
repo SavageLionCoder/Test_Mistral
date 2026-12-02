@@ -202,6 +202,7 @@ export class LodgeView {
     if (p.moneyPerDay > 0) effects.appendChild(deltaSpan(p.moneyPerDay, GAUGE_ICONS['g-money'] + '/j', false));
     if (p.calm) effects.appendChild(tagSpan('doléances moins vives', 'calm'));
     if (p.trustAll > 0) effects.appendChild(tagSpan('+' + p.trustAll + ' confiance des voisins', 'handshake'));
+    if (p.kind === 'improvement') effects.appendChild(tagSpan('Compte pour le niv. immeuble', 'building'));
     if (p.work) {
       const wm = WORK_ELEMENT_META[p.work.element];
       effects.appendChild(tagSpan(wm.icon + ' ' + wm.label + ' niv. ' + p.work.level + '/3'));
@@ -602,11 +603,12 @@ export class LodgeView {
     const avatar = document.createElement('div');
     avatar.className = 'ph-avatar';
     const img = document.createElement('img');
-    img.src =
-      ArtLoader.base() +
-      'sprites/' +
-      (it.mystery ? 'marker_' + q.id : 'portrait_' + (it.quest.apartment?.resident?.id ?? q.residentId)) +
-      '.png';
+    const sprite = it.mystery
+      ? 'marker_' + q.id
+      : !it.quest.apartment
+        ? 'marker_' + (q.marker ?? 'facture')
+        : 'portrait_' + (it.quest.apartment.resident?.id ?? q.residentId);
+    img.src = ArtLoader.base() + 'sprites/' + sprite + '.png';
     img.alt = '';
     avatar.appendChild(img);
     const info = document.createElement('div');
@@ -616,7 +618,9 @@ export class LodgeView {
     name.textContent = it.mystery ? 'Numéro masqué' : it.who;
     const sub = document.createElement('div');
     sub.className = 'ph-sub';
-    sub.textContent = (it.aptLabel !== '—' ? 'Appart ' + it.aptLabel + ' · ' : '') + q.title;
+    const loc =
+      it.aptLabel !== '—' ? (it.quest.apartment ? 'Appart ' + it.aptLabel : it.aptLabel) + ' · ' : '';
+    sub.textContent = loc + q.title;
     info.append(name, sub);
     const answer = document.createElement('span');
     answer.className = 'ph-answer';

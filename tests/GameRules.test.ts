@@ -108,16 +108,14 @@ describe('Règles des spécialistes (prix = délai, planning)', () => {
   it('specialistPlanning : horizon jours J+1..J+horizon, interventions au bon jour', () => {
     const specs: SpecialistSave[] = [
       { kind: 'plombier', arrivalDay: 2, tier: 'standard', questId: 'fuite' },
-      { kind: 'serrurier', arrivalDay: 5, tier: 'eco' },
-      { kind: 'detective', arrivalDay: 5, tier: 'standard' }
+      { kind: 'serrurier', arrivalDay: 3, tier: 'eco' },
+      { kind: 'detective', arrivalDay: 3, tier: 'standard' }
     ];
     const p = GameRules.specialistPlanning(specs, 1, CONFIG.planningDays);
-    expect(p.map((d) => d.day)).toEqual([2, 3, 4, 5]);
+    expect(p.map((d) => d.day)).toEqual([2, 3]);
     expect(p[0].items).toEqual([specs[0]]);
-    expect(p[1].items).toEqual([]);
-    expect(p[2].items).toEqual([]);
-    expect(p[3].items).toEqual([specs[1], specs[2]]);
-    expect(GameRules.specialistPlanning([], 7, 4).every((d) => d.items.length === 0)).toBe(true);
+    expect(p[1].items).toEqual([specs[1], specs[2]]);
+    expect(GameRules.specialistPlanning([], 7, 2).every((d) => d.items.length === 0)).toBe(true);
   });
 });
 

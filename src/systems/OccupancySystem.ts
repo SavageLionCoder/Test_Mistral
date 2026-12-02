@@ -1,4 +1,5 @@
 import { CONFIG } from '../core/GameConfig';
+import { BalanceRules } from '../core/BalanceRules';
 import { GameManager } from '../core/GameManager';
 import { GameRules } from '../core/GameRules';
 import { LifeRules } from '../core/LifeRules';
@@ -75,10 +76,16 @@ export class OccupancySystem {
     apt.setVacantVisual(status === 'vacant' || status === 'locked');
   }
 
-  /** Changement de jour : vacances aléatoires, départs (hostile) et arrivées (vacant). */
+  /** Changement de jour : vacances aléatoires (plafonnées selon le nombre de locataires), départs (hostile) et arrivées (vacant). */
   onNewDay(): void {
     const gm = GameManager.instance;
     if (gm.gameOver) return;
+    const occupiedCount = this.building.apartments.filter((a) => {
+      const st = gm.getApartmentStatus(a.index);
+      return !!a.resident && st !== 'locked' && st !== 'vacant';
+    }).length;
+    const maxVac = BalanceRules.maxVacationsAllowed(occupiedCount);
+    let vacCount = this.building.apartments.filter((a) => gm.getApartmentStatus(a.index) === 'vacation').length;
     for (const apt of this.building.apartments) {
       const key = String(apt.index);
       const cur = gm.apartments[key] ?? { status: 'present' as const };
@@ -93,15 +100,17 @@ export class OccupancySystem {
         const left = (cur.daysLeft ?? 1) - 1;
         if (left <= 0) {
           gm.setApartmentStatus(apt.index, 'present');
+          vacCount = Math.max(0, vacCount - 1);
           callBridge('toast', (apt.resident?.name ?? 'Le voisin') + ' est rentré de vacances.');
         } else {
           gm.setApartmentStatus(apt.index, 'vacation', left);
         }
         continue;
       }
-      if (apt.resident && Math.random() < CONFIG.vacationChance) {
+      if (apt.resident && vacCount < maxVac && Math.random() < CONFIG.vacationChance) {
         const days = GameRules.randDays(CONFIG.vacationMinDays, CONFIG.vacationMaxDays);
         gm.setApartmentStatus(apt.index, 'vacation', days);
+        vacCount++;
         this.withdrawPendingQuest(apt, apt.resident.name + ' part en vacances : sa demande en cours est retirée.');
         this.syncResidentVisual(apt);
         callBridge('toast', apt.resident.name + ' part en vacances (' + days + ' jours).');

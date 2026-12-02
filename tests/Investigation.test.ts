@@ -105,22 +105,22 @@ describe('InvestigationController (mode enquête guidé des mystères)', () => {
     expect(p.apartment!.residentObj!.setMood).toHaveBeenCalledWith('happy');
   });
 
-  it('mauvaise accusation : -5 argent et -5 réputation, confiance -1, humeur mécontent', () => {
+  it('mauvaise accusation : -2 argent et -3 réputation, confiance -1, humeur mécontent', () => {
     const p = makePending();
     inv.begin(p);
     inv.resolve(0);
-    expect(gm.money).toBe(CONFIG.startMoney - 5);
-    expect(gm.reputation).toBe(CONFIG.startReputation - 5);
+    expect(gm.money).toBe(CONFIG.startMoney + CONFIG.investigationFailMoney);
+    expect(gm.reputation).toBe(CONFIG.startReputation + CONFIG.investigationFailReputation);
     expect(gm.questsResolved).toBe(1);
     expect(gm.getTrust('lucas')).toBe(-1);
     expect(p.apartment!.residentObj!.setMood).toHaveBeenCalledWith('angry');
   });
 
-  it('cas inconnu : -5/-5 et toast « Erreur de cas. »', () => {
+  it('cas inconnu : malus d’échec et toast « Erreur de cas. »', () => {
     const p = makePending('inconnu');
     inv.begin(p);
     inv.resolve(0);
-    expect(gm.reputation).toBe(CONFIG.startReputation - 5);
+    expect(gm.reputation).toBe(CONFIG.startReputation + CONFIG.investigationFailReputation);
     expect(uiBridgeMock.toast).toHaveBeenCalledWith('Erreur de cas.');
   });
 

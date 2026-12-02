@@ -168,10 +168,16 @@ describe('OccupancySystem.onNewDay', () => {
     expect(uiBridgeMock.toast).toHaveBeenCalledWith(expect.stringContaining('rentré de vacances'));
   });
 
-  it('départ en vacances aléatoire : statut vacation + quêtes spéciales (plantes/courrier, parfois cambriolage)', () => {
-    vi.spyOn(Math, 'random').mockReturnValue(0); // < 0.12 => vacances, < 0.5 => arroser, < 0.25 => cambriolage
+  it('départ en vacances bloqué au niveau 1 (<= 2 locataires occupés) ; autorisé dès 3 locataires', () => {
+    vi.spyOn(Math, 'random').mockReturnValue(0); // < 0.12 => vacances
+    occ.onNewDay();
+    expect(gm.getApartmentStatus(0)).toBe('present'); // seulement 2 locataires => 0 vacance autorisée
+    // Avec un 3e locataire, un départ en vacances devient possible (plafonné à 1)
+    apts[2].resident = resident('r3', 'day');
+    gm.setApartmentStatus(2, 'present', 0);
     occ.onNewDay();
     expect(gm.getApartmentStatus(0)).toBe('vacation');
+    expect(gm.getApartmentStatus(1)).toBe('present'); // plafond max 1 vacance simultanée
     expect(gm.apartments['0'].daysLeft).toBe(CONFIG.vacationMinDays);
     expect(apts[0].setResidentPresent).toHaveBeenLastCalledWith(false); // parti en vacances => masqué
     expect(quests.spawnSpecial).toHaveBeenCalledWith('arroser_plantes', apts[0], 'r1');
@@ -194,6 +200,8 @@ describe('OccupancySystem.onNewDay', () => {
   });
 
   it('départ en vacances avec quête en cours : la quête est retirée (finish) + toast', () => {
+    apts[2].resident = resident('r3', 'day');
+    gm.setApartmentStatus(2, 'present', 0);
     vi.spyOn(Math, 'random').mockReturnValue(0); // < 0.12 => vacances
     const pending = { data: { id: 'q1' }, apartment: apts[0] };
     (quests as any).queue = [pending];

@@ -24,8 +24,8 @@ export class ContractSystem {
     if (!gm.contract.active && gm.contract.offered.length === 0) {
       const minCommon = this.commonMin();
       const unfulfilled = this.contracts.filter((c) => {
-        if (c.target.type === 'reputation') return gm.reputation < c.target.value;
-        if (c.target.type === 'money') return gm.money < c.target.value;
+        if (c.target.type === 'reputation') return c.target.value >= gm.reputation + 5;
+        if (c.target.type === 'money') return c.target.value >= gm.money + 10;
         if (c.target.type === 'commonCondition') return minCommon < c.target.value;
         return true;
       });

@@ -53,6 +53,10 @@ export class GameManager {
   arcToday: Record<string, number> = {};
   maintenanceDay = 0;
   maintenanceDoneToday = 0;
+  lastMysteryDay = -99;
+  resolvedToday = 0;
+  refusedToday = 0;
+  escalatedToday = 0;
   buildingLevel = 1;
   cleanliness = CONFIG.cleanlinessStart;
   /** Quêtes placées dans l'agenda (jour + créneau), en attente d'exécution. */
@@ -66,6 +70,8 @@ export class GameManager {
   allResidents: ResidentData[] = [];
   quests: QuestData[] = [];
   poolQuests: QuestData[] = [];
+  /** Quêtes de conciergerie d'immeuble (concierge_quests.json) : logistique, pannes, copropriété, météo/sécurité. */
+  conciergeQuests: QuestData[] = [];
   /** Quêtes personnelles des résidents du pool (residents_pool.json) : spawnables dès leur arrivée. */
   poolResidentQuests: QuestData[] = [];
   cases: CaseData[] = [];
@@ -138,7 +144,7 @@ export class GameManager {
   }
 
   questById(id: string): QuestData | undefined {
-    return GameRules.questById(this.quests, id);
+    return GameRules.questById(this.quests, id) ?? GameRules.questById(this.conciergeQuests, id);
   }
 
   applyDeltas(dm: number, dr: number): void {

@@ -52,10 +52,12 @@ export class InvestigationController {
     const convinced = pickedCorrect && Math.random() < Math.min(0.98, chance);
     const ok = convinced;
     const rewardMul = gm.skillLevel('enquete') >= 2 ? 1.5 : 1;
-    const dm = ok && c ? Math.round(c.money * rewardMul) : -5;
-    const dr = ok && c ? Math.round(c.reputation * rewardMul) : -5;
+    const dm = ok && c ? Math.round(c.money * rewardMul) : CONFIG.investigationFailMoney;
+    const dr = ok && c ? Math.round(c.reputation * rewardMul) : CONFIG.investigationFailReputation;
+    gm.lastMysteryDay = gm.day;
     gm.applyDeltas(dm, dr);
     gm.questsResolved++;
+    gm.resolvedToday++;
     if (ok) gm.investigationsResolved++;
     const resId = this.current.apartment?.resident?.id;
     if (resId) gm.adjustTrust(resId, ok ? 2 : -1);

@@ -58,6 +58,8 @@ export interface ScheduledEntry {
   /** Choix de résolution choisi par le joueur (sélecteur radio) : appliqué à l'exécution au lieu du meilleur choix. */
   choiceIndex?: number;
   selfDone?: boolean;
+  /** Heure de jeu à laquelle résoudre la tâche lorsqu'elle est planifiée pendant le créneau en cours. */
+  resolveAtHour?: number;
 }
 
 export interface PlanningGridSlot {

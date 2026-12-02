@@ -93,8 +93,8 @@ describe('InvestigationController (faux témoignage quand réputation basse)', (
     expect(labels).toEqual(['Un voisin au témoignage douteux', 's0', 's1']);
     // l'accusation du leurre (index 0) ne doit rien faire de spécial : suspectMap[0] = -1
     inv.resolve(0);
-    expect(gm.questsResolved).toBe(1); // compte comme mauvaise accusation (-5/-5)
-    expect(gm.money).toBe(CONFIG.startMoney - 5);
+    expect(gm.questsResolved).toBe(1); // compte comme mauvaise accusation (-2/-3)
+    expect(gm.money).toBe(CONFIG.startMoney + CONFIG.investigationFailMoney);
   });
 
   it('réputation >= 30 : pas de leurre', () => {

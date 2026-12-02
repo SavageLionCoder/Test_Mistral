@@ -1,4 +1,5 @@
 import { GameManager } from '../core/GameManager';
+import { BalanceRules } from '../core/BalanceRules';
 import { GameRules } from '../core/GameRules';
 import { TimeSystem } from '../core/TimeSystem';
 import { CONFIG, SPECIALIST_KIND_META, SPECIALIST_TIER_META } from '../core/GameConfig';
@@ -7,11 +8,9 @@ import type { PendingQuest } from '../systems/QuestSystem';
 import type { LodgeItem, PlanningDayView, PlanningSlotCellView, ScheduleEntryView, UICallbacks } from './viewModels';
 
 /**
- * Grille de l'emploi du temps (agenda façon Outlook) : colonnes = jours (J..J+4),
+ * Grille de l'emploi du temps (agenda façon Outlook) : colonnes = jours (J..J+2, fenêtre de 3 jours),
  * lignes = créneaux (Matin 4h / Après-midi 4h / Soir 2h), cellules = heures
- * occupées + quêtes planifiées. En « mode choix » (après « Planifier… »), les
- * cellules assez grandes deviennent des boutons qui réservent le créneau.
- * Rendu DOM uniquement : toute la logique est dans core/GameRules + systems/ScheduleSystem.
+ * occupées + quêtes planifiées. Le créneau en cours reste planifiable si ses heures restantes suffisent.
  */
 export class PlanningView {
   private pick: PendingQuest | null = null;
@@ -30,6 +29,13 @@ export class PlanningView {
     this.pick = null;
   }
 
+  private pickHours(): number {
+    if (!this.pick) return 0;
+    return this.pick.selfDone
+      ? GameRules.questHours(this.pick.data)
+      : GameRules.choiceHours(this.pick.data, this.pick.chosenChoice);
+  }
+
   render(days: PlanningDayView[], overdue: ScheduleEntryView[], progress = 0): void {
     const gm = GameManager.instance;
     const nowHour = TimeSystem.hourAt(progress);
@@ -37,14 +43,12 @@ export class PlanningView {
     box.innerHTML = '';
     const hint = this.el['ag-pick-hint'];
     if (this.pick) {
-      const h = GameRules.questHours(this.pick.data);
-      const existing = gm.schedule.find((e) => e.questId === this.pick!.data.id);
-      const lateNote = existing && existing.day < gm.day ? ' (en retard J' + existing.day + ' -> replanifier)' : '';
+      const h = this.pickHours();
       hint.classList.remove('hidden');
       hint.innerHTML = decoIcon('agenda', 'ico-sm') + ' ';
       hint.appendChild(
         document.createTextNode(
-          'Touchez un créneau libre ou un jour pour « ' + this.pick.data.title + ' » (' + h + 'h)' + lateNote + ' :'
+          'Touchez un créneau libre pour « ' + this.pick.data.title + ' » (' + h + 'h) :'
         )
       );
     } else {
@@ -125,12 +129,14 @@ export class PlanningView {
     const slotId = cell?.id ?? CONFIG.planningSlots[0].id;
     const capacity = cell?.capacity ?? GameRules.slotCapacity(slotId);
     const used = cell?.used ?? 0;
-    const remaining = cell?.remaining ?? capacity - used;
+    const rawRem = cell?.remaining ?? capacity - used;
+    const clockRem = nowHour !== null ? BalanceRules.slotClockRemaining(nowHour, slotId) : capacity;
+    const effectiveRem = nowHour !== null ? Math.max(0, Math.min(rawRem, clockRem - used)) : rawRem;
     const entries = cell?.entries ?? [];
-    const isFull = remaining <= 0;
-    const isPast = nowHour !== null && !GameRules.slotIsUpcoming(nowHour, slotId);
-    const need = this.pick ? GameRules.questHours(this.pick.data) : 0;
-    const canPick = !!this.pick && day >= gm.day && !isPast && !isFull && remaining >= need;
+    const isPast = nowHour !== null && clockRem <= 0;
+    const isFull = !isPast && effectiveRem <= 0;
+    const need = this.pickHours();
+    const canPick = !!this.pick && day >= gm.day && !isPast && !isFull && effectiveRem >= need;
     const el = document.createElement(canPick ? 'button' : 'div');
     if (canPick) {
       (el as HTMLButtonElement).type = 'button';
@@ -146,8 +152,9 @@ export class PlanningView {
     el.dataset.day = String(day);
     el.dataset.slot = slotId;
     const hours = document.createElement('div');
-    hours.className = 'ag-cell-hours' + (remaining < 0 ? ' over' : isFull ? ' is-full' : '');
-    hours.textContent = used + '/' + capacity + 'h' + (isFull ? ' · complet' : '');
+    hours.className = 'ag-cell-hours' + (rawRem < 0 ? ' over' : isFull ? ' is-full' : '');
+    const inProgressNote = cell?.current && !isPast && clockRem < capacity ? ' · ' + effectiveRem + 'h disp.' : '';
+    hours.textContent = used + '/' + capacity + 'h' + (isFull ? ' · complet' : inProgressNote);
     el.appendChild(hours);
     for (const e of entries) el.appendChild(this.renderChip(e));
     return el;

@@ -50,20 +50,20 @@ describe('TimeSystem.computeCycleWeights (cycle jour/nuit complet)', () => {
 });
 
 describe('TimeSystem.update (boucle de temps, jour de 180 s)', () => {
-  it('démarre en soirée étoilée (72 % de la journée)', () => {
+  it('démarre le matin à 8h (1/12 de la journée depuis 6h)', () => {
     expect(CONFIG.dayDuration).toBe(180);
     const ts = new TimeSystem(() => {});
-    expect(ts.progress).toBeCloseTo(0.72, 5);
-    expect(ts.isNight).toBe(true);
+    expect(ts.progress).toBeCloseTo(2 / 24, 5);
+    expect(ts.isNight).toBe(false);
     ts.update(10);
-    expect(ts.progress).toBeCloseTo(0.72 + 10 / CONFIG.dayDuration, 5);
-    expect(ts.isNight).toBe(true);
+    expect(ts.progress).toBeCloseTo(2 / 24 + 10 / CONFIG.dayDuration, 5);
+    expect(ts.isNight).toBe(false);
   });
 
   it('change de jour à minuit (0.75 * dayDuration) et déclenche le callback une seule fois', () => {
     const onDay = vi.fn();
     const ts = new TimeSystem(onDay);
-    ts.update(CONFIG.dayDuration * 0.75 - CONFIG.dayDuration * 0.72 - 0.5);
+    ts.update(CONFIG.dayDuration * 0.75 - CONFIG.dayDuration * (2 / 24) - 0.5);
     expect(onDay).not.toHaveBeenCalled();
     ts.update(1);
     expect(onDay).toHaveBeenCalledTimes(1);

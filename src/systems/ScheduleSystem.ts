@@ -1,4 +1,5 @@
 import { CONFIG } from '../core/GameConfig';
+import { BalanceRules } from '../core/BalanceRules';
 import { GameManager } from '../core/GameManager';
 import { GameRules } from '../core/GameRules';
 import { callBridge } from '../ui/UiBridge';
@@ -8,36 +9,39 @@ import { QuestSystem } from './QuestSystem';
 import type { PlanningGrid, PlanningSlotId, ScheduledEntry } from '../core/types';
 
 /**
- * Emploi du temps du concierge (agenda fa\u00e7on Outlook) : chaque qu\u00eate re\u00e7ue peut \u00eatre
- * trait\u00e9e \u00ab maintenant \u00bb (elle occupe des heures dans le cr\u00e9neau courant, ou le suivant
- * s'il est plein) ou planifi\u00e9e dans un cr\u00e9neau d'un des prochains jours (matin 4h /
- * apr\u00e8s-midi 4h / soir 2h). \u00c0 l'arriv\u00e9e d'un cr\u00e9neau, les qu\u00eates planifi\u00e9es sont
- * r\u00e9solues automatiquement (meilleur choix) avec un bonus de r\u00e9putation d\u00e9croissant
- * avec le retard. Une qu\u00eate jamais trait\u00e9e finit par s'\u00e9chelonner (malus, voir QuestSystem.escalate).
+ * Emploi du temps du concierge (agenda façon Outlook) : fenêtre de 3 jours (J..J+2),
+ * créneaux Matin 4h / Après-midi 4h / Soir 2h. On peut aussi planifier dans le créneau
+ * en cours tant qu'il reste assez d'heures avant la fin du créneau.
  */
 export class ScheduleSystem {
   private nowDay = 1;
-  private nowHour = 12;
+  private nowHour = 8;
 
   constructor(private quests: QuestSystem) {}
 
-  /** Heure de jeu courante (appel\u00e9 \u00e0 chaque frame depuis main). */
+  /** Heure de jeu courante (appelé à chaque frame depuis main). Déclenche les tâches planifiées dans le créneau en cours dès qu'elles arrivent à terme. */
   setNow(day: number, hour: number): void {
     this.nowDay = day;
     this.nowHour = hour;
+    const gm = GameManager.instance;
+    if (gm.paused || gm.gameOver) return;
+    const ready = gm.schedule.filter((e) => e.resolveAtHour !== undefined && (e.day < day || (e.day === day && hour >= e.resolveAtHour)));
+    if (!ready.length) return;
+    for (const e of ready) this.executeEntry(e, day);
+    gm.save();
   }
 
   entryFor(questId: string): ScheduledEntry | undefined {
     return GameManager.instance.schedule.find((e) => e.questId === questId);
   }
 
-  /** Entr\u00e9es planifi\u00e9es pour un jour ant\u00e9rieur au jour courant (en retard). */
+  /** Entrées planifiées pour un jour antérieur au jour courant (en retard). */
   overdue(): ScheduledEntry[] {
     const gm = GameManager.instance;
     return gm.schedule.filter((e) => e.day < gm.day);
   }
 
-  /** Grille agenda : jours \u00d7 cr\u00e9neaux avec heures occup\u00e9es/restantes. */
+  /** Grille agenda : jours × créneaux avec heures occupées/restantes. */
   grid(horizon: number = CONFIG.planningDays): PlanningGrid {
     const gm = GameManager.instance;
     return GameRules.planningGrid(gm.schedule, gm.day, horizon);
@@ -48,15 +52,14 @@ export class ScheduleSystem {
     return gm.questById(questId) ?? gm.poolResidentQuests.find((q) => q.id === questId) ?? specialQuest(questId);
   }
 
-  /** Cr\u00e9neau courant \u00e0 l'heure de jeu actuelle (null la nuit, hors cr\u00e9neaux). */
+  /** Créneau courant à l'heure de jeu actuelle (null la nuit, hors créneaux). */
   nowSlot(): PlanningSlotId | null {
     return GameRules.slotOfHour(this.nowHour);
   }
 
   /**
-   * \u00ab Traiter maintenant \u00bb : r\u00e9serve `hours` dans le cr\u00e9neau courant UNIQUEMENT.
-   * Retourne null la nuit (hors cr\u00e9neaux) ou si le cr\u00e9neau courant est plein :
-   * il faut alors planifier la qu\u00eate dans un autre cr\u00e9neau / jour.
+   * « Traiter maintenant » : réserve `hours` dans le créneau courant UNIQUEMENT.
+   * Retourne null la nuit (hors créneaux) ou si le temps restant du créneau courant est insuffisant.
    */
   placeNow(questId: string): { day: number; slot: PlanningSlotId } | null {
     const gm = GameManager.instance;
@@ -66,19 +69,19 @@ export class ScheduleSystem {
     if (hours <= 0) return null;
     const slot = this.nowSlot();
     if (!slot) return null;
-    if (!GameRules.canFitSlot(gm.schedule, this.nowDay, slot, hours)) return null;
+    if (!BalanceRules.canPlanInSlotAt(gm.schedule, this.nowDay, slot, hours, this.nowDay, this.nowHour)) return null;
     const pending = this.quests.queue.find((p) => p.data.id === questId);
     gm.schedule.push({ questId, day: this.nowDay, slot, hours, receivedDay: pending?.receivedDay ?? gm.day });
     gm.emit('schedule');
     return { day: this.nowDay, slot };
   }
 
-  /** Planifie une qu\u00eate de la file dans (day, slot) : le cr\u00e9neau doit avoir assez d'heures restantes. */
+  /** Planifie une quête de la file dans (day, slot) : autorise le créneau en cours si les heures restantes suffisent. */
   plan(questId: string, day: number, slotId?: PlanningSlotId): boolean {
     const gm = GameManager.instance;
     const pending = this.quests.queue.find((p) => p.data.id === questId);
     if (!pending) {
-      callBridge('toast', 'Qu\u00eate introuvable dans la file.');
+      callBridge('toast', 'Quête introuvable dans la file.');
       return false;
     }
     const existing = this.entryFor(questId);
@@ -92,13 +95,14 @@ export class ScheduleSystem {
       sfx.error();
       return false;
     }
-    const hours = GameRules.questHours(pending.data);
-    // Aujourd'hui, seuls les créneaux encore à venir sont planifiables (un créneau passé ne s'exécutera jamais).
+    const hours = pending.selfDone
+      ? GameRules.questHours(pending.data)
+      : GameRules.choiceHours(pending.data, pending.chosenChoice);
     const today = day === gm.day;
     const baseSchedule = gm.schedule;
     if (!slotId) {
-      const fit = CONFIG.planningSlots.find(
-        (sl) => (!today || GameRules.slotIsUpcoming(this.nowHour, sl.id)) && GameRules.canFitSlot(baseSchedule, day, sl.id, hours)
+      const fit = CONFIG.planningSlots.find((sl) =>
+        BalanceRules.canPlanInSlotAt(baseSchedule, day, sl.id, hours, gm.day, this.nowHour)
       );
       if (!fit) {
         callBridge(
@@ -111,22 +115,27 @@ export class ScheduleSystem {
       }
       slotId = fit.id;
     }
-    if (today && !GameRules.slotIsUpcoming(this.nowHour, slotId)) {
-      callBridge('toast', 'Le créneau « ' + GameRules.slotDef(slotId).label + ' » est déjà passé aujourd’hui (il est ' + Math.floor(this.nowHour) + 'h) : prenez un créneau à venir ou un autre jour.');
+    if (today && BalanceRules.slotClockRemaining(this.nowHour, slotId) <= 0) {
+      callBridge('toast', 'Le créneau « ' + GameRules.slotDef(slotId).label + ' » est déjà terminé aujourd’hui (il est ' + Math.floor(this.nowHour) + 'h) : prenez un créneau disponible.');
       sfx.error();
       return false;
     }
-    if (!GameRules.canFitSlot(baseSchedule, day, slotId, hours)) {
-      callBridge('toast', 'Créneau plein : il reste ' + GameRules.slotRemaining(baseSchedule, day, slotId) + 'h sur ' + GameRules.slotCapacity(slotId) + 'h (' + GameRules.slotDef(slotId).label + ' J' + day + ').');
+    const effRem = BalanceRules.slotEffectiveRemaining(baseSchedule, day, slotId, gm.day, this.nowHour);
+    if (hours > 0 && effRem < hours) {
+      callBridge('toast', 'Temps insuffisant : il reste ' + effRem + 'h disponibles sur ' + GameRules.slotDef(slotId).label + ' J' + day + ' (' + hours + 'h requis).');
       sfx.error();
       return false;
     }
-    // Choix sélectionné via le sélecteur radio de la fiche : mémorisé, appliqué à l'exécution du créneau.
     const foundIdx = pending.chosenChoice
       ? pending.data.choices.findIndex((x) => x === pending.chosenChoice || x.label === pending.chosenChoice?.label)
       : -1;
     const choiceIndex = foundIdx >= 0 ? foundIdx : -1;
     const selfDone = pending.selfDone ?? false;
+    const s = GameRules.slotDef(slotId);
+    const inCurrentSlot = today && this.nowSlot() === slotId;
+    const resolveAtHour = inCurrentSlot
+      ? Math.min(s.startHour + s.hours - 0.05, this.nowHour + Math.max(0.5, hours))
+      : undefined;
     gm.schedule.push({
       questId,
       day,
@@ -134,11 +143,11 @@ export class ScheduleSystem {
       hours,
       receivedDay: pending.receivedDay ?? gm.day,
       ...(choiceIndex >= 0 ? { choiceIndex } : {}),
-      ...(selfDone ? { selfDone: true } : {})
+      ...(selfDone ? { selfDone: true } : {}),
+      ...(resolveAtHour !== undefined ? { resolveAtHour } : {})
     });
-    if (pending.apartment) pending.apartment.criticality = 0; // planifiée : le compte à rebours disparaît
+    if (pending.apartment) pending.apartment.criticality = 0;
     pending.criticality = 0;
-    const s = GameRules.slotDef(slotId);
     callBridge('toast', '« ' + pending.data.title + ' » planifiée J' + day + ' · ' + s.label + ' (' + hours + 'h, ' + s.startHour + 'h–' + (s.startHour + s.hours) + 'h).');
     sfx.tap();
     haptic(10);
@@ -154,36 +163,38 @@ export class ScheduleSystem {
     gm.emit('schedule');
   }
 
+  private executeEntry(e: ScheduledEntry, day: number): void {
+    const slot = GameRules.slotDef(e.slot);
+    const p = this.quests.queue.find((x) => x.data.id === e.questId);
+    if (!p) {
+      this.remove(e.questId);
+      return;
+    }
+    if (p.data.mystery) {
+      callBridge('toast', slot.label + ' J' + day + ' : enquête « ' + p.data.title + ' » à mener maintenant.');
+      return;
+    }
+    const delayed = GameRules.daysDelayed(e.receivedDay, day);
+    const chosen =
+      e.choiceIndex !== undefined && p.data.choices[e.choiceIndex]
+        ? p.data.choices[e.choiceIndex]
+        : p.chosenChoice ?? GameRules.bestChoice(p.data.choices);
+    const effRep = GameRules.reputationAfterDelay(chosen.reputation, delayed);
+    callBridge(
+      'toast',
+      'Créneau ' + slot.label + ' J' + day + ' : « ' + p.data.title + ' » traité' +
+        (delayed > 0 ? ' avec ' + delayed + ' j de retard (bonus rep. ' + chosen.reputation + ' → ' + effRep + ')' : '') + '.'
+    );
+    this.quests.resolveChoice(p, chosen, { daysDelayed: delayed, skipHours: true, selfDone: !!(e.selfDone || p.selfDone) });
+  }
+
   /** Arrivée d'un créneau : résout automatiquement les quêtes planifiées dessus (bonus décroissant avec le retard). */
   onSlotReached(day: number, slotId: PlanningSlotId): void {
     const gm = GameManager.instance;
     if (gm.paused || gm.gameOver) return;
-    const due = gm.schedule.filter((e) => e.day === day && e.slot === slotId);
+    const due = gm.schedule.filter((e) => e.day === day && e.slot === slotId && e.resolveAtHour === undefined);
     if (!due.length) return;
-    const slot = GameRules.slotDef(slotId);
-    for (const e of due) {
-      const p = this.quests.queue.find((x) => x.data.id === e.questId);
-      if (!p) {
-        this.remove(e.questId);
-        continue;
-      }
-      if (p.data.mystery) {
-        callBridge('toast', slot.label + ' J' + day + ' : enquête « ' + p.data.title + ' » à mener maintenant.');
-        continue;
-      }
-      const delayed = GameRules.daysDelayed(e.receivedDay, day);
-      const chosen =
-        e.choiceIndex !== undefined && p.data.choices[e.choiceIndex]
-          ? p.data.choices[e.choiceIndex]
-          : p.chosenChoice ?? GameRules.bestChoice(p.data.choices);
-      const effRep = GameRules.reputationAfterDelay(chosen.reputation, delayed);
-      callBridge(
-        'toast',
-        'Créneau ' + slot.label + ' J' + day + ' : « ' + p.data.title + ' » traité' +
-          (delayed > 0 ? ' avec ' + delayed + ' j de retard (bonus rep. ' + chosen.reputation + ' → ' + effRep + ')' : '') + '.'
-      );
-      this.quests.resolveChoice(p, chosen, { daysDelayed: delayed, skipHours: true, selfDone: !!(e.selfDone || p.selfDone) });
-    }
+    for (const e of due) this.executeEntry(e, day);
     gm.save();
   }
 

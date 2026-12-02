@@ -1,7 +1,8 @@
 import { ArtLoader } from '../utils/ArtLoader';
+import { BalanceRules } from '../core/BalanceRules';
 import { GameManager } from '../core/GameManager';
 import { GameRules } from '../core/GameRules';
-import { CONFIG } from '../core/GameConfig';
+import { CONFIG, SPECIALIST_KIND_META } from '../core/GameConfig';
 import { LifeRules } from '../core/LifeRules';
 import { deltaSpan } from './domHelpers';
 import { decoIcon } from './icons';
@@ -33,7 +34,7 @@ export class SheetView {
     this.hooks.hideLodge();
     const q = p.data;
     const gm = GameManager.instance;
-    const isCommon = q.maintenance !== undefined && !p.apartment;
+    const isCommon = !p.apartment && (q.maintenance !== undefined || !!q.areaId);
     this.el['sh-name'].textContent = who;
     const res = p.apartment?.resident;
     const portraitBox = this.el['sh-portrait'] as HTMLElement;
@@ -50,7 +51,7 @@ export class SheetView {
     const moraleRow = this.el['sh-morale-fill']?.closest('.gauge-row') as HTMLElement | null;
     const likedRow = this.el['sh-liked-fill']?.closest('.gauge-row') as HTMLElement | null;
     if (isCommon) {
-      trustEl.textContent = 'Entretien de l’immeuble';
+      trustEl.textContent = q.maintenance !== undefined ? 'Entretien de l’immeuble' : 'Intervention conciergerie';
       trustEl.className = 'trust-pill neu';
       moraleRow?.classList.add('hidden');
       likedRow?.classList.add('hidden');
@@ -127,6 +128,7 @@ export class SheetView {
 
     const selectedHours = (val: string | null): number => {
       if (!val || val === '__selfdone__') return hours;
+      if (val === '__specialist__') return 0;
       return GameRules.choiceHours(q, q.choices[Number(val)]);
     };
 
@@ -143,6 +145,11 @@ export class SheetView {
       if (schedEntry) {
         planBtn.innerHTML = decoIcon('agenda', 'ico-sm') + ' Planifiée (J' + schedEntry.day + ' · ' + schedSlot + ') · verrouillée';
         planBtn.title = 'Quête déjà planifiée : ni modifiable ni supprimable.';
+      } else if (val === '__specialist__' && q.specialist) {
+        const specMeta = SPECIALIST_KIND_META[q.specialist];
+        const cost = GameRules.specialistTierCost('standard');
+        planBtn.innerHTML = decoIcon('phone', 'ico-sm') + ' Appeler ' + specMeta.label + ' (−' + cost + ' F · 0h)';
+        planBtn.title = 'Déléguer au spécialiste (0h de votre emploi du temps, sans risque de récidive).';
       } else if (h === 0) {
         planBtn.innerHTML = decoIcon('check', 'ico-sm') + ' Valider cette décision';
         planBtn.title = 'Résolution immédiate (0h dans l’emploi du temps).';
@@ -153,17 +160,18 @@ export class SheetView {
     };
     syncPlanLabel();
 
-    const addChoiceOption = (value: string, labelText: string, extraNode: HTMLElement | null) => {
+    const addChoiceOption = (value: string, labelText: string, extraNode: HTMLElement | null, disabled = false) => {
+      const optLocked = isLocked || disabled;
       const lab = document.createElement('label');
-      lab.className = 'choice' + (value === initialVal ? ' selected' : '') + (isLocked ? ' locked' : '');
+      lab.className = 'choice' + (value === initialVal ? ' selected' : '') + (optLocked ? ' locked' : '');
       const radio = document.createElement('input');
       radio.type = 'radio';
       radio.name = 'sh-choice';
       radio.value = value;
       radio.checked = value === initialVal;
-      radio.disabled = isLocked;
+      radio.disabled = optLocked;
       radio.className = 'choice-radio';
-      if (!isLocked) {
+      if (!optLocked) {
         radio.onchange = () => {
           for (const el of Array.from(choicesEl.querySelectorAll('.choice'))) el.classList.remove('selected');
           lab.classList.add('selected');
@@ -183,13 +191,21 @@ export class SheetView {
     const bricoDiscount = (q.xpTrack ?? 'bricolage') === 'bricolage' && gm.skillLevel('bricolage') >= 1;
     const invRes = q.involves ? gm.residents.find((r) => r.id === q.involves) : null;
     const shortName = (n: string) => n.split(' ').slice(0, 2).join(' ');
+    const resTrust = res ? gm.getTrust(res.id) : 0;
 
     if (!q.mystery) {
       q.choices.forEach((c, i) => {
         const deltas = document.createElement('div');
         deltas.className = 'delta-line';
         const effMoney = c.money < 0 && bricoDiscount ? c.money + 1 : c.money;
+        const reward = BalanceRules.taskRewardMoney(q, c, { daysDelayed: 0, trust: resTrust, selfDone: false });
         deltas.appendChild(deltaSpan(effMoney, GAUGE_ICONS['g-money'], false));
+        if (reward > 0) {
+          const rTag = document.createElement('span');
+          rTag.className = 'delta pos';
+          rTag.textContent = '+' + reward + ' F résidence';
+          deltas.appendChild(rTag);
+        }
         deltas.appendChild(deltaSpan(c.reputation, GAUGE_ICONS['g-rep'], false));
         const ch = GameRules.choiceHours(q, c);
         if (ch === 0 && hours > 0) {
@@ -214,12 +230,32 @@ export class SheetView {
         addChoiceOption(String(i), c.label, deltas);
       });
       if (q.specialist) {
+        const specMeta = SPECIALIST_KIND_META[q.specialist];
+        const specCost = GameRules.specialistTierCost('standard');
+        const alreadySpec = gm.specialists.some((s) => s.kind === q.specialist);
+        const specDeltas = document.createElement('div');
+        specDeltas.className = 'delta-line';
+        specDeltas.appendChild(deltaSpan(-specCost, GAUGE_ICONS['g-money'], false));
+        const zTag = document.createElement('span');
+        zTag.className = 'delta pos';
+        zTag.textContent = '0h d’agenda · sans récidive';
+        specDeltas.appendChild(zTag);
+        addChoiceOption(
+          '__specialist__',
+          'Confier au ' + specMeta.label + ' (Standard)' + (alreadySpec ? ' — déjà prévu' : ''),
+          specDeltas,
+          alreadySpec || gm.money < specCost
+        );
+
         const penaltyPct = Math.round((1 - CONFIG.selfDoneSatisfactionFactor) * 100);
+        const relapsePct = Math.round(BalanceRules.selfDoneRelapseChance(gm.skillLevel('bricolage')) * 100);
         const deltas = document.createElement('div');
         deltas.className = 'delta-line';
         const tag = document.createElement('span');
         tag.className = 'delta pa';
-        tag.innerHTML = decoIcon('wrench', 'ico-xs') + ' ' + hours + 'h · -' + penaltyPct + ' % réputation';
+        tag.innerHTML =
+          decoIcon('wrench', 'ico-xs') + ' ' + hours + 'h · -' + penaltyPct + ' % réputation' +
+          (relapsePct > 0 ? ' · récidive ' + relapsePct + ' %' : '');
         deltas.appendChild(tag);
         addChoiceOption('__selfdone__', 'Le faire moi-même', deltas);
       }
@@ -232,6 +268,11 @@ export class SheetView {
       if (isLocked) return;
       const sel = choicesEl.querySelector('input[name="sh-choice"]:checked') as HTMLInputElement | null;
       if (hasChoices && !sel) return;
+      if (sel?.value === '__specialist__' && q.specialist) {
+        this.cb.onCallSpecialist(q.specialist, 'standard', q.id);
+        this.cb.onDismissSheet();
+        return;
+      }
       if (sel?.value === '__selfdone__') {
         if (hours === 0) {
           this.cb.onSelfDone(p);

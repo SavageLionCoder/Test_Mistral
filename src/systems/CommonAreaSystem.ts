@@ -20,6 +20,7 @@ export class CommonAreaSystem {
   /** Hook : restaure la propreté de l'immeuble (niveau) après un entretien fait soi-même. */
   cleanBonus: ((n: number) => void) | null = null;
   private tasks: MaintenanceTaskData[] = [];
+  private lastTaskId: string | null = null;
 
   constructor(private quests: QuestSystem) {}
 
@@ -57,12 +58,15 @@ export class CommonAreaSystem {
     gm.save();
   }
 
-  /** Une tâche d'entretien par jour arrive dans la file des quêtes (tant qu'aucune n'est en attente). */
+  /** Une tâche d'entretien par jour arrive dans la file des quêtes (sans répéter la même deux jours de suite). */
   private spawnMaintenanceTask(): void {
     const gm = GameManager.instance;
     if (this.quests.queue.some((p) => p.data.maintenance !== undefined)) return;
-    const task = GameRules.pickMaintenanceTask(this.tasks, gm.commonAreas);
+    const nonRepeat = this.tasks.filter((t) => t.id !== this.lastTaskId);
+    const task = GameRules.pickMaintenanceTask(nonRepeat.length ? nonRepeat : this.tasks, gm.commonAreas)
+      ?? GameRules.pickMaintenanceTask(this.tasks, gm.commonAreas);
     if (!task) return;
+    this.lastTaskId = task.id;
     const areaName = task.allAreas
       ? 'tout l’immeuble'
       : (gm.building.commonAreas?.find((a) => a.id === task.areaId)?.name ?? task.areaId);
