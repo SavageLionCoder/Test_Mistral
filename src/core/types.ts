@@ -299,7 +299,6 @@ export interface SaveData {
   morale?: Record<string, number>;
   liked?: Record<string, number>;
   council?: CouncilSave;
-  actionPoints?: number;
   clues?: string[];
   skills?: Record<XpTrack, number>;
   loan?: { remaining: number; perDay: number } | null;

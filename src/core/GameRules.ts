@@ -191,9 +191,9 @@ export class GameRules {
     return '🎟️';
   }
 
-  // ----- V1 : points d'action, urgence, reporter, cascades -----
+  // ----- urgence, reporter, cascades -----
 
-  /** Coût en points d'action d'une quête : champ ap, sinon urgence, sinon 1. */
+  /** Coût d'action d'une quête (champ ap, base des remises bricolage) : champ ap, sinon urgence, sinon 1. */
   static questApCost(q: QuestData): number {
     return q.ap ?? q.urgence ?? 1;
   }
@@ -212,7 +212,7 @@ export class GameRules {
     return q.cascade ? GameRules.questById(quests, q.cascade) : undefined;
   }
 
-  /** Coût PA d'une réponse (choix de quête / accusation) : 2 si positif pour tous, 1 si mixte, 0 si purement négatif ou neutre. */
+  /** Coût d'une réponse (choix de quête / accusation, base des remises bricolage) : 2 si positif pour tous, 1 si mixte, 0 si purement négatif ou neutre. */
   static choiceApCost(c: Pick<QuestChoice, 'money' | 'reputation'>): number {
     const pos = (c.money > 0 ? 1 : 0) + (c.reputation > 0 ? 1 : 0);
     const neg = (c.money < 0 ? 1 : 0) + (c.reputation < 0 ? 1 : 0);

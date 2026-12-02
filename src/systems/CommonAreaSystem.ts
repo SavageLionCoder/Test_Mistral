@@ -9,7 +9,7 @@ import type { MaintenanceTaskData } from '../core/types';
 
 /**
  * Parties communes (hall, paliers, cave, toit) : condition 0-100 qui décroit lentement chaque jour.
- * Ronde proactive = PA + argent -> +condition. Sous le seuil : quête d'état des lieux ;
+ * Sous le seuil : quête d'état des lieux ;
  * sous 10 : incident grave (-8 réputation).
  * Tâches d'entretien (maintenance.json) : chaque jour, une tâche arrive dans la file comme une
  * quête (reportable au lendemain, max CONFIG.maintenanceMaxPerDay traitées soi-même par jour) ;
@@ -17,7 +17,7 @@ import type { MaintenanceTaskData } from '../core/types';
  * appeler une société de nettoyage via le Standard (coûteux).
  */
 export class CommonAreaSystem {
-  /** Hook : restaure la propreté de l'immeuble (niveau) après une ronde / un entretien fait soi-même. */
+  /** Hook : restaure la propreté de l'immeuble (niveau) après un entretien fait soi-même. */
   cleanBonus: ((n: number) => void) | null = null;
   private tasks: MaintenanceTaskData[] = [];
 

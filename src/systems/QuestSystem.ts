@@ -378,7 +378,7 @@ export class QuestSystem {
     this.open(this.queue.find((p) => p.apartment === apt) ?? null);
   }
 
-  /** Coût PA effectif d'une quête (skills bricolage inclus). */
+  /** Coût d'action effectif d'une quête (skills bricolage inclus). */
   apCostFor(q: QuestData): number {
     const gm = GameManager.instance;
     let cost = GameRules.questApCost(q);
@@ -387,7 +387,7 @@ export class QuestSystem {
     return cost;
   }
 
-  /** Coût PA de la réponse choisie (0-2 selon la valence), bonus bricolage inclus. */
+  /** Coût d'action de la réponse choisie (0-2 selon la valence), bonus bricolage inclus. */
   choiceCostFor(q: QuestData, c: QuestChoice): number {
     const gm = GameManager.instance;
     let cost = GameRules.choiceApCost(c);

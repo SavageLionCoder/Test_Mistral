@@ -18,7 +18,7 @@ export interface NextLevelInfo {
  * Au départ l'immeuble est insalubre (niveau 1, propreté max 20) : seul le RDC est ouvert.
  * Chaque passage de niveau exige une bonne réputation + des améliorations votées au conseil
  * syndical ; il augmente la propreté max (40/60/80/100) et débloque l'étage suivant (40=1er, 60=2e, 80=3e).
- * La propreté décroit chaque jour (contrat de nettoyage, rondes, entretien, société de nettoyage
+ * La propreté décroit chaque jour (contrat de nettoyage, entretien, société de nettoyage
  * la remontent) ; à 0 l'immeuble est insalubre (-réputation, -moral des voisins).
  */
 export class BuildingLevelSystem {
@@ -31,7 +31,7 @@ export class BuildingLevelSystem {
     gm.cleanliness = GameRules.clampClean(gm.cleanliness ?? CONFIG.cleanlinessStart, gm.buildingLevel);
   }
 
-  /** Ajoute de la propreté (ronde, tâche d'entretien faite, société de nettoyage...), plafonnée au max du niveau. */
+  /** Ajoute de la propreté (tâche d'entretien faite, société de nettoyage...), plafonnée au max du niveau. */
   addClean(n: number): void {
     const gm = GameManager.instance;
     gm.cleanliness = GameRules.clampClean(gm.cleanliness + n, gm.buildingLevel);
