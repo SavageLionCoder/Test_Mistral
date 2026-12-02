@@ -11,6 +11,7 @@ import { specialQuest } from '../core/specialQuests';
 import { sfx, haptic } from '../audio';
 import { QuestSystem } from './QuestSystem';
 import type { PlanningGrid, PlanningSlotId, QuestData, ScheduledEntry } from '../core/types';
+import type { Apartment } from '../world/Apartment';
 
 /**
  * Emploi du temps du concierge (agenda façon Outlook) : fenêtre de 3 jours (J..J+2),
@@ -25,6 +26,9 @@ export class ScheduleSystem {
   private nowHour = 8;
 
   constructor(private quests: QuestSystem) {}
+
+  /** Chantier 16 — pion concierge : appartement de la dernière entrée exécutée du créneau (null = retour au hall). */
+  onSlotResolved?: (apt: Apartment | null) => void;
 
   /** Heure de jeu courante (appelé à chaque frame depuis main). Déclenche les tâches planifiées dans le créneau en cours dès qu'elles arrivent à terme. */
   setNow(day: number, hour: number): void {
@@ -249,7 +253,7 @@ export class ScheduleSystem {
     gm.emit('schedule');
   }
 
-  private executeEntry(e: ScheduledEntry, day: number): void {
+  private executeEntry(e: ScheduledEntry, day: number): Apartment | null {
     const slot = GameRules.slotDef(e.slot);
     // Chantier 05 — action proactive : effet immédiat à l'heure du créneau, pas de quête en file.
     if (proactiveActionDef(e.questId)) {
@@ -258,16 +262,17 @@ export class ScheduleSystem {
         this.remove(e.questId);
         GameManager.instance.save();
       }
-      return;
+      return null;
     }
     const p = this.quests.queue.find((x) => x.data.id === e.questId);
     if (!p) {
       this.remove(e.questId);
-      return;
+      return null;
     }
+    const apt = p.apartment ?? null;
     if (p.data.mystery) {
       callBridge('toast', slot.label + ' J' + day + ' : enquête « ' + p.data.title + ' » à mener maintenant.');
-      return;
+      return apt;
     }
     const delayed = GameRules.daysDelayed(e.receivedDay, day);
     const chosen =
@@ -285,6 +290,7 @@ export class ScheduleSystem {
       GameManager.instance.applyDeltas(2, 1);
       callBridge('toast', '⚡ Tournée optimisée : +2 F, +1 réputation.');
     }
+    return apt;
   }
 
   /** Arrivée d'un créneau : résout automatiquement les quêtes planifiées dessus (bonus décroissant avec le retard). */
@@ -292,8 +298,10 @@ export class ScheduleSystem {
     const gm = GameManager.instance;
     if (gm.paused || gm.gameOver) return;
     const due = gm.schedule.filter((e) => e.day === day && e.slot === slotId && e.resolveAtHour === undefined);
-    if (!due.length) return;
-    for (const e of due) this.executeEntry(e, day);
+    if (!due.length) { this.onSlotResolved?.(null); return; }
+    let last: Apartment | null = null;
+    for (const e of due) last = this.executeEntry(e, day) ?? last;
+    this.onSlotResolved?.(last);
     gm.save();
   }
 

@@ -6,6 +6,7 @@ import { callBridge } from '../ui/UiBridge';
 import { QuestSystem } from './QuestSystem';
 import type { PendingQuest } from './QuestSystem';
 import { sfx, haptic } from '../audio';
+import { LivePulseSystem, promoDiscount } from './LivePulseSystem';
 import type { SpecialistKind, SpecialistSave, SpecialistTier } from '../core/types';
 
 /**
@@ -36,6 +37,9 @@ export class SpecialistSystem {
     // Chantier 05 — bon de devis négocié : -30 % sur le prochain spécialiste (une fois).
     const hasVoucher = kind !== 'nettoyage' && gm.specialistDiscountUntilDay >= gm.day && gm.specialistDiscountUntilDay > 0;
     if (hasVoucher) cost = Math.ceil(cost * 0.7);
+    // Chantier 16 — tournée artisan flash : -30 % pendant 2h in-game sur le métier promu.
+    const promo = LivePulseSystem.instance?.activePromo(kind, gm.day, gm.hourNow) ?? null;
+    if (promo) cost = Math.ceil(cost * promoDiscount(promo, kind, gm.day, gm.hourNow));
     if (gm.money < cost) {
       callBridge('toast', 'Fonds insuffisants (' + cost + ' F requis).');
       sfx.error();

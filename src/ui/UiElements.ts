@@ -1,7 +1,7 @@
 /** Chantier 10 — ids d'éléments DOM câblés par UI.build (extrait de UI.ts pour la limite de 700 lignes). */
 export const UI_ELEMENT_IDS: readonly string[] = [
   'bubbles-layer', 'float-layer', 'flash', 'hud', 'g-money', 'g-rep', 'g-upkeep', 'clock', 'tier-badge', 'event-badge', 'btn-skip-night',
-  'btn-pause', 'btn-speed', 'btn-lodge-investigate', 'inv-lodge-text', 'inv-lodge-badge', 'lobby', 'lobby-queue-count', 'empty-state', 'queue',
+  'btn-pause', 'btn-speed', 'btn-ff', 'btn-lodge-investigate', 'inv-lodge-text', 'inv-lodge-badge', 'lobby', 'lobby-queue-count', 'empty-state', 'queue',
   'sheet-backdrop', 'sheet', 'btn-sheet-close', 'sh-portrait', 'sh-portrait-img', 'sh-name', 'sh-trust',
   'sh-morale-fill', 'sh-morale-val', 'sh-liked-fill', 'sh-liked-val', 'sh-life',
   'sh-lore', 'sh-title', 'sh-desc', 'sh-choices', 'btn-investigate', 'btn-calm', 'btn-sh-profile', 'sh-chip-trust', 'sh-chip-morale', 'sh-chip-liked',

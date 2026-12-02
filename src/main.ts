@@ -28,6 +28,8 @@ import { CommonAreaSystem } from './systems/CommonAreaSystem';
 import { BuildingLevelSystem } from './systems/BuildingLevelSystem';
 import { BuildingEventSystem } from './systems/BuildingEventSystem';
 import { BalanceSession } from './systems/BalanceSession';
+import { createPulseWiring } from './systems/LivePulseWiring';
+import type { FlashEventData } from './systems/LivePulseSystem';
 import { UI } from './ui/UI';
 import { refreshHud } from './ui/HudRefresh';
 import type { AptView, AreaView, ContractView, ImmeubleView, LodgeItem, LodgeTab, PlanningDayView, ScheduleEntryView, SkillView } from './ui/UI';
@@ -63,6 +65,7 @@ async function init(): Promise<void> {
 
   const gm = new GameManager();
   const data = await loadGameData(gm);
+  const flashEvents = await ArtLoader.data<FlashEventData[]>('flash_events.json');
   const { buildingData, councilList, skillTracks, residents, poolList } = data;
   const contractList = data.contractList;
   const eventList = data.eventList;
@@ -122,7 +125,11 @@ async function init(): Promise<void> {
     scheduler.onNewDay(); buildingEvents.onNewDay(); lifeSim.onNewDay(); lifeSim.resetClock();
     ui.setPlanning(planningView());
     refreshConciergeBadge();
+    pulseWiring.onDayChange(TimeSystem.hourAt(time.progress));
   });
+  // Chantier 16 — pouls en direct : \u23ed, cartes \u00e9clair, promo artisan, livreur, salutations, pion concierge.
+  const pulseWiring = createPulseWiring({ gm, building, flashEvents, quests: questSystem, council: councilSystem, refreshStandard: () => ui.refreshLodgeItems(lodgeItems()) });
+  scheduler.onSlotResolved = (apt) => pulseWiring.onSlotFired(apt);
   councilSystem.onMeetingDue = () => openLodge('council');
   councilSystem.onExclude = (id) => occupancy.excludeResident(id);
   councilSystem.onAdopted = (p) => {
@@ -182,6 +189,10 @@ async function init(): Promise<void> {
       ui.refreshSpeed(gm);
       sfx.tap();
       balance.record('speed_changed', { speed: gm.speed });
+    },
+    onFastForward: () => {
+      pulseWiring.toggleFastForward();
+      ui.refreshFastForward(pulseWiring.pulse.fastForwardActive());
     },
     onMagnifier: () => {
       const p = questSystem.queue.find((x) => x.data.mystery);
@@ -523,7 +534,12 @@ async function init(): Promise<void> {
 
   new InputRaycaster(world.cam.camera, world.renderer.domElement, building.hitboxes(), (obj) => {
     const apt = building.apartments.find((a) => a.hitbox === obj);
-    if (apt && GameRules.isFloorUnlocked(gm.buildingLevel, apt.floor)) questSystem.openFromApartment(apt);
+    if (apt && GameRules.isFloorUnlocked(gm.buildingLevel, apt.floor)) {
+      // Chantier 16 — appartement sans qu\u00e8te : mini-fiche de salutation (1\u00d7/jour/r\u00e9sident).
+      const has = questSystem.queue.some((p) => p.apartment === apt);
+      if (!has && apt.resident && pulseWiring.tryGreet(apt.resident.id, false)) return;
+      questSystem.openFromApartment(apt);
+    }
   });
 
   window.addEventListener('resize', () => world.resize());
@@ -613,11 +629,12 @@ async function init(): Promise<void> {
     const dt = Math.min(world.clock.getDelta(), 0.1);
     const elapsed = world.clock.elapsedTime;
     const realHour = TimeSystem.hourAt(time.progress);
+    gm.hourNow = realHour;
     questSystem.hourNow = realHour;
     if (started && hasModalOpen() && !gm.paused) { gm.setPaused(true); ui.refreshPause(gm); }
     if (started) { gm.readingModal = hasModalOpen(); resetSpeedOnModal(); }
     if (!gm.paused && !gm.gameOver) {
-      const sdt = dt * gm.speed;
+      const sdt = dt * pulseWiring.speedNow(gm.speed);
       time.update(sdt);
       questSystem.update(sdt, time.cycleWeights.phase);
       incidentSystem.update(sdt);
@@ -650,6 +667,11 @@ async function init(): Promise<void> {
     }
 
     const slotNow = GameRules.currentSlotId(time.progress);
+    if (started && !gm.paused) {
+      pulseWiring.frameTick(questSystem.queue);
+      ui.refreshFastForward(pulseWiring.pulse.fastForwardActive());
+      pulseWiring.maybeCourier(gm.schedule.some((e) => e.day === gm.day && e.slot === slotNow));
+    }
     ui.updateBubbles(questSystem.queue, world.cam.camera, world.renderer.domElement, (areaId) => building.getCommonAreaAnchorWorld(areaId), { slot: slotNow, hour: realHour });
     ui.refreshAgendaProgress(time.progress, w.phase, gm.day);
     scheduler.setNow(gm.day, realHour);

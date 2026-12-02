@@ -7,6 +7,7 @@ import { GameRules } from '../core/GameRules';
 import { CONFIG, SPECIALIST_KIND_META, SPECIALIST_TIER_META } from '../core/GameConfig';
 import { COUNCIL_KIND_META, GAUGE_ICONS, PHASE_META, PHASE_ORDER, WORK_ELEMENT_META } from './ux';
 import { decoIcon, specialistKindIcon, specialistTierIcon } from './icons';
+import { LivePulseSystem } from '../systems/LivePulseSystem';
 import { deltaSpan, tagSpan } from './domHelpers';
 import type { ApartmentStatus, CouncilProposalData, CouncilView, SpecialistKind, SpecialistSave, SpecialistTier } from '../core/types';
 import type { DayPhase } from '../core/TimeSystem';
@@ -470,6 +471,9 @@ export class LodgeView {
       const alreadyPlanned = gm.specialists.some((s) => s.kind === kind);
       const hasMatchingQuest = kind === 'nettoyage' || items.some((it) => it.quest.data.specialist === kind);
       btn.innerHTML = specButtonLabel(kind, this.specTier, alreadyPlanned, hasMatchingQuest, items);
+      // Chantier 16 — badge doré de la promo artisan flash sur le métier promu.
+      const promo = LivePulseSystem.instance?.activePromo(kind, gm.day, gm.hourNow) ?? null;
+      if (promo) btn.innerHTML += ' <span class="promo-badge">-30 % flash !</span>';
       if (alreadyPlanned) {
         btn.disabled = true;
         btn.title = meta.label + ' déjà programmé.';

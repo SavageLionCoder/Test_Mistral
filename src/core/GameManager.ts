@@ -61,6 +61,12 @@ export class GameManager {
   rainToday = false;
   /** Chantier 15 — Grande Enquête Finale résolue (titre « Maître Détective des Lilas »). */
   finalMysterySolved = false;
+  /** Chantier 16 — salutations du jour (residentId -> jour). */
+  greetedToday: Record<string, number> = {};
+  /** Chantier 16 — dernier jour où le livreur express est passé. */
+  courierSeenDay = 0;
+  /** Chantier 16 — heure de jeu courante (mise à jour par main à chaque frame). */
+  hourNow = 8;
   arcToday: Record<string, number> = {};
   maintenanceDay = 0;
   maintenanceDoneToday = 0;

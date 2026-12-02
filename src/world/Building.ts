@@ -44,6 +44,7 @@ export class Building {
     const cols = Math.max(1, data.columns);
     const floors = Math.max(1, data.floors);
     this.floorsCount = floors;
+    this.conciergePawnInit();
     const stairAfterCol = Math.max(0, Math.floor(cols / 2) - 1);
 
     const colXs: number[] = [];
@@ -483,12 +484,35 @@ export class Building {
     this.evolution.setGlow(glowFactor);
   }
 
+  /** Chantier 16 — pion Art Déco du concierge : hall par défaut, appartement actif en intervention. */
+  private conciergePawn!: THREE.Mesh;
+
+  conciergePosition(): THREE.Vector3 {
+    return this.conciergePawn.position;
+  }
+
+  placeConcierge(apt: Apartment | null): void {
+    if (apt) {
+      const p = apt.group.position;
+      this.conciergePawn.position.set(p.x, p.y + ROOM_H * 0.45, p.z);
+    } else {
+      this.conciergePawn.position.set(this.stairX, BASE_Y + SLAB_T + ROOM_H * 0.45, ROOM_D * 0.52);
+    }
+  }
+
   apartmentOfResident(id: string): Apartment | null {
     return this.apartments.find((a) => a.resident?.id === id) ?? null;
   }
 
   labelOf(apt: Apartment): string {
     return GameRules.apartmentLabel(apt.floor, apt.column);
+  }
+
+  private conciergePawnInit(): void {
+    const geo = new THREE.CylinderGeometry(0.05, 0.07, 0.3, 8);
+    this.conciergePawn = new THREE.Mesh(geo, new THREE.MeshStandardMaterial({ color: 0x1d4e46, roughness: 0.6, metalness: 0.3 }));
+    this.group.add(this.conciergePawn);
+    this.placeConcierge(null);
   }
 
   /** Chantier 12 — voisin occupé au-dessus / en dessous / même palier (délégué à neighbors.ts). */
@@ -523,6 +547,7 @@ export class Building {
     for (const apt of this.apartments) apt.animate(t, dt);
     this.works.animate(t);
     this.street.animate(t);
+    this.street.update(dt);
     if (this.tier3Group.visible) {
       this.fairyBulbs.forEach((b, i) => {
         const m = b.material as THREE.SpriteMaterial;

@@ -12,6 +12,8 @@ export interface UICallbacks {
   onSuspect: (idx: number) => void;
   onClue: (idx: number, text: string) => void;
   onSpeed: () => void;
+  /** Chantier 16 — avance rapide intelligente ⏭ (×4 jusqu'au prochain événement notable). */
+  onFastForward?: () => void;
   onMagnifier: () => void;
   onRestart: () => void;
   onQuitToTitle: () => void;

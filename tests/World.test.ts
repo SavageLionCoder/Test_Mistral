@@ -29,6 +29,7 @@ import * as THREE from 'three';
 import { Resident, setWorldReducedMotion } from '../src/world/Resident';
 import { Apartment, ROOM_W, ROOM_H } from '../src/world/Apartment';
 import { Building } from '../src/world/Building';
+import { DioramaStreet } from '../src/world/DioramaStreet';
 import { WorldScene } from '../src/world/WorldScene';
 import type { BuildingData, CouncilProposalData, QuestData, ResidentData, WorkElement } from '../src/core/types';
 
@@ -548,5 +549,32 @@ describe('Chantier 06 — façade 3D réactive', () => {
     expect(() => apt.animate(1.2, 0.016)).not.toThrow();
     apt.setConflictActive(false);
     expect(apt.conflictActive).toBe(false);
+  });
+});
+
+describe('Chantier 16 — vie autonome du diorama (concierge, passants)', () => {
+  it('placeConcierge : le pion se positionne sur l\u2019appartement actif, puis revient au hall', async () => {
+    const b = new Building();
+    await b.build({ columns: 2, floors: 2, quests: [], cases: [] } as never, [{ id: 'r1', name: 'A', color: '#fff', apartment: 0 }] as never);
+    const apt = b.apartments[0];
+    const hallPos = b.conciergePosition().clone();
+    b.placeConcierge(apt);
+    const aptPos = b.conciergePosition();
+    expect(aptPos.x).toBeCloseTo(apt.group.position.x, 1);
+    expect(aptPos.z).toBeCloseTo(apt.group.position.z, 1);
+    expect(aptPos.y).toBeCloseTo(apt.group.position.y + ROOM_H * 0.45, 1);
+    b.placeConcierge(null);
+    expect(b.conciergePosition().y).toBeCloseTo(hallPos.y, 2);
+  });
+
+  it('DioramaStreet : passants pr\u00e9allou\u00e9s, update les d\u00e9place sans cr\u00e9er d\u2019objet', () => {
+    const street = new DioramaStreet();
+    const before = street.group.children.length;
+    const pos0 = street.passersByPositions().map((p: { x: number }) => p.x);
+    street.update(0.5);
+    const after = street.group.children.length;
+    expect(after).toBe(before);
+    const pos1 = street.passersByPositions();
+    expect(pos1.some((p: { x: number }, i: number) => Math.abs(p.x - pos0[i]) > 0.0001)).toBe(true);
   });
 });

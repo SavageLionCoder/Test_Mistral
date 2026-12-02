@@ -28,6 +28,7 @@ export const ROOT_HTML = `<div id="bubbles-layer"></div>
             <span id="concierge-badge" class="cta-badge hidden">!</span>
           </button>
           <button class="hbtn cta-side" id="btn-speed" aria-label="Vitesse" title="Vitesse" aria-pressed="false">\u00d71</button>
+          <button class="hbtn cta-side" id="btn-ff" aria-label="Avance rapide" title="Avance rapide \u00d74 jusqu\u2019au prochain \u00e9v\u00e9nement" aria-pressed="false">\u23ed</button>
         </div>
       </div>
       <div id="sheet-backdrop" class="hidden"></div>

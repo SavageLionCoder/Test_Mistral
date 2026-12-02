@@ -18,10 +18,40 @@ const VAN_COLORS: Record<string, number> = {
   nettoyage: 0x2f8f5b
 };
 
+const PASSERBY_COLORS = [0x7b3f61, 0x274b45, 0x5b4a86, 0x8a6d2f];
+
 export class DioramaStreet {
   readonly group = new THREE.Group();
   /** Chantier 06 — camionnette du spécialiste garée devant la façade (jour d'intervention). */
   private vanGroup: THREE.Group | null = null;
+  /** Chantier 16 — passants préalloués (0 allocation dans update). */
+  private passersBy: THREE.Mesh[] = [];
+  private passerbySpeeds: number[] = [];
+
+  constructor() {
+    const geo = new THREE.CylinderGeometry(0.045, 0.06, 0.26, 6);
+    for (let i = 0; i < 4; i++) {
+      const m = new THREE.Mesh(geo, new THREE.MeshStandardMaterial({ color: PASSERBY_COLORS[i], roughness: 0.8 }));
+      m.position.set(-6 + i * 3.5, 0.14, 2.3);
+      this.group.add(m);
+      this.passersBy.push(m);
+      this.passerbySpeeds.push(0.25 + i * 0.08);
+    }
+  }
+
+  /** Chantier 16 — déplace les passants sur le trottoir (translation simple, bouclage). */
+  update(dt: number): void {
+    for (let i = 0; i < this.passersBy.length; i++) {
+      const m = this.passersBy[i];
+      m.position.x += this.passerbySpeeds[i] * dt;
+      if (m.position.x > 9) m.position.x = -9;
+    }
+  }
+
+  /** Chantier 16 — positions des passants (pour tests, sans allocation). */
+  passersByPositions(): { x: number; y: number; z: number }[] {
+    return this.passersBy.map((m) => m.position);
+  }
 
   private sidewalkMat!: THREE.MeshStandardMaterial;
   private roadMat!: THREE.MeshStandardMaterial;

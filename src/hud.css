@@ -40,3 +40,29 @@
 
 /* ----- Chantier 15 : Grande Enquête Finale ----- */
 .final-mystery { background: linear-gradient(90deg, rgba(212, 173, 82, 0.3), rgba(212, 173, 82, 0.08)) !important; border: 1px solid rgba(212, 173, 82, 0.7) !important; }
+
+/* ----- Chantier 16 : pouls en direct ----- */
+#btn-ff.active { background: #9e1b26 !important; color: #f4ead8 !important; }
+.promo-badge { display: inline-block; font-size: 0.54rem; font-weight: 800; color: #6b5420; background: rgba(212, 173, 82, 0.35); border: 1px solid rgba(212, 173, 82, 0.7); border-radius: 999px; padding: 0.05rem 0.4rem; }
+.courier-badge {
+  position: fixed; bottom: 96px; left: 50%; transform: translateX(-50%);
+  min-width: 44px; min-height: 44px; z-index: 60;
+  font-size: 0.78rem; font-weight: 800; color: #f4ead8; background: #146b52;
+  border: 2px solid rgba(212, 173, 82, 0.8); border-radius: 999px; padding: 0.45rem 0.9rem;
+  animation: pulse-badge 1.6s ease-in-out infinite;
+}
+@keyframes pulse-badge { 0%, 100% { transform: translateX(-50%) scale(1); } 50% { transform: translateX(-50%) scale(1.08); } }
+.flash-card {
+  position: fixed; inset: auto 8px 92px 8px; z-index: 70;
+  background: linear-gradient(160deg, #f7f1e3, #efe4cd); border: 2px solid #d4ad52; border-radius: 14px;
+  padding: 0.7rem 0.8rem; box-shadow: 0 8px 24px rgba(20, 18, 15, 0.35);
+}
+.flash-card-title { font-size: 0.85rem; font-weight: 800; color: #102b27; margin-bottom: 0.2rem; }
+.flash-card-desc { font-size: 0.68rem; color: #4a463d; margin-bottom: 0.5rem; }
+.flash-card-row { display: flex; gap: 0.5rem; }
+.flash-card-btn {
+  flex: 1; min-height: 44px; font-size: 0.68rem; font-weight: 800;
+  background: #146b52; color: #f4ead8; border: 1px solid rgba(212, 173, 82, 0.7);
+  border-radius: 10px; padding: 0.4rem 0.5rem; cursor: pointer;
+}
+.flash-card-btn:active { background: #0f5741; }
