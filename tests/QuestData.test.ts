@@ -50,7 +50,7 @@ describe('quests/ : structure generale', () => {
       if (q.mystery) {
         expect(cases.some((c) => c.id === q.caseId && c.questId === q.id)).toBe(true);
       } else {
-        expect(q.choices.length).toBe(3);
+        expect(q.choices.length).toBeGreaterThanOrEqual(3); // Chantier 13 : choix bonus autorisés
         for (const c of q.choices) {
           expect(c.label.length).toBeGreaterThan(0);
           expect(c.result.length).toBeGreaterThan(0);

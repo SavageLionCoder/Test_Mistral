@@ -8,6 +8,8 @@ import casesJson from '../public/data/cases.json';
 import maintenanceJson from '../public/data/maintenance.json';
 import buildingJson from '../public/data/building.json';
 import { questsJson } from './helpers/quests';
+import { GameRules } from '../src/core/GameRules';
+import type { QuestChoice } from '../src/core/types';
 import { maintenanceQuest, specialQuest } from '../src/core/specialQuests';
 import type { CaseData, MaintenanceTaskData, QuestData, ResidentData } from '../src/core/types';
 
@@ -123,7 +125,7 @@ describe('quests/ : schéma strict de chaque quête (docs/QUESTS.md)', () => {
         expect(q.choices.length).toBeGreaterThanOrEqual(1);
       } else {
         expect(q.caseId, q.id).toBe('');
-        expect(q.choices.length, q.id).toBe(3);
+        expect(q.choices.length, q.id).toBeGreaterThanOrEqual(2); // Chantier 13 : choix bonus autorisés
       }
     }
   });
@@ -225,5 +227,55 @@ describe('Chantier 12 — assainissement : 0 hardcoding dans le catalogue', () =
   it('catégorie obligatoire sur tout le catalogue', () => {
     const missing = quests.filter((q) => !q.category);
     expect(missing.map((q) => q.id)).toEqual([]);
+  });
+});
+
+describe('Chantier 13 — équilibrage : zéro choix strictement dominant', () => {
+  const choiceHours = (q: QuestData, c: QuestChoice): number => {
+    if (c.hours !== undefined) return Math.max(0, Math.min(4, Math.round(c.hours)));
+    const lbl = c.label.toLowerCase();
+    if (/^(ignorer|laisser|ne rien|refuser)/.test(lbl) || lbl.includes('sans rien toucher')) return 0;
+    return GameRules.choiceHours(q);
+  };
+
+  it('aucun choix standard ne domine strictement un autre choix de la même quête', () => {
+    const offenders: string[] = [];
+    for (const q of quests) {
+      const cs = q.choices.filter((c) => !c.requiresSkill && !c.requiresUpgrade);
+      for (const a of cs) {
+        for (const b of cs) {
+          if (a === b) continue;
+          const dom =
+            a.money >= b.money &&
+            a.reputation >= b.reputation &&
+            choiceHours(q, a) <= choiceHours(q, b) &&
+            (a.money > b.money || a.reputation > b.reputation || choiceHours(q, a) < choiceHours(q, b));
+          if (dom) {
+            offenders.push(`${q.id} : \u00ab ${a.label} \u00bb domine \u00ab ${b.label} \u00bb`);
+            break;
+          }
+        }
+        if (offenders.some((o) => o.startsWith(q.id + ' '))) break;
+      }
+    }
+    expect(offenders).toEqual([]);
+  });
+
+  it('aucune quête non-mystère à moins de 2 choix, choix risk/next/cascade cohérents', () => {
+    for (const q of quests) {
+      if (!q.mystery) expect(q.choices.length, `${q.id} : au moins 2 choix`).toBeGreaterThanOrEqual(2);
+      for (const c of q.choices) {
+        if (c.risk) {
+          expect(c.risk.chance, `${q.id}`).toBeGreaterThanOrEqual(0);
+          expect(c.risk.chance, `${q.id}`).toBeLessThanOrEqual(1);
+          expect(c.risk.failReputation, `${q.id}`).toBeLessThan(0);
+          expect(c.risk.failResult.length, `${q.id}`).toBeGreaterThan(0);
+        }
+        if (c.next) expect(questIds.has(c.next) || c.next === '__end__', `${q.id} : choice.next inconnu`).toBe(true);
+        if (c.cascade) expect(questIds.has(c.cascade) || specialQuest(c.cascade) !== undefined, `${q.id} : choice.cascade inconnu`).toBe(true);
+        if (c.requiresSkill) expect(['bricolage', 'mediation', 'enquete'], `${q.id}`).toContain(c.requiresSkill.track);
+        if (c.requiresUpgrade) expect(typeof c.requiresUpgrade, `${q.id}`).toBe('string');
+      }
+    }
   });
 });

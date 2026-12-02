@@ -6,6 +6,7 @@ import { CONFIG, SPECIALIST_KIND_META } from '../core/GameConfig';
 import { LifeRules } from '../core/LifeRules';
 import { deadlineLabel } from '../core/DeadlineRules';
 import { RelationRules } from '../core/RelationRules';
+import { effectiveRiskChance, isChoiceUnlocked } from '../core/ChoiceRules';
 import { adjustedHours } from '../core/ProactiveActions';
 import { deltaSpan } from './domHelpers';
 import { decoIcon } from './icons';
@@ -182,7 +183,7 @@ export class SheetView {
     };
     syncPlanLabel();
 
-    const addChoiceOption = (value: string, labelText: string, extraNode: HTMLElement | null, disabled = false) => {
+    const addChoiceOption = (value: string, labelText: string, extraNode: HTMLElement | null, disabled = false, badge?: HTMLElement) => {
       const optLocked = isLocked || disabled;
       const lab = document.createElement('label');
       lab.className = 'choice' + (value === initialVal ? ' selected' : '') + (optLocked ? ' locked' : '');
@@ -206,6 +207,7 @@ export class SheetView {
       label.className = 'choice-label';
       label.textContent = labelText;
       lab.append(radio, label);
+      if (badge) label.appendChild(badge);
       if (extraNode) lab.appendChild(extraNode);
       choicesEl.appendChild(lab);
     };
@@ -280,7 +282,24 @@ export class SheetView {
             : shortName(who) + ' − · ' + shortName(invRes.name) + ' +';
           deltas.appendChild(dip);
         }
-        addChoiceOption(String(i), c.label, deltas);
+        // Chantier 13 — choix bonus débloqués (badge doré) / verrouillés (prérequis affiché) / risques (probabilité).
+        let badge: HTMLElement | undefined;
+        if (c.requiresSkill || c.requiresUpgrade) {
+          badge = document.createElement('span');
+          badge.className = 'choice-badge' + (isChoiceUnlocked(c, gm) ? ' bonus' : ' locked');
+          badge.textContent = c.requiresSkill
+            ? '🔧 ' + (c.requiresSkill.track === 'bricolage' ? 'Bricoleur' : c.requiresSkill.track === 'mediation' ? 'Médiateur' : 'Enquêteur') + ' niv. ' + c.requiresSkill.level
+            : '🗝️ ' + c.requiresUpgrade;
+        }
+        if (c.risk) {
+          const pct = Math.round(effectiveRiskChance(c.risk, resTrust, gm.skillLevel('bricolage')) * 100);
+          const riskTag = document.createElement('span');
+          riskTag.className = 'delta pa';
+          riskTag.textContent = '🎲 ' + pct + ' % succès / échec : ' + c.risk.failReputation + ' rép.';
+          deltas.appendChild(riskTag);
+        }
+        const bonusLocked = !!(c.requiresSkill || c.requiresUpgrade) && !isChoiceUnlocked(c, gm);
+        addChoiceOption(String(i), c.label, deltas, bonusLocked, badge);
       });
       // Chantier 05 — Médiateur niv. 2 : compromis diplomatique exclusif sur les disputes.
       if (q.involves && gm.skillLevel('mediation') >= 2 && !schedEntry) {

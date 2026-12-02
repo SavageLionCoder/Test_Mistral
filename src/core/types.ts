@@ -32,10 +32,34 @@ export interface QuestChoice {
   reputation: number;
   result: string;
   hours?: number;
+  /** Chantier 13 — embranchement d'arc spécifique à ce choix (prioritaire sur q.next). */
+  next?: string;
+  /** Chantier 13 — incident/suite J+1 spécifique à ce choix (solution bâclée, refus…). */
+  cascade?: string;
+  /** Chantier 13 — choix bonus débloqué par compétence. */
+  requiresSkill?: { track: XpTrack; level: number };
+  /** Chantier 13 — choix bonus débloqué par équipement de la loge (Chantier 08). */
+  requiresUpgrade?: string;
+  /** Chantier 13 — prise de risque : jet de chance, conséquences d'échec. */
+  risk?: QuestRisk;
   /** Chantier 01 — impacts relationnels explicites par voisin (rétrocompatibles : absents des quêtes existantes). */
   relations?: RelationDelta[];
   /** Chantier 01 — delta direct sur la propreté de l'immeuble (ex. +6 ou -5). */
   cleanliness?: number;
+}
+
+export interface QuestRisk {
+  /** Probabilité de succès de base (0..1). */
+  chance: number;
+  /** Bonus de probabilité par point de confiance du plaignant. */
+  trustBonus?: number;
+  money?: number;
+  reputation?: number;
+  result?: string;
+  failMoney?: number;
+  failReputation: number;
+  failResult: string;
+  failCascade?: string;
 }
 
 export interface RelationDelta {

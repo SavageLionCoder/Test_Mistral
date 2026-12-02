@@ -4,6 +4,7 @@ import { GameManager } from '../core/GameManager';
 import { GameRules } from '../core/GameRules';
 import { LifeRules } from '../core/LifeRules';
 import { assignDeadline } from '../core/DeadlineRules';
+import { resolveChoiceOutcome } from '../core/ChoiceRules';
 import { SpawnRules } from './SpawnRules';
 import { RelationRules } from '../core/RelationRules';
 import { adjustedHours } from '../core/ProactiveActions';
@@ -408,13 +409,14 @@ export class QuestSystem {
         return;
       }
     }
-    let rep = c.reputation;
+    const resId = p.apartment?.resident?.id;
+    const outcome = resolveChoiceOutcome(c, resId ? gm.getTrust(resId) : 0, gm.skillLevel('bricolage'));
+    let rep = outcome.reputation;
     if (opts.selfDone) rep = GameRules.selfDoneReputation(rep);
     const baseRepAfterSelf = rep;
     rep = GameRules.reputationAfterDelay(rep, opts.daysDelayed ?? 0);
     const speedBonus = rep - baseRepAfterSelf;
-    const eff = { ...c, reputation: rep };
-    const resId = p.apartment?.resident?.id;
+    const eff = { ...c, reputation: rep, money: outcome.money, result: outcome.result };
     let money = eff.money;
     // Chantier 05 — Bricoleur niv. 3 : 1 dépannage bricolage payant gratuit par jour.
     if (opts.selfDone && money < 0 && (p.data.xpTrack ?? 'bricolage') === 'bricolage' && gm.skillLevel('bricolage') >= 3 && gm.freeRepairUsedDay !== gm.day) {
@@ -494,11 +496,9 @@ export class QuestSystem {
     });
     this.onQuestResolved?.(p, eff);
     this.finish(p);
-    const nextId = p.data.next;
-    if (nextId) {
-      const next = gm.questById(nextId);
-      if (next) this.followups.push(next);
-    }
+    if (outcome.cascadeId) this.followupsNextDay.push({ questId: outcome.cascadeId, apartmentIndex: p.apartment?.index, residentId: resId ?? p.data.residentId });
+    const next = gm.questById(c.next ?? p.data.next ?? '');
+    if (next) this.followups.push(next);
   }
 
   /**

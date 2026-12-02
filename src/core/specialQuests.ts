@@ -349,7 +349,48 @@ function infestation(residentId: string): QuestData {
   return q;
 }
 
+/** Chantier 13 — cascade générique J+1 : tout l'étage se plaint du bruit ignoré. */
+function plainteEtage(residentId: string): QuestData {
+  const q = base(
+    'plainte_etage',
+    'Tout l’étage se plaint !',
+    "Le bruit ignoré a réveillé tout le palier : pétition et reproches à la loge.",
+    residentId,
+    'dispute',
+    2,
+    'mediation'
+  );
+  q.choices = [
+    { label: 'Réunion de palier express', money: -2, reputation: 5, result: 'Médiation houleuse mais efficace. (-2 argent, +5 réputation)' },
+    { label: 'Afficher les horaires de silence', money: 0, reputation: 3, result: 'La règle écrite calme le jeu. (+3 réputation)' },
+    { label: 'Laisser la tension retomber', money: 0, reputation: -6, result: 'Deux voisins ne se parlent plus. (-6 réputation)' }
+  ];
+  return q;
+}
+
+/** Chantier 13 — cascade générique J+1 : la réparation bâclée a aggravé la panne. */
+function incidentAggrave(residentId: string): QuestData {
+  const q = base(
+    'incident_agrave',
+    'Panne aggravée !',
+    "Le colmatage de fortune a lâché : les dégâts sont plus importants qu'hier.",
+    residentId,
+    'fuite',
+    3,
+    'bricolage'
+  );
+  q.specialist = 'plombier';
+  q.choices = [
+    { label: 'Appeler un professionnel en urgence', money: -14, reputation: 7, result: 'Panne réparée correctement. (-14 argent, +7 réputation)' },
+    { label: 'Recolmater avec les moyens du bord', money: -5, reputation: 3, result: 'Encore du provisoire… (-5 argent, +3 réputation)' },
+    { label: 'Attendre de voir', money: 0, reputation: -9, result: 'Les dégâts se propagent. (-9 réputation)' }
+  ];
+  return q;
+}
+
 const SPECIAL_QUEST_FACTORIES: Record<string, (residentId: string) => QuestData> = {
+  plainte_etage: plainteEtage,
+  incident_agrave: incidentAggrave,
   fuite_propagee: fuitePropagee,
   loyer_impaye: loyerImpaye,
   arroser_plantes: arroserPlantes,
