@@ -22,7 +22,7 @@ export interface LoadedData {
 
 /** Chantier 14 \u2014 chargement centralis\u00e9 des donn\u00e9es de partie (extrait de main.ts, limite 700 lignes). */
 export async function loadGameData(gm: GameManager): Promise<LoadedData> {
-  const [residents, caseList, buildingData, councilList, contractList, skillList, poolList, questIndex, tutorialSteps, maintenanceList, poolQuestListA, poolQuestListB, poolQuestListC, poolQuestListD, poolQuestListE, conciergeQuestList, conciergeQuestList2, genericQuestList, weatherQuestList, eventList, lodgeUpgradeList, scenarioList] =
+  const [residents, caseList, buildingData, councilList, contractList, skillList, poolList, questIndex, tutorialSteps, maintenanceList, poolQuestListA, poolQuestListB, poolQuestListC, poolQuestListD, poolQuestListE, conciergeQuestList, conciergeQuestList2, genericQuestList, weatherQuestList, enqueteQuestList, eventList, lodgeUpgradeList, scenarioList] =
     await Promise.all([
       ArtLoader.data<ResidentData[]>('residents.json'),
       ArtLoader.data<CaseData[]>('cases.json'),
@@ -43,6 +43,7 @@ export async function loadGameData(gm: GameManager): Promise<LoadedData> {
       ArtLoader.data<QuestData[]>('concierge_quests_2.json'),
       ArtLoader.data<QuestData[]>('generic_quests.json'),
       ArtLoader.data<QuestData[]>('weather_quests.json'),
+      ArtLoader.data<QuestData[]>('enquete_quests.json'),
       ArtLoader.data<BuildingEventData[]>('events.json'),
       ArtLoader.data<LodgeUpgradeData[]>('lodge_upgrades.json'),
       ArtLoader.data<ScenarioData[]>('scenarios.json')
@@ -57,7 +58,7 @@ export async function loadGameData(gm: GameManager): Promise<LoadedData> {
   gm.residents = draft.placed;
   gm.candidatePoolIds = draft.candidatePoolIds;
   gm.quests = questList;
-  gm.poolQuests = [...GameRules.poolQuests(questList), ...genericQuestList, ...weatherQuestList];
+  gm.poolQuests = [...GameRules.poolQuests(questList), ...genericQuestList, ...weatherQuestList, ...enqueteQuestList];
   gm.conciergeQuests = [...conciergeQuestList, ...conciergeQuestList2];
   gm.poolResidentQuests = [...poolQuestListA, ...poolQuestListB, ...poolQuestListC, ...poolQuestListD, ...poolQuestListE];
   gm.cases = caseList;

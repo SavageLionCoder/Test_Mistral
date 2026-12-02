@@ -83,7 +83,7 @@ async function init(): Promise<void> {
   const scheduler = new ScheduleSystem(questSystem);
   questSystem.scheduler = scheduler;
   const incidentSystem = new IncidentSystem(building, questSystem);
-  const investigation = new InvestigationController(world.cam, questSystem);
+  const investigation = new InvestigationController(world.cam, questSystem, building);
   const councilSystem = new CouncilSystem();
   const occupancy = new OccupancySystem(building, questSystem);
   occupancy.setPool(poolList);
@@ -216,6 +216,7 @@ async function init(): Promise<void> {
         ui.showPhone(lodgeItems());
       }
     },
+    onFinalMystery: () => investigation.beginFinal(),
     onRevealClue: () => {
       if (gm.skillLevel('enquete') >= 3 && gm.useFreeSkillToday()) {
         const missing = gm.cases.find((c) => c.clue && !gm.clues.some((x) => x.startsWith(c.clue!)));

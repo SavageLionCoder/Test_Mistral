@@ -56,6 +56,7 @@ export class LodgeView {
     }
     (this.el['btn-loan'] as HTMLButtonElement).onclick = () => cb.onTakeLoan();
     (this.el['btn-reveal-clue'] as HTMLButtonElement).onclick = () => cb.onRevealClue();
+    (this.el['btn-final-mystery'] as HTMLButtonElement).onclick = () => cb.onFinalMystery?.();
     (this.el['btn-lodge-investigate'] as HTMLButtonElement).onclick = () => cb.onMagnifier();
     for (const b of Array.from(this.el['lodge'].querySelectorAll('.ph-spec-btn[data-kind]'))) {
       (b as HTMLButtonElement).onclick = () =>
@@ -429,6 +430,8 @@ export class LodgeView {
       list.appendChild(item);
     }
     (this.el['btn-reveal-clue'] as HTMLButtonElement).classList.toggle('hidden', !this.canReveal);
+    const finaleReady = GameManager.instance.clues.length >= 5 && !GameManager.instance.finalMysterySolved;
+    (this.el['btn-final-mystery'] as HTMLButtonElement).classList.toggle('hidden', !finaleReady);
   }
 
   /** Sélecteur de palier (prix = délai) + boutons spécialistes au coût du palier choisi. */

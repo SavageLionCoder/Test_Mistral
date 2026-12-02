@@ -219,6 +219,8 @@ export interface QuestRequires {
 export interface CaseData {
   id: string;
   questId: string;
+  /** Chantier 15 — affaire dynamique : suspects et indices générés depuis la partie réelle. */
+  dynamic?: boolean;
   briefing: string;
   clues: string[];
   suspects: string[];
@@ -405,6 +407,7 @@ export interface SaveData {
   /** Chantier 12 — antagoniste conservé par arc multi-parties (chain -> residentId). */
   arcTargets?: Record<string, string>;
   rainToday?: boolean;
+  finalMysterySolved?: boolean;
   money: number;
   reputation: number;
   day: number;

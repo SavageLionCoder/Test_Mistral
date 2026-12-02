@@ -6,20 +6,31 @@ import { CameraController } from '../utils/CameraController';
 import { QuestSystem } from './QuestSystem';
 import { sfx, haptic } from '../audio';
 import type { PendingQuest } from './QuestSystem';
+import { buildCase, finalMysteryReady, type CaseApt } from '../core/CaseGenerator';
+import type { Building } from '../world/Building';
+import type { CaseData } from '../core/types';
 
 export class InvestigationController {
   static instance: InvestigationController;
   private current: PendingQuest | null = null;
   private suspectMap: number[] = [];
 
-  constructor(private camera: CameraController, private quests: QuestSystem) {
+  private caseData: CaseData | null = null;
+  private finalMode = false;
+
+  constructor(private camera: CameraController, private quests: QuestSystem, private building?: Building) {
     InvestigationController.instance = this;
   }
 
   begin(p: PendingQuest): void {
     this.current = p;
     const gm = GameManager.instance;
-    const c = gm.cases.find((x) => x.id === p.data.caseId) ?? null;
+    const base = gm.cases.find((x) => x.id === p.data.caseId) ?? null;
+    // Chantier 15 — affaire dynamique : suspects/indices tirés des résidents réellement présents.
+    const c = base?.dynamic && this.building
+      ? buildCase(base, this.building.apartments as unknown as CaseApt[], gm, Math.random, p.apartment?.resident ?? null)
+      : base;
+    this.caseData = c;
     let labels = c?.suspects ?? [];
     this.suspectMap = labels.map((_, i) => i);
     // Chantier 05 — Enquêteur niv. 2 : un faux suspect est écarté d'office par le flair.
@@ -59,7 +70,7 @@ export class InvestigationController {
   resolve(displayIndex: number): void {
     if (!this.current) return;
     const gm = GameManager.instance;
-    const c = gm.cases.find((x) => x.id === this.current!.data.caseId);
+    const c = this.caseData;
     const realIndex = this.suspectMap[displayIndex] ?? -1;
     const pickedCorrect = !!c && realIndex === c.correct;
     let chance = GameRules.accusationSuccessChance(gm.clues.length);
@@ -87,6 +98,17 @@ export class InvestigationController {
       callBridge('toast', c.success);
       this.current.apartment?.residentObj?.setMood('happy');
       const resName = (id: string) => gm.residents.find((r) => r.id === id)?.name ?? id;
+      // Chantier 15 — récompense d'étage : +1 confiance à tous les habitants de l'étage de la victime.
+      const victimFloor = this.finalMode ? null : this.current!.apartment?.floor;
+      if (victimFloor !== null && victimFloor !== undefined && this.building) {
+        const floorMates = this.building.apartments.filter((a) => a.floor === victimFloor && a.resident);
+        for (const a of floorMates) gm.adjustTrust(a.resident!.id, 1);
+        if (floorMates.length) callBridge('toast', 'L’étage ' + (victimFloor + 1) + ' respire : +1 confiance pour ses habitants.');
+      }
+      if (this.finalMode) {
+        gm.finalMysterySolved = true;
+        callBridge('toast', '« Maître Détective des Lilas » : le Mystère des Lilas est résolu !');
+      }
       if (c.clue) {
         const who = c.cluePointsTo?.length
           ? ' (pointe vers ' + c.cluePointsTo.map(resName).join(' & ') + ', disculpe ' + (c.clueExonerates ? resName(c.clueExonerates) : '?') + ')'
@@ -103,7 +125,27 @@ export class InvestigationController {
     }
     callBridge('hideInvestigation');
     this.camera.resetZoom();
-    this.quests.finish(this.current);
+    if (!this.finalMode) this.quests.finish(this.current);
     this.current = null;
+    this.finalMode = false;
+  }
+
+  /** Chantier 15 — Grande Enquête Finale : débloquée à 5 indices globaux, récompense majeure. */
+  beginFinal(): void {
+    const gm = GameManager.instance;
+    if (!finalMysteryReady(gm.clues.length, gm.finalMysterySolved) || !this.building) return;
+    const tpl = gm.cases.find((x) => x.id === 'case_finale_lilas');
+    if (!tpl) return;
+    this.finalMode = true;
+    const c = buildCase({ ...tpl, dynamic: true }, this.building.apartments as unknown as CaseApt[], gm, Math.random, null);
+    this.caseData = c;
+    this.current = {
+      data: { id: 'finale_lilas', title: 'Le Mystère des Lilas', description: 'L’enquête finale de la maison.', residentId: '', mystery: true, caseId: 'case_finale_lilas', choices: [] },
+      apartment: null, cardEl: null, bubbleEl: null
+    };
+    this.suspectMap = c.suspects.map((_, i) => i);
+    GameManager.instance.setPaused(true);
+    callBridge('showInvestigation', this.current, c, c.suspects);
+    this.camera.zoomTo({ x: 0, y: 2.2, z: 12 }, 2.4);
   }
 }

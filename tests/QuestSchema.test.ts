@@ -5,6 +5,7 @@ import { fileURLToPath } from 'node:url';
 import questIndex from '../public/data/quests/index.json';
 import residentsJson from '../public/data/residents.json';
 import casesJson from '../public/data/cases.json';
+import enqueteQuestsJson from '../public/data/enquete_quests.json';
 import maintenanceJson from '../public/data/maintenance.json';
 import buildingJson from '../public/data/building.json';
 import { questsJson } from './helpers/quests';
@@ -25,6 +26,7 @@ const sprite = (name: string): boolean => existsSync(resolve(root, 'public/sprit
 const quests = questsJson as unknown as QuestData[];
 const residents = residentsJson as unknown as ResidentData[];
 const cases = casesJson as unknown as CaseData[];
+const enqueteQuests = enqueteQuestsJson as unknown as QuestData[];
 const maintenance = maintenanceJson as unknown as MaintenanceTaskData[];
 const building = buildingJson as unknown as { quests: string[] };
 
@@ -173,18 +175,20 @@ describe('quests/ : quêtes générées en code (specialQuests.ts) respectent le
 });
 
 describe('cases.json : liens avec les quêtes mystère', () => {
-  it('chaque cas pointe vers une quête mystère dont le caseId est le cas ; indices/suspects/coupable valides', () => {
+  it('Chantier 15 : chaque cas statique pointe vers une quête mystère ; les affaires dynamiques sont générées', () => {
     for (const c of cases) {
       expect(caseIds.has(c.id)).toBe(true);
-      const q = quests.find((x) => x.id === c.questId);
+      if (c.id === 'case_finale_lilas') continue;
+      const q = quests.find((x) => x.id === c.questId) ?? enqueteQuests.find((x) => x.id === c.questId);
       expect(q, c.id).toBeDefined();
       expect(q!.mystery, c.id).toBe(true);
       expect(q!.caseId, c.id).toBe(c.id);
+      expect(Number.isInteger(c.money) && Number.isInteger(c.reputation)).toBe(true);
+      if (c.dynamic) continue;
       expect(c.clues.length).toBe(3);
       expect(c.suspects.length).toBe(3);
       expect(c.correct).toBeGreaterThanOrEqual(0);
       expect(c.correct).toBeLessThan(c.suspects.length);
-      expect(Number.isInteger(c.money) && Number.isInteger(c.reputation)).toBe(true);
       for (const s of c.cluePointsTo ?? []) expect(residentIds.has(s), `${c.id} cluePointsTo`).toBe(true);
       if (c.clueExonerates) expect(residentIds.has(c.clueExonerates), `${c.id} clueExonerates`).toBe(true);
     }

@@ -1,54 +1,13 @@
 [
-  {
-    "id": "colis_vole",
-    "questId": "colis",
-    "briefing": "Le colis de Lucas a disparu du hall cette nuit. Inspectez les 3 indices, puis désignez un coupable.",
-    "clues": [
-      "Empreinte de chaussure boueuse près de la porte du 2A",
-      "La caméra du hall était éteinte entre 2h et 3h du matin",
-      "Le gardien a vu un colis partir dans une camionnette grise"
-    ],
-    "suspects": [
-      "Le voisin du 2A",
-      "Le livreur habituel",
-      "Le concierge lui-même"
-    ],
-    "correct": 1,
-    "success": "Le livreur avoue et rembourse le colis. (+10 argent, +8 réputation)",
-    "fail": "Mauvaise accusation : tout l'immeuble en parle. (-5 réputation)",
-    "money": 10,
-    "reputation": 8,
-    "clue": "Colis parti en camionnette grise vers le livreur habituel",
-    "cluePointsTo": [
-      "leon",
-      "karim"
-    ],
-    "clueExonerates": "mamie"
-  },
-  {
-    "id": "telescope_sabote",
-    "questId": "telescope",
-    "briefing": "La précieuse lentille du télescope de Prof. Céleste a été remplacée cette nuit. Analysez les 3 indices et démasquez le saboteur.",
-    "clues": [
-      "Un mot froissé sur le balcon : « Arrêtez d'espionner mon salon avec votre longue-vue ! »",
-      "Des traces de confiture de fraise collées sur le rebord du bocal",
-      "Le voisin de l'immeuble d'en face a fermé tous ses volets ce matin"
-    ],
-    "suspects": [
-      "Léon l'Inventeur",
-      "Le voisin d'en face agacé",
-      "Minou le chat de Mamie"
-    ],
-    "correct": 1,
-    "success": "Le voisin d'en face rend la lentille en s'excusant : Prof. Céleste observait Jupiter ! (+12 argent, +8 réputation)",
-    "fail": "Fausse piste ! Prof. Céleste jure que Mercure est rétrograde. (-5 réputation)",
-    "money": 12,
-    "reputation": 8,
-    "clue": "Mot du voisin d’en face + confiture de fraise (habitude de Léon)",
-    "cluePointsTo": [
-      "leon",
-      "couple1a"
-    ],
-    "clueExonerates": "celeste"
-  }
+  {"id": "colis_vole", "questId": "colis", "briefing": "Le colis de Lucas a disparu du hall cette nuit. Inspectez les 3 indices, puis désignez un coupable.", "clues": ["Empreinte de chaussure boueuse près de la porte du 2A", "La caméra du hall était éteinte entre 2h et 3h du matin", "Le gardien a vu un colis partir dans une camionnette grise"], "suspects": ["Le voisin du 2A", "Le livreur habituel", "Le concierge lui-même"], "correct": 1, "success": "Le livreur avoue et rembourse le colis. (+10 argent, +8 réputation)", "fail": "Mauvaise accusation : tout l'immeuble en parle. (-5 réputation)", "money": 10, "reputation": 8, "clue": "Colis parti en camionnette grise vers le livreur habituel", "cluePointsTo": ["leon", "karim"], "clueExonerates": "mamie"},
+  {"id": "telescope_sabote", "questId": "telescope", "briefing": "La précieuse lentille du télescope de Prof. Céleste a été remplacée cette nuit. Analysez les 3 indices et démasquez le saboteur.", "clues": ["Un mot froissé sur le balcon : « Arrêtez d'espionner mon salon avec votre longue-vue ! »", "Des traces de confiture de fraise collées sur le rebord du bocal", "Le voisin de l'immeuble d'en face a fermé tous ses volets ce matin"], "suspects": ["Léon l'Inventeur", "Le voisin d'en face agacé", "Minou le chat de Mamie"], "correct": 1, "success": "Le voisin d'en face rend la lentille en s'excusant : Prof. Céleste observait Jupiter ! (+12 argent, +8 réputation)", "fail": "Fausse piste ! Prof. Céleste jure que Mercure est rétrograde. (-5 réputation)", "money": 12, "reputation": 8, "clue": "Mot du voisin d’en face + confiture de fraise (habitude de Léon)", "cluePointsTo": ["leon", "couple1a"], "clueExonerates": "celeste"},
+  {"id": "compteur_trafique", "questId": "compteur_trafique_myst", "dynamic": true, "briefing": "Le compteur électrique de la cave a été trafiqué : {victim} exige une explication.", "clues": [], "suspects": [], "correct": 0, "success": "Le coupable avoue et répare le préjudice. (+12 argent, +8 réputation)", "fail": "Mauvaise accusation : tout l’immeuble en parle. (-5 réputation)", "money": 12, "reputation": 8, "clue": "Compteur trafiqué révèle l’habitude nocturne du coupable"},
+  {"id": "graffiti_escalier", "questId": "graffiti_escalier_myst", "dynamic": true, "briefing": "Une inscription mystérieuse est apparue dans la cage d’escalier. {victim} exige des explications.", "clues": [], "suspects": [], "correct": 0, "success": "Le coupable avoue et répare le préjudice. (+10 argent, +8 réputation)", "fail": "Mauvaise accusation : tout l’immeuble en parle. (-5 réputation)", "money": 10, "reputation": 8, "clue": "Inscription révèle l’habitude du coupable"},
+  {"id": "cle_velo", "questId": "cle_velo_myst", "dynamic": true, "briefing": "La clé du local vélos a disparu : {victim} ne peut plus sortir son deux-roues.", "clues": [], "suspects": [], "correct": 0, "success": "Le coupable avoue et répare le préjudice. (+10 argent, +7 réputation)", "fail": "Mauvaise accusation : tout l’immeuble en parle. (-5 réputation)", "money": 10, "reputation": 7, "clue": "La disparition pointe vers un habitué du sous-sol"},
+  {"id": "lettre_syndic", "questId": "lettre_syndic_myst", "dynamic": true, "briefing": "Une lettre anonyme diffamatoire est arrivée chez le syndic. {victim} se sent visé.", "clues": [], "suspects": [], "correct": 0, "success": "Le coupable avoue et répare le préjudice. (+12 argent, +9 réputation)", "fail": "Mauvaise accusation : tout l’immeuble en parle. (-5 réputation)", "money": 12, "reputation": 9, "clue": "Le style de la lettre trahit son auteur"},
+  {"id": "plantes_fanees", "questId": "plantes_fanees_myst", "dynamic": true, "briefing": "Les plantes du palier ont été arrosées à l’eau de Javel. {victim} est furieux.", "clues": [], "suspects": [], "correct": 0, "success": "Le coupable avoue et répare le préjudice. (+9 argent, +7 réputation)", "fail": "Mauvaise accusation : tout l’immeuble en parle. (-5 réputation)", "money": 9, "reputation": 7, "clue": "Le vandalisme révèle le rythme du coupable"},
+  {"id": "alarme_nuit", "questId": "alarme_nuit_myst", "dynamic": true, "briefing": "L’alarme incendie a été déclenchée à 3h du matin. {victim} n’a pas dormi.", "clues": [], "suspects": [], "correct": 0, "success": "Le coupable avoue et répare le préjudice. (+12 argent, +9 réputation)", "fail": "Mauvaise accusation : tout l’immeuble en parle. (-5 réputation)", "money": 12, "reputation": 9, "clue": "Le déclenchement nocturne désigne un noctambule"},
+  {"id": "fuite_vanne", "questId": "fuite_vanne_myst", "dynamic": true, "briefing": "La vanne d’eau a été fermée volontairement avant un dîner. {victim} a tout annulé.", "clues": [], "suspects": [], "correct": 0, "success": "Le coupable avoue et répare le préjudice. (+10 argent, +7 réputation)", "fail": "Mauvaise accusation : tout l’immeuble en parle. (-5 réputation)", "money": 10, "reputation": 7, "clue": "La vanne fermée trahit un habitué de la cave"},
+  {"id": "registre_disparu", "questId": "registre_disparu_myst", "dynamic": true, "briefing": "Le registre de la loge a disparu. {victim} veut comprendre qui l’a emprunté.", "clues": [], "suspects": [], "correct": 0, "success": "Le coupable avoue et répare le préjudice. (+11 argent, +8 réputation)", "fail": "Mauvaise accusation : tout l’immeuble en parle. (-5 réputation)", "money": 11, "reputation": 8, "clue": "L’emprunt du registre pointe vers un curieux"},
+  {"id": "case_finale_lilas", "questId": "finale_lilas", "dynamic": true, "briefing": "Le Mystère des Lilas : cinq indices convergent. {victim} vous regarde : démasquez l’âme de l’immeuble.", "clues": [], "suspects": [], "correct": 0, "success": "Le Maître du Mystère des Lilas est démasqué : la maison entière vous acclame.", "fail": "La maison doute de votre flair : l’enquête finale est manquée.", "money": 25, "reputation": 12, "clue": "Le Mystère des Lilas est résolu par le Maître Détective"}
 ]

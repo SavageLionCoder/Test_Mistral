@@ -169,6 +169,7 @@ export const ROOT_HTML = `<div id="bubbles-layer"></div>
         <div id="cl-list"></div>
         <div id="cl-empty" class="lodge-empty hidden">Aucun indice pour l’instant. Résolvez des mystères.</div>
         <button id="btn-reveal-clue" class="ph-spec-btn hidden">${decoIcon('clues', 'ico-sm')} Révéler un indice (Enquêteur niv. 3, 1/jour)</button>
+        <button id="btn-final-mystery" class="ph-spec-btn final-mystery hidden">${decoIcon('clues', 'ico-sm')} Résoudre le Mystère des Lilas (5 indices)</button>
       </div>
         </div>
         <div id="lodge-tabs">

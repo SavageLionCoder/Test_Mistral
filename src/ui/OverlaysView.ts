@@ -113,7 +113,8 @@ export class OverlaysView {
     this.el['over-score'].textContent = 'Score de Prestige : ' + score;
     this.el['over-recap'].textContent =
       gm.day + ' jours · Niv. ' + gm.buildingLevel + ' · ' + gm.questsResolved + ' quêtes résolues · ' +
-      gm.investigationsResolved + ' enquêtes';
+      gm.investigationsResolved + ' enquêtes' +
+      (gm.finalMysterySolved ? ' · Maître Détective des Lilas' : '');
     PrestigeRules.submitToHallOfFame({ scenarioId: gm.scenarioId, title, day: gm.day, score });
     for (const id of ['over-title', 'over-score', 'over-recap']) this.el[id].classList.remove('hidden');
     this.el['over-medal'].innerHTML = medalFor(gm.day);

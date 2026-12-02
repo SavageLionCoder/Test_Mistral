@@ -24,6 +24,8 @@ export interface UICallbacks {
   onCallSpecialist: (kind: SpecialistKind, tier: SpecialistTier, questId?: string) => void;
   onTakeLoan: () => void;
   onRevealClue: () => void;
+  /** Chantier 15 — lancer la Grande Enquête Finale (5 indices réunis). */
+  onFinalMystery?: () => void;
   onCouncilPropose: (id: string) => void;
   onLodgeClose: () => void;
   onLodgeOpen: (p: PendingQuest) => void;

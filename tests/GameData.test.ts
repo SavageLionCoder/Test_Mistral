@@ -5,6 +5,7 @@ import { fileURLToPath } from 'node:url';
 import residentsJson from '../public/data/residents.json';
 import { questsJson } from './helpers/quests';
 import casesJson from '../public/data/cases.json';
+import enqueteQuestsJson from '../public/data/enquete_quests.json';
 import councilJson from '../public/data/council.json';
 import buildingJson from '../public/data/building.json';
 import maintenanceJson from '../public/data/maintenance.json';
@@ -16,6 +17,7 @@ const sprite = (name: string): boolean => existsSync(resolve(root, 'public/sprit
 const residents = residentsJson as unknown as ResidentData[];
 const quests = questsJson as unknown as QuestData[];
 const cases = casesJson as unknown as CaseData[];
+const enqueteQuests = enqueteQuestsJson as unknown as QuestData[];
 const council = councilJson as unknown as CouncilProposalData[];
 const building = buildingJson as unknown as BuildingData;
 const maintenance = maintenanceJson as unknown as MaintenanceTaskData[];
@@ -46,10 +48,11 @@ describe('residents.json (8 voisins)', () => {
   });
 });
 
-describe('cases.json (2 mystères d’enquête)', () => {
-  it('2 cas : 3 indices, 3 suspects, coupable valide, quête mystère liée, récompenses numériques', () => {
-    expect(cases.length).toBe(2);
+describe('cases.json (Chantier 15 : enquêtes dynamiques)', () => {
+  it('10 affaires + finale : affaires statiques complètes, dynamiques générées, récompenses numériques', () => {
+    expect(cases.length).toBe(11);
     for (const c of cases) {
+      if (!c.dynamic) {
       expect(c.clues.length).toBe(3);
       expect(c.suspects.length).toBe(3);
       expect(Number.isInteger(c.correct)).toBe(true);
@@ -60,7 +63,14 @@ describe('cases.json (2 mystères d’enquête)', () => {
       expect(c.fail.length).toBeGreaterThan(0);
       expect(Number.isFinite(c.money)).toBe(true);
       expect(Number.isFinite(c.reputation)).toBe(true);
-      const q = quests.find((x) => x.id === c.questId);
+      }
+      expect(c.briefing.length).toBeGreaterThan(0);
+      expect(c.success.length).toBeGreaterThan(0);
+      expect(c.fail.length).toBeGreaterThan(0);
+      expect(Number.isFinite(c.money)).toBe(true);
+      expect(Number.isFinite(c.reputation)).toBe(true);
+      if (c.id === 'case_finale_lilas') continue;
+      const q = quests.find((x) => x.id === c.questId) ?? enqueteQuests.find((x) => x.id === c.questId);
       expect(q, c.questId).toBeDefined();
       expect(q!.mystery).toBe(true);
       expect(q!.caseId).toBe(c.id);

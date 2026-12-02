@@ -15,7 +15,7 @@ export const UI_ELEMENT_IDS: readonly string[] = [
   'council', 'cs-pill', 'cs-next', 'cs-odds', 'cs-hint', 'cs-proposals-title', 'cs-proposals',
   'cs-proposals-empty', 'cs-rules-title', 'cs-rules', 'cs-improvements-title', 'cs-improvements',
   'pane-immeuble', 'pane-clues', 'im-apts', 'im-skills', 'im-day', 'im-life', 'im-maint', 'im-level', 'im-zones', 'im-clean-fill', 'im-clean-label', 'im-next',
-  'cl-list', 'cl-empty', 'cl-none', 'cl-count', 'btn-reveal-clue', 'inv-lodge-wrap',
+  'cl-list', 'cl-empty', 'cl-none', 'cl-count', 'btn-reveal-clue', 'btn-final-mystery', 'inv-lodge-wrap',
   'sh-meta', 'sh-plan-actions', 'btn-plan', 'btn-refuse',
   'btn-admin-pause',
   'admin-backdrop', 'admin', 'btn-admin-close', 'admin-tabs', 'adm-meta', 'adm-log-status', 'btn-admin-log',

@@ -59,6 +59,8 @@ export class GameManager {
   arcTargets: Record<string, string> = {};
   /** Chantier 14 — météo du jour (pluie) pour les quêtes contextuelles. */
   rainToday = false;
+  /** Chantier 15 — Grande Enquête Finale résolue (titre « Maître Détective des Lilas »). */
+  finalMysterySolved = false;
   arcToday: Record<string, number> = {};
   maintenanceDay = 0;
   maintenanceDoneToday = 0;
@@ -296,6 +298,7 @@ export class GameManager {
       arcsStarted: [...this.arcsStarted],
       arcTargets: { ...this.arcTargets },
       rainToday: this.rainToday,
+      finalMysterySolved: this.finalMysterySolved,
       arcToday: { ...this.arcToday },
       maintenanceDay: this.maintenanceDay,
       maintenanceDoneToday: this.maintenanceDoneToday,
@@ -357,6 +360,7 @@ export class GameManager {
     this.arcsStarted = d.arcsStarted ? [...d.arcsStarted] : [];
     this.arcTargets = d.arcTargets ? { ...d.arcTargets } : {};
     this.rainToday = d.rainToday ?? false;
+    this.finalMysterySolved = d.finalMysterySolved ?? false;
     this.arcToday = d.arcToday ? { ...d.arcToday } : {};
     this.maintenanceDay = d.maintenanceDay ?? 0;
     this.maintenanceDoneToday = this.maintenanceDay === this.day ? d.maintenanceDoneToday ?? 0 : 0;

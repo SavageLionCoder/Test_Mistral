@@ -37,3 +37,6 @@
 .choice-badge.bonus { background: rgba(212, 173, 82, 0.25); color: #6b5420; border: 1px solid rgba(212, 173, 82, 0.6); }
 .choice-badge.locked { background: rgba(16, 43, 39, 0.08); color: var(--ink-muted, #6f6a60); }
 .choice.locked { opacity: 0.55; }
+
+/* ----- Chantier 15 : Grande Enquête Finale ----- */
+.final-mystery { background: linear-gradient(90deg, rgba(212, 173, 82, 0.3), rgba(212, 173, 82, 0.08)) !important; border: 1px solid rgba(212, 173, 82, 0.7) !important; }

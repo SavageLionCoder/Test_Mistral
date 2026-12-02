@@ -219,9 +219,10 @@ describe('V3 : myst\u00e8re global et comp\u00e9tences', () => {
     expect(GameRules.liesWhen(CONFIG.liesReputationBelow)).toBe(false);
   });
 
-  it('les 2 cas ont un indice global avec suspects point\u00e9s et disculp\u00e9', () => {
+  it('Chantier 15 : les cas statiques ont un indice global complet, les dynamiques un r\u00e9sum\u00e9', () => {
     for (const c of cases) {
       expect(typeof c.clue).toBe('string');
+      if (c.dynamic) continue;
       expect(c.cluePointsTo!.length).toBe(2);
       expect(residents.some((r) => r.id === c.clueExonerates)).toBe(true);
     }
