@@ -57,6 +57,8 @@ export class GameManager {
   arcsStarted: string[] = [];
   /** Chantier 12 — antagoniste conservé sur un arc multi-parties (chain -> residentId). */
   arcTargets: Record<string, string> = {};
+  /** Chantier 14 — météo du jour (pluie) pour les quêtes contextuelles. */
+  rainToday = false;
   arcToday: Record<string, number> = {};
   maintenanceDay = 0;
   maintenanceDoneToday = 0;
@@ -247,6 +249,7 @@ export class GameManager {
   }
 
   nextDay(): void {
+    this.rainToday = Math.random() < 0.3;
     this.day++;
     this.overtimePenaltyDays = this.overtimePenaltyDays.filter((d) => d >= this.day);
     this.questSpawnedOn = {};
@@ -292,6 +295,7 @@ export class GameManager {
       questSpawnedOn: { ...this.questSpawnedOn },
       arcsStarted: [...this.arcsStarted],
       arcTargets: { ...this.arcTargets },
+      rainToday: this.rainToday,
       arcToday: { ...this.arcToday },
       maintenanceDay: this.maintenanceDay,
       maintenanceDoneToday: this.maintenanceDoneToday,
@@ -352,6 +356,7 @@ export class GameManager {
     this.questSpawnedOn = d.questSpawnedOn ? { ...d.questSpawnedOn } : {};
     this.arcsStarted = d.arcsStarted ? [...d.arcsStarted] : [];
     this.arcTargets = d.arcTargets ? { ...d.arcTargets } : {};
+    this.rainToday = d.rainToday ?? false;
     this.arcToday = d.arcToday ? { ...d.arcToday } : {};
     this.maintenanceDay = d.maintenanceDay ?? 0;
     this.maintenanceDoneToday = this.maintenanceDay === this.day ? d.maintenanceDoneToday ?? 0 : 0;

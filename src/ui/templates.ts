@@ -114,6 +114,7 @@ export const ROOT_HTML = `<div id="bubbles-layer"></div>
           <button class="ph-spec-btn" data-kind="serrurier">${decoIcon('key', 'ico-sm')} Serrurier</button>
           <button class="ph-spec-btn" data-kind="detective">${decoIcon('detective', 'ico-sm')} Détective privé</button>
           <button class="ph-spec-btn" data-kind="nettoyage">${decoIcon('upkeep', 'ico-sm')} Société de nettoyage</button>
+          <button class="ph-spec-btn" data-kind="electricien">${decoIcon('spark', 'ico-sm')} Électricien</button>
         </div>
         <div id="ph-spec-link" class="lodge-empty"></div>
         <div class="lodge-section">Crédit bancaire</div>

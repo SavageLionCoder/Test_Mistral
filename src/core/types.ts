@@ -372,7 +372,7 @@ export interface ContractSave {
   active: { id: string; weekStart: number; progress: number } | null;
 }
 
-export type SpecialistKind = 'plombier' | 'serrurier' | 'detective' | 'nettoyage';
+export type SpecialistKind = 'plombier' | 'serrurier' | 'detective' | 'nettoyage' | 'electricien';
 
 export type SpecialistTier = 'eco' | 'standard' | 'urgence';
 
@@ -404,6 +404,7 @@ export interface SaveData {
   v?: number;
   /** Chantier 12 — antagoniste conservé par arc multi-parties (chain -> residentId). */
   arcTargets?: Record<string, string>;
+  rainToday?: boolean;
   money: number;
   reputation: number;
   day: number;

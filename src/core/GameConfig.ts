@@ -135,7 +135,8 @@ export const SPECIALIST_KIND_META: Record<SpecialistKind, { label: string; icon:
   plombier: { label: 'Plombier', icon: '' },
   serrurier: { label: 'Serrurier', icon: '' },
   detective: { label: 'Détective privé', icon: '' },
-  nettoyage: { label: 'Société de nettoyage', icon: '' }
+  nettoyage: { label: 'Société de nettoyage', icon: '' },
+  electricien: { label: 'Électricien', icon: '' }
 };
 
 export const SPECIALIST_TIER_META: Record<SpecialistTier, { label: string; icon: string; hint: string }> = {

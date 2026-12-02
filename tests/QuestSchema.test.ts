@@ -42,7 +42,7 @@ const REQUIRE_KEYS = new Set([
   'occupationKind', 'schedule', 'wealth', 'lifeState', 'minTrust'
 ]);
 const XP_TRACKS = ['bricolage', 'mediation', 'enquete'];
-const SPECIALISTS = ['plombier', 'serrurier', 'detective', 'nettoyage'];
+const SPECIALISTS = ['plombier', 'serrurier', 'detective', 'nettoyage', 'electricien'];
 const WHENS = ['day', 'night'];
 const MARKERS = ['automate', 'chat', 'colis', 'dispute', 'facture', 'fuite', 'telescope'];
 const residentIds = new Set(residents.map((r) => r.id));

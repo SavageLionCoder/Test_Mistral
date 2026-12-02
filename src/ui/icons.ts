@@ -127,6 +127,7 @@ export function specialistKindIcon(kind: string): string {
   if (kind === 'plombier') return decoIcon('wrench', 'ico-sm');
   if (kind === 'serrurier') return decoIcon('key', 'ico-sm');
   if (kind === 'detective') return decoIcon('detective', 'ico-sm');
+  if (kind === 'electricien') return decoIcon('spark', 'ico-sm');
   return decoIcon('upkeep', 'ico-sm');
 }
 

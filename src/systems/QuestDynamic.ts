@@ -18,7 +18,8 @@ export function buildFilterCtx(building: Building, phase: DayPhase, gm: GameMana
     apartments: building.apartments as unknown as NeighborAptLike[],
     buildingLevel: gm.buildingLevel,
     unlockedFloors: GameRules.unlockedFloorCount(gm.buildingLevel, floors),
-    phase
+    phase,
+    raining: gm.rainToday
   };
 }
 
@@ -29,7 +30,7 @@ export function residentPickOk(
   isAvailable: (id: string, urgence: number) => boolean,
   anyAvailable: () => boolean
 ): boolean {
-  if (!q.residentId) return true;
+  if (!q.residentId) return isEligible(q, ctx);
   if (q.residentId === '*') return anyAvailable() && isEligible(q, ctx);
   return isAvailable(q.residentId, q.urgence ?? 1) && isEligible(q, ctx);
 }

@@ -1,4 +1,5 @@
 import { GameManager } from './core/GameManager';
+import { loadGameData } from './core/DataLoader';
 import { GameRules } from './core/GameRules';
 import { AdminStats, snapshotFromManager, snapshotFromSave } from './core/AdminStats';
 import type { AdminData } from './core/AdminStats';
@@ -61,43 +62,14 @@ async function init(): Promise<void> {
   await world.loadBackground();
 
   const gm = new GameManager();
-  const [residents, caseList, buildingData, councilList, contractList, skillList, poolList, questIndex, tutorialSteps, maintenanceList, poolQuestListA, poolQuestListB, conciergeQuestList, eventList, lodgeUpgradeList, scenarioList] =
-    await Promise.all([
-      ArtLoader.data<ResidentData[]>('residents.json'),
-      ArtLoader.data<CaseData[]>('cases.json'),
-      ArtLoader.data<BuildingData>('building.json'),
-      ArtLoader.data<CouncilProposalData[]>('council.json'),
-      ArtLoader.data<ContractData[]>('contracts.json'),
-      ArtLoader.data<SkillTrackData[]>('skills.json'),
-      ArtLoader.data<ResidentData[]>('residents_pool.json'),
-      ArtLoader.data<string[]>('quests/index.json'),
-      ArtLoader.data<TutorialStepData[]>('tutorial.json'),
-      ArtLoader.data<MaintenanceTaskData[]>('maintenance.json'),
-      ArtLoader.data<QuestData[]>('pool_quests_a.json'),
-      ArtLoader.data<QuestData[]>('pool_quests_b.json'),
-      ArtLoader.data<QuestData[]>('concierge_quests.json'),
-      ArtLoader.data<BuildingEventData[]>('events.json'),
-      ArtLoader.data<LodgeUpgradeData[]>('lodge_upgrades.json'),
-      ArtLoader.data<ScenarioData[]>('scenarios.json')
-    ]);
-  const questList = (await Promise.all(questIndex.map((f) => ArtLoader.data<QuestData[]>('quests/' + f)))).flat();
-  gm.allResidents = residents;
-  // Au départ (niveau 1) seuls les résidents du RDC sont installés ; les autres arrivent avec les étages débloqués
-  // Chantier 07 — casting aléatoire au démarrage : voisins et géographie uniques à chaque partie.
-  const cols = buildingData.columns || 2;
-  const unlockedIndices = Array.from({ length: cols * buildingData.floors }, (_, i) => i)
-    .filter((i) => GameRules.isFloorUnlocked(1, Math.floor(i / cols)));
-  const draft = ResidentDraft.draftInitialResidents(residents, poolList, unlockedIndices);
-  gm.residents = draft.placed;
-  gm.candidatePoolIds = draft.candidatePoolIds;
-  gm.quests = questList;
-  gm.poolQuests = GameRules.poolQuests(questList);
-  gm.conciergeQuests = conciergeQuestList;
-  gm.poolResidentQuests = [...poolQuestListA, ...poolQuestListB];
-  gm.cases = caseList;
-  gm.building = buildingData;
-  gm.councilProposals = councilList;
-  const skillTracks = skillList;
+  const data = await loadGameData(gm);
+  const { buildingData, councilList, skillTracks, residents, poolList } = data;
+  const contractList = data.contractList;
+  const eventList = data.eventList;
+  const lodgeUpgradeList = data.lodgeUpgradeList;
+  const scenarioList = data.scenarioList;
+  const tutorialSteps = data.tutorialSteps;
+  const maintenanceList = data.maintenanceList;
 
   const building = new Building();
   await building.build(buildingData, residents, councilList);
