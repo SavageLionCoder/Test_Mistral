@@ -30,6 +30,10 @@ Ce dossier rassemble **6 chantiers autonomes** prêts à être implémentés ind
 | 13 | [13-quetes-choix-cascades-et-arcs.md](./13-quetes-choix-cascades-et-arcs.md) | Fin des 73 choix dominants, 25+ cascades, embranchements d'arcs, choix à risque & bonus de build |
 | 14 | [14-quetes-vivier-contextuelles.md](./14-quetes-vivier-contextuelles.md) | Équité pool (+60 quêtes & arcs), quêtes profil/météo/phase/niveau, spécialistes & 24 quêtes immeuble |
 | 15 | [15-enquetes-dynamiques-et-fil-rouge.md](./15-enquetes-dynamiques-et-fil-rouge.md) | 10 affaires dynamiques basées sur la géographie réelle, 20+ mini-quêtes Enquête & Grande Enquête Finale |
+| 16 | [16-dynamisme-et-vie-en-direct.md](./16-dynamisme-et-vie-en-direct.md) | Avance rapide `⏭`, micro-événements gros-pouce, déplacement du concierge & vie autonome 3D |
+| 17 | [17-alliances-et-conflits-visibles.md](./17-alliances-et-conflits-visibles.md) | Calque Relations SVG, vote du conseil incarné par les voisins, entraide, pétitions & médiation |
+| 18 | [18-standing-et-deterioration-visibles.md](./18-standing-et-deterioration-visibles.md) | Indice Standing 5 paliers, Arrêté d'insalubrité / Prix façade & transformations 3D portrait Art Déco |
+
 
 
 
