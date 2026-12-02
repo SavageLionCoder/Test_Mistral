@@ -68,7 +68,7 @@ export class UI {
       'btn-pause', 'btn-speed', 'btn-lodge-investigate', 'inv-lodge-text', 'inv-lodge-badge', 'lobby', 'empty-state', 'queue',
       'sheet-backdrop', 'sheet', 'btn-sheet-close', 'sh-portrait', 'sh-portrait-img', 'sh-name', 'sh-trust',
       'sh-morale-fill', 'sh-morale-val', 'sh-liked-fill', 'sh-liked-val', 'sh-life',
-      'sh-lore', 'sh-title', 'sh-desc', 'sh-choices', 'btn-investigate',
+      'sh-lore', 'sh-title', 'sh-desc', 'sh-choices', 'btn-investigate', 'btn-calm',
       'investigation', 'btn-inv-close', 'inv-briefing', 'inv-count', 'inv-clues', 'inv-info', 'inv-note', 'inv-suspects',
       'gameover', 'over-logo', 'over-medal', 'over-text', 'over-best', 'btn-restart', 'btn-title',
       'pause-backdrop', 'pausemenu', 'btn-resume', 'btn-settings-pause', 'btn-quit',
@@ -84,7 +84,7 @@ export class UI {
       'btn-admin-pause',
       'admin-backdrop', 'admin', 'btn-admin-close', 'admin-tabs', 'adm-meta', 'adm-log-status', 'btn-admin-log',
       'adm-gauges', 'adm-quests', 'adm-council', 'adm-characters', 'adm-misc', 'adm-planning',
-      'planner-backdrop', 'planner', 'pl-day', 'btn-planner-close', 'pl-pick-hint', 'pl-planning',
+      'planner-backdrop', 'planner', 'pl-day', 'btn-planner-close', 'pl-pick-hint', 'pl-planning', 'ag-proactive',
       'toast'
     ]) {
       this.el[id] = root.querySelector('#' + id) as HTMLElement;

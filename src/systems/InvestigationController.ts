@@ -22,6 +22,21 @@ export class InvestigationController {
     const c = gm.cases.find((x) => x.id === p.data.caseId) ?? null;
     let labels = c?.suspects ?? [];
     this.suspectMap = labels.map((_, i) => i);
+    // Chantier 05 — Enquêteur niv. 2 : un faux suspect est écarté d'office par le flair.
+    if (c && gm.skillLevel('enquete') >= 2 && labels.length > 2) {
+      const wrongs = labels.map((l, i) => ({ l, i })).filter((x) => x.i !== c.correct);
+      const dropped = wrongs[0];
+      if (dropped) {
+        labels = labels.filter((_, i) => i !== dropped.i);
+        this.suspectMap = labels.map((l, i) => (l === dropped.l ? i : i));
+        callBridge('toast', dropped.l + ' : écarté par votre flair (Enquêteur niv. 2).');
+      }
+    }
+    // Chantier 05 — Enquêteur niv. 3 : un indice du dossier est révélé gratuitement.
+    if (c && gm.skillLevel('enquete') >= 3 && c.clue && !gm.clues.some((x) => x.startsWith(c.clue!))) {
+      gm.addClue(c.clue);
+      callBridge('toast', 'Pied léger, œil de lynx : un indice s' + String.fromCharCode(8217) + 'offre à vous (' + c.clue + ').');
+    }
     if (c && GameRules.liesWhen(gm.reputation)) {
       const decoy = 'Un voisin au témoignage douteux';
       const at = Math.floor(Math.random() * (labels.length + 1));

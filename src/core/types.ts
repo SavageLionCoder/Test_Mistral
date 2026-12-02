@@ -382,5 +382,9 @@ export interface SaveData {
   overtimePenaltyDays?: number[];
   upcomingEvent?: UpcomingEvent | null;
   lastEventDay?: number;
+  specialistDiscountUntilDay?: number;
+  preventiveShieldDay?: number;
+  freeRepairUsedDay?: number;
+  freeCalmUsedDay?: number;
   life?: LifeSave;
 }

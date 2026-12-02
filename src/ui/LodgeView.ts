@@ -1,6 +1,7 @@
 import { ArtLoader } from '../utils/ArtLoader';
 import { GameManager } from '../core/GameManager';
 import { deadlineLabel } from '../core/DeadlineRules';
+import { PROACTIVE_ACTIONS } from '../core/ProactiveActions';
 import { GameRules } from '../core/GameRules';
 import { CONFIG, SPECIALIST_KIND_META, SPECIALIST_TIER_META } from '../core/GameConfig';
 import { COUNCIL_KIND_META, GAUGE_ICONS, PHASE_META, PHASE_ORDER, WORK_ELEMENT_META } from './ux';
@@ -115,6 +116,32 @@ export class LodgeView {
   refreshLodgeItems(items: LodgeItem[]): void {
     this.lastItems = items;
     if (this.lodgeTab === 'phone') this.renderPhoneItems(items);
+  }
+
+  /** Chantier 05 — encart actions proactives (onglet Agenda) : max 1 planifiée à la fois. */
+  private renderProactiveActions(): void {
+    const gm = GameManager.instance;
+    const box = this.el['ag-proactive'];
+    if (!box) return;
+    box.innerHTML = '';
+    const title = document.createElement('div');
+    title.className = 'ag-proactive-title';
+    title.textContent = 'Actions proactives (initier, planifier, anticiper)';
+    box.appendChild(title);
+    const already = gm.schedule.some((e) => PROACTIVE_ACTIONS.some((a) => a.id === e.questId));
+    for (const def of PROACTIVE_ACTIONS) {
+      const btn = document.createElement('button');
+      btn.type = 'button';
+      const affordable = gm.money >= -def.cost;
+      btn.className = 'ag-proactive-btn' + ((already || !affordable) ? ' disabled' : '');
+      btn.disabled = already || !affordable;
+      btn.innerHTML =
+        '<b>' + def.label + '</b> · ' + (def.cost ? def.cost + ' F' : 'gratuit') + ' · ' + def.hours + 'h' +
+        '<span class="ag-proactive-desc">' + def.description + '</span>';
+      btn.title = already ? 'Une action proactive est déjà planifiée.' : def.description;
+      btn.onclick = () => { if (!btn.disabled) this.cb.onProactiveAction?.(def.id); };
+      box.appendChild(btn);
+    }
   }
 
   private lastProgressKey = '';
@@ -537,6 +564,7 @@ export class LodgeView {
   private renderAgenda(vm: AgendaView, _items: LodgeItem[]): void {
     this.lastProgressKey = '';
     this.refreshAgendaProgress(vm.progress, vm.phase, vm.day);
+    this.renderProactiveActions();
     this.renderPlanning(vm.planning, vm.overdue ?? [], vm.progress);
     this.renderSpecialists(vm.planning);
   }

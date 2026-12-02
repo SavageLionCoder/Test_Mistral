@@ -57,6 +57,7 @@ export const ROOT_HTML = `<div id="bubbles-layer"></div>
         <p class="desc" id="sh-desc"></p>
         <div id="sh-choices"></div>
         <div id="sh-plan-actions">
+          <button id="btn-calm" class="postpone-btn calm-btn hidden" type="button">⚡ Apaiser (Médiateur niv. 3)</button>
           <button id="btn-plan" class="postpone-btn">${decoIcon('agenda', 'ico-sm')} Planifier dans l’agenda</button>
           <button id="btn-refuse" class="postpone-btn refuse">${decoIcon('cross', 'ico-sm')} Refuser la quête</button>
         </div>
@@ -82,6 +83,7 @@ export const ROOT_HTML = `<div id="bubbles-layer"></div>
         <div id="ag-contract"></div>
         <div class="lodge-section">Emploi du temps</div>
         <div id="ag-pick-hint" class="ag-pick-hint hidden"></div>
+        <div id="ag-proactive" class="ag-proactive"></div>
         <div id="ag-planning"></div>
         <div class="lodge-section">Interventions prévues (spécialistes)</div>
         <div id="ag-spec"></div>

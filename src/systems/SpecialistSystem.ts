@@ -30,7 +30,10 @@ export class SpecialistSystem {
       sfx.error();
       return false;
     }
-    const cost = kind === 'nettoyage' ? CONFIG.cleaningCompanyCost : GameRules.specialistTierCost(tier);
+    let cost = kind === 'nettoyage' ? CONFIG.cleaningCompanyCost : GameRules.specialistTierCost(tier);
+    // Chantier 05 — bon de devis négocié : -30 % sur le prochain spécialiste (une fois).
+    const hasVoucher = kind !== 'nettoyage' && gm.specialistDiscountUntilDay >= gm.day && gm.specialistDiscountUntilDay > 0;
+    if (hasVoucher) cost = Math.ceil(cost * 0.7);
     if (gm.money < cost) {
       callBridge('toast', 'Fonds insuffisants (' + cost + ' F requis).');
       sfx.error();
@@ -38,6 +41,10 @@ export class SpecialistSystem {
     }
     const delay = GameRules.specialistDelay(tier);
     gm.applyDeltas(-cost, 0);
+    if (hasVoucher) {
+      gm.specialistDiscountUntilDay = 0;
+      callBridge('toast', 'Devis négocié appliqué : -30 % sur ' + meta.label + '.');
+    }
     callBridge('floatText', '-' + cost + ' F', 'neg');
     if (delay === 0) {
       callBridge('toast', meta.label + ' intervient aujourd’hui' + (questId ? ' pour « ' + (gm.questById(questId)?.title ?? questId) + ' »' : '') + '.');

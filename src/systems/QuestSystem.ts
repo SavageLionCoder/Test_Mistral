@@ -6,6 +6,7 @@ import { LifeRules } from '../core/LifeRules';
 import { assignDeadline } from '../core/DeadlineRules';
 import { SpawnRules } from './SpawnRules';
 import { RelationRules } from '../core/RelationRules';
+import { adjustedHours } from '../core/ProactiveActions';
 import { callBridge } from '../ui/UiBridge';
 import type { Building } from '../world/Building';
 import { commonAreaLabel, specialQuest } from '../core/specialQuests';
@@ -224,6 +225,9 @@ export class QuestSystem {
   }
 
   private spawn(q: QuestData): boolean {
+    const gmNow = GameManager.instance;
+    // Chantier 05 — inspection préventive : risque de panne technique réduit de 50 % le lendemain.
+    if (q.specialist && gmNow.preventiveShieldDay === gmNow.day && Math.random() < 0.5) return false;
     if (this.isCommonQuest(q)) return this.spawnCommon(q);
     if (this.residentQueueCount() >= CONFIG.maxQueue) return false;
     if (!SpawnRules.involvedResidentsPresent(this.building, q)) return false;
@@ -383,7 +387,7 @@ export class QuestSystem {
       sfx.error();
       return;
     }
-    const hours = GameRules.choiceHours(p.data, c);
+    const hours = adjustedHours(p.data, c, gm.skillLevel('bricolage'));
     if (!opts.skipHours && hours > 0 && this.scheduler) {
       const placed = this.scheduler.placeNow(p.data.id);
       if (!placed) {
@@ -406,6 +410,12 @@ export class QuestSystem {
     const eff = { ...c, reputation: rep };
     const resId = p.apartment?.resident?.id;
     let money = eff.money;
+    // Chantier 05 — Bricoleur niv. 3 : 1 dépannage bricolage payant gratuit par jour.
+    if (opts.selfDone && money < 0 && (p.data.xpTrack ?? 'bricolage') === 'bricolage' && gm.skillLevel('bricolage') >= 3 && gm.freeRepairUsedDay !== gm.day) {
+      gm.freeRepairUsedDay = gm.day;
+      money = 0;
+      callBridge('toast', 'Dépannage gratuit : votre réputation de bricoleur dispense de frais (1×/jour).');
+    }
     const bricoSaved = money < 0 && (p.data.xpTrack ?? 'bricolage') === 'bricolage' && gm.skillLevel('bricolage') >= 1 ? 1 : 0;
     if (bricoSaved) money += bricoSaved;
     const rewardMoney = BalanceRules.taskRewardMoney(p.data, eff, {
@@ -478,6 +488,22 @@ export class QuestSystem {
       const next = gm.questById(nextId);
       if (next) this.followups.push(next);
     }
+  }
+
+  /**
+   * Chantier 05 — Médiateur niv. 3 : « Apaiser » (1×/jour, 0h) remet la criticité
+   * d'une doléance à 0 sans la résoudre.
+   */
+  calm(p: PendingQuest): boolean {
+    const gm = GameManager.instance;
+    if (gm.skillLevel('mediation') < 3 || gm.freeCalmUsedDay === gm.day) return false;
+    gm.freeCalmUsedDay = gm.day;
+    p.criticality = 0;
+    if (p.apartment) p.apartment.criticality = 0;
+    callBridge('toast', 'Vous prenez le temps d' + String.fromCharCode(8217) + 'apaiser « ' + p.data.title + ' » : la pression retombe.');
+    sfx.success();
+    gm.save();
+    return true;
   }
 
   /** Choix du joueur (sélecteur radio de la fiche) : choix à heures > 0 => planification forcée ; 0h => résolution immédiate. */

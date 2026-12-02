@@ -659,3 +659,7 @@ button { position: relative; overflow: hidden; font-family: inherit; }
   padding: 0.05rem 0.4rem;
   margin-left: 0.25rem;
 }
+
+/* Chantier 05 — bonus actifs & bouton Apaiser */
+.active-bonus { font-size: 0.62rem; font-weight: 800; color: #146b52; margin-top: 0.15rem; }
+.calm-btn { border-color: #146b52; color: #146b52; }

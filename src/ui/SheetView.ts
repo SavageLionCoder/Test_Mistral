@@ -6,6 +6,7 @@ import { CONFIG, SPECIALIST_KIND_META } from '../core/GameConfig';
 import { LifeRules } from '../core/LifeRules';
 import { deadlineLabel } from '../core/DeadlineRules';
 import { RelationRules } from '../core/RelationRules';
+import { adjustedHours } from '../core/ProactiveActions';
 import { deltaSpan } from './domHelpers';
 import { decoIcon } from './icons';
 import { GAUGE_ICONS, gaugeFillWidth, isGaugeCritical, questLabel, trustPill } from './ux';
@@ -90,7 +91,7 @@ export class SheetView {
     const urg = q.urgence ?? 1;
     const status = p.apartment ? gm.getApartmentStatus(p.apartment.index) : 'present';
     const statusLabel: Record<string, string> = { present: 'présent', work: 'au travail', vacation: 'en vacances', vacant: 'à louer' };
-    const hours = GameRules.questHours(q);
+    const hours = adjustedHours(q, undefined, gm.skillLevel('bricolage'));
     const schedEntry = gm.schedule.find((e) => e.questId === q.id);
     const isLocked = !!schedEntry;
     const isOverdue = !!schedEntry && schedEntry.day < gm.day;
@@ -134,7 +135,8 @@ export class SheetView {
     const selectedHours = (val: string | null): number => {
       if (!val || val === '__selfdone__') return hours;
       if (val === '__specialist__') return 0;
-      return GameRules.choiceHours(q, q.choices[Number(val)]);
+      if (val === '__compromise__') return 1;
+      return adjustedHours(q, q.choices[Number(val)], gm.skillLevel('bricolage'));
     };
 
     const initialVal = schedEntry
@@ -198,6 +200,24 @@ export class SheetView {
     const shortName = (n: string) => n.split(' ').slice(0, 2).join(' ');
     const resTrust = res ? gm.getTrust(res.id) : 0;
 
+    const activeBonuses: string[] = [];
+    if (gm.specialistDiscountUntilDay >= gm.day && gm.specialistDiscountUntilDay > 0) activeBonuses.push('-30 % devis négocié');
+    if (gm.skillLevel('bricolage') >= 2 && (q.xpTrack ?? 'bricolage') === 'bricolage' && hours >= 2) activeBonuses.push('-1h Bricoleur niv. 2');
+    if (activeBonuses.length) {
+      const bonus = document.createElement('div');
+      bonus.className = 'active-bonus';
+      bonus.textContent = activeBonuses.join(' · ');
+      this.el['sh-meta'].appendChild(bonus);
+    }
+    const calmBtn = this.el['btn-calm'] as HTMLButtonElement | null;
+    if (calmBtn) {
+      const canCalm = gm.skillLevel('mediation') >= 3 && gm.freeCalmUsedDay !== gm.day &&
+        ((p.apartment?.criticality ?? p.criticality ?? 0) > 0 || (q.urgence ?? 1) >= 2);
+      calmBtn.classList.toggle('hidden', !canCalm);
+      calmBtn.disabled = !canCalm;
+      calmBtn.title = 'Médiateur niv. 3 : remettre la pression à 0 sans résoudre (1×/jour).';
+      calmBtn.onclick = () => { if (canCalm) this.cb.onCalm?.(p); };
+    }
     if (!q.mystery) {
       q.choices.forEach((c, i) => {
         const deltas = document.createElement('div');
@@ -247,6 +267,17 @@ export class SheetView {
         }
         addChoiceOption(String(i), c.label, deltas);
       });
+      // Chantier 05 — Médiateur niv. 2 : compromis diplomatique exclusif sur les disputes.
+      if (q.involves && gm.skillLevel('mediation') >= 2 && !schedEntry) {
+        const deltas = document.createElement('div');
+        deltas.className = 'delta-line';
+        const dip = document.createElement('span');
+        dip.className = 'rel-pill pos';
+        const invRes2 = gm.residents.find((r) => r.id === q.involves) ?? gm.allResidents.find((r) => r.id === q.involves);
+        dip.textContent = (res?.name ?? 'Demandeur') + ' +1 · ' + (invRes2?.name ?? q.involves) + ' +1';
+        deltas.appendChild(dip);
+        addChoiceOption('__compromise__', 'Compromis diplomatique (1h)', deltas);
+      }
       if (q.specialist) {
         const specMeta = SPECIALIST_KIND_META[q.specialist];
         const specCost = GameRules.specialistTierCost('standard');
@@ -299,6 +330,22 @@ export class SheetView {
           p.chosenChoice = GameRules.bestChoice(q.choices);
           this.cb.onPlan(p);
         }
+        return;
+      }
+      if (sel?.value === '__compromise__') {
+        p.selfDone = false;
+        p.chosenChoice = {
+          label: 'Compromis diplomatique',
+          money: 0,
+          reputation: 1,
+          result: 'Un compromis élégant satisfait les deux parties.',
+          hours: 1,
+          relations: [
+            { target: 'caller', trust: 1 },
+            { target: 'involves', trust: 1 }
+          ]
+        };
+        this.cb.onPlan(p);
         return;
       }
       const chosen = sel ? q.choices[Number(sel.value)] : undefined;

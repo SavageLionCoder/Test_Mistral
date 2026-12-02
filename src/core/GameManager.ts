@@ -70,6 +70,14 @@ export class GameManager {
   upcomingEvent: { id: string; announcedDay: number; triggerDay: number } | null = null;
   /** Chantier 04 — dernier jour où un événement a été résolu (cooldown de tirage). */
   lastEventDay = -1;
+  /** Chantier 05 — bon -30 % sur le prochain appel de spécialiste (valable jusqu'à ce jour). */
+  specialistDiscountUntilDay = 0;
+  /** Chantier 05 — jour protégé : risque de panne technique réduit de 50 %. */
+  preventiveShieldDay = 0;
+  /** Chantier 05 — jour du dernier dépannage bricolage gratuit (Bricoleur niv. 3). */
+  freeRepairUsedDay = 0;
+  /** Chantier 05 — jour du dernier « Apaiser » (Médiateur niv. 3). */
+  freeCalmUsedDay = 0;
   /** Simulateur de vie : état par résident + état environnemental de l'immeuble. */
   life: LifeSave = { residents: {}, building: LifeRules.defaultBuildingLife() };
 
@@ -278,6 +286,10 @@ export class GameManager {
       overtimePenaltyDays: [...this.overtimePenaltyDays],
       upcomingEvent: this.upcomingEvent ? { ...this.upcomingEvent } : null,
       lastEventDay: this.lastEventDay,
+      specialistDiscountUntilDay: this.specialistDiscountUntilDay,
+      preventiveShieldDay: this.preventiveShieldDay,
+      freeRepairUsedDay: this.freeRepairUsedDay,
+      freeCalmUsedDay: this.freeCalmUsedDay,
       life: {
         residents: Object.fromEntries(Object.entries(this.life.residents).map(([k, v]) => [k, { ...v }])),
         building: { ...this.life.building, noise: { ...this.life.building.noise } }
@@ -327,6 +339,10 @@ export class GameManager {
     this.overtimePenaltyDays = d.overtimePenaltyDays ? [...d.overtimePenaltyDays] : [];
     this.upcomingEvent = d.upcomingEvent ? { ...d.upcomingEvent } : null;
     this.lastEventDay = d.lastEventDay ?? -1;
+    this.specialistDiscountUntilDay = d.specialistDiscountUntilDay ?? 0;
+    this.preventiveShieldDay = d.preventiveShieldDay ?? 0;
+    this.freeRepairUsedDay = d.freeRepairUsedDay ?? 0;
+    this.freeCalmUsedDay = d.freeCalmUsedDay ?? 0;
     this.life = d.life
       ? {
           residents: Object.fromEntries(Object.entries(d.life.residents ?? {}).map(([k, v]) => [k, { ...v }])),

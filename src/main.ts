@@ -257,6 +257,15 @@ async function init(): Promise<void> {
       }
     },
     onSelfDone: (p) => questSystem.resolveSelfDone(p),
+    onCalm: (p) => { if (questSystem.calm(p)) { ui.refreshLodgeItems(lodgeItems()); } },
+    onProactiveAction: (id) => {
+      if (scheduler.planProactive(id, gm.day)) {
+        const pv = planningView();
+        ui.setPlanning(pv);
+        ui.setPlannerPlanning(pv, time.progress);
+        ui.setAgendaData({ day: gm.day, phase: time.cycleWeights.phase, progress: time.progress, planning: pv, overdue: overdueView() }, lodgeItems());
+      }
+    },
     onRefuse: (p) => questSystem.refuse(p),
     onAdmin: () => openAdmin(true),
     onAdminClose: () => closeAdmin(),

@@ -4,9 +4,18 @@
     "name": "Bricoleur",
     "icon": "🔧",
     "levels": [
-      { "xp": 8, "label": "Réparations : -1 💰 sur les coûts négatifs" },
-      { "xp": 18, "label": "Réparations : coût réduit et priorité accrue" },
-      { "xp": 32, "label": "1 réparation gratuite par jour (0 💰)" }
+      {
+        "xp": 8,
+        "label": "Réparations : -1 💰 sur les coûts négatifs"
+      },
+      {
+        "xp": 18,
+        "label": "Réparations : -1h sur les tâches de 2h+ · récidive 15 %"
+      },
+      {
+        "xp": 32,
+        "label": "0 % de récidive + 1 dépannage payant gratuit par jour"
+      }
     ]
   },
   {
@@ -14,9 +23,18 @@
     "name": "Médiateur",
     "icon": "🤝",
     "levels": [
-      { "xp": 8, "label": "+1 confiance sur les quêtes de médiation" },
-      { "xp": 18, "label": "Malus d'escalade réduit de 2" },
-      { "xp": 32, "label": "1 report au lendemain sans condition de confiance, par jour" }
+      {
+        "xp": 8,
+        "label": "+1 confiance sur les quêtes de médiation"
+      },
+      {
+        "xp": 18,
+        "label": "Débloque « Compromis diplomatique (1h) » sur les disputes"
+      },
+      {
+        "xp": 32,
+        "label": "Bouton « Apaiser » (1×/jour) : annule la criticité d'une doléance"
+      }
     ]
   },
   {
@@ -24,9 +42,18 @@
     "name": "Enquêteur",
     "icon": "🔍",
     "levels": [
-      { "xp": 8, "label": "+15 % de chance que l'accusation convainque" },
-      { "xp": 18, "label": "Récompense d'enquête +50 %" },
-      { "xp": 32, "label": "1 indice du mystère global révélé gratuitement par jour" }
+      {
+        "xp": 8,
+        "label": "+15 % de chance que l'accusation convainque"
+      },
+      {
+        "xp": 18,
+        "label": "Écarte automatiquement 1 faux suspect · récompense +50 %"
+      },
+      {
+        "xp": 32,
+        "label": "1 indice révélé à l'ouverture d'un mystère + 1 indice global/jour"
+      }
     ]
   }
 ]

@@ -1,6 +1,8 @@
 import { CONFIG } from '../core/GameConfig';
 import { BalanceRules } from '../core/BalanceRules';
 import { ScheduleTactics } from '../core/ScheduleTactics';
+import { executeProactive, proactiveActionDef, proactiveQuestData } from '../core/ProactiveActions';
+import { adjustedHours } from '../core/ProactiveActions';
 import { GameManager } from '../core/GameManager';
 import { GameRules } from '../core/GameRules';
 import { callBridge } from '../ui/UiBridge';
@@ -53,7 +55,7 @@ export class ScheduleSystem {
 
   private questDataOf(questId: string) {
     const gm = GameManager.instance;
-    return gm.questById(questId) ?? gm.poolResidentQuests.find((q) => q.id === questId) ?? specialQuest(questId);
+    return gm.questById(questId) ?? gm.poolResidentQuests.find((q) => q.id === questId) ?? specialQuest(questId) ?? (proactiveActionDef(questId) ? proactiveQuestData(questId) : undefined);
   }
 
   /** Créneau courant à l'heure de jeu actuelle (null la nuit, hors créneaux). */
@@ -99,9 +101,7 @@ export class ScheduleSystem {
       sfx.error();
       return false;
     }
-    const baseHours = pending.selfDone
-      ? GameRules.questHours(pending.data)
-      : GameRules.choiceHours(pending.data, pending.chosenChoice);
+    const baseHours = adjustedHours(pending.data, pending.selfDone ? null : pending.chosenChoice, gm.skillLevel('bricolage'));
     const today = day === gm.day;
     const baseSchedule = gm.schedule;
     const floorOf = (e: ScheduledEntry): number | null =>
@@ -204,6 +204,41 @@ export class ScheduleSystem {
     return true;
   }
 
+  /**
+   * Chantier 05 — planifie une action proactive (max 1 à la fois) dans (day, slotId)
+   * en consommant le même budget d'heures que les quêtes.
+   */
+  planProactive(questId: string, day: number, slotId?: PlanningSlotId): boolean {
+    const gm = GameManager.instance;
+    const def = proactiveActionDef(questId);
+    if (!def) return false;
+    if (gm.schedule.some((e) => proactiveActionDef(e.questId))) {
+      callBridge('toast', 'Une action proactive est déjà planifiée : terminez-la d\u2019abord.');
+      sfx.error();
+      return false;
+    }
+    if (day < gm.day || day > gm.day + CONFIG.planningDays) return false;
+    const slot = slotId ?? CONFIG.planningSlots.find((sl) => BalanceRules.canPlanInSlotAt(gm.schedule, day, sl.id, def.hours, gm.day, this.nowHour))?.id;
+    if (!slot) {
+      callBridge('toast', 'Aucun créneau de ' + def.hours + 'h libre pour « ' + def.label + ' » le J' + day + '.');
+      sfx.error();
+      return false;
+    }
+    const effRem = BalanceRules.slotEffectiveRemaining(gm.schedule, day, slot, gm.day, this.nowHour, undefined, gm.overtimePenaltyDays);
+    if (effRem < def.hours) {
+      callBridge('toast', 'Temps insuffisant sur ' + GameRules.slotDef(slot).label + ' J' + day + ' pour « ' + def.label + ' ».');
+      sfx.error();
+      return false;
+    }
+    gm.schedule.push({ questId, day, slot, hours: def.hours, receivedDay: gm.day });
+    callBridge('toast', '« ' + def.label + ' » planifiée J' + day + ' · ' + GameRules.slotDef(slot).label + ' (' + def.hours + 'h).');
+    sfx.tap();
+    haptic(10);
+    gm.emit('schedule');
+    gm.save();
+    return true;
+  }
+
   /** Suppression silencieuse (quête résolue ou échelonnée). */
   remove(questId: string): void {
     const gm = GameManager.instance;
@@ -213,6 +248,15 @@ export class ScheduleSystem {
 
   private executeEntry(e: ScheduledEntry, day: number): void {
     const slot = GameRules.slotDef(e.slot);
+    // Chantier 05 — action proactive : effet immédiat à l'heure du créneau, pas de quête en file.
+    if (proactiveActionDef(e.questId)) {
+      if (executeProactive(e.questId)) {
+        callBridge('toast', slot.label + ' J' + day + ' : action proactive menée à bien.');
+        this.remove(e.questId);
+        GameManager.instance.save();
+      }
+      return;
+    }
     const p = this.quests.queue.find((x) => x.data.id === e.questId);
     if (!p) {
       this.remove(e.questId);
@@ -265,6 +309,7 @@ export class ScheduleSystem {
   rehydrate(): void {
     const gm = GameManager.instance;
     for (const e of [...gm.schedule]) {
+      if (proactiveActionDef(e.questId)) continue; // action proactive : pas de respawn dans la file
       if (this.quests.queue.some((p) => p.data.id === e.questId)) continue;
       const q = this.questDataOf(e.questId);
       if (!q) {

@@ -30,6 +30,10 @@ export interface UICallbacks {
   onAdmin: () => void;
   onAdminClose: () => void;
   onPlan: (p: PendingQuest) => void;
+  /** Chantier 05 — Médiateur niv. 3 : apaiser une doléance (criticité -> 0). */
+  onCalm?: (p: PendingQuest) => void;
+  /** Chantier 05 — planifier une action proactive depuis la loge. */
+  onProactiveAction?: (id: string) => void;
   onSchedulePick: (day: number, slot?: PlanningSlotId) => void;
   onPlannerClose: () => void;
   onSelfDone: (p: PendingQuest) => void;
