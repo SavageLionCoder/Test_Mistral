@@ -29,6 +29,12 @@ export class DioramaStreet {
   private passerbySpeeds: number[] = [];
 
   constructor() {
+    this.trashGroup = new THREE.Group();
+    this.trashGroup.visible = false;
+    this.group.add(this.trashGroup);
+    this.binsGroup = new THREE.Group();
+    this.binsGroup.visible = false;
+    this.group.add(this.binsGroup);
     const geo = new THREE.CylinderGeometry(0.045, 0.06, 0.26, 6);
     for (let i = 0; i < 4; i++) {
       const m = new THREE.Mesh(geo, new THREE.MeshStandardMaterial({ color: PASSERBY_COLORS[i], roughness: 0.8 }));
@@ -116,6 +122,7 @@ export class DioramaStreet {
   }
 
   build(totalW: number, baseY: number): void {
+    this.buildStandingDressing(totalW, baseY);
     const travTex = travertineTexture();
     travTex.repeat.set(14, 1);
     this.sidewalkMat = new THREE.MeshStandardMaterial({
@@ -322,6 +329,55 @@ export class DioramaStreet {
     for (const pool of this.lampPools) {
       (pool.material as THREE.SpriteMaterial).opacity = glowFactor * 0.36;
     }
+  }
+
+  /** Chantier 18 — standing visible au premier plan : sacs poubelles vs bacs topiaires + plaque évolutive. */
+  private trashGroup: THREE.Group | null = null;
+  private binsGroup: THREE.Group | null = null;
+  private plaqueMat: THREE.MeshStandardMaterial | null = null;
+  private standingTierNow = 3;
+
+  setStanding(tier: number): void {
+    this.standingTierNow = tier;
+    if (this.trashGroup) this.trashGroup.visible = tier <= 2;
+    if (this.binsGroup) this.binsGroup.visible = tier >= 4;
+    if (this.plaqueMat) {
+      const brass = [0x5c564d, 0x8a764d, 0xb5944a, 0xcfa54a, 0xf4d884][tier - 1] ?? 0xb5944a;
+      this.plaqueMat.color.setHex(brass);
+      this.plaqueMat.roughness = tier >= 5 ? 0.25 : 0.7;
+    }
+    // Vacillement des lanternes en bas standing (lanterne 1 teinte froide).
+    if (this.lanternGlassMats[0]) this.lanternGlassMats[0].color.setHex(tier <= 2 ? 0x9fb9c8 : 0x63d6a8);
+  }
+
+  standingTier(): number {
+    return this.standingTierNow;
+  }
+
+  trashVisible(): boolean {
+    return !!this.trashGroup?.visible;
+  }
+
+  private buildStandingDressing(totalW: number, baseY: number): void {
+    this.trashGroup!.clear();
+    for (let i = 0; i < 3; i++) {
+      const bag = new THREE.Mesh(new THREE.SphereGeometry(0.11, 7, 5), new THREE.MeshStandardMaterial({ color: 0x2a2724, roughness: 0.95 }));
+      bag.position.set(-1.15 + i * 0.28, baseY + 0.11, 1.62);
+      bag.scale.set(1, 0.82, 0.9);
+      this.trashGroup!.add(bag);
+    }
+    this.binsGroup!.clear();
+    const binMat = new THREE.MeshStandardMaterial({ color: 0x1d4e46, roughness: 0.5, metalness: 0.35 });
+    for (let i = 0; i < 2; i++) {
+      const bin = new THREE.Mesh(new THREE.CylinderGeometry(0.12, 0.1, 0.26, 8), binMat);
+      bin.position.set(-0.95 + i * 0.42, baseY + 0.13, 1.6);
+      this.binsGroup!.add(bin);
+    }
+    // Plaque d'entrée évolutive au-dessus de la porte cochère.
+    this.plaqueMat = new THREE.MeshStandardMaterial({ color: 0xb5944a, roughness: 0.7, metalness: 0.5 });
+    const plaque = new THREE.Mesh(new THREE.BoxGeometry(0.42, 0.12, 0.03), this.plaqueMat);
+    plaque.position.set(0, baseY + 1.28, 1.35);
+    this.group.add(plaque);
   }
 
   animate(t: number): void {

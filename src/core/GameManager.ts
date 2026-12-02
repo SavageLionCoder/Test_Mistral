@@ -76,6 +76,12 @@ export class GameManager {
   escalatedToday = 0;
   buildingLevel = 1;
   cleanliness = CONFIG.cleanlinessStart;
+  // Chantier 18 — standing : compteurs de l'arrêté d'insalubrité et du Prix de façade.
+  insalubriteDays = 0;
+  insalubriteActive = false;
+  highCleanDays = 0;
+  lastFacadePrizeDay = -99;
+  facadePrizeUntilDay = -99;
   /** Quêtes placées dans l'agenda (jour + créneau), en attente d'exécution. */
   schedule: ScheduledEntry[] = [];
   /** Chantier 02 — jours dont le créneau du matin est réduit de 1h (heures sup la veille). */
@@ -310,6 +316,11 @@ export class GameManager {
       maintenanceDoneToday: this.maintenanceDoneToday,
       buildingLevel: this.buildingLevel,
       cleanliness: this.cleanliness,
+      insalubriteDays: this.insalubriteDays,
+      insalubriteActive: this.insalubriteActive,
+      highCleanDays: this.highCleanDays,
+      lastFacadePrizeDay: this.lastFacadePrizeDay,
+      facadePrizeUntilDay: this.facadePrizeUntilDay,
       residentsSave: this.residents.map((r) => ({ ...r })),
       schedule: this.schedule.map((e) => ({ ...e })),
       overtimePenaltyDays: [...this.overtimePenaltyDays],
@@ -372,6 +383,11 @@ export class GameManager {
     this.maintenanceDoneToday = this.maintenanceDay === this.day ? d.maintenanceDoneToday ?? 0 : 0;
     this.buildingLevel = d.buildingLevel ?? GameRules.migratedLevel(d.apartments ?? {}, this.building?.columns ?? 2);
     this.cleanliness = GameRules.clampClean(d.cleanliness ?? CONFIG.cleanlinessStart, this.buildingLevel);
+    this.insalubriteDays = d.insalubriteDays ?? 0;
+    this.insalubriteActive = d.insalubriteActive ?? false;
+    this.highCleanDays = d.highCleanDays ?? 0;
+    this.lastFacadePrizeDay = d.lastFacadePrizeDay ?? -99;
+    this.facadePrizeUntilDay = d.facadePrizeUntilDay ?? -99;
     if (d.residentsSave?.length) this.residents = d.residentsSave.map((r) => ({ ...r }));
     this.schedule = d.schedule ? d.schedule.map((e) => ({ ...e })) : [];
     this.overtimePenaltyDays = d.overtimePenaltyDays ? [...d.overtimePenaltyDays] : [];

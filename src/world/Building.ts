@@ -3,6 +3,7 @@ import { Apartment, ROOM_D, ROOM_H, ROOM_W } from './Apartment';
 import { floorPosition, neighborOf } from './neighbors';
 import { BuildingWorks, makeGlowSprite } from './BuildingWorks';
 import { BuildingEvolution } from './BuildingEvolution';
+import { StandingRules } from '../core/StandingRules';
 import { DioramaStreet } from './DioramaStreet';
 import { ArtLoader } from '../utils/ArtLoader';
 import { GameRules } from '../core/GameRules';
@@ -443,6 +444,17 @@ export class Building {
 
   /** Chantier 06 — état visuel des parties communes : poussiéreux < 45, éclat doré >= 75 (hystérésis). */
   commonConditionState: 'pristine' | 'dirty' = 'pristine';
+
+  /** Chantier 18 — patine/éclat de la façade + dressing de rue selon le standing (niveau + moyenne communes). */
+  setCleanliness(avg: number): void {
+    this.evolution.setCleanliness(avg);
+    const tier = StandingRules.standingTier(StandingRules.standingScore(this.currentLevel, avg, 0));
+    this.street.setStanding(tier);
+  }
+
+  cleanlinessState(): 'patina' | 'neutral' | 'shine' {
+    return this.evolution.cleanlinessState();
+  }
 
   setCommonCondition(avg: number): void {
     if (avg < 45) this.commonConditionState = 'dirty';

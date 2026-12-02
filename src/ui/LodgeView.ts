@@ -8,6 +8,7 @@ import { CONFIG, SPECIALIST_KIND_META, SPECIALIST_TIER_META } from '../core/Game
 import { COUNCIL_KIND_META, GAUGE_ICONS, PHASE_META, PHASE_ORDER, WORK_ELEMENT_META } from './ux';
 import { decoIcon, specialistKindIcon, specialistTierIcon } from './icons';
 import { LivePulseSystem } from '../systems/LivePulseSystem';
+import { StandingRules } from '../core/StandingRules';
 import { deltaSpan, tagSpan } from './domHelpers';
 import type { ApartmentStatus, CouncilProposalData, CouncilView, SpecialistKind, SpecialistSave, SpecialistTier } from '../core/types';
 import type { DayPhase } from '../core/TimeSystem';
@@ -325,6 +326,15 @@ export class LodgeView {
     lvlTxt.innerHTML =
       decoIcon('building', 'ico-sm') + ' Niveau ' + vm.level + ' · ' + vm.levelName +
       ' — étages ouverts : ' + vm.floorsUnlocked + '/' + vm.floorsTotal;
+    // Chantier 18 — badge de prestige : palier de standing de l'immeuble.
+    const areas = Object.values(GameManager.instance.commonAreas);
+    const avg = areas.length ? areas.reduce((a, b) => a + b, 0) / areas.length : 100;
+    const gmIns = GameManager.instance;
+    const tier = StandingRules.standingTier(StandingRules.standingScore(gmIns.buildingLevel, avg, gmIns.council.owned.length));
+    const standing = document.createElement('span');
+    standing.className = 'standing-badge t' + tier + (gmIns.insalubriteActive ? ' insalubre' : '');
+    standing.textContent = StandingRules.standingTierName(tier) + (gmIns.insalubriteActive ? ' · insalubre !' : '');
+    lvlTxt.appendChild(standing);
     levelEl.append(badge, lvlTxt);
     const cleanPct = vm.cleanMax > 0 ? Math.round((vm.clean / vm.cleanMax) * 100) : 0;
     const cleanFill = this.el['im-clean-fill'] as HTMLElement;

@@ -578,3 +578,28 @@ describe('Chantier 16 — vie autonome du diorama (concierge, passants)', () => 
     expect(pos1.some((p: { x: number }, i: number) => Math.abs(p.x - pos0[i]) > 0.0001)).toBe(true);
   });
 });
+
+describe('Chantier 18 \u2014 patine et standing 3D', () => {
+  it('Building.setCleanliness : patine < 50, \u00e9clat >= 80, bascule sans erreur ni allocation', async () => {
+    const b = new Building();
+    await b.build({ columns: 2, floors: 2, quests: [], cases: [] } as never, [{ id: 'r1', name: 'A', color: '#fff', apartment: 0 }] as never);
+    const before = b.group.children.length;
+    b.setCleanliness(20);
+    expect(b.cleanlinessState()).toBe('patina');
+    b.setCleanliness(90);
+    expect(b.cleanlinessState()).toBe('shine');
+    b.setCleanliness(60);
+    expect(b.cleanlinessState()).toBe('neutral');
+    expect(b.group.children.length).toBe(before);
+  });
+
+  it('DioramaStreet.setStanding : sacs poubelles en bas standing, bacs fleuris + plaque laiton en haut', () => {
+    const street = new DioramaStreet();
+    street.setStanding(1);
+    expect(street.trashVisible()).toBe(true);
+    expect(street.standingTier()).toBe(1);
+    street.setStanding(5);
+    expect(street.trashVisible()).toBe(false);
+    expect(street.standingTier()).toBe(5);
+  });
+});

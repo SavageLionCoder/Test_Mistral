@@ -85,3 +85,10 @@
 .cs-vote.pour { background: rgba(20, 107, 82, 0.2); color: #146b52; }
 .cs-vote.contre { background: rgba(158, 27, 38, 0.18); color: #9e1b26; }
 .casting-sponsor { display: block; margin-top: 0.1rem; font-size: 0.56rem; font-weight: 800; color: #146b52; }
+
+/* ----- Chantier 18 : standing et détérioration ----- */
+.standing-badge { display: inline-block; margin-left: 0.35rem; font-size: 0.56rem; font-weight: 800; border-radius: 999px; padding: 0.06rem 0.45rem; background: rgba(212, 173, 82, 0.25); color: #6b5420; }
+.standing-badge.t1 { background: rgba(90, 84, 72, 0.22); color: #5a5448; }
+.standing-badge.t4 { background: rgba(212, 173, 82, 0.4); color: #6b5420; }
+.standing-badge.t5 { background: linear-gradient(90deg, rgba(212, 173, 82, 0.55), rgba(244, 216, 132, 0.45)); color: #4d3a12; }
+.standing-badge.insalubre { background: #9e1b26 !important; color: #f4ead8 !important; }

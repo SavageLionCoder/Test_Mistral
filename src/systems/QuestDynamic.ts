@@ -2,6 +2,7 @@ import { GameManager } from '../core/GameManager';
 import { GameRules } from '../core/GameRules';
 import { LifeRules } from '../core/LifeRules';
 import { ScenarioRules } from '../core/ScenarioRules';
+import { StandingRules } from '../core/StandingRules';
 import { isEligible, weightFor, type FilterCtx } from '../core/QuestFilter';
 import { interpolateQuest, resolveTarget, type InterpolateCtx } from '../core/QuestText';
 import type { NeighborAptLike } from '../world/neighbors';
@@ -50,7 +51,9 @@ export function categoriesToday(gm: GameManager, byId: (id: string) => QuestData
 export function spawnWeightFor(q: QuestData, gm: GameManager, phase: DayPhase, catsToday: ReadonlySet<string>, fallback: boolean): number {
   const ctx = { phase, avgNoise: LifeRules.avgNoise(gm.life.building.noise), label: gm.life.building.label };
   const unified = fallback && q.category && catsToday.has(q.category) ? 0.25 : weightFor(q, gm.questSpawnedOn, catsToday);
-  return LifeRules.spawnWeight(q, ctx) * (q.involves ? ScenarioRules.conflictMultiplier(gm.scenarioId) : 1) * unified;
+  // Chantier 18 — fragilité aux intempéries : pannes météo doublées si les communes se dégradent.
+  const rain = q.requires?.raining ? StandingRules.rainFactor(avgCommonAreas(gm), gm.rainToday) : 1;
+  return LifeRules.spawnWeight(q, ctx) * (q.involves ? ScenarioRules.conflictMultiplier(gm.scenarioId) : 1) * unified * rain;
 }
 
 /** Interpole une quête au spawn (jetons + cible dynamique + arcTargets) ; retourne la copie affichable. */
@@ -70,4 +73,9 @@ export function interpolateForSpawn(q: QuestData, apt: { resident: { id: string;
     targetFloor: targetApt ? targetApt.floor + 1 : undefined
   };
   return interpolateQuest(q, ctx);
+}
+
+function avgCommonAreas(gm: GameManager): number {
+  const vals = Object.values(gm.commonAreas);
+  return vals.length ? vals.reduce((a, b) => a + b, 0) / vals.length : 100;
 }

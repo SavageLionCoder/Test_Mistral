@@ -689,7 +689,7 @@ async function init(): Promise<void> {
     if (parkedKind !== lastParkedKind) { building.setSpecialistParked(parkedKind); lastParkedKind = parkedKind; }
     const areaVals = Object.values(gm.commonAreas);
     const areaAvg = areaVals.length ? areaVals.reduce((a, b) => a + b, 0) / areaVals.length : 100;
-    if (Math.abs(areaAvg - lastAreaAvg) > 0.5) { building.setCommonCondition(areaAvg); lastAreaAvg = areaAvg; }
+    if (Math.abs(areaAvg - lastAreaAvg) > 0.5) { building.setCommonCondition(areaAvg); building.setCleanliness(areaAvg); lastAreaAvg = areaAvg; }
 
     if (relations.isVisible()) relations.update(world.cam.camera, world.renderer.domElement, building, gm);
     world.render();

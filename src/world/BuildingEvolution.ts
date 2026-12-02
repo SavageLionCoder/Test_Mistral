@@ -34,6 +34,22 @@ const LEVEL_FRAME_COLORS: Record<number, { frame: number; cornice: number; brass
 export class BuildingEvolution {
   readonly group = new THREE.Group();
 
+  /** Chantier 18 — patine vs éclat de la façade (groupes préalloués, bascule sans allocation). */
+  private patinaGroup = new THREE.Group();
+  private shineGroup = new THREE.Group();
+  private cleanlinessStateNow: 'patina' | 'neutral' | 'shine' = 'neutral';
+
+  setCleanliness(avg: number): void {
+    this.cleanlinessStateNow = avg < 50 ? 'patina' : avg >= 80 ? 'shine' : 'neutral';
+    this.patinaGroup.visible = this.cleanlinessStateNow === 'patina';
+    this.shineGroup.visible = this.cleanlinessStateNow === 'shine';
+    if (this.crownGlow) (this.crownGlow.material as THREE.SpriteMaterial).opacity = this.shineGroup.visible ? 0.95 : 0.5;
+  }
+
+  cleanlinessState(): 'patina' | 'neutral' | 'shine' {
+    return this.cleanlinessStateNow;
+  }
+
   private lobbyMat: THREE.MeshBasicMaterial | null = null;
   private lobbyTexByLevel: (THREE.Texture | null)[] = [null, null, null, null, null];
   private crownTexByLevel: (THREE.Texture | null)[] = [null, null, null, null, null];
@@ -72,6 +88,27 @@ export class BuildingEvolution {
     this.crownGlow = makeGlowSprite(245, 214, 128, 1.55, 0);
     this.crownGlow.position.set(0, ctx.topY + 0.62, 0.18);
     this.group.add(this.crownGlow);
+
+    // Chantier 18 — patine (décals d’humidité ternis) et éclat (filets dorés laiton).
+    for (let i = 0; i < 3; i++) {
+      const decal = new THREE.Mesh(
+        new THREE.PlaneGeometry(0.5, 0.9),
+        new THREE.MeshStandardMaterial({ color: 0x22291f, transparent: true, opacity: 0.35, roughness: 1 })
+      );
+      decal.position.set(-ctx.totalW / 2 + 0.6 + (i * (ctx.totalW - 1.2)) / 2, ctx.baseY + 1.3 + (i % 2) * 1.7, ctx.roomD / 2 + 0.015);
+      this.patinaGroup.add(decal);
+    }
+    for (let i = 0; i < 2; i++) {
+      const trim = new THREE.Mesh(
+        new THREE.BoxGeometry(ctx.totalW * 0.88, 0.028, 0.028),
+        new THREE.MeshStandardMaterial({ color: 0xf4d884, roughness: 0.2, metalness: 0.85 })
+      );
+      trim.position.set(0, ctx.topY - 0.4 - i * 1.7, ctx.roomD / 2 + 0.02);
+      this.shineGroup.add(trim);
+    }
+    this.patinaGroup.visible = false;
+    this.shineGroup.visible = false;
+    this.group.add(this.patinaGroup, this.shineGroup);
 
     this.applyLevel(1);
   }

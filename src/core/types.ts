@@ -409,6 +409,11 @@ export interface SaveData {
   /** Chantier 12 — antagoniste conservé par arc multi-parties (chain -> residentId). */
   arcTargets?: Record<string, string>;
   rainToday?: boolean;
+  insalubriteDays?: number;
+  insalubriteActive?: boolean;
+  highCleanDays?: number;
+  lastFacadePrizeDay?: number;
+  facadePrizeUntilDay?: number;
   finalMysterySolved?: boolean;
   money: number;
   reputation: number;
