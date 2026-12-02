@@ -529,3 +529,39 @@
 .lodge-upgrade-effect { font-size: 0.55rem; color: var(--ink-muted); font-weight: 600; }
 .lodge-upgrade-state { font-size: 0.58rem; font-weight: 800; }
 .lodge-upgrade-state.ok { color: #146b52; }
+
+/* Chantier 10 — shell de la loge : centré, hauteur fixe, onglets en bas */
+.lodge-sheet {
+  top: 50% !important;
+  bottom: auto !important;
+  transform: translate(-50%, -50%) !important;
+  height: min(82dvh, 640px) !important;
+  width: min(94vw, 480px) !important;
+  border-radius: 18px !important;
+  border: 3px solid #d4ad52 !important;
+}
+.lodge-content { flex: 1 1 auto; min-height: 0; overflow-y: auto; }
+#lodge-tabs {
+  flex: 0 0 auto;
+  border-top: 1px solid rgba(140, 104, 35, 0.3);
+  display: flex;
+}
+#lodge-tabs .ltab { position: relative; flex: 1; display: flex; flex-direction: column; align-items: center; gap: 0.08rem; padding: 0.3rem 0 0.4rem; }
+#lodge-tabs .ltab-lbl { font-size: 10px; font-weight: 800; color: var(--ink-muted); }
+#lodge-tabs .ltab.active .ltab-lbl { color: var(--ink); }
+#lodge-tabs .ltab-badge {
+  position: absolute;
+  top: 0.1rem;
+  right: 0.4rem;
+  min-width: 0.7rem;
+  height: 0.7rem;
+  border-radius: 999px;
+  background: #9e1b26;
+  color: #fff;
+  font-size: 0.5rem;
+  font-weight: 800;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 0 0.12rem;
+}

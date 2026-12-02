@@ -121,6 +121,21 @@ export class SheetView {
     loreEl.textContent = res?.lore ?? '';
     loreEl.className = 'lore' + (res?.tone ? ' tone-' + res.tone : '') + (res?.lore ? '' : ' hidden');
 
+    // Chantier 10 — fiche compacte : 3 micro-chips + profil replié par défaut.
+    this.setChip('sh-chip-trust', 'Conf.', res ? gm.getTrust(res.id) : 0, res !== null);
+    this.setChip('sh-chip-morale', 'Moral', res ? Math.round(gm.getMorale(res.id)) : 0, res !== null);
+    this.setChip('sh-chip-liked', 'Amitié', res ? Math.round(gm.getLiked(res.id)) : 0, res !== null);
+    this.el['sh-life'].classList.add('hidden');
+    loreEl?.classList.add('hidden');
+    const profileBtn = this.el['btn-sh-profile'] as HTMLButtonElement | null;
+    if (profileBtn) {
+      profileBtn.onclick = () => {
+        const fold = this.el['sh-life'].classList.toggle('hidden');
+        loreEl?.classList.toggle('hidden', fold);
+        profileBtn.textContent = fold ? '\u24d8 Profil' : '\u24d8 Masquer';
+      };
+    }
+
     const choicesEl = this.el['sh-choices'];
     choicesEl.innerHTML = '';
     const planBtn = this.el['btn-plan'] as HTMLButtonElement;
@@ -365,6 +380,13 @@ export class SheetView {
     this.el['sheet-backdrop'].classList.remove('hidden');
     this.el['sheet'].classList.remove('hidden');
     this.hooks.onOpened();
+  }
+
+  private setChip(id: string, label: string, v: number, visible: boolean): void {
+    const chip = this.el[id] as HTMLElement | null;
+    if (!chip) return;
+    chip.textContent = label + ' ' + v;
+    chip.classList.toggle('hidden', !visible);
   }
 
   private setGauge(prefix: string, v: number, label: string): void {

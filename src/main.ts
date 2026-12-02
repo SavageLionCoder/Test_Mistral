@@ -28,6 +28,7 @@ import { BuildingLevelSystem } from './systems/BuildingLevelSystem';
 import { BuildingEventSystem } from './systems/BuildingEventSystem';
 import { BalanceSession } from './systems/BalanceSession';
 import { UI } from './ui/UI';
+import { refreshHud } from './ui/HudRefresh';
 import type { AptView, AreaView, ContractView, ImmeubleView, LodgeItem, LodgeTab, PlanningDayView, ScheduleEntryView, SkillView } from './ui/UI';
 import { TitleScreen } from './ui/TitleScreen';
 import { contractView, makePlanningViews } from './ui/ViewFactories';
@@ -386,10 +387,7 @@ async function init(): Promise<void> {
   }
 
   function refreshConciergeBadge(): void {
-    const unplanned = questSystem.queue.filter((p) => !gm.schedule.some((e) => e.questId === p.data.id)).length;
-    if (unplanned > 0) ui.refreshConciergeBadge(unplanned);
-    else if (councilSystem.isMeetingDue() || gm.contract.offered.length > 0 || gm.schedule.some((e) => e.day < gm.day)) ui.refreshConciergeBadge(-1);
-    else ui.refreshConciergeBadge(0);
+    refreshHud(gm, questSystem, councilSystem, economy, ui);
   }
 
   // ----- Panneau admin (depuis le menu titre ou le menu pause) -----

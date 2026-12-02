@@ -6,7 +6,7 @@ export const ROOT_HTML = `<div id="bubbles-layer"></div>
       <div id="hud">
         <div class="hud-gauges">
           <div class="gauge" id="g-money" role="progressbar" aria-label="Argent" aria-valuemin="0" aria-valuemax="100" aria-valuenow="50"><div class="fill"></div><div class="label"></div><div class="trend"></div></div>
-          <div class="gauge" id="g-rep" role="progressbar" aria-label="Réputation" aria-valuemin="0" aria-valuemax="100" aria-valuenow="50"><div class="fill"></div><div class="label"></div><div class="trend"></div></div>
+          <div class="gauge" id="g-rep" role="progressbar" aria-label="Réputation" aria-valuemin="0" aria-valuemax="100" aria-valuenow="50"><div class="fill"></div><div class="gauge-threshold hidden"></div><div class="label"></div><div class="trend"></div></div>
           <div class="gauge" id="g-upkeep" role="progressbar" aria-label="Entretien de l’immeuble" aria-valuemin="0" aria-valuemax="100" aria-valuenow="100"><div class="fill"></div><div class="label"></div><div class="trend"></div></div>
         </div>
         <div class="hud-meta">
@@ -19,6 +19,7 @@ export const ROOT_HTML = `<div id="bubbles-layer"></div>
           <div id="empty-state" class="hidden">Tout est calme aux Lilas…</div>
           <div id="queue"></div>
         </div>
+        <div id="lobby-queue-count" class="hidden"></div>
         <div id="cta-bar">
           <button class="hbtn cta-side" id="btn-pause" aria-label="Pause" title="Pause" aria-pressed="false">${decoIcon('pause', 'ico-btn')}</button>
           <button id="btn-concierge" class="investigate-cta concierge-cta" aria-label="Concierge" title="Concierge : agenda, téléphone, conseil, immeuble, indices">
@@ -37,6 +38,8 @@ export const ROOT_HTML = `<div id="bubbles-layer"></div>
           <div class="portrait" id="sh-portrait"><img id="sh-portrait-img" alt="" /></div>
           <div class="who-info">
             <div class="name" id="sh-name"></div>
+            <button type="button" id="btn-sh-profile" class="sh-profile-toggle">ⓘ Profil</button>
+            <div class="who-chips"><span class="who-chip" id="sh-chip-trust"></span><span class="who-chip" id="sh-chip-morale"></span><span class="who-chip" id="sh-chip-liked"></span></div>
             <div class="trust-pill" id="sh-trust"></div>
             <div class="gauge-row" title="Moral du voisin — à 0, il déménage">
               <span class="gauge-ic" aria-hidden="true">${decoIcon('morale', 'ico-sm')}</span>
@@ -67,13 +70,21 @@ export const ROOT_HTML = `<div id="bubbles-layer"></div>
       <div id="lodge" class="lodge-sheet hidden">
         <div class="sheet-handle"></div>
         <button id="btn-lodge-close" class="sheet-close" aria-label="Fermer">${decoIcon('close', 'ico-sm')}</button>
-        <div id="lodge-tabs">
-          <button class="ltab" data-tab="agenda" aria-label="Agenda" title="Agenda">${decoIcon('agenda')}</button>
-          <button class="ltab" data-tab="phone" aria-label="Standard" title="Standard">${decoIcon('phone')}</button>
-          <button class="ltab" data-tab="council" aria-label="Conseil syndical" title="Conseil syndical">${decoIcon('council')}</button>
-          <button class="ltab" data-tab="immeuble" aria-label="Immeuble" title="Immeuble">${decoIcon('building')}</button>
-          <button class="ltab" data-tab="clues" aria-label="Indices" title="Indices">${decoIcon('clues')}</button>
+      <div id="investigation" class="hidden">
+        <div class="inv-card">
+          <div class="inv-head">
+            <h1>${decoIcon('clues', 'ico-head')} ENQUÊTE</h1>
+            <div id="inv-count">Indices : 0/3</div>
+            <button id="btn-inv-close" class="inv-x" aria-label="Annuler l'enquête" title="Annuler l'enquête">${decoIcon('close', 'ico-sm')}</button>
+          </div>
+          <p id="inv-briefing"></p>
+          <div id="inv-clues"></div>
+          <div id="inv-info">Inspectez les indices puis désignez un suspect.</div>
+          <div id="inv-note">${decoIcon('clues', 'ico-sm')} Inspectez au moins un indice pour débloquer les suspects.</div>
+          <div id="inv-suspects"></div>
         </div>
+      </div>
+        <div class="lodge-content">
       <div id="agenda" class="lodge-pane hidden">
         <div class="lodge-head">
           <h2>${decoIcon('agenda', 'ico-head')} Agenda</h2>
@@ -159,21 +170,15 @@ export const ROOT_HTML = `<div id="bubbles-layer"></div>
         <div id="cl-empty" class="lodge-empty hidden">Aucun indice pour l’instant. Résolvez des mystères.</div>
         <button id="btn-reveal-clue" class="ph-spec-btn hidden">${decoIcon('clues', 'ico-sm')} Révéler un indice (Enquêteur niv. 3, 1/jour)</button>
       </div>
-      </div>
-      <div id="investigation" class="hidden">
-        <div class="inv-card">
-          <div class="inv-head">
-            <h1>${decoIcon('clues', 'ico-head')} ENQUÊTE</h1>
-            <div id="inv-count">Indices : 0/3</div>
-            <button id="btn-inv-close" class="inv-x" aria-label="Annuler l'enquête" title="Annuler l'enquête">${decoIcon('close', 'ico-sm')}</button>
-          </div>
-          <p id="inv-briefing"></p>
-          <div id="inv-clues"></div>
-          <div id="inv-info">Inspectez les indices puis désignez un suspect.</div>
-          <div id="inv-note">${decoIcon('clues', 'ico-sm')} Inspectez au moins un indice pour débloquer les suspects.</div>
-          <div id="inv-suspects"></div>
         </div>
-      </div>
+        <div id="lodge-tabs">
+          <button class="ltab" data-tab="agenda" aria-label="Agenda" title="Agenda">${decoIcon('agenda')}<span class="ltab-lbl">Agenda</span><span class="ltab-badge hidden"></span></button>
+          <button class="ltab" data-tab="phone" aria-label="Standard" title="Standard">${decoIcon('phone')}<span class="ltab-lbl">Standard</span><span class="ltab-badge hidden"></span></button>
+          <button class="ltab" data-tab="council" aria-label="Conseil syndical" title="Conseil syndical">${decoIcon('council')}<span class="ltab-lbl">Conseil</span><span class="ltab-badge hidden"></span></button>
+          <button class="ltab" data-tab="immeuble" aria-label="Immeuble" title="Immeuble">${decoIcon('building')}<span class="ltab-lbl">Immeuble</span><span class="ltab-badge hidden"></span></button>
+          <button class="ltab" data-tab="clues" aria-label="Indices" title="Indices">${decoIcon('clues')}<span class="ltab-lbl">Indices</span><span class="ltab-badge hidden"></span></button>
+        </div>
+        </div>
       <div id="gameover" class="hidden">
         <div class="over-card">
           <img id="over-logo" alt="Le Concierge" />

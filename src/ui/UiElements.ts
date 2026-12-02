@@ -1,0 +1,25 @@
+/** Chantier 10 — ids d'éléments DOM câblés par UI.build (extrait de UI.ts pour la limite de 700 lignes). */
+export const UI_ELEMENT_IDS: readonly string[] = [
+  'bubbles-layer', 'float-layer', 'flash', 'hud', 'g-money', 'g-rep', 'g-upkeep', 'clock', 'tier-badge', 'event-badge', 'btn-skip-night',
+  'btn-pause', 'btn-speed', 'btn-lodge-investigate', 'inv-lodge-text', 'inv-lodge-badge', 'lobby', 'lobby-queue-count', 'empty-state', 'queue',
+  'sheet-backdrop', 'sheet', 'btn-sheet-close', 'sh-portrait', 'sh-portrait-img', 'sh-name', 'sh-trust',
+  'sh-morale-fill', 'sh-morale-val', 'sh-liked-fill', 'sh-liked-val', 'sh-life',
+  'sh-lore', 'sh-title', 'sh-desc', 'sh-choices', 'btn-investigate', 'btn-calm', 'btn-sh-profile', 'sh-chip-trust', 'sh-chip-morale', 'sh-chip-liked',
+  'investigation', 'btn-inv-close', 'inv-briefing', 'inv-count', 'inv-clues', 'inv-info', 'inv-note', 'inv-suspects',
+  'gameover', 'over-logo', 'over-medal', 'over-text', 'over-best', 'btn-restart', 'btn-title', 'over-title', 'over-score', 'over-recap', 'btn-endless', 'btn-end-season',
+  'pause-backdrop', 'pausemenu', 'btn-resume', 'btn-settings-pause', 'btn-quit',
+  'settings', 'set-sfx', 'set-haptics', 'set-textsize', 'set-motion', 'set-update', 'btn-settings-log', 'btn-settings-close',
+  'btn-concierge', 'concierge-badge', 'lodge-backdrop', 'lodge', 'btn-lodge-close', 'lodge-tabs',
+  'agenda', 'ag-day', 'ag-contract', 'ag-planning', 'ag-pick-hint', 'ag-spec',
+  'phone', 'ph-count', 'ph-items', 'ph-empty', 'ph-spec', 'ph-spec-tiers', 'ph-quests', 'ph-quests-title', 'ph-spec-pending', 'btn-loan',
+  'council', 'cs-pill', 'cs-next', 'cs-hint', 'cs-proposals-title', 'cs-proposals',
+  'cs-proposals-empty', 'cs-rules-title', 'cs-rules', 'cs-improvements-title', 'cs-improvements',
+  'pane-immeuble', 'pane-clues', 'im-apts', 'im-skills', 'im-day', 'im-life', 'im-maint', 'im-level', 'im-clean-fill', 'im-clean-label', 'im-next',
+  'cl-list', 'cl-empty', 'cl-count', 'btn-reveal-clue',
+  'sh-meta', 'sh-plan-actions', 'btn-plan', 'btn-refuse',
+  'btn-admin-pause',
+  'admin-backdrop', 'admin', 'btn-admin-close', 'admin-tabs', 'adm-meta', 'adm-log-status', 'btn-admin-log',
+  'adm-gauges', 'adm-quests', 'adm-council', 'adm-characters', 'adm-misc', 'adm-planning',
+  'planner-backdrop', 'planner', 'pl-day', 'btn-planner-close', 'pl-pick-hint', 'pl-planning', 'ag-proactive', 'im-candidates', 'im-lodge-upgrades',
+  'toast'
+];

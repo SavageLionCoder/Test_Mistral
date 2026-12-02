@@ -1,0 +1,33 @@
+/* Chantier 10 — HUD : jauges, priorité concierge, fiche compacte, compteur lobby */
+/* Chantier 10 — HUD : flux net & seuil niveau */
+.gauge-threshold {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  width: 2px;
+  background: rgba(140, 104, 35, 0.8);
+  border-radius: 2px;
+}
+.prio-urgent { background: #9e1b26 !important; }
+.prio-action { background: #d4ad52 !important; color: #102b27 !important; }
+.prio-info { background: #2b6bb0 !important; }
+
+/* Chantier 10 — fiche compacte mobile-first */
+.who-chips { display: flex; gap: 0.25rem; flex-wrap: wrap; }
+.who-chip { font-size: 0.56rem; font-weight: 800; border-radius: 999px; background: rgba(16, 43, 39, 0.08); padding: 0.04rem 0.34rem; }
+.who-chip.hidden { display: none; }
+.sh-profile-toggle { font-size: 0.58rem; font-weight: 800; color: #146b52; background: none; border: none; padding: 0; cursor: pointer; }
+
+/* ----- Chantier 10 : mini-compteur lobby ----- */
+#lobby-queue-count {
+  position: absolute;
+  top: 4px;
+  right: 10px;
+  font-size: 10px;
+  letter-spacing: 0.04em;
+  color: var(--ink-soft, #9c958a);
+  background: rgba(20, 18, 15, 0.55);
+  border-radius: 8px;
+  padding: 2px 8px;
+  pointer-events: none;
+}

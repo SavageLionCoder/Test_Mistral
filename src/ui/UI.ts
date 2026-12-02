@@ -13,6 +13,8 @@ import { InvestigationView } from './InvestigationView';
 import { OverlaysView } from './OverlaysView';
 import { AdminView } from './AdminView';
 import { decoIcon } from './icons';
+import { UI_ELEMENT_IDS } from './UiElements';
+import { refreshLobbyQueue as hudLobbyQueue, refreshMoneyTrend as hudMoneyTrend, refreshRepTarget as hudRepTarget } from './HudView';
 import type { AdminViewModel } from '../core/AdminStats';
 import type { PlanningSlotId } from '../core/types';
 import {
@@ -64,30 +66,7 @@ export class UI {
     this.lastGaugeVal = {};
     root.insertAdjacentHTML('beforeend', ROOT_HTML);
 
-    for (const id of [
-      'bubbles-layer', 'float-layer', 'flash', 'hud', 'g-money', 'g-rep', 'g-upkeep', 'clock', 'tier-badge', 'event-badge', 'btn-skip-night',
-      'btn-pause', 'btn-speed', 'btn-lodge-investigate', 'inv-lodge-text', 'inv-lodge-badge', 'lobby', 'empty-state', 'queue',
-      'sheet-backdrop', 'sheet', 'btn-sheet-close', 'sh-portrait', 'sh-portrait-img', 'sh-name', 'sh-trust',
-      'sh-morale-fill', 'sh-morale-val', 'sh-liked-fill', 'sh-liked-val', 'sh-life',
-      'sh-lore', 'sh-title', 'sh-desc', 'sh-choices', 'btn-investigate', 'btn-calm',
-      'investigation', 'btn-inv-close', 'inv-briefing', 'inv-count', 'inv-clues', 'inv-info', 'inv-note', 'inv-suspects',
-      'gameover', 'over-logo', 'over-medal', 'over-text', 'over-best', 'btn-restart', 'btn-title', 'over-title', 'over-score', 'over-recap', 'btn-endless', 'btn-end-season',
-      'pause-backdrop', 'pausemenu', 'btn-resume', 'btn-settings-pause', 'btn-quit',
-      'settings', 'set-sfx', 'set-haptics', 'set-textsize', 'set-motion', 'set-update', 'btn-settings-log', 'btn-settings-close',
-      'btn-concierge', 'concierge-badge', 'lodge-backdrop', 'lodge', 'btn-lodge-close', 'lodge-tabs',
-      'agenda', 'ag-day', 'ag-contract', 'ag-planning', 'ag-pick-hint', 'ag-spec',
-      'phone', 'ph-count', 'ph-items', 'ph-empty', 'ph-spec', 'ph-spec-tiers', 'ph-quests', 'ph-quests-title', 'ph-spec-pending', 'btn-loan',
-      'council', 'cs-pill', 'cs-next', 'cs-hint', 'cs-proposals-title', 'cs-proposals',
-      'cs-proposals-empty', 'cs-rules-title', 'cs-rules', 'cs-improvements-title', 'cs-improvements',
-      'pane-immeuble', 'pane-clues', 'im-apts', 'im-skills', 'im-day', 'im-life', 'im-maint', 'im-level', 'im-clean-fill', 'im-clean-label', 'im-next',
-      'cl-list', 'cl-empty', 'cl-count', 'btn-reveal-clue',
-      'sh-meta', 'sh-plan-actions', 'btn-plan', 'btn-refuse',
-      'btn-admin-pause',
-      'admin-backdrop', 'admin', 'btn-admin-close', 'admin-tabs', 'adm-meta', 'adm-log-status', 'btn-admin-log',
-      'adm-gauges', 'adm-quests', 'adm-council', 'adm-characters', 'adm-misc', 'adm-planning',
-      'planner-backdrop', 'planner', 'pl-day', 'btn-planner-close', 'pl-pick-hint', 'pl-planning', 'ag-proactive', 'im-candidates', 'im-lodge-upgrades',
-      'toast'
-    ]) {
+    for (const id of UI_ELEMENT_IDS) {
       this.el[id] = root.querySelector('#' + id) as HTMLElement;
     }
     this.el['over-logo'].setAttribute('src', ArtLoader.base() + 'sprites/logo.png');
@@ -565,8 +544,28 @@ export class UI {
     this.lodge.refreshAgendaProgress(progress, phase, day);
   }
 
-  refreshConciergeBadge(attn: boolean | number): void {
+  refreshConciergeBadge(attn: boolean | number | { prio: 'urgent' | 'action' | 'info'; count?: number }): void {
     this.lodge.refreshConciergeBadge(attn);
+  }
+
+  /** Chantier 10 — flux net quotidien prévu sur la jauge Argent (+4/j vert / -2/j rouge). */
+  refreshMoneyTrend(net: number): void {
+    hudMoneyTrend(this.el['g-money'], net);
+  }
+
+  /** Chantier 10 — repère de seuil du prochain niveau sur la jauge Réputation. */
+  refreshRepTarget(target: number | null): void {
+    hudRepTarget(this.el['g-rep'], target);
+  }
+
+  /** Chantier 10 — mini-compteur lobby « En attente : X · Planifiées : Y » (masqué si rien en cours). */
+  refreshLobbyQueue(pending: number, planned: number): void {
+    hudLobbyQueue(this.el['lobby-queue-count'], pending, planned);
+  }
+
+  /** Chantier 10 — badges des onglets de la loge. */
+  refreshLodgeTabBadges(state: { agenda: boolean; phone: number; council: boolean; immeuble: number; clues: number }): void {
+    this.lodge.refreshTabBadges(state);
   }
 
   refreshCouncil(vm: CouncilView): void {

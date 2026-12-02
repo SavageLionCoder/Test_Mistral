@@ -184,3 +184,28 @@ describe('Chantier 01 — pastilles d\u2019impact par voisin dans la fiche', () 
     expect(text).toContain('Propreté +6');
   });
 });
+
+describe('Chantier 10 — fiche compacte mobile-first', () => {
+  it('profil replié par défaut (sh-life/sh-lore cachés), dépliable au tap sur ⓘ Profil', () => {
+    const data = quest('compact', {
+      choices: [{ label: 'Choix A', money: 5, reputation: 2, result: 'ok A' }]
+    });
+    ui.showSheet(pending(data), 'Lucas');
+    const toggle = root.querySelector('#btn-sh-profile') as HTMLElement;
+    expect(toggle).not.toBeNull();
+    expect(q('sh-life').classList.contains('hidden')).toBe(true); // replié par défaut
+    expect(q('sh-lore').classList.contains('hidden')).toBe(true);
+    toggle.click();
+    expect(q('sh-life').classList.contains('hidden')).toBe(false);
+    expect(q('sh-lore').classList.contains('hidden')).toBe(false);
+  });
+
+  it('bloc .who compact : 3 micro-chips (confiance, moral, amitié)', () => {
+    ui.showSheet(pending(quest('chips')), 'Lucas');
+    const chips = Array.from(root.querySelectorAll('.who-chip')).map((c) => c.textContent);
+    expect(chips.length).toBe(3);
+    expect(chips[0]).toContain('Conf.');
+    expect(chips[1]).toContain('Moral');
+    expect(chips[2]).toContain('Amitié');
+  });
+});

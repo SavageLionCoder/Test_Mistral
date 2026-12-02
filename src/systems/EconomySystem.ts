@@ -70,6 +70,26 @@ export class EconomySystem {
     gm.save();
   }
 
+  /**
+   * Chantier 10 — flux net quotidien prévisionnel (loyers + passifs de loge − charges − crédit).
+   * Pur : aucune mutation d'état, sert au HUD (.trend de #g-money).
+   */
+  dailyNetFlux(): number {
+    const gm = GameManager.instance;
+    let rent = 0;
+    for (const apt of this.building.apartments) {
+      if (!apt.resident) continue;
+      const status = gm.getApartmentStatus(apt.index);
+      if (status === 'locked') continue;
+      const trust = gm.getTrust(apt.resident.id);
+      rent += GameRules.rentFor(status, trust, LifeRules.rentForResident(apt.resident, gm.getResidentLife(apt.resident.id))) + ScenarioRules.rentDelta(gm.scenarioId);
+    }
+    rent += LodgeUpgrades.dailyPassiveIncome(gm.lodgeUpgrades);
+    const extraFloors = Math.max(0, GameRules.unlockedFloorCount(gm.buildingLevel, gm.building?.floors ?? 4) - 1);
+    const upkeep = CONFIG.dailyUpkeep + extraFloors * CONFIG.upkeepPerExtraFloor + ScenarioRules.upkeepDelta(gm.scenarioId);
+    return rent - upkeep - GameRules.loanRepayToday(gm.loan);
+  }
+
   takeLoan(): boolean {
     const gm = GameManager.instance;
     if (gm.loan) {

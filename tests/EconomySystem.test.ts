@@ -5,6 +5,7 @@ import { EconomySystem } from '../src/systems/EconomySystem';
 import type { Building } from '../src/world/Building';
 import type { QuestSystem } from '../src/systems/QuestSystem';
 import type { ResidentData } from '../src/core/types';
+import { ScenarioRules } from '../src/core/ScenarioRules';
 
 const uiBridgeMock = vi.hoisted(() => ({
   spawnCard: vi.fn(() => null),
@@ -130,5 +131,30 @@ describe('EconomySystem.takeLoan', () => {
     gm.money = -1;
     expect(eco.takeLoan()).toBe(false);
     expect(gm.loan).toBeNull();
+  });
+});
+
+describe('Chantier 10 — flux net quotidien pr\u00e9visionnel (HUD Argent)', () => {
+  it('dailyNetFlux : pur (pas de mutation), n\u00e9gatif \u00e9gal \u00e0 -charges quand tout est vide', () => {
+    apts[0].resident = null;
+    apts[2].resident = null;
+    const money = gm.money;
+    const flux = eco.dailyNetFlux();
+    expect(flux).toBe(-(CONFIG.dailyUpkeep + ScenarioRules.upkeepDelta(gm.scenarioId)));
+    expect(gm.money).toBe(money);
+    expect(eco.dailyNetFlux()).toBe(flux);
+  });
+
+  it('dailyNetFlux : cr\u00e9dit actif \u2192 flux diminu\u00e9 du remboursement du jour', () => {
+    apts[0].resident = null;
+    apts[2].resident = null;
+    gm.loan = { remaining: CONFIG.loanAmount, perDay: CONFIG.loanDailyRepay };
+    expect(eco.dailyNetFlux()).toBe(-(CONFIG.dailyUpkeep + CONFIG.loanDailyRepay));
+  });
+
+  it('dailyNetFlux : loyers des appartements occup\u00e9s inclus dans le flux', () => {
+    apts[1].resident = resident('r2');
+    const base = eco.dailyNetFlux();
+    expect(base).toBeGreaterThan(-CONFIG.dailyUpkeep);
   });
 });

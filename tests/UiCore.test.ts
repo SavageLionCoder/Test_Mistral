@@ -570,3 +570,47 @@ describe('Chantier 06 — bulle en cours d\u2019exécution (.in-progress)', () =
     ui.removeBubble(bubble);
   });
 });
+
+describe('Chantier 10 — HUD : flux net, seuil niveau, priorité concierge', () => {
+  it('refreshMoneyTrend : flux net quotidien +4/j vert ou -2/j rouge', () => {
+    ui.refreshMoneyTrend(4);
+    const trend = q('g-money').querySelector('.trend') as HTMLElement;
+    expect(trend.textContent).toBe('+4/j');
+    expect(trend.classList.contains('pos')).toBe(true);
+    ui.refreshMoneyTrend(-2);
+    expect(trend.textContent).toBe('-2/j');
+    expect(trend.classList.contains('neg')).toBe(true);
+  });
+
+  it('refreshRepTarget : repère de seuil du prochain niveau (masqué au Niv. max)', () => {
+    ui.refreshRepTarget(45);
+    const marker = q('g-rep').querySelector('.gauge-threshold') as HTMLElement;
+    expect(marker).not.toBeNull();
+    expect(marker.classList.contains('hidden')).toBe(false);
+    ui.refreshRepTarget(null);
+    expect(marker.classList.contains('hidden')).toBe(true);
+  });
+
+  it('refreshConciergeBadge priorité : .prio-urgent / .prio-action / .prio-info', () => {
+    ui.refreshConciergeBadge({ prio: 'urgent' });
+    const badge = q('concierge-badge');
+    expect(badge.classList.contains('prio-urgent')).toBe(true);
+    ui.refreshConciergeBadge({ prio: 'action' });
+    expect(badge.classList.contains('prio-action')).toBe(true);
+    expect(badge.classList.contains('prio-urgent')).toBe(false);
+    ui.refreshConciergeBadge({ prio: 'info', count: 4 });
+    expect(badge.classList.contains('prio-info')).toBe(true);
+    expect(badge.textContent).toBe('4');
+  });
+
+  it('refreshLobbyQueue : mini-compteur lobby \u00ab En attente : X \u00b7 Planifi\u00e9es : Y \u00bb (masqu\u00e9 si vide)', () => {
+    ui.refreshLobbyQueue(2, 3);
+    const el = document.getElementById('lobby-queue-count') as HTMLElement;
+    expect(el).not.toBeNull();
+    expect(el.classList.contains('hidden')).toBe(false);
+    expect(el.textContent).toContain('En attente : 2');
+    expect(el.textContent).toContain('Planifi\u00e9es : 3');
+    ui.refreshLobbyQueue(0, 0);
+    expect(el.classList.contains('hidden')).toBe(true);
+  });
+});

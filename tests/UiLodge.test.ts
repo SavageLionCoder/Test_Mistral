@@ -531,3 +531,36 @@ describe('domHelpers', () => {
     expect(t.textContent).toBe('+1 confiance');
   });
 });
+
+describe('Chantier 10 — shell de la loge : onglets en bas, libellés, badges', () => {
+  it('#lodge-tabs en fin de #lodge, 5 libellés + 5 micro-badges, contenu scrollable', () => {
+    const lodge = q('lodge');
+    const tabs = q('lodge-tabs');
+    expect(tabs).not.toBeNull();
+    expect(lodge.lastElementChild?.id).toBe('lodge-tabs'); // onglets en pied de panneau
+    const content = lodge.querySelector('.lodge-content');
+    expect(content).not.toBeNull(); // seul l'intérieur défile
+    expect(content!.querySelectorAll('.lodge-pane').length).toBe(5);
+    const labels = Array.from(tabs.querySelectorAll('.ltab-lbl')).map((l) => l.textContent);
+    expect(labels).toEqual(['Agenda', 'Standard', 'Conseil', 'Immeuble', 'Indices']);
+    expect(tabs.querySelectorAll('.ltab-badge').length).toBe(5);
+  });
+
+  it('refreshLodgeTabBadges : compteurs réels par onglet (appels, conseil, candidats, mystères)', () => {
+    ui.refreshLodgeTabBadges({
+      agenda: true,
+      phone: 3,
+      council: true,
+      immeuble: 2,
+      clues: 1
+    });
+    const badges = Array.from(q('lodge-tabs').querySelectorAll('.ltab-badge')) as HTMLElement[];
+    expect(badges[0].classList.contains('hidden')).toBe(false); // agenda •
+    expect(badges[1].textContent).toBe('3');
+    expect(badges[2].textContent).toBe('!');
+    expect(badges[3].textContent).toBe('2');
+    expect(badges[4].textContent).toBe('1');
+    ui.refreshLodgeTabBadges({ agenda: false, phone: 0, council: false, immeuble: 0, clues: 0 });
+    for (const b of badges) expect(b.classList.contains('hidden')).toBe(true);
+  });
+});

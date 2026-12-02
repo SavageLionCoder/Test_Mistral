@@ -157,10 +157,40 @@ export class LodgeView {
     this.el['ag-day'].innerHTML = meta.icon + ' J' + day + ' · ' + meta.label;
   }
 
-  refreshConciergeBadge(attn: boolean | number): void {
+  /** Chantier 10 — micro-badges des onglets (compteurs réels). */
+  refreshTabBadges(state: { agenda: boolean; phone: number; council: boolean; immeuble: number; clues: number }): void {
+    const tabs = this.el['lodge-tabs'];
+    if (!tabs) return;
+    const values: Record<string, string | null> = {
+      agenda: state.agenda ? '\u2022' : null,
+      phone: state.phone > 0 ? String(state.phone) : null,
+      council: state.council ? '!' : null,
+      immeuble: state.immeuble > 0 ? String(state.immeuble) : null,
+      clues: state.clues > 0 ? String(state.clues) : null
+    };
+    for (const b of Array.from(tabs.querySelectorAll('.ltab'))) {
+      const tab = (b as HTMLElement).dataset.tab ?? '';
+      const badge = b.querySelector('.ltab-badge') as HTMLElement | null;
+      if (!badge) continue;
+      const v = values[tab] ?? null;
+      badge.classList.toggle('hidden', v === null);
+      badge.textContent = v ?? '';
+    }
+  }
+
+  /** Chantier 10 — pastille concierge typée par priorité décroissante. */
+  refreshConciergeBadge(attn: boolean | number | { prio: 'urgent' | 'action' | 'info'; count?: number }): void {
     const badge = this.el['concierge-badge'];
+    badge.classList.remove('prio-urgent', 'prio-action', 'prio-info');
+    if (typeof attn === 'object' && attn) {
+      badge.classList.toggle('hidden', false);
+      badge.classList.add('prio-' + attn.prio);
+      badge.textContent = attn.prio === 'info' ? String(attn.count ?? 0) : '!';
+      return;
+    }
     if (typeof attn === 'number') {
       badge.classList.toggle('hidden', attn === 0);
+      badge.classList.add('prio-info');
       badge.textContent = attn < 0 ? '!' : String(attn);
       return;
     }
