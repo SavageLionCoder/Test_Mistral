@@ -47,7 +47,7 @@ export class UI {
   public onSheetOpened: (() => void) | null = null;
   private sheet!: SheetView;
   private lodge!: LodgeView;
-  private planner!: PlanningView;
+  planner!: PlanningView;
   private plannerItems: LodgeItem[] = [];
   private lastPlanner: { days: PlanningDayView[]; overdue: ScheduleEntryView[]; progress: number } | null = null;
   private investigation!: InvestigationView;
@@ -64,7 +64,7 @@ export class UI {
     root.insertAdjacentHTML('beforeend', ROOT_HTML);
 
     for (const id of [
-      'bubbles-layer', 'float-layer', 'flash', 'hud', 'g-money', 'g-rep', 'g-upkeep', 'clock', 'tier-badge', 'btn-skip-night',
+      'bubbles-layer', 'float-layer', 'flash', 'hud', 'g-money', 'g-rep', 'g-upkeep', 'clock', 'tier-badge', 'event-badge', 'btn-skip-night',
       'btn-pause', 'btn-speed', 'btn-lodge-investigate', 'inv-lodge-text', 'inv-lodge-badge', 'lobby', 'empty-state', 'queue',
       'sheet-backdrop', 'sheet', 'btn-sheet-close', 'sh-portrait', 'sh-portrait-img', 'sh-name', 'sh-trust',
       'sh-morale-fill', 'sh-morale-val', 'sh-liked-fill', 'sh-liked-val', 'sh-life',
@@ -185,6 +185,14 @@ export class UI {
     if (key === this.lastClockKey) return;
     this.lastClockKey = key;
     this.el['clock'].innerHTML = phaseIcon(phase) + txt;
+  }
+
+  /** Chantier 04 — pastille événement annoncé à côté du jour (ex. « J5 · ⚑ J7 »). */
+  refreshEventBadge(text: string | null): void {
+    const b = this.el['event-badge'];
+    if (!b) return;
+    b.classList.toggle('hidden', !text);
+    if (text) b.textContent = text;
   }
 
   refreshSkipNight(show: boolean, blockedTitle?: string): void {

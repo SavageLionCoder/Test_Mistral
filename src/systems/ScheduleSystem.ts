@@ -7,7 +7,7 @@ import { callBridge } from '../ui/UiBridge';
 import { specialQuest } from '../core/specialQuests';
 import { sfx, haptic } from '../audio';
 import { QuestSystem } from './QuestSystem';
-import type { PlanningGrid, PlanningSlotId, ScheduledEntry } from '../core/types';
+import type { PlanningGrid, PlanningSlotId, QuestData, ScheduledEntry } from '../core/types';
 
 /**
  * Emploi du temps du concierge (agenda façon Outlook) : fenêtre de 3 jours (J..J+2),
@@ -15,6 +15,9 @@ import type { PlanningGrid, PlanningSlotId, ScheduledEntry } from '../core/types
  * en cours tant qu'il reste assez d'heures avant la fin du créneau.
  */
 export class ScheduleSystem {
+  /** Chantier 04 — événements d'immeuble (coupure d'eau bloque un créneau) : injecté depuis main. */
+  events: { isSlotBlocked(day: number, slot: PlanningSlotId, quest: QuestData): boolean } | null = null;
+
   private nowDay = 1;
   private nowHour = 8;
 
@@ -118,6 +121,7 @@ export class ScheduleSystem {
       const fit = CONFIG.planningSlots.find(
         (sl) =>
           slotAccessible(sl.id) &&
+          !(this.events?.isSlotBlocked(day, sl.id, pending.data) ?? false) &&
           BalanceRules.canPlanInSlotAt(baseSchedule, day, sl.id, slotHours(sl.id), gm.day, this.nowHour, undefined, gm.overtimePenaltyDays)
       );
       if (!fit) {
@@ -133,6 +137,11 @@ export class ScheduleSystem {
     }
     if (today && BalanceRules.slotClockRemaining(this.nowHour, slotId) <= 0) {
       callBridge('toast', 'Le créneau « ' + GameRules.slotDef(slotId).label + ' » est déjà terminé aujourd’hui (il est ' + Math.floor(this.nowHour) + 'h) : prenez un créneau disponible.');
+      sfx.error();
+      return false;
+    }
+    if (this.events?.isSlotBlocked(day, slotId, pending.data)) {
+      callBridge('toast', 'Créneau bloqué par un événement d\u2019immeuble (coupure d\u2019eau) : planifiez un autre créneau.');
       sfx.error();
       return false;
     }

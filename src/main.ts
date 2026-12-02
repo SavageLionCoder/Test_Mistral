@@ -25,6 +25,7 @@ import { SpecialistSystem } from './systems/SpecialistSystem';
 import { ScheduleSystem } from './systems/ScheduleSystem';
 import { CommonAreaSystem } from './systems/CommonAreaSystem';
 import { BuildingLevelSystem } from './systems/BuildingLevelSystem';
+import { BuildingEventSystem } from './systems/BuildingEventSystem';
 import { BalanceSession } from './systems/BalanceSession';
 import { UI } from './ui/UI';
 import type { AptView, AreaView, ContractView, ImmeubleView, LodgeItem, LodgeTab, PlanningDayView, ScheduleEntryView, SkillView } from './ui/UI';
@@ -36,7 +37,7 @@ import { applySettings, CONFIG, loadSettings, saveSettings } from './core/GameCo
 import type { Settings } from './core/GameConfig';
 import { setSfxEnabled, sfx, haptic } from './audio';
 import type {
-  BuildingData, CaseData, ContractData, CouncilProposalData, MaintenanceTaskData,
+  BuildingData, BuildingEventData, CaseData, ContractData, CouncilProposalData, MaintenanceTaskData,
   PlanningSlotId, QuestData, ResidentData, ScheduledEntry, SkillTrackData, TutorialStepData
 } from './core/types';
 
@@ -53,7 +54,7 @@ async function init(): Promise<void> {
   await world.loadBackground();
 
   const gm = new GameManager();
-  const [residents, caseList, buildingData, councilList, contractList, skillList, poolList, questIndex, tutorialSteps, maintenanceList, poolQuestListA, poolQuestListB, conciergeQuestList] =
+  const [residents, caseList, buildingData, councilList, contractList, skillList, poolList, questIndex, tutorialSteps, maintenanceList, poolQuestListA, poolQuestListB, conciergeQuestList, eventList] =
     await Promise.all([
       ArtLoader.data<ResidentData[]>('residents.json'),
       ArtLoader.data<CaseData[]>('cases.json'),
@@ -67,7 +68,8 @@ async function init(): Promise<void> {
       ArtLoader.data<MaintenanceTaskData[]>('maintenance.json'),
       ArtLoader.data<QuestData[]>('pool_quests_a.json'),
       ArtLoader.data<QuestData[]>('pool_quests_b.json'),
-      ArtLoader.data<QuestData[]>('concierge_quests.json')
+      ArtLoader.data<QuestData[]>('concierge_quests.json'),
+      ArtLoader.data<BuildingEventData[]>('events.json')
     ]);
   const questList = (await Promise.all(questIndex.map((f) => ArtLoader.data<QuestData[]>('quests/' + f)))).flat();
   gm.allResidents = residents;
@@ -108,6 +110,9 @@ async function init(): Promise<void> {
   const commonAreas = new CommonAreaSystem(questSystem);
   commonAreas.setTasks(maintenanceList);
   const buildingLevels = new BuildingLevelSystem();
+  const buildingEvents = new BuildingEventSystem(questSystem);
+  buildingEvents.setData(eventList);
+  scheduler.events = buildingEvents;
   commonAreas.cleanBonus = (n) => buildingLevels.addClean(n);
   specialists.cleanBonus = (n) => buildingLevels.addClean(n);
   councilSystem.blocBonus = () => alliances.blocBonus();
@@ -121,7 +126,7 @@ async function init(): Promise<void> {
     gm.nextDay();
     questSystem.onNewDay(); occupancy.onNewDay(); economy.onNewDay(); specialists.onNewDay();
     commonAreas.onNewDay(); contracts.onNewDay(); councilSystem.onNewDay(); buildingLevels.onNewDay();
-    scheduler.onNewDay(); lifeSim.onNewDay(); lifeSim.resetClock();
+    scheduler.onNewDay(); buildingEvents.onNewDay(); lifeSim.onNewDay(); lifeSim.resetClock();
     ui.setPlanning(planningView());
     refreshConciergeBadge();
   });
@@ -633,6 +638,20 @@ async function init(): Promise<void> {
     ui.setClock(time.progress, w.phase, gm.day);
     const canSkipNight = (realHour >= 21 || realHour < 6.5) && !skipNightBlocked();
     ui.refreshSkipNight(canSkipNight, skipNightBlocked() ? 'Impossible : une doléance urgente attend d\u2019être planifiée.' : undefined);
+    const up = gm.upcomingEvent;
+    ui.refreshEventBadge(up ? '\u2691 J' + up.triggerDay : null);
+    if (up && ui.planner) {
+      const ev = eventList.find((e) => e.id === up.id);
+      ui.planner.eventBanner = ev
+        ? () => {
+            const cur = GameManager.instance.upcomingEvent;
+            const evNow = cur ? eventList.find((e) => e.id === cur.id) : null;
+            return evNow
+              ? { title: evNow.title, requirement: buildingEvents.requirementLabel(evNow), daysLeft: Math.max(0, (cur?.triggerDay ?? 0) - GameManager.instance.day), ready: buildingEvents.isReadyNow() }
+              : null;
+          }
+        : null;
+    }
 
     ui.updateBubbles(questSystem.queue, world.cam.camera, world.renderer.domElement, (areaId) => building.getCommonAreaAnchorWorld(areaId));
     ui.refreshAgendaProgress(time.progress, w.phase, gm.day);

@@ -479,3 +479,14 @@
   border-color: #d4ad52;
   box-shadow: 0 0 0 2px rgba(212, 173, 82, 0.3);
 }
+
+/* Chantier 04 — bandeau événement annoncé dans l'agenda */
+.ag-event-banner {
+  font-size: 0.72rem;
+  font-weight: 700;
+  border-radius: 0.3rem;
+  padding: 0.32rem 0.5rem;
+  margin-bottom: 0.3rem;
+}
+.ag-event-banner.ready { background: rgba(20, 107, 82, 0.14); color: #146b52; }
+.ag-event-banner.todo { background: rgba(212, 173, 82, 0.22); color: #8a6a1f; }

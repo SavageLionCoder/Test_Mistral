@@ -60,6 +60,45 @@ export interface PlanningSlotDef {
 }
 
 /** Quête placée dans un créneau de l'agenda (jour + créneau). */
+export type BuildingEventKind = 'inspection' | 'storm' | 'vip' | 'water_cut' | 'audit' | 'festival';
+
+export interface BuildingEventCondition {
+  type: 'commonMin' | 'workLevel' | 'noOverdue' | 'moneyReserve' | 'slotBlock' | 'trustMin';
+  areaId?: string;
+  element?: WorkElement;
+  minValue?: number;
+  blockedSlot?: PlanningSlotId;
+}
+
+export interface BuildingEventOutcome {
+  money: number;
+  reputation: number;
+  spawnQuests?: string[];
+  /** +1 confiance appliqué à tous les résidents (ex. fête des voisins). */
+  trustAll?: number;
+  /** Dégradation directe d'une partie commune (ex. toit -20 après une tempête). */
+  degradeArea?: { id: string; amount: number };
+  toast: string;
+}
+
+export interface BuildingEventData {
+  id: string;
+  title: string;
+  description: string;
+  /** annoncé J, exécuté J+noticeDays. */
+  noticeDays: number;
+  kind: BuildingEventKind;
+  condition: BuildingEventCondition;
+  success: BuildingEventOutcome;
+  failure: BuildingEventOutcome;
+}
+
+export interface UpcomingEvent {
+  id: string;
+  announcedDay: number;
+  triggerDay: number;
+}
+
 export interface ScheduledEntry {
   questId: string;
   day: number;
@@ -341,5 +380,7 @@ export interface SaveData {
   schedule?: ScheduledEntry[];
   /** Chantier 02 — jours avec malus heures sup (créneau matin réduit de 1h). */
   overtimePenaltyDays?: number[];
+  upcomingEvent?: UpcomingEvent | null;
+  lastEventDay?: number;
   life?: LifeSave;
 }

@@ -17,6 +17,7 @@ import type {
   ScheduledEntry,
   ResidentLife,
   SpecialistSave,
+  UpcomingEvent,
   XpTrack
 } from './types';
 
@@ -65,6 +66,10 @@ export class GameManager {
   schedule: ScheduledEntry[] = [];
   /** Chantier 02 — jours dont le créneau du matin est réduit de 1h (heures sup la veille). */
   overtimePenaltyDays: number[] = [];
+  /** Chantier 04 — événement d'immeuble annoncé (résolu à triggerDay). */
+  upcomingEvent: { id: string; announcedDay: number; triggerDay: number } | null = null;
+  /** Chantier 04 — dernier jour où un événement a été résolu (cooldown de tirage). */
+  lastEventDay = -1;
   /** Simulateur de vie : état par résident + état environnemental de l'immeuble. */
   life: LifeSave = { residents: {}, building: LifeRules.defaultBuildingLife() };
 
@@ -271,6 +276,8 @@ export class GameManager {
       residentsSave: this.residents.map((r) => ({ ...r })),
       schedule: this.schedule.map((e) => ({ ...e })),
       overtimePenaltyDays: [...this.overtimePenaltyDays],
+      upcomingEvent: this.upcomingEvent ? { ...this.upcomingEvent } : null,
+      lastEventDay: this.lastEventDay,
       life: {
         residents: Object.fromEntries(Object.entries(this.life.residents).map(([k, v]) => [k, { ...v }])),
         building: { ...this.life.building, noise: { ...this.life.building.noise } }
@@ -318,6 +325,8 @@ export class GameManager {
     if (d.residentsSave?.length) this.residents = d.residentsSave.map((r) => ({ ...r }));
     this.schedule = d.schedule ? d.schedule.map((e) => ({ ...e })) : [];
     this.overtimePenaltyDays = d.overtimePenaltyDays ? [...d.overtimePenaltyDays] : [];
+    this.upcomingEvent = d.upcomingEvent ? { ...d.upcomingEvent } : null;
+    this.lastEventDay = d.lastEventDay ?? -1;
     this.life = d.life
       ? {
           residents: Object.fromEntries(Object.entries(d.life.residents ?? {}).map(([k, v]) => [k, { ...v }])),

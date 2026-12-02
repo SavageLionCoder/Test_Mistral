@@ -14,8 +14,17 @@ import type { LodgeItem, PlanningDayView, PlanningSlotCellView, ScheduleEntryVie
  * lignes = créneaux (Matin 4h / Après-midi 4h / Soir 2h), cellules = heures
  * occupées + quêtes planifiées. Le créneau en cours reste planifiable si ses heures restantes suffisent.
  */
+export interface PlanningEventBanner {
+  title: string;
+  requirement: string;
+  daysLeft: number;
+  ready: boolean;
+}
+
 export class PlanningView {
   private pick: PendingQuest | null = null;
+  /** Chantier 04 — fourni par main : décrit l'événement annoncé (null si aucun). */
+  eventBanner: (() => PlanningEventBanner | null) | null = null;
 
   constructor(
     private el: Record<string, HTMLElement>,
@@ -43,6 +52,15 @@ export class PlanningView {
     const nowHour = TimeSystem.hourAt(progress);
     const box = this.el['ag-planning'];
     box.innerHTML = '';
+    const banner = this.eventBanner?.();
+    if (banner) {
+      const el = document.createElement('div');
+      el.className = 'ag-event-banner ' + (banner.ready ? 'ready' : 'todo');
+      el.innerHTML =
+        (banner.ready ? '✔' : '⚠') +
+        ' ⏳ Dans ' + banner.daysLeft + 'j · <b>' + banner.title + '</b> : ' + banner.requirement;
+      box.appendChild(el);
+    }
     const hint = this.el['ag-pick-hint'];
     if (this.pick) {
       const h = this.pickHours();

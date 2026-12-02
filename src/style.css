@@ -648,3 +648,14 @@ button { position: relative; overflow: hidden; font-family: inherit; }
 }
 .rel-pill.pos { background: rgba(20, 107, 82, 0.14); color: #146b52; }
 .rel-pill.neg { background: rgba(158, 27, 38, 0.12); color: #9e1b26; }
+
+/* Chantier 04 — pastille HUD événement annoncé */
+.event-badge {
+  font-size: 0.58rem;
+  font-weight: 800;
+  color: #8a6a1f;
+  background: rgba(212, 173, 82, 0.25);
+  border-radius: 999px;
+  padding: 0.05rem 0.4rem;
+  margin-left: 0.25rem;
+}

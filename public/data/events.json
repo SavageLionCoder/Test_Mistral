@@ -1,0 +1,68 @@
+[
+  {
+    "id": "inspection_sanitaire",
+    "title": "Inspection sanitaire",
+    "description": "Les services sanitaires passeront vérifier toutes les parties communes de l'immeuble.",
+    "noticeDays": 2,
+    "kind": "inspection",
+    "condition": { "type": "commonMin", "minValue": 70 },
+    "success": { "money": 15, "reputation": 6, "toast": "Inspection réussie : immeuble irréprochable, félicitations officielles." },
+    "failure": { "money": -15, "reputation": -8, "toast": "Inspection ratée : avertissement sanitaire affiché dans le hall." }
+  },
+  {
+    "id": "alerte_tempete",
+    "title": "Alerte tempête",
+    "description": "Météo France annonce un coup de vent fort sur la région d'ici deux jours.",
+    "noticeDays": 2,
+    "kind": "storm",
+    "condition": { "type": "workLevel", "element": "toit", "minValue": 1 },
+    "success": { "money": 0, "reputation": 4, "toast": "Le toit a tenu bon grâce aux travaux, les voisins sont rassurés." },
+    "failure": {
+      "money": 0,
+      "reputation": 0,
+      "spawnQuests": ["conc_tuiles_vent", "conc_coupure_courant"],
+      "degradeArea": { "id": "toit", "amount": -20 },
+      "toast": "Le vent a arraché des tuiles et coupé le courant : urgence dans les communs !"
+    }
+  },
+  {
+    "id": "visite_journaliste",
+    "title": "Visite d'un journaliste Art Déco",
+    "description": "Un journaliste spécialisé veut écrire sur les plus beaux halls d'immeuble du quartier.",
+    "noticeDays": 2,
+    "kind": "vip",
+    "condition": { "type": "commonMin", "areaId": "hall", "minValue": 75 },
+    "success": { "money": 12, "reputation": 8, "toast": "Article élogieux : « le joyau caché des Lilas » !" },
+    "failure": { "money": 0, "reputation": -4, "toast": "Le hall délabré a déçu la presse : petit papier ironique." }
+  },
+  {
+    "id": "coupure_eau",
+    "title": "Coupure d'eau municipale",
+    "description": "La ville coupera l'eau pour travaux sur la canalisation principale.",
+    "noticeDays": 1,
+    "kind": "water_cut",
+    "condition": { "type": "slotBlock", "blockedSlot": "matin" },
+    "success": { "money": 0, "reputation": 0, "toast": "Coupure d'eau : le créneau Matin est bloqué pour la plomberie et l'entretien, planifiez autour." },
+    "failure": { "money": 0, "reputation": 0, "toast": "Coupure d'eau : le créneau Matin est bloqué pour la plomberie et l'entretien, planifiez autour." }
+  },
+  {
+    "id": "audit_charges",
+    "title": "Audit des charges du syndic",
+    "description": "Le syndic passe vérifier les comptes de la résidence.",
+    "noticeDays": 2,
+    "kind": "audit",
+    "condition": { "type": "moneyReserve", "minValue": 35 },
+    "success": { "money": 12, "reputation": 0, "toast": "Comptes sains : subvention d'entretien versée par le syndic." },
+    "failure": { "money": 0, "reputation": -5, "toast": "Trésorerie insuffisante : rappel à l'ordre du syndic." }
+  },
+  {
+    "id": "fete_voisins",
+    "title": "Fête des voisins dans la cour",
+    "description": "L'immeuble organise sa fête annuelle dans la cour : ambiance garantie… ou presque.",
+    "noticeDays": 2,
+    "kind": "festival",
+    "condition": { "type": "trustMin", "minValue": 1 },
+    "success": { "money": 0, "reputation": 5, "trustAll": 1, "toast": "Fête réussie : tout le monde repart avec le sourire (+1 confiance pour tous)." },
+    "failure": { "money": 0, "reputation": -4, "toast": "La fête a mal tourné : querelle générale dans la cour." }
+  }
+]
