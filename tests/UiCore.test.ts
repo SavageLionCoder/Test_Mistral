@@ -33,6 +33,7 @@ function makeCallbacks(): UICallbacks {
     onSuspect: vi.fn(),
     onClue: vi.fn(),
     onSpeed: vi.fn(),
+    onToggleRelations: vi.fn(),
     onMagnifier: vi.fn(),
     onRestart: vi.fn(),
     onQuitToTitle: vi.fn(),
@@ -135,6 +136,12 @@ describe('UI.build/init + HUD', () => {
     expect(q('btn-magnifier')).toBeNull();
     expect(q('btn-lodge-investigate')).not.toBeNull();
     expect(q('pane-clues').contains(q('btn-lodge-investigate'))).toBe(true);
+  });
+
+  it('chantier 17 : bouton œil Calque Relations dans #cta-bar, le callback toggle le calque', () => {
+    expect(q('cta-bar').contains(q('btn-rel-overlay'))).toBe(true);
+    (q('btn-rel-overlay') as HTMLButtonElement).click();
+    expect(cb.onToggleRelations).toHaveBeenCalledTimes(1);
   });
 
   it('refreshGauges : jauges remplies + libellés avec icônes SVG', () => {

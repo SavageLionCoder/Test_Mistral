@@ -87,11 +87,12 @@ afterEach(() => {
 });
 
 describe('Chantier 05 — actions proactives planifiables', () => {
-  it('catalogue : 3 actions (café, inspection, devis) avec coûts et durées', () => {
-    expect(PROACTIVE_ACTIONS.map((a) => a.id)).toEqual(['proactive_cafe', 'proactive_inspect', 'proactive_devis']);
+  it('catalogue : 4 actions (café, inspection, devis, médiation chantier 17) avec coûts et durées', () => {
+    expect(PROACTIVE_ACTIONS.map((a) => a.id)).toEqual(['proactive_cafe', 'proactive_inspect', 'proactive_devis', 'proactive_mediation']);
     expect(PROACTIVE_ACTIONS[0]).toMatchObject({ cost: -2, hours: 1 });
     expect(PROACTIVE_ACTIONS[1]).toMatchObject({ cost: 0, hours: 1 });
     expect(PROACTIVE_ACTIONS[2]).toMatchObject({ cost: 0, hours: 1 });
+    expect(PROACTIVE_ACTIONS[3]).toMatchObject({ cost: 0, hours: 2 });
   });
 
   it('planProactive : réserve 1h dans l agenda (max 1 proactive à la fois)', () => {

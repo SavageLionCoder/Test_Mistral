@@ -17,6 +17,7 @@ import {
   councilRowClass,
   renderContractBanner,
   renderCouncilOdds,
+  renderCouncilVotes,
   renderDayStatus,
   renderLevelChecklist,
   renderNoMystery,
@@ -231,6 +232,7 @@ export class LodgeView {
   }
   private renderCouncil(vm: CouncilView): void {
     renderCouncilOdds(this.el['cs-odds'], vm);
+    renderCouncilVotes(this.el['cs-odds'], vm);
     const interval = CONFIG.councilInterval;
     const examples = [interval, interval * 2, interval * 3].map((d) => 'J' + d).join(', ');
     this.el['cs-pill'].textContent = vm.meetingActive ? 'Réunion J' + vm.day : 'Prochaine : J' + vm.nextMeetingDay;
@@ -355,6 +357,13 @@ export class LodgeView {
     renderLodgeUpgrades(this.el, () => this.cb, vm.lodgeUpgrades ?? []);
     const apts = this.el['im-apts'];
     apts.innerHTML = '';
+    // Chantier 17 — pilule du plus grand bloc uni en tête de l'onglet Immeuble.
+    if (vm.blocPill) {
+      const pill = document.createElement('div');
+      pill.className = 'bloc-pill';
+      pill.textContent = vm.blocPill;
+      apts.appendChild(pill);
+    }
     const sortedApts = [...vm.apartments].sort((a, b) => a.label.localeCompare(b.label, 'fr', { numeric: true }));
     for (const a of sortedApts) {
       const row = document.createElement('div');
@@ -367,6 +376,13 @@ export class LodgeView {
       const name = document.createElement('div');
       name.className = 'im-apt-name';
       name.textContent = a.label + ' · ' + a.name + (a.hasQuest ? ' · !' : '');
+      // Chantier 17 — badge rouge Conflit : >= 2 rivaux ou exclusion menacée au prochain conseil.
+      if ((a.rivals ?? 0) >= 2 || a.exclusionRisk) {
+        const badge = document.createElement('span');
+        badge.className = 'conflict-badge';
+        badge.textContent = '\u2694 Conflit';
+        name.appendChild(badge);
+      }
       const sub = document.createElement('div');
       sub.className = 'im-apt-sub';
       if (a.status === 'locked') {

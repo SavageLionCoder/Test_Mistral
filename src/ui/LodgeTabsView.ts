@@ -205,6 +205,32 @@ export function renderCouncilOdds(el: HTMLElement, vm: CouncilView): void {
 }
 
 /** Conseil — bordure dor\u00e9e distincte sur les propositions d'am\u00e9lioration. */
+
+/** Chantier 17 — rangée des portraits des résidents présents avec leur vote prévu. */
+export function renderCouncilVotes(el: HTMLElement, vm: CouncilView): void {
+  const stances = vm.stances ?? [];
+  el.querySelectorAll('.cs-votes').forEach((n) => n.remove());
+  if (!vm.meetingActive || !stances.length) return;
+  const row = document.createElement('div');
+  row.className = 'cs-votes';
+  const head = document.createElement('div');
+  head.className = 'cs-votes-head';
+  head.textContent = 'Salle : ' + stances.length + ' voisins';
+  row.appendChild(head);
+  const chips = document.createElement('div');
+  chips.className = 'cs-votes-row';
+  const icon = { pour: '\u2713', contre: '\u2715', indecis: '?' } as const;
+  for (const st of stances) {
+    const chip = document.createElement('span');
+    chip.className = 'cs-vote ' + st.stance;
+    chip.title = st.name;
+    chip.textContent = (st.name.split(' ')[0] ?? st.name) + ' ' + icon[st.stance];
+    chips.appendChild(chip);
+  }
+  row.appendChild(chips);
+  el.appendChild(row);
+}
+
 export function councilRowClass(p: CouncilProposalData): string {
   return 'cs-row ' + p.kind + (p.kind === 'improvement' ? ' cs-row-improvement' : '');
 }

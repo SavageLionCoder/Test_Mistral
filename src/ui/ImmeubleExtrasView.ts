@@ -27,6 +27,7 @@ export function renderCandidateOffers(
       const notes = c.synergyNotes.length ? c.synergyNotes.join(' · ') : 'Aucune synergie connue';
       btn.innerHTML =
         '<b>' + c.name + '</b> — ' + c.rentPerDay + ' F/j' +
+        (c.sponsor ? '<span class="casting-sponsor">Recommandé par ' + c.sponsor + ' (allié dès J1)</span>' : '') +
         '<span class="casting-sub">' + (c.occupation ? c.occupation + ' · ' : '') + c.scheduleLabel + '</span>' +
         '<span class="casting-notes">' + notes + '</span>' +
         '<span class="casting-accept">Accepter ce dossier</span>';

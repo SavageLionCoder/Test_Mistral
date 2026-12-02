@@ -14,6 +14,8 @@ export interface UICallbacks {
   onSpeed: () => void;
   /** Chantier 16 — avance rapide intelligente ⏭ (×4 jusqu'au prochain événement notable). */
   onFastForward?: () => void;
+  /** Chantier 17 — toggle du calque Relations (arcs alliés / traits rivaux). */
+  onToggleRelations?: () => void;
   onMagnifier: () => void;
   onRestart: () => void;
   onQuitToTitle: () => void;
@@ -85,6 +87,9 @@ export interface AptView {
   job?: string;
   career?: string;
   flags?: string[];
+  /** Chantier 17 — nombre de rivaux (alliance <= -1) et risque d'exclusion au prochain conseil. */
+  rivals?: number;
+  exclusionRisk?: boolean;
 }
 
 export interface AreaView {
@@ -112,6 +117,8 @@ export interface CandidateCardView {
   scheduleLabel: string;
   occupation?: string;
   synergyNotes: string[];
+  /** Chantier 17 — parrainage au Casting : « Recommandé par {nom} » si un locataire a confiance >= 2. */
+  sponsor?: string;
 }
 
 export interface CandidateOfferView {
@@ -135,6 +142,8 @@ export interface ImmeubleView {
   apartments: AptView[];
   /** Chantier 11 — flux net quotidien (loyers - charges - crédit) pour la pilule d'en-tête. */
   netFlux?: number;
+  /** Chantier 17 — pilule du plus grand bloc uni (visible dans #im-apts). */
+  blocPill?: string;
   /** Chantier 07 — dossiers d'emménagement en attente de choix du joueur. */
   candidateOffers?: CandidateOfferView[];
   /** Chantier 08 — équipements de la loge (grille d'achat). */

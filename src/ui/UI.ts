@@ -121,6 +121,7 @@ export class UI {
     };
     (this.el['btn-speed'] as HTMLButtonElement).onclick = () => cb.onSpeed();
     (this.el['btn-ff'] as HTMLButtonElement).onclick = () => cb.onFastForward?.();
+    (this.el['btn-rel-overlay'] as HTMLButtonElement).onclick = () => cb.onToggleRelations?.();
     (this.el['btn-skip-night'] as HTMLButtonElement).onclick = () => cb.onSkipNight?.();
     (this.el['btn-concierge'] as HTMLButtonElement).onclick = () => cb.onConcierge(this.lodge.openTab ?? 'agenda');
     (this.el['btn-planner-close'] as HTMLButtonElement).onclick = () => cb.onPlannerClose();
@@ -194,19 +195,19 @@ export class UI {
     this.el['btn-pause'].setAttribute('aria-label', gm.paused ? 'Reprendre' : 'Pause');
     this.el['btn-pause'].setAttribute('aria-pressed', String(gm.paused));
   }
-
   refreshSpeed(gm: GameManager): void {
-    this.el['btn-speed'].textContent = '×' + gm.speed;
-    this.el['btn-speed'].classList.toggle('active', gm.speed >= 2);
-    this.el['btn-speed'].setAttribute('aria-pressed', String(gm.speed >= 2));  }
-
-  /** Chantier 16 — état visuel du bouton d'avance rapide intelligente. */
-  refreshFastForward(active: boolean): void {
-    const btn = this.el['btn-ff'] as HTMLButtonElement;
-    btn.classList.toggle('active', active);
-    btn.setAttribute('aria-pressed', String(active));
-    btn.textContent = active ? '\u23ed\u00d74' : '\u23ed';
+    this.setToggle('btn-speed', gm.speed >= 2, '×' + gm.speed);
   }
+
+  /** Chantiers 16-17 : état visuel d'un bouton toggle du HUD (calque Relations, avance ⏭). */
+  private setToggle(id: string, on: boolean, label?: string): void {
+    const btn = this.el[id] as HTMLButtonElement;
+    btn.classList.toggle('active', on);
+    btn.setAttribute('aria-pressed', String(on));
+    if (label !== undefined) btn.textContent = label;
+  }
+  refreshRelations(on: boolean): void { this.setToggle('btn-rel-overlay', on); }
+  refreshFastForward(active: boolean): void { this.setToggle('btn-ff', active, active ? '\u23ed\u00d74' : '\u23ed'); }
 
   refreshMysteries(mysteryCount: number): void {
     const btn = this.el['btn-lodge-investigate'] as HTMLButtonElement;

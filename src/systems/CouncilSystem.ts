@@ -5,6 +5,7 @@ import { ScenarioRules } from '../core/ScenarioRules';
 import { CONFIG } from '../core/GameConfig';
 import { callBridge } from '../ui/UiBridge';
 import { sfx, haptic } from '../audio';
+import { residentVoteStance } from '../core/AllianceRules';
 import type { CouncilProposalData, CouncilView } from '../core/types';
 
 export class CouncilSystem {
@@ -15,6 +16,8 @@ export class CouncilSystem {
   onExclude: ((residentId: string) => void) | null = null;
   private agenda: string[] = [];
   blocBonus: () => number = () => 0;
+  /** Chantier 17 — membres du plus grand bloc uni (votes incarnés, injecté depuis AllianceSystem). */
+  blocMemberIds: () => string[] = () => [];
 
   onNewDay(): void {
     const gm = GameManager.instance;
@@ -63,6 +66,9 @@ export class CouncilSystem {
       nextMeetingDay: GameRules.nextCouncilDay(gm.day, ScenarioRules.councilEveryDays(gm.scenarioId, CONFIG.councilInterval)),
       meetingActive,
       odds,
+      stances: meetingActive
+        ? gm.residents.map((r) => ({ id: r.id, name: r.name, stance: residentVoteStance(r.id, 'rule', gm.getTrust(r.id), this.blocMemberIds()) }))
+        : undefined,
       money: gm.money,
       proposals: meetingActive
         ? [

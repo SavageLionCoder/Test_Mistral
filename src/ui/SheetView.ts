@@ -1,5 +1,6 @@
 import { ArtLoader } from '../utils/ArtLoader';
 import { BalanceRules } from '../core/BalanceRules';
+import { AllianceRules } from '../core/AllianceRules';
 import { GameManager } from '../core/GameManager';
 import { GameRules } from '../core/GameRules';
 import { CONFIG, SPECIALIST_KIND_META } from '../core/GameConfig';
@@ -225,6 +226,16 @@ export class SheetView {
       bonus.className = 'active-bonus';
       bonus.textContent = activeBonuses.join(' · ');
       this.el['sh-meta'].appendChild(bonus);
+    }
+    // Chantier 17 — étiquette de relation quand une quête implique deux voisins.
+    if (invRes && res) {
+      const aff = GameRules.baseAffinity(res, invRes, gm.building?.columns || 2) + AllianceRules.pairScore(gm.alliances, res.id, invRes.id);
+      const rel = document.createElement('div');
+      rel.className = 'relation-chip ' + (aff <= -1 ? 'rival' : aff >= 1 ? 'ally' : '');
+      rel.textContent =
+        'Relation : ' +
+        (aff <= -1 ? 'Rivaux (' + aff + ')' : aff >= 1 ? 'Amis (+' + aff + ')' + ((q.urgence ?? 1) >= 3 ? ' — tension inhabituelle' : '') : 'Neutre (0)');
+      this.el['sh-meta'].appendChild(rel);
     }
     const calmBtn = this.el['btn-calm'] as HTMLButtonElement | null;
     if (calmBtn) {

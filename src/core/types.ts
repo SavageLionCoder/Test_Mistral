@@ -315,6 +315,8 @@ export interface CouncilView {
   improvements: CouncilProposalData[];
   /** Chantier 11 — chances d'adoption d'une proposition (pourcents, détail par facteur). */
   odds?: { total: number; rep: number; trust: number; bloc: number };
+  /** Chantier 17 — votes prévus des résidents présents (bloc aligné, hostiles contre, autres indécis). */
+  stances?: { id: string; name: string; stance: 'pour' | 'contre' | 'indecis' }[];
 }
 
 export type ApartmentStatus = 'present' | 'work' | 'vacation' | 'vacant' | 'locked';

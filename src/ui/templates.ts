@@ -29,6 +29,7 @@ export const ROOT_HTML = `<div id="bubbles-layer"></div>
           </button>
           <button class="hbtn cta-side" id="btn-speed" aria-label="Vitesse" title="Vitesse" aria-pressed="false">\u00d71</button>
           <button class="hbtn cta-side" id="btn-ff" aria-label="Avance rapide" title="Avance rapide \u00d74 jusqu\u2019au prochain \u00e9v\u00e9nement" aria-pressed="false">\u23ed</button>
+          <button class="hbtn cta-side" id="btn-rel-overlay" aria-label="Calque Relations" title="Calque Relations : arcs dor\u00e9s (alli\u00e9s), traits rouges (rivaux)" aria-pressed="false">\ud83d\udc41</button>
         </div>
       </div>
       <div id="sheet-backdrop" class="hidden"></div>

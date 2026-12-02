@@ -2,6 +2,7 @@ import { GameManager } from './GameManager';
 import { GameRules } from './GameRules';
 import { callBridge } from '../ui/UiBridge';
 import type { QuestChoice, QuestData } from './types';
+import { mediationTargets } from './AllianceRules';
 
 export interface ProactiveActionDef {
   id: string;
@@ -32,10 +33,17 @@ export const PROACTIVE_ACTIONS: ProactiveActionDef[] = [
   },
   {
     id: 'proactive_devis',
-    label: 'Négocier un devis artisan',
+    label: 'N\u00e9gocier un devis artisan',
     cost: 0,
     hours: 1,
-    description: 'Bon -30 % sur le prochain appel de spécialiste (3 jours).'
+    description: 'Bon -30 % sur le prochain appel de sp\u00e9cialiste (3 jours).'
+  },
+  {
+    id: 'proactive_mediation',
+    label: 'M\u00e9diation sur le palier',
+    cost: 0,
+    hours: 2,
+    description: 'Apaise une Guerre froide entre deux rivaux : leur lien remonte de +2. (Chantier 17)'
   }
 ];
 
@@ -97,6 +105,19 @@ export function executeProactive(id: string): boolean {
   } else if (id === 'proactive_devis') {
     gm.specialistDiscountUntilDay = gm.day + 3;
     callBridge('toast', 'Devis négocié : -30 % sur le prochain spécialiste (3 jours).');
+  } else if (id === 'proactive_mediation') {
+    // Chantier 17 — médiation : remonte de +2 le lien de la pire Guerre froide.
+    const targets = mediationTargets(gm.alliances, gm.residents);
+    if (targets.length) {
+      const [a, b] = targets[0];
+      gm.adjustAlliance(a, b, 2);
+      const ra = gm.residents.find((r) => r.id === a);
+      const rb = gm.residents.find((r) => r.id === b);
+      callBridge('toast', 'Médiation sur le palier : ' + (ra?.name ?? a) + ' et ' + (rb?.name ?? b) + ' se parlent à nouveau (+2 lien).');
+    } else {
+      callBridge('toast', 'Aucune guerre froide à médiater pour le moment.');
+      return true;
+    }
   }
   gm.save();
   return true;

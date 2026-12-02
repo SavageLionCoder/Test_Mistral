@@ -29,6 +29,8 @@ import { BuildingLevelSystem } from './systems/BuildingLevelSystem';
 import { BuildingEventSystem } from './systems/BuildingEventSystem';
 import { BalanceSession } from './systems/BalanceSession';
 import { createPulseWiring } from './systems/LivePulseWiring';
+import { RelationOverlay } from './ui/RelationOverlay';
+import { RelationsToggle, wireRelations } from './systems/RelationsWiring';
 import type { FlashEventData } from './systems/LivePulseSystem';
 import { UI } from './ui/UI';
 import { refreshHud } from './ui/HudRefresh';
@@ -81,6 +83,7 @@ async function init(): Promise<void> {
   const ui = new UI();
   ui.build(app);
   loading.remove();
+  const relations = new RelationOverlay(app);
 
   const questSystem = new QuestSystem(building);
   const scheduler = new ScheduleSystem(questSystem);
@@ -107,6 +110,7 @@ async function init(): Promise<void> {
   commonAreas.cleanBonus = (n) => buildingLevels.addClean(n);
   specialists.cleanBonus = (n) => buildingLevels.addClean(n);
   councilSystem.blocBonus = () => alliances.blocBonus();
+  councilSystem.blocMemberIds = () => alliances.blocIds(); // Chantier 17 : votes incarnés au conseil
   buildingLevels.onLevelUp = (level) => {
     building.setLevel(level);
     occupancy.applyUnlockedFloors(level);
@@ -123,11 +127,11 @@ async function init(): Promise<void> {
     questSystem.onNewDay(); occupancy.onNewDay(); economy.onNewDay(); specialists.onNewDay();
     commonAreas.onNewDay(); contracts.onNewDay(); councilSystem.onNewDay(); buildingLevels.onNewDay();
     scheduler.onNewDay(); buildingEvents.onNewDay(); lifeSim.onNewDay(); lifeSim.resetClock();
+    alliances.onNewDay();
     ui.setPlanning(planningView());
     refreshConciergeBadge();
     pulseWiring.onDayChange(TimeSystem.hourAt(time.progress));
   });
-  // Chantier 16 — pouls en direct : \u23ed, cartes \u00e9clair, promo artisan, livreur, salutations, pion concierge.
   const pulseWiring = createPulseWiring({ gm, building, flashEvents, quests: questSystem, council: councilSystem, refreshStandard: () => ui.refreshLodgeItems(lodgeItems()) });
   scheduler.onSlotResolved = (apt) => pulseWiring.onSlotFired(apt);
   councilSystem.onMeetingDue = () => openLodge('council');
@@ -190,6 +194,7 @@ async function init(): Promise<void> {
       sfx.tap();
       balance.record('speed_changed', { speed: gm.speed });
     },
+    onToggleRelations: () => RelationsToggle.toggle(),
     onFastForward: () => {
       pulseWiring.toggleFastForward();
       ui.refreshFastForward(pulseWiring.pulse.fastForwardActive());
@@ -502,6 +507,7 @@ async function init(): Promise<void> {
     const r = gm.residents.find((x) => x.id === (id as string));
     ui.toast((r?.name ?? 'Un voisin') + ' est détesté de tous (amitié à 0) : exclusion au prochain conseil !');
   });
+  wireRelations({ gm, building, questSystem, relations, refreshRelations: (on) => ui.refreshRelations(on) });
   gm.on('council', () => {
     councilSystem.syncEscalation();
     buildingLevels.checkLevelUp();
@@ -535,9 +541,7 @@ async function init(): Promise<void> {
   new InputRaycaster(world.cam.camera, world.renderer.domElement, building.hitboxes(), (obj) => {
     const apt = building.apartments.find((a) => a.hitbox === obj);
     if (apt && GameRules.isFloorUnlocked(gm.buildingLevel, apt.floor)) {
-      // Chantier 16 — appartement sans qu\u00e8te : mini-fiche de salutation (1\u00d7/jour/r\u00e9sident).
-      const has = questSystem.queue.some((p) => p.apartment === apt);
-      if (!has && apt.resident && pulseWiring.tryGreet(apt.resident.id, false)) return;
+      if (apt.resident && !questSystem.queue.some((p) => p.apartment === apt) && pulseWiring.tryGreet(apt.resident.id, false)) return;
       questSystem.openFromApartment(apt);
     }
   });
@@ -687,6 +691,7 @@ async function init(): Promise<void> {
     const areaAvg = areaVals.length ? areaVals.reduce((a, b) => a + b, 0) / areaVals.length : 100;
     if (Math.abs(areaAvg - lastAreaAvg) > 0.5) { building.setCommonCondition(areaAvg); lastAreaAvg = areaAvg; }
 
+    if (relations.isVisible()) relations.update(world.cam.camera, world.renderer.domElement, building, gm);
     world.render();
   }
   animate();

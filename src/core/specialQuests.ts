@@ -388,6 +388,25 @@ function incidentAggrave(residentId: string): QuestData {
   return q;
 }
 
+/** Chantier 17 — pétition de bloc : >= 3 alliés mécontents exigent une action sous 2 jours. */
+function petitionBloc(residentId: string): QuestData {
+  const q = base(
+    'petition_bloc',
+    'P\u00e9tition de bloc !',
+    "Trois voisins alli\u00e9s, exc\u00e9d\u00e9s, d\u00e9posent une p\u00e9tition collective : une r\u00e8gle ou une r\u00e9paration sous 2 jours, sinon la copropri\u00e9t\u00e9 grince.",
+    residentId,
+    'dispute',
+    2,
+    'mediation'
+  );
+  q.choices = [
+    { label: 'R\u00e9pondre favorablement (r\u00e8gle ou r\u00e9paration)', money: -4, reputation: 6, result: 'La p\u00e9tition est honor\u00e9e : le bloc est rassur\u00e9. (-4 argent, +6 r\u00e9putation)' },
+    { label: 'N\u00e9gocier un d\u00e9lai avec les meneurs', money: 0, reputation: 2, result: 'Le bloc accepte de patienter un peu. (+2 r\u00e9putation)' },
+    { label: 'Classer la p\u00e9tition sans r\u00e9ponse', money: 0, reputation: -6, result: 'La col\u00e8re du bloc monte d\u2019un cran. (-6 r\u00e9putation)' }
+  ];
+  return q;
+}
+
 const SPECIAL_QUEST_FACTORIES: Record<string, (residentId: string) => QuestData> = {
   plainte_etage: plainteEtage,
   incident_agrave: incidentAggrave,
@@ -404,7 +423,8 @@ const SPECIAL_QUEST_FACTORIES: Record<string, (residentId: string) => QuestData>
   promotion: promotion,
   voiture_neuve: voitureNeuve,
   frequentation_douteuse: frequentationDouteuse,
-  infestation: infestation
+  infestation: infestation,
+  petition_bloc: petitionBloc
 };
 
 export function specialQuest(id: string, residentId = 'mme_dubois'): QuestData | undefined {

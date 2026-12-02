@@ -3,6 +3,7 @@ import { GameRules } from '../core/GameRules';
 import { CONFIG } from '../core/GameConfig';
 import { LifeRules } from '../core/LifeRules';
 import { ScenarioRules } from '../core/ScenarioRules';
+import { pairScore } from '../core/AllianceRules';
 import { ResidentDraft } from '../core/ResidentDraft';
 import type { AreaView, AptView, CandidateOfferView, ImmeubleView, LodgeUpgradeView, SkillView } from './viewModels';
 import type { NextLevelInfo } from '../systems/BuildingLevelSystem';
@@ -46,10 +47,11 @@ export function candidateOffersView(gm: GameManager, building: Building, poolLis
     const aptIndex = Number(key);
     const apt = building.apartments.find((a) => a.index === aptIndex);
     const vivier = [...(poolList ?? []), ...(gm.allResidents ?? [])];
+    const sponsorRes = gm.residents.find((r) => gm.getTrust(r.id) >= 2);
     const cards = offer.ids
       .map((id) => vivier.find((r) => r.id === id))
       .filter((r): r is NonNullable<typeof r> => !!r)
-      .map((r) => ResidentDraft.candidateCard(r, gm.residents));
+      .map((r, idx) => ({ ...ResidentDraft.candidateCard(r, gm.residents), sponsor: sponsorRes && idx === 0 ? sponsorRes.name : undefined }));
     return {
       aptIndex,
       aptLabel: apt ? building.labelOf(apt) : String(aptIndex),
@@ -70,7 +72,14 @@ export function immeubleViewOf(deps: ImmeubleViewDeps): ImmeubleView {
     if (life?.infested) flags.push('infesté');
     if (life && life.shadyVisits > 0) flags.push('visites suspectes');
     if (life && life.warnings > 0) flags.push('avert. ×' + life.warnings);
+    const cols = buildingData.columns || 2;
+    // Chantier 17 — rivaux (alliance <= -1) et risque d'exclusion au prochain conseil.
+    const rivals = res
+      ? gm.residents.filter((o) => o.id !== res.id && GameRules.baseAffinity(res, o, cols) + pairScore(gm.alliances, res.id, o.id) <= -1).length
+      : 0;
     return {
+      rivals,
+      exclusionRisk: res ? gm.getLiked(res.id) <= 0 : false,
       label: building.labelOf(apt),
       name: res?.name ?? '—',
       status,
@@ -125,6 +134,10 @@ export function immeubleViewOf(deps: ImmeubleViewDeps): ImmeubleView {
     avgNoise: Math.round(LifeRules.avgNoise(gm.life.building.noise)),
     candidateOffers: candidateOffersView(gm, building, deps.poolList),
     lodgeUpgrades: deps.upgradeList,
+    blocPill: (() => {
+      const size = GameRules.biggestBloc(gm.residents, gm.alliances, buildingData.columns || 2);
+      return size >= 3 ? 'Bloc soudé : ' + size + ' voisins (+' + (size - 1) * 6 + ' % vote)' : undefined;
+    })(),
     netFlux: deps.netFlux?.()
   };
 }

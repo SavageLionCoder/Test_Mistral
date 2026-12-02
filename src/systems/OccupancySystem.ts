@@ -8,6 +8,7 @@ import { callBridge } from '../ui/UiBridge';
 import type { Building } from '../world/Building';
 import { QuestSystem } from './QuestSystem';
 import { sfx } from '../audio';
+import { vacationAlly } from '../core/AllianceRules';
 import type { DayPhase } from '../core/TimeSystem';
 import type { ResidentData } from '../core/types';
 
@@ -126,7 +127,13 @@ export class OccupancySystem {
         callBridge('toast', apt.resident.name + ' part en vacances (' + days + ' jours).');
         sfx.newQuest();
         const kind = Math.random() < 0.5 ? 'arroser_plantes' : 'recuperer_courrier';
-        this.quests.spawnSpecial(kind, apt, apt.resident.id);
+        // Chantier 17 — entraide vacances : un alli\u00e9 >= 2 pr\u00e9sent \u00e9vite la corv\u00e9e plantes/courrier.
+        const ally = vacationAlly(gm.alliances, gm.residents, apt.resident.id, gm.residents.filter((r) => gm.getApartmentStatus(r.apartment) !== 'vacation').map((r) => r.id));
+        if (ally) {
+          callBridge('toast', ally.name + ' s\u2019occupe des plantes et du courrier de ' + apt.resident.name + ' (entraide d\u2019alli\u00e9s).');
+        } else {
+          this.quests.spawnSpecial(kind, apt, apt.resident.id);
+        }
         if (Math.random() < 0.25 && !LodgeUpgrades.hasUpgrade(gm.lodgeUpgrades, 'boites_blindees')) this.quests.spawnSpecial('cambriolage', apt, apt.resident.id);
         continue;
       }
