@@ -117,3 +117,62 @@ describe('IncidentSystem (escalade des quêtes ignorées)', () => {
     expect(quests.escalateCommon).toHaveBeenCalledWith(p);
   });
 });
+
+describe('Chantier 03 — échéances lisibles & pause en lecture', () => {
+  it('gel total pendant gm.readingModal (le joueur lit une fiche sans voir une bulle exploser)', () => {
+    const apt = makeApt(true);
+    const building = { apartments: [apt] } as unknown as Building;
+    const quests = { escalate: vi.fn() } as unknown as QuestSystem;
+    const inc = new IncidentSystem(building, quests);
+    gm.readingModal = true;
+    inc.update(1000);
+    expect(apt.criticality).toBe(0);
+    expect(quests.escalate).not.toHaveBeenCalled();
+  });
+
+  it('criticality dérivée du ratio temps écoulé / durée avant deadline (6h pour urgence 3)', () => {
+    const apt = makeApt(true);
+    const building = { apartments: [apt] } as unknown as Building;
+    const p = {
+      data: { id: 'q' }, apartment: apt,
+      spawnDay: 1, spawnHour: 10, deadlineDay: 1, deadlineHour: 16
+    };
+    const quests = { queue: [p], hourNow: 13, escalate: vi.fn() } as unknown as QuestSystem;
+    const inc = new IncidentSystem(building, quests);
+    inc.update(0);
+    expect(apt.criticality).toBeCloseTo(0.5, 5); // 3h écoulées / 6h totales
+    expect(quests.escalate).not.toHaveBeenCalled();
+  });
+
+  it('escalade exacte dès que (gm.day, nowHour) >= (deadlineDay, deadlineHour)', () => {
+    const apt = makeApt(true);
+    const building = { apartments: [apt] } as unknown as Building;
+    const p = {
+      data: { id: 'q' }, apartment: apt,
+      spawnDay: 1, spawnHour: 10, deadlineDay: 1, deadlineHour: 16
+    };
+    const quests = { queue: [p], hourNow: 16, escalate: vi.fn() } as unknown as QuestSystem;
+    const inc = new IncidentSystem(building, quests);
+    inc.update(0);
+    expect(apt.criticality).toBe(1);
+    expect(quests.escalate).toHaveBeenCalledTimes(1);
+    expect(quests.escalate).toHaveBeenCalledWith(apt);
+  });
+
+  it('tâche sans appartement : ratio deadline aussi (urgence 2 => 12h), escalade au franchissement', () => {
+    const building = { apartments: [] } as unknown as Building;
+    const p = {
+      data: { id: 'maint_hall_j1', urgence: 2 }, apartment: null, criticality: 0,
+      spawnDay: 2, spawnHour: 8, deadlineDay: 2, deadlineHour: 20
+    };
+    gm.day = 2;
+    const quests = { queue: [p], hourNow: 14, escalateCommon: vi.fn() } as unknown as QuestSystem;
+    const inc = new IncidentSystem(building, quests);
+    inc.update(0);
+    expect(p.criticality).toBeCloseTo(0.5, 5); // 6h / 12h
+    expect(quests.escalateCommon).not.toHaveBeenCalled();
+    (quests as any).hourNow = 20;
+    inc.update(0);
+    expect(quests.escalateCommon).toHaveBeenCalledWith(p);
+  });
+});

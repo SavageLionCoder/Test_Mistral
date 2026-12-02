@@ -112,3 +112,51 @@ describe('TimeSystem — correspondance heure / cycle jour-nuit (frise 6h / midi
     expect(minuit.night).toBe(1);
   });
 });
+
+describe('TimeSystem.skipNight (chantier 03 : passer la nuit)', () => {
+  const moveToHour = (ts: TimeSystem, hour: number): void => {
+    const from = TimeSystem.hourAt(ts.progress);
+    let diff = (hour - from + 24) % 24;
+    ts.update((diff / 24) * CONFIG.dayDuration);
+  };
+
+  it('avant minuit (>= 21h) : déclenche onNewDay exactement une fois et arrive à ~06h50', () => {
+    const onDay = vi.fn();
+    const ts = new TimeSystem(onDay);
+    moveToHour(ts, 22);
+    expect(onDay).not.toHaveBeenCalled();
+    expect(ts.skipNight()).toBe(true);
+    expect(onDay).toHaveBeenCalledTimes(1);
+    expect(TimeSystem.hourAt(ts.progress)).toBeCloseTo(6.83, 2);
+  });
+
+  it('après minuit (< 6h30) : saute directement à ~06h50 sans redéclencher onNewDay', () => {
+    const onDay = vi.fn();
+    const ts = new TimeSystem(onDay);
+    moveToHour(ts, 3);
+    expect(onDay).toHaveBeenCalledTimes(1); // minuit traversé en cours de route
+    onDay.mockClear();
+    expect(ts.skipNight()).toBe(true);
+    expect(onDay).not.toHaveBeenCalled();
+    expect(TimeSystem.hourAt(ts.progress)).toBeCloseTo(6.83, 2);
+  });
+
+  it('refusé en pleine journée (ex. 14h) : rien ne bouge, onNewDay non déclenché', () => {
+    const onDay = vi.fn();
+    const ts = new TimeSystem(onDay);
+    moveToHour(ts, 14);
+    const before = ts.progress;
+    expect(ts.skipNight()).toBe(false);
+    expect(onDay).not.toHaveBeenCalled();
+    expect(ts.progress).toBe(before);
+  });
+
+  it('refusé si une urgence non planifiée est en attente (callback isBlocked)', () => {
+    const onDay = vi.fn();
+    const ts = new TimeSystem(onDay);
+    moveToHour(ts, 22);
+    expect(ts.skipNight(() => true)).toBe(false);
+    expect(onDay).not.toHaveBeenCalled();
+    expect(TimeSystem.hourAt(ts.progress)).toBeCloseTo(22, 2);
+  });
+});

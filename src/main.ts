@@ -29,6 +29,7 @@ import { BalanceSession } from './systems/BalanceSession';
 import { UI } from './ui/UI';
 import type { AptView, AreaView, ContractView, ImmeubleView, LodgeItem, LodgeTab, PlanningDayView, ScheduleEntryView, SkillView } from './ui/UI';
 import { TitleScreen } from './ui/TitleScreen';
+import { contractView, makePlanningViews } from './ui/ViewFactories';
 import { Tutorial } from './ui/Tutorial';
 import { initLiveUpdate } from './updater';
 import { applySettings, CONFIG, loadSettings, saveSettings } from './core/GameConfig';
@@ -142,6 +143,16 @@ async function init(): Promise<void> {
   const syncPause = (): void => {
     const want = !started || manualPause || hasModalOpen();
     if (gm.paused !== want) { gm.setPaused(want); ui.refreshPause(gm); }
+    gm.readingModal = started && hasModalOpen();
+    resetSpeedOnModal();
+  };
+  /** Une urgence (>= 2) non planifiée bloque le saut nocturne. */
+  const urgentUnplanned = (): PendingQuest[] =>
+    questSystem.queue.filter((p) => (p.data.urgence ?? 1) >= 2 && !gm.schedule.some((e) => e.questId === p.data.id));
+  const skipNightBlocked = (): boolean => urgentUnplanned().length > 0;
+  /** Remet la vitesse à ×1 dès qu'une modale s'ouvre ou qu'un événement critique survient. */
+  const resetSpeedOnModal = (): void => {
+    if (hasModalOpen() && gm.speed > 1) { gm.setSpeed(1); ui.refreshSpeed(gm); }
   };
   const flushApkToast = (): void => {
     if (!pendingApkMsg || !started || tutorial.isVisible() || hasModalOpen()) return;
@@ -162,7 +173,7 @@ async function init(): Promise<void> {
     onSuspect: (i) => { investigation.resolve(i); balance.record('investigation_resolved', { suspectIndex: i }); },
     onClue: (i, text) => { sfx.clue(); ui.showClue(text); ui.markClueRead(i); },
     onSpeed: () => {
-      gm.setSpeed(gm.speed > 1 ? 1 : 5);
+      gm.setSpeed(gm.speed > 1 ? 1 : 2);
       ui.refreshSpeed(gm);
       sfx.tap();
       balance.record('speed_changed', { speed: gm.speed });
@@ -245,7 +256,9 @@ async function init(): Promise<void> {
     onAdmin: () => openAdmin(true),
     onAdminClose: () => closeAdmin(),
     onToggleBalanceLog: () => void balance.toggle((m) => ui.toast(m)),
-    onSkipNight: () => { time.skipToMorning(); balance.record('skip_night', { day: gm.day }); }
+    onSkipNight: () => {
+      if (time.skipNight(skipNightBlocked)) balance.record('skip_night', { day: gm.day });
+    }
   });
   ui.onSheetOpened = () => {
     tutorial.onSheetOpened();
@@ -292,7 +305,7 @@ async function init(): Promise<void> {
     gm.setPaused(true);
     ui.refreshPause(gm);
     sfx.tap();
-    ui.setContract(contractView());
+    ui.setContract(contractView(gm, contracts, contractList));
     ui.setClues(gm.clues, gm.skillLevel('enquete') >= 3);
     ui.setAgendaData({ day: gm.day, phase: time.cycleWeights.phase, progress: time.progress, planning: planningView(), overdue: overdueView() }, lodgeItems());
     ui.setCouncil(councilSystem.view());
@@ -300,66 +313,9 @@ async function init(): Promise<void> {
     ui.showLodge(tab);
   }
 
-  function entryView(e: ScheduledEntry): ScheduleEntryView {
-    const p = questSystem.queue.find((x) => x.data.id === e.questId);
-    const q = p?.data ?? gm.questById(e.questId) ?? gm.poolResidentQuests.find((x) => x.id === e.questId);
-    const daysDelayed = GameRules.daysDelayed(e.receivedDay, gm.day);
-    const best = q && q.choices.length ? GameRules.bestChoice(q.choices) : null;
-    const def = GameRules.slotDef(e.slot);
-    return {
-      questId: e.questId,
-      title: q?.title ?? e.questId,
-      who: p ? questOwner(p) : '?',
-      day: e.day,
-      slot: e.slot,
-      slotLabel: def.label,
-      hours: e.hours,
-      receivedDay: e.receivedDay,
-      daysDelayed,
-      repAfterDelay: best ? GameRules.reputationAfterDelay(best.reputation, daysDelayed) : null,
-      overdue: e.day < gm.day
-    };
-  }
-
-  function overdueView(): ScheduleEntryView[] {
-    return scheduler.overdue().map(entryView);
-  }
-
-  /** Grille agenda fa\u00e7on Outlook : jours J..J+4 x cr\u00e9neaux (matin 4h / aprem 4h / soir 2h). */
-  function planningView(): PlanningDayView[] {
-    const grid = scheduler.grid(CONFIG.planningDays);
-    return grid.days.map((d) => ({
-      day: d.day,
-      isToday: d.day === gm.day,
-      specialists: gm.specialists.filter((s) => s.arrivalDay === d.day),
-      slots: d.slots.map((s) => {
-        const def = GameRules.slotDef(s.id);
-        return {
-          id: s.id,
-          label: def.label,
-          icon: def.icon,
-          startHour: def.startHour,
-          capacity: s.capacity,
-          used: s.used,
-          remaining: s.remaining,
-          current: d.day === gm.day && GameRules.currentSlotId(time.progress) === s.id,
-          entries: s.entries.map(entryView)
-        };
-      })
-    }));
-  }
-
-  function contractView(): ContractView {
-    const offered = gm.contract.offered
-      .map((id) => contractList.find((c) => c.id === id))
-      .filter((c): c is ContractData => !!c);
-    const active = gm.contract.active;
-    const activeDef = active ? contractList.find((c) => c.id === active.id) : undefined;
-    return {
-      offered,
-      active: active && activeDef ? { def: activeDef, progress: contracts.currentProgress() } : null
-    };
-  }
+  const planningViews = () => makePlanningViews({ gm, scheduler, questSystem, questOwner, progress: () => time.progress });
+  function planningView(): PlanningDayView[] { return planningViews().planningView(); }
+  function overdueView(): ScheduleEntryView[] { return planningViews().overdueView(); }
 
   function immeubleView(): ImmeubleView {
     const apartments: AptView[] = building.apartments.map((apt) => {
@@ -497,6 +453,8 @@ async function init(): Promise<void> {
   });
 
   questSystem.onQueueChanged = () => {
+    // Événement critique : retour automatique en ×1 dès qu'une urgence >= 3 apparaît.
+    if (questSystem.queue.some((p) => (p.data.urgence ?? 1) >= 3) && gm.speed > 1) { gm.setSpeed(1); ui.refreshSpeed(gm); }
     ui.setEmpty(questSystem.queue.length === 0);
     ui.sortQueue(questSystem.queue, (id) => gm.schedule.some((e) => e.questId === id));
     const mysteries = questSystem.queue.filter((p) => p.data.mystery).length;
@@ -518,12 +476,12 @@ async function init(): Promise<void> {
     if (p.data.id === 'cambriolage' && c) {
       gm.addClue('Cambriolage pendant des vacances : serrure forcée, rien de volé.');
     }
-    ui.setContract(contractView());
+    ui.setContract(contractView(gm, contracts, contractList));
     refreshConciergeBadge();
     gm.save();
   };
   contracts.onChanged = () => {
-    ui.setContract(contractView());
+    ui.setContract(contractView(gm, contracts, contractList));
     refreshConciergeBadge();
   };
 
@@ -637,7 +595,7 @@ async function init(): Promise<void> {
     councilSystem.syncEscalation();
     occupancy.init();
     commonAreas.init();
-    ui.setContract(contractView());
+    ui.setContract(contractView(gm, contracts, contractList));
     ui.setClues(gm.clues, gm.skillLevel('enquete') >= 3);
     refreshConciergeBadge();
     ui.hideLodge();
@@ -654,7 +612,9 @@ async function init(): Promise<void> {
     const dt = Math.min(world.clock.getDelta(), 0.1);
     const elapsed = world.clock.elapsedTime;
     const realHour = TimeSystem.hourAt(time.progress);
+    questSystem.hourNow = realHour;
     if (started && hasModalOpen() && !gm.paused) { gm.setPaused(true); ui.refreshPause(gm); }
+    if (started) { gm.readingModal = hasModalOpen(); resetSpeedOnModal(); }
     if (!gm.paused && !gm.gameOver) {
       const sdt = dt * gm.speed;
       time.update(sdt);
@@ -671,7 +631,8 @@ async function init(): Promise<void> {
     building.setCycleLighting(w.day, w.dusk, w.night);
 
     ui.setClock(time.progress, w.phase, gm.day);
-    ui.refreshSkipNight(w.phase === 'night' && !questSystem.queue.some((p) => !gm.schedule.some((e) => e.questId === p.data.id)));
+    const canSkipNight = (realHour >= 21 || realHour < 6.5) && !skipNightBlocked();
+    ui.refreshSkipNight(canSkipNight, skipNightBlocked() ? 'Impossible : une doléance urgente attend d\u2019être planifiée.' : undefined);
 
     ui.updateBubbles(questSystem.queue, world.cam.camera, world.renderer.domElement, (areaId) => building.getCommonAreaAnchorWorld(areaId));
     ui.refreshAgendaProgress(time.progress, w.phase, gm.day);

@@ -4,6 +4,7 @@ import { GameManager } from '../core/GameManager';
 import { GameRules } from '../core/GameRules';
 import { CONFIG, SPECIALIST_KIND_META } from '../core/GameConfig';
 import { LifeRules } from '../core/LifeRules';
+import { deadlineLabel } from '../core/DeadlineRules';
 import { deltaSpan } from './domHelpers';
 import { decoIcon } from './icons';
 import { GAUGE_ICONS, gaugeFillWidth, isGaugeCritical, questLabel, trustPill } from './ux';
@@ -98,6 +99,8 @@ export class SheetView {
         ? ' · en retard (prévu J' + schedEntry.day + ' ' + schedSlot + ', verrouillée)'
         : ' · planifiée J' + schedEntry.day + ' (' + schedSlot + ', verrouillée)'
       : '';
+    const dl = !schedEntry ? deadlineLabel(p, gm.day) : null;
+    const dlBadge = dl ? ' · ' + decoIcon('clock', 'ico-xs') + ' ' + dl : '';
     this.el['sh-meta'].innerHTML =
       decoIcon('flame', 'ico-xs').repeat(urg) +
       ' urgence ' +
@@ -107,7 +110,8 @@ export class SheetView {
         ? decoIcon('spark', 'ico-xs') + ' Enquête'
         : decoIcon('clock', 'ico-xs') + ' ' + hours + 'h dans l’emploi du temps') +
       (isCommon ? ' · parties communes' : ' · voisin ' + (statusLabel[status] ?? status)) +
-      schedBadge;
+      schedBadge +
+      dlBadge;
 
     this.el['sh-title'].textContent = questLabel(q);
     this.el['sh-desc'].textContent = q.description;

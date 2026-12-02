@@ -3,6 +3,7 @@ import { BalanceRules } from '../core/BalanceRules';
 import { GameManager } from '../core/GameManager';
 import { GameRules } from '../core/GameRules';
 import { LifeRules } from '../core/LifeRules';
+import { assignDeadline } from '../core/DeadlineRules';
 import { callBridge } from '../ui/UiBridge';
 import type { Building } from '../world/Building';
 import { commonAreaLabel, specialQuest } from '../core/specialQuests';
@@ -24,6 +25,11 @@ export interface PendingQuest {
   postponed?: boolean;
   /** jour de réception (pour la décroissance du bonus de réputation des quêtes planifiées). */
   receivedDay?: number;
+  /** Échéance en heures in-game (chantier 03) : scellée au spawn, lisible par le joueur. */
+  spawnDay?: number;
+  spawnHour?: number;
+  deadlineDay?: number;
+  deadlineHour?: number;
   /** Choix de résolution sélectionné dans la fiche (sélecteur radio) : appliqué à l'exécution du créneau planifié. */
   chosenChoice?: QuestChoice;
   selfDone?: boolean;
@@ -59,6 +65,8 @@ export class QuestSystem {
   private phaseQueue: { q: QuestData; apt?: Apartment; residentId?: string }[] = [];
   /** Emploi du temps (agenda) : injection depuis main pour éviter une dépendance circulaire. */
   scheduler: ScheduleSystem | null = null;
+  /** Heure de jeu courante (mise à jour par main chaque frame) : sert à sceller les échéances. */
+  hourNow = 12;
 
   constructor(private building: Building) {}
 
@@ -288,6 +296,7 @@ export class QuestSystem {
     const pending: PendingQuest = {
       data: q, apartment: null, commonAreaId: areaId, criticality: 0, cardEl: null, bubbleEl: null, receivedDay: gm.day
     };
+    assignDeadline(pending, q.urgence ?? 1, gm.day, this.hourNow);
     pending.cardEl = callBridge('spawnCard', q, who, () => this.open(pending));
     pending.bubbleEl = callBridge('spawnBubble', q, who, '__common__', () => this.open(pending));
     this.queue.push(pending);
@@ -342,6 +351,7 @@ export class QuestSystem {
       gm.arcToday[q.chain] = (gm.arcToday[q.chain] ?? 0) + 1;
     }
     const pending: PendingQuest = { data: q, apartment: apt, cardEl: null, bubbleEl: null, receivedDay: gm.day };
+    assignDeadline(pending, q.urgence ?? 1, gm.day, this.hourNow);
     const who = apt.resident?.name ?? '?';
     const resId = apt.resident?.id ?? q.residentId;
     pending.cardEl = callBridge('spawnCard', q, who, () => this.open(pending));

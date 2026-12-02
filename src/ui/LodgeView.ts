@@ -1,5 +1,6 @@
 import { ArtLoader } from '../utils/ArtLoader';
 import { GameManager } from '../core/GameManager';
+import { deadlineLabel } from '../core/DeadlineRules';
 import { GameRules } from '../core/GameRules';
 import { CONFIG, SPECIALIST_KIND_META, SPECIALIST_TIER_META } from '../core/GameConfig';
 import { COUNCIL_KIND_META, GAUGE_ICONS, PHASE_META, PHASE_ORDER, WORK_ELEMENT_META } from './ux';
@@ -620,7 +621,8 @@ export class LodgeView {
     sub.className = 'ph-sub';
     const loc =
       it.aptLabel !== '—' ? (it.quest.apartment ? 'Appart ' + it.aptLabel : it.aptLabel) + ' · ' : '';
-    sub.textContent = loc + q.title;
+    const dl = deadlineLabel(it.quest, GameManager.instance.day);
+    sub.textContent = loc + q.title + (dl ? ' \u00b7 ' + dl : '');
     info.append(name, sub);
     const answer = document.createElement('span');
     answer.className = 'ph-answer';

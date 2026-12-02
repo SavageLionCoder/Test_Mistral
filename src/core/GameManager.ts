@@ -32,6 +32,8 @@ export class GameManager {
   investigationsResolved = 0;
   paused = false;
   speed = 1;
+  /** Vrai pendant la lecture d'une modale (fiche, loge, enquête) : gèle les incidents. */
+  readingModal = false;
   gameOver = false;
   trust: Record<string, number> = {};
   morale: Record<string, number> = {};

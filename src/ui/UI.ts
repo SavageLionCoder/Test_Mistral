@@ -187,8 +187,10 @@ export class UI {
     this.el['clock'].innerHTML = phaseIcon(phase) + txt;
   }
 
-  refreshSkipNight(show: boolean): void {
-    this.el['btn-skip-night']?.classList.toggle('hidden', !show);
+  refreshSkipNight(show: boolean, blockedTitle?: string): void {
+    const btn = this.el['btn-skip-night'];
+    btn?.classList.toggle('hidden', !show);
+    if (btn) btn.title = blockedTitle ?? 'Avancer directement au matin (06h50)';
   }
 
   setTier(tier: BuildingTier): void {

@@ -520,3 +520,26 @@ describe('UI — écran dédié « Planifier » (calendrier, hors loge concierge
     ui.hidePlanner();
   });
 });
+
+describe('Chantier 03 — badge d\u2019\u00e9ch\u00e9ance lisible dans la fiche (SheetView)', () => {
+  it('deadline aujourd\u2019hui : \u00ab Expire aujourd\u2019hui \u00e0 16h \u00bb dans sh-meta', () => {
+    const p = pending(quest('q1', { urgence: 3 }));
+    (p as any).spawnDay = 1; (p as any).spawnHour = 10;
+    (p as any).deadlineDay = 1; (p as any).deadlineHour = 16;
+    ui.showSheet(p, 'Lucas');
+    expect(q('sh-meta').textContent).toContain('Expire aujourd\u2019hui \u00e0 16h');
+  });
+
+  it('deadline un autre jour : \u00ab Expire J+1 \u00e0 11h \u00bb', () => {
+    const p = pending(quest('q2', { urgence: 1 }));
+    (p as any).spawnDay = 1; (p as any).spawnHour = 11;
+    (p as any).deadlineDay = 2; (p as any).deadlineHour = 11;
+    ui.showSheet(p, 'Lucas');
+    expect(q('sh-meta').textContent).toContain('Expire J+1 \u00e0 11h');
+  });
+
+  it('sans deadline connue : pas de badge', () => {
+    ui.showSheet(pending(quest('q3')), 'Lucas');
+    expect(q('sh-meta').textContent).not.toContain('Expire');
+  });
+});

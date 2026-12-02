@@ -55,6 +55,28 @@ export class TimeSystem {
     this.update((hoursToWait / 24) * CONFIG.dayDuration);
   }
 
+  /** Heure cible du saut nocturne : 06h50, juste avant le créneau du matin. */
+  static readonly SKIP_NIGHT_HOUR = 6.83;
+
+  /**
+   * Passe la nuit : autorisé uniquement entre 21h et 06h30 et si aucune urgence
+   * non planifiée n'attend (`isBlocked`). Avant minuit, le bilan de minuit
+   * (`onNewDay`) est déclenché une seule fois ; après minuit, horloge placée
+   * directement à 06h50 sans re-déclencher `onNewDay`.
+   */
+  skipNight(isBlocked: () => boolean = () => false): boolean {
+    const h = TimeSystem.hourAt(this.progress);
+    if ((h < 21 && h >= 6.5) || isBlocked()) return false;
+    if (h >= 21) {
+      const d = CONFIG.dayDuration;
+      let diff = (TimeSystem.MIDNIGHT_PROGRESS + 0.001 / d) * d - this.t;
+      if (diff <= 0) diff += d;
+      this.update(diff);
+    }
+    this.t = TimeSystem.progressAtHour(TimeSystem.SKIP_NIGHT_HOUR) * CONFIG.dayDuration;
+    return true;
+  }
+
   /** Heure de début de journée : p = 0 vaut 6h (aube), crépuscule à 18h (p = 0.5), minuit à 0h (p = 0.75). */
   static readonly DAY_START_HOUR = 6;
 
