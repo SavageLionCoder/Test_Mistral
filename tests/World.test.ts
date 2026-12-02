@@ -500,3 +500,53 @@ describe('Diorama 3D Art Déco (figurines 3D, intérieurs 3D, rue 3D)', () => {
   });
 });
 
+
+describe('Chantier 06 — façade 3D réactive', () => {
+  const bData: BuildingData = {
+    id: 'b1', name: 'Les Lilas', columns: 2, floors: 2, residents: ['r1', 'r2'],
+    quests: [], cases: [], commonAreas: [{ id: 'hall', name: 'Hall', condition: 60 }]
+  };
+  const makeBuilding06 = async (): Promise<Building> => {
+    const b = new Building();
+    await b.build(bData, [residentData('r1', 0), residentData('r2', 3)]);
+    return b;
+  };
+  it('DioramaStreet.setSpecialistParked : camionnette visible (code couleur) puis masquée sans fuite', async () => {
+    const { DioramaStreet } = await import('../src/world/DioramaStreet');
+    const street = new DioramaStreet();
+    street.build(5.0, -3.5);
+    const before = street.group.children.length;
+    street.setSpecialistParked('plombier');
+    expect(street.group.children.length).toBe(before + 1); // un seul groupe camionnette
+    const van = street.group.children[street.group.children.length - 1];
+    expect((van as any).visible).toBe(true);
+    street.setSpecialistParked(null);
+    expect(street.group.children.length).toBe(before); // groupe retiré : pas de fuite
+    street.setSpecialistParked('nettoyage');
+    expect(street.group.children.length).toBe(before + 1);
+    street.setSpecialistParked(null);
+  });
+
+  it('Building.setCommonCondition : teinte poussiéreuse sous 45, éclat doré à 75+', async () => {
+    const b = await makeBuilding06();
+    expect(() => b.setCommonCondition(80)).not.toThrow();
+    expect(b.commonConditionState).toBe('pristine');
+    expect(() => b.setCommonCondition(40)).not.toThrow();
+    expect(b.commonConditionState).toBe('dirty');
+    expect(() => b.setCommonCondition(60)).not.toThrow();
+    expect(b.commonConditionState).toBe('dirty'); // hystérésis : pas de retour avant 75
+    expect(() => b.setCommonCondition(75)).not.toThrow();
+    expect(b.commonConditionState).toBe('pristine');
+  });
+
+  it('Apartment : conflit actif (q.involves) — setConflictActive bascule le pouls lumineux', async () => {
+    const apt = new Apartment(0, residentData('mme_dubois', 0), new THREE.Vector3(0, 0, 0), 0, 0);
+    await apt.init();
+    expect(apt.conflictActive).toBe(false);
+    apt.setConflictActive(true);
+    expect(apt.conflictActive).toBe(true);
+    expect(() => apt.animate(1.2, 0.016)).not.toThrow();
+    apt.setConflictActive(false);
+    expect(apt.conflictActive).toBe(false);
+  });
+});

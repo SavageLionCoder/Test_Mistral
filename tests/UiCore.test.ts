@@ -543,3 +543,30 @@ describe('Chantier 03 — badge d\u2019\u00e9ch\u00e9ance lisible dans la fiche 
     expect(q('sh-meta').textContent).not.toContain('Expire');
   });
 });
+
+describe('Chantier 06 — bulle en cours d\u2019exécution (.in-progress)', () => {
+  it('entrée du créneau courant avec resolveAtHour : classe .in-progress + barre de progression', () => {
+    const bubble = ui.spawnBubble(quest('q1'), 'Lucas', 'r1', () => {});
+    const apt: any = { column: 0, criticality: 0, getBubbleAnchorWorld: () => new THREE.Vector3(0, 0.35, 0) };
+    const p: PendingQuest = { data: quest('q1'), apartment: apt, cardEl: null, bubbleEl: bubble };
+    gm.schedule = [{ questId: 'q1', day: 1, slot: 'matin', hours: 2, receivedDay: 1, resolveAtHour: 10 }];
+    const cam = new CameraController(1.6);
+    ui.updateBubbles([p], cam.camera, root, undefined, { slot: 'matin', hour: 8 });
+    expect(bubble.classList.contains('in-progress')).toBe(true);
+    const bar = bubble.querySelector('.qb-prog') as HTMLElement | null;
+    expect(bar).not.toBeNull();
+    expect(bar!.style.width).toBe('33%'); // (8h - 7h) / (10h - 7h) = 1/3
+    ui.removeBubble(bubble);
+  });
+
+  it('entrée planifiée un autre jour : pas de .in-progress', () => {
+    const bubble = ui.spawnBubble(quest('q2'), 'Lucas', 'r1', () => {});
+    const apt: any = { column: 0, criticality: 0, getBubbleAnchorWorld: () => new THREE.Vector3(0, 0.35, 0) };
+    const p: PendingQuest = { data: quest('q2'), apartment: apt, cardEl: null, bubbleEl: bubble };
+    gm.schedule = [{ questId: 'q2', day: 2, slot: 'soir', hours: 1, receivedDay: 1 }];
+    const cam = new CameraController(1.6);
+    ui.updateBubbles([p], cam.camera, root, undefined, { slot: 'matin', hour: 8 });
+    expect(bubble.classList.contains('in-progress')).toBe(false);
+    ui.removeBubble(bubble);
+  });
+});

@@ -192,6 +192,9 @@ export class Apartment {
   private locked = false;
   private vacantVisual = false;
   private windowPanes: THREE.MeshStandardMaterial[] = [];
+  /** Chantier 06 — conflit non résolu (q.involves) : pouls doux de la fenêtre. */
+  conflictActive = false;
+  private paneBaseIntensity: number[] = [];
   private windowPos = new THREE.Vector3(0, 0.15, -ROOM_D * 0.5 + 0.14);
   private lampShades: THREE.MeshStandardMaterial[] = [];
   private lampPos: THREE.Vector3 | null = null;
@@ -517,6 +520,7 @@ export class Apartment {
 
   private refreshLighting(): void {
     if (!this.backMat || !this.warmOverlayMat) return;
+    this.paneBaseIntensity = this.windowPanes.map((pane) => pane.emissiveIntensity);
     const wDay = this.dayWeight;
     const wDusk = this.duskWeight;
     const wNight = this.nightWeight;
@@ -601,6 +605,16 @@ export class Apartment {
     this.residentObj?.setLightDirection(src.x, src.y, src.z, lightStrength);
   }
 
+  /** Chantier 06 — active/désactive le pouls lumineux de la fenêtre pendant une dispute. */
+  setConflictActive(v: boolean): void {
+    this.conflictActive = v;
+    if (!v) {
+      this.windowPanes.forEach((pane, i) => {
+        pane.emissiveIntensity = this.paneBaseIntensity[i] ?? pane.emissiveIntensity;
+      });
+    }
+  }
+
   tickCriticality(dt: number): void {
     if (!this.activeQuest) return;
     this.criticality = Math.min(1, this.criticality + dt / 55);
@@ -621,6 +635,12 @@ export class Apartment {
       this.markerFrame.scale.set(fs, fs, 1);
       this.markerFrame.position.y = py;
       this.questRimMat.opacity = 0.35 + (Math.sin(t * (3.5 + this.criticality * 6)) * 0.5 + 0.5) * 0.45;
+    }
+    if (this.conflictActive) {
+      const k = 1 + Math.sin(t * 2) * 0.18;
+      this.windowPanes.forEach((pane, i) => {
+        pane.emissiveIntensity = (this.paneBaseIntensity[i] ?? pane.emissiveIntensity) * k;
+      });
     }
     this.residentObj?.animate(t, dt);
   }

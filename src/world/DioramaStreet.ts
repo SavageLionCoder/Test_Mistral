@@ -1,6 +1,7 @@
 import * as THREE from 'three';
 import { makeGlowSprite } from './BuildingWorks';
 import { MAT, pbrMat, travertineTexture } from './WorldMaterials';
+import type { SpecialistKind } from '../core/types';
 
 /**
  * Diorama 3D de la rue parisienne Art Déco (1925) :
@@ -10,8 +11,17 @@ import { MAT, pbrMat, travertineTexture } from './WorldMaterials';
  * - Immeubles voisins 3D en arrière-plan (silhouettes Art Déco à gradins & fenêtres allumées)
  * - Bacs à topiaires sculptées en 3D
  */
+const VAN_COLORS: Record<string, number> = {
+  plombier: 0x2b6bb0,
+  electricien: 0xd8b431,
+  serrurier: 0xb0703a,
+  nettoyage: 0x2f8f5b
+};
+
 export class DioramaStreet {
   readonly group = new THREE.Group();
+  /** Chantier 06 — camionnette du spécialiste garée devant la façade (jour d'intervention). */
+  private vanGroup: THREE.Group | null = null;
 
   private sidewalkMat!: THREE.MeshStandardMaterial;
   private roadMat!: THREE.MeshStandardMaterial;
@@ -19,6 +29,61 @@ export class DioramaStreet {
   private neighborWinMats: THREE.MeshStandardMaterial[] = [];
   private lampHalos: THREE.Sprite[] = [];
   private lampPools: THREE.Sprite[] = [];
+
+  /**
+   * Chantier 06 — affiche/masque la camionnette Art Déco du spécialiste
+   * (primitives légères, code couleur par métier) devant la façade.
+   */
+  setSpecialistParked(kind: SpecialistKind | null): void {
+    if (this.vanGroup) {
+      this.group.remove(this.vanGroup);
+      this.vanGroup.traverse((obj) => {
+        const mesh = obj as THREE.Mesh;
+        if (mesh.geometry) mesh.geometry.dispose();
+        const mat = mesh.material as THREE.Material | THREE.Material[] | undefined;
+        if (Array.isArray(mat)) mat.forEach((m) => m.dispose());
+        else if (mat) mat.dispose();
+      });
+      this.vanGroup = null;
+    }
+    if (!kind) return;
+    const color = VAN_COLORS[kind] ?? 0x777777;
+    const van = new THREE.Group();
+    const bodyMat = new THREE.MeshStandardMaterial({ color, roughness: 0.55, metalness: 0.25 });
+    const darkMat = new THREE.MeshStandardMaterial({ color: 0x1d2626, roughness: 0.7 });
+    const body = new THREE.Mesh(new THREE.BoxGeometry(1.5, 0.5, 0.7), bodyMat);
+    body.position.y = 0.42;
+    van.add(body);
+    const cabin = new THREE.Mesh(new THREE.BoxGeometry(0.62, 0.42, 0.66), bodyMat);
+    cabin.position.set(-0.94, 0.36, 0);
+    van.add(cabin);
+    const roof = new THREE.Mesh(new THREE.BoxGeometry(1.5, 0.1, 0.74), darkMat);
+    roof.position.y = 0.72;
+    van.add(roof);
+    const glass = new THREE.Mesh(
+      new THREE.BoxGeometry(0.05, 0.3, 0.5),
+      new THREE.MeshStandardMaterial({ color: 0xbfe3ea, roughness: 0.15, metalness: 0.1 })
+    );
+    glass.position.set(-0.6, 0.42, 0);
+    van.add(glass);
+    const wheelGeo = new THREE.CylinderGeometry(0.16, 0.16, 0.1, 10);
+    for (const [wx, wz] of [[-0.95, 0.36], [-0.95, -0.36], [0.45, 0.36], [0.45, -0.36]] as const) {
+      const wheel = new THREE.Mesh(wheelGeo, darkMat);
+      wheel.rotation.x = Math.PI / 2;
+      wheel.position.set(wx, 0.16, wz);
+      van.add(wheel);
+    }
+    const lamp = new THREE.Mesh(
+      new THREE.SphereGeometry(0.07, 8, 8),
+      new THREE.MeshStandardMaterial({ color: 0xffe9a8, emissive: 0xffe9a8, emissiveIntensity: 0.9 })
+    );
+    lamp.position.set(-1.28, 0.44, 0);
+    van.add(lamp);
+    van.position.set(3.1, -3.4, 0.6);
+    van.rotation.y = -0.08;
+    this.group.add(van);
+    this.vanGroup = van;
+  }
 
   build(totalW: number, baseY: number): void {
     const travTex = travertineTexture();

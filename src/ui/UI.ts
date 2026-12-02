@@ -14,6 +14,7 @@ import { OverlaysView } from './OverlaysView';
 import { AdminView } from './AdminView';
 import { decoIcon } from './icons';
 import type { AdminViewModel } from '../core/AdminStats';
+import type { PlanningSlotId } from '../core/types';
 import {
   BUBBLE_FALLBACK_SIZE,
   BUBBLE_MIN_Y,
@@ -333,7 +334,8 @@ export class UI {
     queue: PendingQuest[],
     camera: CameraLike,
     dom: HTMLElement,
-    getCommonAnchor?: (areaId?: string) => Parameters<typeof projectToScreen>[1]
+    getCommonAnchor?: (areaId?: string) => Parameters<typeof projectToScreen>[1],
+    slotInfo?: { slot: PlanningSlotId | null; hour: number }
   ): void {
     const w = dom.clientWidth || window.innerWidth;
     const h = dom.clientHeight || window.innerHeight;
@@ -361,6 +363,26 @@ export class UI {
       el.classList.toggle('planned', scheduled && !overdue);
       el.classList.toggle('overdue', overdue);
       el.classList.toggle('urgent', !scheduled && isUrgentBubble(crit));
+      // Chantier 06 — tâche en cours d'exécution sur le créneau courant : progression visible.
+      let prog: number | null = null;
+      if (scheduled && schedEntry && slotInfo && schedEntry.day === gm.day && slotInfo.slot === schedEntry.slot) {
+        const def = GameRules.slotDef(schedEntry.slot);
+        const endHour = schedEntry.resolveAtHour ?? def.startHour + def.hours;
+        const span = Math.max(0.25, endHour - def.startHour);
+        prog = Math.max(0, Math.min(1, (slotInfo.hour - def.startHour) / span));
+      }
+      el.classList.toggle('in-progress', prog !== null);
+      let progBar = el.querySelector('.qb-prog') as HTMLElement | null;
+      if (prog !== null) {
+        if (!progBar) {
+          progBar = document.createElement('div');
+          progBar.className = 'qb-prog';
+          el.appendChild(progBar);
+        }
+        progBar.style.width = Math.round(prog * 100) + '%';
+      } else if (progBar) {
+        progBar.remove();
+      }
       if (scheduled && schedEntry) {
         el.title = questLabel(p.data) + ' — J' + schedEntry.day + ' ' + GameRules.slotDef(schedEntry.slot).label + ' (verrouillée)';
       } else {
@@ -577,6 +599,11 @@ export class UI {
 
   floatText(text: string, cls: 'pos' | 'neg'): void {
     this.overlays.floatText(text, cls);
+  }
+
+  /** Chantier 06 — flash doré festif (adoption de travaux au conseil). */
+  flashGold(): void {
+    this.overlays.flash('rgba(255, 216, 138, 0.42)');
   }
 
   flash(color: string): void {

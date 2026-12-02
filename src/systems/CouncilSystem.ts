@@ -6,6 +6,8 @@ import { sfx, haptic } from '../audio';
 import type { CouncilProposalData, CouncilView } from '../core/types';
 
 export class CouncilSystem {
+  /** Chantier 06 — hook visuel après adoption d'une proposition (cadrage caméra + flash). */
+  onAdopted: ((p: CouncilProposalData) => void) | null = null;
   onMeetingDue: (() => void) | null = null;
   /** Appelé quand le conseil vote l'exclusion d'un voisin (aimé à 0). */
   onExclude: ((residentId: string) => void) | null = null;
@@ -101,6 +103,7 @@ export class CouncilSystem {
       }
       if (p.sponsor) gm.adjustLiked(p.sponsor, CONFIG.likedSponsorAccepted);
       gm.council.owned.push(p.id);
+      this.onAdopted?.(p);
       if (p.cost > 0) callBridge('floatText', '-' + p.cost + ' F', 'neg');
       if (p.reputation !== 0) {
         callBridge('floatText', (p.reputation > 0 ? '+' : '') + p.reputation + ' rép.', p.reputation > 0 ? 'pos' : 'neg');

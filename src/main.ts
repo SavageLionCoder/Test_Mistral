@@ -132,6 +132,12 @@ async function init(): Promise<void> {
   });
   councilSystem.onMeetingDue = () => openLodge('council');
   councilSystem.onExclude = (id) => occupancy.excludeResident(id);
+  councilSystem.onAdopted = (p) => {
+    ui.flashGold?.();
+    const targetY = p.work?.element === 'toit' ? 4.2 : p.work?.element === 'escalier' ? 1.2 : 2.2;
+    world.cam.zoomTo({ x: 0, y: targetY, z: 11.5 }, 1.8);
+    window.setTimeout(() => world.cam.resetZoom(), 2400);
+  };
 
   let settings = loadSettings();
   applySettings(settings);
@@ -466,7 +472,13 @@ async function init(): Promise<void> {
     flushApkToast();
   });
 
+  const syncConflictPulse = (): void => {
+    for (const apt of building.apartments) {
+      apt.setConflictActive(!!apt.activeQuest?.involves);
+    }
+  };
   questSystem.onQueueChanged = () => {
+    syncConflictPulse();
     // Événement critique : retour automatique en ×1 dès qu'une urgence >= 3 apparaît.
     if (questSystem.queue.some((p) => (p.data.urgence ?? 1) >= 3) && gm.speed > 1) { gm.setSpeed(1); ui.refreshSpeed(gm); }
     ui.setEmpty(questSystem.queue.length === 0);
@@ -620,6 +632,8 @@ async function init(): Promise<void> {
   }
 
   let lastFiredSlot = '';
+  let lastParkedKind: string | null = null;
+  let lastAreaAvg = -1;
 
   function animate(): void {
     requestAnimationFrame(animate);
@@ -662,15 +676,22 @@ async function init(): Promise<void> {
         : null;
     }
 
-    ui.updateBubbles(questSystem.queue, world.cam.camera, world.renderer.domElement, (areaId) => building.getCommonAreaAnchorWorld(areaId));
+    const slotNow = GameRules.currentSlotId(time.progress);
+    ui.updateBubbles(questSystem.queue, world.cam.camera, world.renderer.domElement, (areaId) => building.getCommonAreaAnchorWorld(areaId), { slot: slotNow, hour: realHour });
     ui.refreshAgendaProgress(time.progress, w.phase, gm.day);
     scheduler.setNow(gm.day, realHour);
-    const slotNow = GameRules.currentSlotId(time.progress);
     // Chaque (jour, créneau) n'est exécuté qu'une fois, même si la transition a eu lieu en pause.
     if (slotNow && !gm.paused && !gm.gameOver && lastFiredSlot !== gm.day + ':' + slotNow) {
       lastFiredSlot = gm.day + ':' + slotNow;
       scheduler.onSlotReached(gm.day, slotNow);
     }
+    // Chantier 06 — camionnette du spécialiste présent aujourd'hui + état visuel des parties communes.
+    const parkedKind = gm.specialists.find((sp) => sp.arrivalDay === gm.day)?.kind ?? null;
+    if (parkedKind !== lastParkedKind) { building.setSpecialistParked(parkedKind); lastParkedKind = parkedKind; }
+    const areaVals = Object.values(gm.commonAreas);
+    const areaAvg = areaVals.length ? areaVals.reduce((a, b) => a + b, 0) / areaVals.length : 100;
+    if (Math.abs(areaAvg - lastAreaAvg) > 0.5) { building.setCommonCondition(areaAvg); lastAreaAvg = areaAvg; }
+
     world.render();
   }
   animate();

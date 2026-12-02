@@ -663,3 +663,19 @@ button { position: relative; overflow: hidden; font-family: inherit; }
 /* Chantier 05 — bonus actifs & bouton Apaiser */
 .active-bonus { font-size: 0.62rem; font-weight: 800; color: #146b52; margin-top: 0.15rem; }
 .calm-btn { border-color: #146b52; color: #146b52; }
+
+/* Chantier 06 — bulle en cours d'exécution */
+.quest-bubble.in-progress .qb-badge::after {
+  content: '';
+}
+.quest-bubble.in-progress { box-shadow: 0 0 0 3px rgba(212, 173, 82, 0.55); }
+.qb-prog {
+  position: absolute;
+  left: 0;
+  bottom: 0;
+  height: 3px;
+  background: linear-gradient(90deg, #d4ad52, #ffd98a);
+  border-radius: 999px;
+  transition: width 0.4s linear;
+}
+.quest-bubble { position: relative; }

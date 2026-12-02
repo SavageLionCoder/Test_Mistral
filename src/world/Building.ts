@@ -6,6 +6,7 @@ import { DioramaStreet } from './DioramaStreet';
 import { ArtLoader } from '../utils/ArtLoader';
 import { GameRules } from '../core/GameRules';
 import { MAT, marbleCheckerTexture, pbrMat } from './WorldMaterials';
+import type { SpecialistKind } from '../core/types';
 import type { BuildingData, BuildingTier, CouncilProposalData, ResidentData, WorkElement } from '../core/types';
 
 const HALL_W = 1.04;
@@ -436,6 +437,24 @@ export class Building {
       const trust = apt.resident ? getTrust(apt.resident.id) : 0;
       apt.setEvolution(tier, trust);
     }
+  }
+
+  /** Chantier 06 — état visuel des parties communes : poussiéreux < 45, éclat doré >= 75 (hystérésis). */
+  commonConditionState: 'pristine' | 'dirty' = 'pristine';
+
+  setCommonCondition(avg: number): void {
+    if (avg < 45) this.commonConditionState = 'dirty';
+    else if (avg >= 75) this.commonConditionState = 'pristine';
+    const dirty = this.commonConditionState === 'dirty';
+    if (this.lobbyLanternGlow) {
+      const m = this.lobbyLanternGlow.material as THREE.SpriteMaterial;
+      m.color.setHex(dirty ? 0xb9a583 : 0xffd98a);
+    }
+  }
+
+  /** Chantier 06 — camionnette du spécialiste garée devant la façade. */
+  setSpecialistParked(kind: SpecialistKind | null): void {
+    this.street.setSpecialistParked(kind);
   }
 
   setCycleLighting(day: number, dusk: number, night: number): void {
