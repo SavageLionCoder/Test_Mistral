@@ -125,7 +125,7 @@ export class ScheduleSystem {
         (sl) =>
           slotAccessible(sl.id) &&
           !(this.events?.isSlotBlocked(day, sl.id, pending.data) ?? false) &&
-          BalanceRules.canPlanInSlotAt(baseSchedule, day, sl.id, slotHours(sl.id), gm.day, this.nowHour, undefined, gm.overtimePenaltyDays, gm.lodgeUpgrades)
+          BalanceRules.canPlanInSlotAt(baseSchedule, day, sl.id, slotHours(sl.id), gm.day, this.nowHour, undefined, gm.overtimePenaltyDays, gm.lodgeUpgrades, gm.scenarioId)
       );
       if (!fit) {
         callBridge(
@@ -156,7 +156,7 @@ export class ScheduleSystem {
     const synergy = ScheduleTactics.hasSlotSynergy(baseSchedule, day, slotId, questFloor, floorOf);
     const effect = ScheduleTactics.applySlotSynergy(baseHours, synergy);
     const hours = effect.hours;
-    const effRem = BalanceRules.slotEffectiveRemaining(baseSchedule, day, slotId, gm.day, this.nowHour, undefined, gm.overtimePenaltyDays, gm.lodgeUpgrades);
+    const effRem = BalanceRules.slotEffectiveRemaining(baseSchedule, day, slotId, gm.day, this.nowHour, undefined, gm.overtimePenaltyDays, gm.lodgeUpgrades, gm.scenarioId);
     let overtime = false;
     if (hours > 0 && effRem < hours) {
       // Les heures sup ne s'appliquent qu'aux créneaux entiers des jours à venir (jamais au créneau en cours).
@@ -227,7 +227,7 @@ export class ScheduleSystem {
       sfx.error();
       return false;
     }
-    const effRem = BalanceRules.slotEffectiveRemaining(gm.schedule, day, slot, gm.day, this.nowHour, undefined, gm.overtimePenaltyDays, gm.lodgeUpgrades);
+    const effRem = BalanceRules.slotEffectiveRemaining(gm.schedule, day, slot, gm.day, this.nowHour, undefined, gm.overtimePenaltyDays, gm.lodgeUpgrades, gm.scenarioId);
     if (effRem < def.hours) {
       callBridge('toast', 'Temps insuffisant sur ' + GameRules.slotDef(slot).label + ' J' + day + ' pour « ' + def.label + ' ».');
       sfx.error();

@@ -38,6 +38,10 @@ export interface UICallbacks {
   onInstallCandidate?: (aptIndex: number, residentId: string) => void;
   /** Chantier 08 — acheter un équipement permanent de la loge. */
   onBuyLodgeUpgrade?: (id: string) => void;
+  /** Chantier 09 — Victoire : continuer en mode Sans Fin. */
+  onEndless?: () => void;
+  /** Chantier 09 — Victoire : terminer la saison (bilan final). */
+  onEndSeason?: () => void;
   onSchedulePick: (day: number, slot?: PlanningSlotId) => void;
   onPlannerClose: () => void;
   onSelfDone: (p: PendingQuest) => void;

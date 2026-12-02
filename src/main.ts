@@ -33,6 +33,8 @@ import { TitleScreen } from './ui/TitleScreen';
 import { contractView, makePlanningViews } from './ui/ViewFactories';
 import { immeubleViewOf, lodgeUpgradesView } from './ui/ImmeubleViews';
 import { LodgeUpgrades } from './core/LodgeUpgrades';
+import { ScenarioRules } from './core/ScenarioRules';
+import type { ScenarioData } from './core/ScenarioRules';
 import type { LodgeUpgradeData } from './core/LodgeUpgrades';
 import { ResidentDraft } from './core/ResidentDraft';
 import { Tutorial } from './ui/Tutorial';
@@ -58,7 +60,7 @@ async function init(): Promise<void> {
   await world.loadBackground();
 
   const gm = new GameManager();
-  const [residents, caseList, buildingData, councilList, contractList, skillList, poolList, questIndex, tutorialSteps, maintenanceList, poolQuestListA, poolQuestListB, conciergeQuestList, eventList, lodgeUpgradeList] =
+  const [residents, caseList, buildingData, councilList, contractList, skillList, poolList, questIndex, tutorialSteps, maintenanceList, poolQuestListA, poolQuestListB, conciergeQuestList, eventList, lodgeUpgradeList, scenarioList] =
     await Promise.all([
       ArtLoader.data<ResidentData[]>('residents.json'),
       ArtLoader.data<CaseData[]>('cases.json'),
@@ -74,7 +76,8 @@ async function init(): Promise<void> {
       ArtLoader.data<QuestData[]>('pool_quests_b.json'),
       ArtLoader.data<QuestData[]>('concierge_quests.json'),
       ArtLoader.data<BuildingEventData[]>('events.json'),
-      ArtLoader.data<LodgeUpgradeData[]>('lodge_upgrades.json')
+      ArtLoader.data<LodgeUpgradeData[]>('lodge_upgrades.json'),
+      ArtLoader.data<ScenarioData[]>('scenarios.json')
     ]);
   const questList = (await Promise.all(questIndex.map((f) => ArtLoader.data<QuestData[]>('quests/' + f)))).flat();
   gm.allResidents = residents;
@@ -121,6 +124,7 @@ async function init(): Promise<void> {
   const commonAreas = new CommonAreaSystem(questSystem);
   commonAreas.setTasks(maintenanceList);
   const buildingLevels = new BuildingLevelSystem();
+  ScenarioRules.setData(scenarioList);
   const buildingEvents = new BuildingEventSystem(questSystem);
   buildingEvents.setData(eventList);
   scheduler.events = buildingEvents;
@@ -132,6 +136,11 @@ async function init(): Promise<void> {
     occupancy.applyUnlockedFloors(level);
     ui.setTier(gm.getBuildingTier());
     refreshImmeubleIfOpen();
+    // Chantier 09 — Victoire de Saison au Niveau 5 : Sans Fin ou bilan final.
+    if (level >= 5 && !victoryShown) {
+      victoryShown = true;
+      ui.showVictory(gm);
+    }
   };
   const time = new TimeSystem(() => {
     gm.nextDay();
@@ -156,6 +165,7 @@ async function init(): Promise<void> {
   setWorldReducedMotion(settings.reducedMotion);
 
   let started = false;
+  let victoryShown = false;
   let manualPause = false;
   let pendingApkMsg: string | null = null;
   const tutorial = new Tutorial(app, tutorialSteps);
@@ -205,6 +215,8 @@ async function init(): Promise<void> {
       if (p) { questSystem.open(p); tutorial.onMysteryQueued(); } else { ui.toast('Aucun mystère en attente.'); }
     },
     onRestart: () => { SaveSystem.clear(); location.reload(); },
+    onEndless: () => { ui.hideVictory(); syncPause(); },
+    onEndSeason: () => { ui.hideVictory(); SaveSystem.clear(); location.reload(); },
     onQuitToTitle: () => location.reload(),
     onResume: () => { manualPause = false; ui.hidePauseMenu(); syncPause(); },
     onPauseMenuOpen: () => { manualPause = true; syncPause(); },
@@ -549,11 +561,12 @@ async function init(): Promise<void> {
   title.build(app, {
     hasSave: SaveSystem.load() != null,
     best: SaveSystem.getBest(),
-    buildingName: buildingData.name
+    buildingName: buildingData.name,
+    scenarios: scenarioList.map((sc) => ({ id: sc.id, name: sc.name, difficulty: sc.difficulty, chips: sc.chips }))
   });
   title.init({
     onContinue: () => start(false),
-    onNewGame: () => start(true),
+    onNewGame: () => start(true, title.getSelectedScenario()),
     onSettings: () => ui.showSettings(false),
     onAdmin: () => openAdmin(false)
   });
@@ -576,10 +589,20 @@ async function init(): Promise<void> {
     else { manualPause = true; ui.showPauseMenu(); syncPause(); }
   });
 
-  async function start(newGame: boolean): Promise<void> {
+  async function start(newGame: boolean, scenarioId: string = 'lilas_classic'): Promise<void> {
     if (started) return;
     started = true;
-    if (newGame) SaveSystem.clear();
+    if (newGame) {
+      SaveSystem.clear();
+      // Chantier 09 — scénario sélectionné : modificateurs de départ (CONFIG global jamais muté).
+      gm.scenarioId = scenarioId;
+      const cfg = ScenarioRules.applyOverrides({ startMoney: CONFIG.startMoney, startReputation: CONFIG.startReputation }, scenarioId);
+      gm.money = cfg.startMoney;
+      gm.reputation = cfg.startReputation;
+      // Maison des Artistes : ratio de noctambules parmi les résidents installés.
+      ScenarioRules.applyNightRatio(gm.residents, scenarioId);
+      await occupancy.syncResidents();
+    }
     title.hide();
     ui.setHudVisible(true);
     if (!newGame) gm.load();

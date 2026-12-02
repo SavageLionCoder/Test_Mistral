@@ -208,6 +208,8 @@ export interface TitleInfo {
   hasSave: boolean;
   best: number;
   buildingName: string;
+  /** Chantier 09 — scénarios d'immeubles sélectionnables. */
+  scenarios?: { id: string; name: string; difficulty: string; chips: string[] }[];
 }
 
 /** HTML de la carte de l'écran titre (bouton Continuer uniquement s'il y a une sauvegarde). */
@@ -221,6 +223,14 @@ export function titleHtml(info: TitleInfo, logoSrc: string): string {
           <span class="title-best">${decoIcon('trophy', 'ico-sm')} Record : ${info.best} j</span>
           <span class="title-building"><span class="b-name">${decoIcon('building', 'ico-sm')} ${info.buildingName}</span><span class="b-state">Actif</span></span>
         </div>
+        ${info.scenarios?.length ? `<div class="scenario-row">${info.scenarios
+          .map(
+            (sc, i) => `<button type="button" class="scenario-btn${i === 0 ? ' selected' : ''}" data-scenario="${sc.id}">
+              <b>${sc.name}</b><span class="scenario-diff">${sc.difficulty}</span>
+              <span class="scenario-chips">${sc.chips.map((c) => `<em>${c}</em>`).join('')}</span>
+            </button>`
+          )
+          .join('')}</div>` : ''}
         <div class="title-buttons">
           ${info.hasSave ? `<button id="btn-continue" class="tbtn primary">${decoIcon('play', 'ico-sm')} Continuer</button>` : ''}
           <button id="btn-newgame" class="tbtn ${info.hasSave ? 'secondary' : 'primary'}">Nouvelle partie</button>

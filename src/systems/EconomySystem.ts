@@ -4,6 +4,7 @@ import { GameManager } from '../core/GameManager';
 import { GameRules } from '../core/GameRules';
 import { LifeRules } from '../core/LifeRules';
 import { LodgeUpgrades } from '../core/LodgeUpgrades';
+import { ScenarioRules } from '../core/ScenarioRules';
 import { callBridge } from '../ui/UiBridge';
 import type { Building } from '../world/Building';
 import { QuestSystem } from './QuestSystem';
@@ -28,7 +29,7 @@ export class EconomySystem {
       const trust = gm.getTrust(apt.resident.id);
       // Loyer selon richesse + carrière (simulateur de vie) : chômage = 0 -> loyer impayé.
       const base = LifeRules.rentForResident(apt.resident, gm.getResidentLife(apt.resident.id));
-      rent += GameRules.rentFor(status, trust, base);
+      rent += GameRules.rentFor(status, trust, base) + ScenarioRules.rentDelta(gm.scenarioId);
       if (status !== 'vacant' && (trust <= -1 || base === 0)) withheld.push(apt.resident.id);
     }
     const loanRepay = GameRules.loanRepayToday(gm.loan);
@@ -40,7 +41,7 @@ export class EconomySystem {
       }
     }
     const extraFloors = Math.max(0, GameRules.unlockedFloorCount(gm.buildingLevel, gm.building?.floors ?? 4) - 1);
-    const upkeep = CONFIG.dailyUpkeep + extraFloors * CONFIG.upkeepPerExtraFloor;
+    const upkeep = CONFIG.dailyUpkeep + extraFloors * CONFIG.upkeepPerExtraFloor + ScenarioRules.upkeepDelta(gm.scenarioId);
     // Chantier 08 — boîtes aux lettres sécurisées : frais de gardiennage quotidiens.
     const guardIncome = LodgeUpgrades.dailyPassiveIncome(gm.lodgeUpgrades);
     if (guardIncome > 0) rent += guardIncome;

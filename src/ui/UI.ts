@@ -71,7 +71,7 @@ export class UI {
       'sh-morale-fill', 'sh-morale-val', 'sh-liked-fill', 'sh-liked-val', 'sh-life',
       'sh-lore', 'sh-title', 'sh-desc', 'sh-choices', 'btn-investigate', 'btn-calm',
       'investigation', 'btn-inv-close', 'inv-briefing', 'inv-count', 'inv-clues', 'inv-info', 'inv-note', 'inv-suspects',
-      'gameover', 'over-logo', 'over-medal', 'over-text', 'over-best', 'btn-restart', 'btn-title',
+      'gameover', 'over-logo', 'over-medal', 'over-text', 'over-best', 'btn-restart', 'btn-title', 'over-title', 'over-score', 'over-recap', 'btn-endless', 'btn-end-season',
       'pause-backdrop', 'pausemenu', 'btn-resume', 'btn-settings-pause', 'btn-quit',
       'settings', 'set-sfx', 'set-haptics', 'set-textsize', 'set-motion', 'set-update', 'btn-settings-log', 'btn-settings-close',
       'btn-concierge', 'concierge-badge', 'lodge-backdrop', 'lodge', 'btn-lodge-close', 'lodge-tabs',
@@ -612,6 +612,15 @@ export class UI {
 
   showGameOver(gm: GameManager): void {
     this.overlays.showGameOver(gm);
+  }
+
+  /** Chantier 09 — écran de Victoire de Saison (Niveau 5). */
+  showVictory(gm: GameManager): void {
+    this.overlays.showVictory(gm);
+  }
+
+  hideVictory(): void {
+    this.overlays.hideVictory();
   }
 
   showPauseMenu(): void {

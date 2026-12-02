@@ -1,6 +1,7 @@
 import { CONFIG } from '../core/GameConfig';
 import { GameManager } from '../core/GameManager';
 import { GameRules } from '../core/GameRules';
+import { ScenarioRules } from '../core/ScenarioRules';
 import { callBridge } from '../ui/UiBridge';
 import { sfx, haptic } from '../audio';
 
@@ -45,6 +46,8 @@ export class BuildingLevelSystem {
 
   canLevelUp(): boolean {
     const gm = GameManager.instance;
+    const minClean = ScenarioRules.cleanMinForLevelUp(gm.scenarioId);
+    if (minClean > 0 && gm.cleanliness < minClean) return false;
     return GameRules.canLevelUp(gm.buildingLevel, gm.reputation, this.ownedImprovements());
   }
 

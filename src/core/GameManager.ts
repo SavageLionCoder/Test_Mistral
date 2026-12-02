@@ -31,6 +31,8 @@ export class GameManager {
   day = 1;
   questsResolved = 0;
   investigationsResolved = 0;
+  /** Chantier 09 — enquêtes menées mais perdues (pour le titre Détective). */
+  investigationFailures = 0;
   paused = false;
   speed = 1;
   /** Vrai pendant la lecture d'une modale (fiche, loge, enquête) : gèle les incidents. */
@@ -86,6 +88,8 @@ export class GameManager {
   pendingCandidates: Record<string, { ids: string[]; offerDay: number }> = {};
   /** Chantier 08 — équipements permanents de la loge installés (lodge_upgrades.json). */
   lodgeUpgrades: string[] = [];
+  /** Chantier 09 — scénario de la partie en cours (scenarios.json). */
+  scenarioId = 'lilas_classic';
   /** Simulateur de vie : état par résident + état environnemental de l'immeuble. */
   life: LifeSave = { residents: {}, building: LifeRules.defaultBuildingLife() };
 
@@ -266,6 +270,7 @@ export class GameManager {
       reputation: this.reputation,
       day: this.day,
       questsResolved: this.questsResolved,
+      investigationFailures: this.investigationFailures,
       trust: this.trust,
       morale: { ...this.morale },
       liked: { ...this.liked },
@@ -294,6 +299,7 @@ export class GameManager {
       overtimePenaltyDays: [...this.overtimePenaltyDays],
       residentPlacement: Object.fromEntries(this.residents.map((r) => [String(r.apartment), r.id])),
       lodgeUpgrades: [...this.lodgeUpgrades],
+      scenarioId: this.scenarioId,
       candidatePoolIds: [...this.candidatePoolIds],
       pendingCandidates: Object.fromEntries(Object.entries(this.pendingCandidates).map(([k, v]) => [k, { ids: [...v.ids], offerDay: v.offerDay }])),
       upcomingEvent: this.upcomingEvent ? { ...this.upcomingEvent } : null,
@@ -316,6 +322,7 @@ export class GameManager {
     this.reputation = d.reputation;
     this.day = d.day;
     this.questsResolved = d.questsResolved;
+    this.investigationFailures = d.investigationFailures ?? 0;
     this.trust = d.trust ? { ...d.trust } : {};
     this.morale = d.morale ? { ...d.morale } : {};
     this.liked = d.liked ? { ...d.liked } : {};
@@ -353,6 +360,7 @@ export class GameManager {
     this.lastEventDay = d.lastEventDay ?? -1;
     this.residentPlacement = d.residentPlacement ? { ...d.residentPlacement } : {};
     this.lodgeUpgrades = d.lodgeUpgrades ? [...d.lodgeUpgrades] : [];
+    this.scenarioId = d.scenarioId ?? 'lilas_classic';
     this.candidatePoolIds = d.candidatePoolIds ? [...d.candidatePoolIds] : [];
     this.pendingCandidates = d.pendingCandidates
       ? Object.fromEntries(Object.entries(d.pendingCandidates).map(([k, v]) => [k, { ids: [...v.ids], offerDay: v.offerDay ?? 0 }]))

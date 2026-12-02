@@ -1,0 +1,30 @@
+[
+  {
+    "id": "lilas_classic",
+    "name": "Résidence Les Lilas",
+    "difficulty": "Normal",
+    "chips": ["Règles standard", "Expérience de référence"],
+    "modifiers": {}
+  },
+  {
+    "id": "copro_faillite",
+    "name": "Copro en faillite",
+    "difficulty": "Difficile",
+    "chips": ["Départ à 14 F", "Charges +2 F/j, loyers +1 F"],
+    "modifiers": { "startMoney": 14, "upkeepDelta": 2, "rentDelta": 1, "councilEveryDays": 2 }
+  },
+  {
+    "id": "artistes_nuit",
+    "name": "Maison des Artistes",
+    "difficulty": "Moyen",
+    "chips": ["60 % de noctambules", "Soir étendu à 3h, +30 % de conflits"],
+    "modifiers": { "nightResidentRatio": 0.6, "soirExtraHours": 1, "conflictMultiplier": 1.3, "tipBonus": 1 }
+  },
+  {
+    "id": "grand_standing",
+    "name": "Palais Haussmann",
+    "difficulty": "Expert",
+    "chips": ["Départ à 45 F et 50 rép.", "Malus ×1.5, propreté >= 75 pour monter"],
+    "modifiers": { "startMoney": 45, "startReputation": 50, "refuseEscalationMultiplier": 1.5, "cleanMinForLevelUp": 75 }
+  }
+]

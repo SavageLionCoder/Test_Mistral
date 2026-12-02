@@ -1,6 +1,7 @@
 import { GameManager } from '../core/GameManager';
 import { GameRules } from '../core/GameRules';
 import { LodgeUpgrades } from '../core/LodgeUpgrades';
+import { ScenarioRules } from '../core/ScenarioRules';
 import { CONFIG } from '../core/GameConfig';
 import { callBridge } from '../ui/UiBridge';
 import { sfx, haptic } from '../audio';
@@ -34,7 +35,9 @@ export class CouncilSystem {
 
   isMeetingDue(): boolean {
     const gm = GameManager.instance;
-    return GameRules.isCouncilDay(gm.day) && gm.council.lastMeetingDay < gm.day;
+    if (gm.council.lastMeetingDay >= gm.day) return false;
+    const interval = ScenarioRules.councilEveryDays(gm.scenarioId, CONFIG.councilInterval);
+    return (gm.day - Math.max(1, gm.council.lastMeetingDay || 1)) % interval === 0 || GameRules.isCouncilDay(gm.day);
   }
 
   view(): CouncilView {
@@ -43,7 +46,7 @@ export class CouncilSystem {
     if (meetingActive && this.agenda.length === 0) this.agenda = this.drawAgenda();
     return {
       day: gm.day,
-      nextMeetingDay: GameRules.nextCouncilDay(gm.day),
+      nextMeetingDay: GameRules.nextCouncilDay(gm.day, ScenarioRules.councilEveryDays(gm.scenarioId, CONFIG.councilInterval)),
       meetingActive,
       money: gm.money,
       proposals: meetingActive

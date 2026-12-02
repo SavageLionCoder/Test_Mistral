@@ -353,6 +353,7 @@ export interface SaveData {
   reputation: number;
   day: number;
   questsResolved: number;
+  investigationFailures?: number;
   trust?: Record<string, number>;
   morale?: Record<string, number>;
   liked?: Record<string, number>;
@@ -386,6 +387,7 @@ export interface SaveData {
   candidatePoolIds?: string[];
   pendingCandidates?: Record<string, { ids: string[]; offerDay: number }>;
   lodgeUpgrades?: string[];
+  scenarioId?: string;
   specialistDiscountUntilDay?: number;
   preventiveShieldDay?: number;
   freeRepairUsedDay?: number;

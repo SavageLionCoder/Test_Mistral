@@ -15,6 +15,7 @@ export interface TitleCallbacks {
 export class TitleScreen {
   private el: HTMLElement | null = null;
   private hasSave = false;
+  private scenarioId = 'lilas_classic';
 
   build(root: HTMLElement, info: TitleInfo): void {
     this.hasSave = info.hasSave;
@@ -25,9 +26,21 @@ export class TitleScreen {
     this.el = div;
   }
 
+  /** Chantier 09 — scénario sélectionné sur l'écran titre. */
+  getSelectedScenario(): string {
+    return this.scenarioId;
+  }
+
   init(cb: TitleCallbacks): void {
     if (!this.el) return;
     const q = (id: string) => this.el!.querySelector(id) as HTMLElement | null;
+    this.el.querySelectorAll<HTMLButtonElement>('.scenario-btn').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        this.el!.querySelectorAll('.scenario-btn').forEach((b) => b.classList.remove('selected'));
+        btn.classList.add('selected');
+        this.scenarioId = btn.dataset.scenario ?? 'lilas_classic';
+      });
+    });
     q('#btn-continue')?.addEventListener('click', () => cb.onContinue());
     const newGame = q('#btn-newgame') as HTMLButtonElement | null;
     let armed = false;

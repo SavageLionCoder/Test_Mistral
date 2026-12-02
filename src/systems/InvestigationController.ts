@@ -74,6 +74,7 @@ export class InvestigationController {
     gm.questsResolved++;
     gm.resolvedToday++;
     if (ok) gm.investigationsResolved++;
+    else gm.investigationFailures++;
     const resId = this.current.apartment?.resident?.id;
     if (resId) gm.adjustTrust(resId, ok ? 2 : -1);
     if (resId) gm.adjustMorale(resId, ok ? CONFIG.moraleInvestigationGood : -CONFIG.moraleInvestigationBad);

@@ -178,8 +178,15 @@ export const ROOT_HTML = `<div id="bubbles-layer"></div>
         <div class="over-card">
           <img id="over-logo" alt="Le Concierge" />
           <div id="over-medal"></div>
+          <div id="over-title" class="over-prestige hidden"></div>
           <div id="over-text"></div>
+          <div id="over-score" class="over-prestige hidden"></div>
+          <div id="over-recap" class="over-recap hidden"></div>
           <div id="over-best"></div>
+          <div class="row over-victory hidden">
+            <button id="btn-endless">Continuer en mode Sans Fin</button>
+            <button id="btn-end-season" class="danger">Terminer la saison</button>
+          </div>
           <div class="row">
             <button id="btn-restart">Rejouer</button>
             <button id="btn-title">Titre</button>

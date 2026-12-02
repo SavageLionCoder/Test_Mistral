@@ -679,3 +679,15 @@ button { position: relative; overflow: hidden; font-family: inherit; }
   transition: width 0.4s linear;
 }
 .quest-bubble { position: relative; }
+
+/* Chantier 09 — sélecteur de scénarios */
+.scenario-row { display: flex; gap: 0.4rem; margin: 0.5rem 0; overflow-x: auto; }
+.scenario-btn { flex: 0 0 auto; text-align: left; font-size: 0.64rem; padding: 0.36rem 0.5rem; border-radius: 0.32rem; border: 1px solid rgba(16, 43, 39, 0.25); background: rgba(255, 244, 214, 0.65); display: flex; flex-direction: column; gap: 0.14rem; min-width: 9rem; }
+.scenario-btn.selected { border-color: #d4ad52; box-shadow: 0 0 0 2px rgba(212, 173, 82, 0.4); }
+.scenario-diff { font-size: 0.55rem; font-weight: 800; color: #8a6a1f; }
+.scenario-chips { display: flex; flex-direction: column; gap: 0.08rem; }
+.scenario-chips em { font-style: normal; font-size: 0.52rem; color: var(--ink-muted); font-weight: 600; }
+
+/* Chantier 09 — bilan de prestige */
+.over-prestige { font-size: 0.8rem; font-weight: 800; color: #146b52; }
+.over-recap { font-size: 0.66rem; color: var(--ink-muted); font-weight: 700; }

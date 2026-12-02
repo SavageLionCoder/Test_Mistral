@@ -5,6 +5,7 @@ import type { Settings } from '../core/GameConfig';
 import { getApkUpdate } from '../updater';
 import { decoIcon } from './icons';
 import { gameOverText, medalFor } from './ux';
+import { PrestigeRules } from '../core/PrestigeRules';
 import type { UICallbacks } from './viewModels';
 
 export class OverlaysView {
@@ -81,14 +82,66 @@ export class OverlaysView {
     f.classList.add('go');
   }
 
-  showGameOver(gm: GameManager): void {
-    const isRecord = SaveSystem.submitScore(gm.day);
-    const best = SaveSystem.getBest();
+  /** Chantier 09 — statistiques de prestige dérivées du GameManager. */
+  private prestigeStats(gm: GameManager) {
+    const avgTrust = gm.residents.length
+      ? gm.residents.reduce((a, r) => a + gm.getTrust(r.id), 0) / gm.residents.length
+      : 0;
+    return {
+      day: gm.day,
+      reputation: gm.reputation,
+      buildingLevel: gm.buildingLevel,
+      questsResolved: gm.questsResolved,
+      investigationsResolved: gm.investigationsResolved,
+      investigationFailures: gm.investigationFailures,
+      councilOwned: gm.council.owned.length,
+      avgTrust,
+      money: gm.money,
+      loanActive: !!gm.loan,
+      bricolageLevel: gm.skillLevel('bricolage'),
+      maintenanceDone: 0,
+      refusals: gm.refusedToday,
+      escalations: gm.escalatedToday
+    };
+  }
+
+  private renderPrestige(gm: GameManager): void {
+    const stats = this.prestigeStats(gm);
+    const title = PrestigeRules.titleFor(stats);
+    const score = PrestigeRules.scoreFor(stats);
+    this.el['over-title'].textContent = '« ' + title + ' »';
+    this.el['over-score'].textContent = 'Score de Prestige : ' + score;
+    this.el['over-recap'].textContent =
+      gm.day + ' jours · Niv. ' + gm.buildingLevel + ' · ' + gm.questsResolved + ' quêtes résolues · ' +
+      gm.investigationsResolved + ' enquêtes';
+    PrestigeRules.submitToHallOfFame({ scenarioId: gm.scenarioId, title, day: gm.day, score });
+    for (const id of ['over-title', 'over-score', 'over-recap']) this.el[id].classList.remove('hidden');
     this.el['over-medal'].innerHTML = medalFor(gm.day);
-    this.el['over-text'].textContent = gameOverText(gm);
+  }
+
+  showGameOver(gm: GameManager): void {
+    this.renderPrestige(gm);
+    const isRecord = SaveSystem.submitScore(gm.day);
+    const hof = PrestigeRules.getHallOfFame().find((e) => e.scenarioId === gm.scenarioId);
     this.el['over-best'].innerHTML =
-      (isRecord ? decoIcon('trophy', 'ico-sm') + ' Nouveau record ! ' : 'Record : ') + best + ' jour(s)';
+      (isRecord ? decoIcon('trophy', 'ico-sm') + ' Nouveau record ! ' : 'Record : ') + SaveSystem.getBest() + ' jour(s)' +
+      (hof ? ' · ' + decoIcon('trophy', 'ico-sm') + ' Prestige ' + hof.scenarioId + ' : ' + hof.score : '');
+    this.el['over-text'].textContent = gameOverText(gm);
     this.el['gameover'].classList.remove('hidden');
+  }
+
+  /** Chantier 09 — Victoire de Saison (Niveau 5) : Sans Fin ou bilan final. */
+  showVictory(gm: GameManager): void {
+    this.renderPrestige(gm);
+    this.el['over-text'].textContent = 'Victoire de Saison ! L\u2019immeuble a atteint le Niveau 5 sous votre garde.';
+    this.el['over-medal'].innerHTML = decoIcon('trophy', 'ico-sm') + ' SAISON RÉUSSIE';
+    (this.el['btn-endless'] as HTMLElement).parentElement?.classList.remove('hidden');
+    this.el['gameover'].classList.remove('hidden');
+  }
+
+  hideVictory(): void {
+    (this.el['btn-endless'] as HTMLElement).parentElement?.classList.add('hidden');
+    this.el['gameover'].classList.add('hidden');
   }
 
   showPauseMenu(): void {

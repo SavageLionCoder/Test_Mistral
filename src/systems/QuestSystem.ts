@@ -8,6 +8,7 @@ import { SpawnRules } from './SpawnRules';
 import { RelationRules } from '../core/RelationRules';
 import { adjustedHours } from '../core/ProactiveActions';
 import { LodgeUpgrades } from '../core/LodgeUpgrades';
+import { ScenarioRules } from '../core/ScenarioRules';
 import { callBridge } from '../ui/UiBridge';
 import type { Building } from '../world/Building';
 import { commonAreaLabel, specialQuest } from '../core/specialQuests';
@@ -221,7 +222,9 @@ export class QuestSystem {
     const finalPool = preferred.length ? preferred : candidates;
     // Pondération selon l'état du simulateur de vie : nuit bruyante -> quêtes de nuit, immeuble dégradé -> urgentes.
     const ctx = { phase: this.phase, avgNoise: LifeRules.avgNoise(gm.life.building.noise), label: gm.life.building.label };
-    const pick = LifeRules.weightedPick(finalPool, (q) => LifeRules.spawnWeight(q, ctx));
+    // Chantier 09 — Maison des Artistes : +30 % de poids sur les conflits (involves).
+    const conflictMul = ScenarioRules.conflictMultiplier(gm.scenarioId);
+    const pick = LifeRules.weightedPick(finalPool, (q) => LifeRules.spawnWeight(q, ctx) * (q.involves ? conflictMul : 1));
     if (pick) this.spawn(pick);
   }
 
@@ -424,7 +427,7 @@ export class QuestSystem {
       trust: resId ? gm.getTrust(resId) : 0,
       selfDone: !!opts.selfDone
     }, gm.lodgeUpgrades);
-    if (rewardMoney > 0) money += rewardMoney;
+    if (rewardMoney > 0) money += rewardMoney + ScenarioRules.tipBonus(gm.scenarioId);
     gm.applyDeltas(money, eff.reputation);
     gm.questsResolved++;
     gm.resolvedToday++;
@@ -554,7 +557,7 @@ export class QuestSystem {
       return;
     }
     gm.refusedToday++;
-    gm.applyDeltas(0, -CONFIG.refuseMalus);
+    gm.applyDeltas(0, -Math.round(CONFIG.refuseMalus * ScenarioRules.refuseEscalationMultiplier(gm.scenarioId)));
     const resId = p.apartment?.resident?.id;
     if (resId) {
       if (!GameRules.pardonneEscalade(gm.getTrust(resId))) gm.adjustTrust(resId, -1);
@@ -634,7 +637,7 @@ export class QuestSystem {
     if (!p) return;
     const gm = GameManager.instance;
     gm.escalatedToday++;
-    let dr = -5;
+    let dr = Math.round(-5 * ScenarioRules.refuseEscalationMultiplier(gm.scenarioId));
     if (gm.skillLevel('mediation') >= 2) dr += 2;
     gm.applyDeltas(0, dr);
     const resId = apt.resident?.id;

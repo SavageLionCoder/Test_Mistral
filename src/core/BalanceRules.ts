@@ -1,5 +1,6 @@
 import { CONFIG } from './GameConfig';
 import { LodgeUpgrades } from './LodgeUpgrades';
+import { ScenarioRules } from './ScenarioRules';
 import { GameRules } from './GameRules';
 import type { PlanningSlotDef, PlanningSlotId, QuestChoice, QuestData, ScheduledEntry } from './types';
 
@@ -36,11 +37,12 @@ export class BalanceRules {
     nowHour: number,
     slots: PlanningSlotDef[] = CONFIG.planningSlots,
     overtimePenaltyDays: number[] = [],
-    lodgeUpgrades: string[] = []
+    lodgeUpgrades: string[] = [],
+    scenarioId = 'lilas_classic'
   ): number {
     const used = GameRules.hoursUsedInSlot(schedule, day, slotId);
     const penalty = slotId === 'matin' && overtimePenaltyDays.includes(day) ? 1 : 0;
-    const cap = Math.max(0, GameRules.slotCapacity(slotId, slots) + (slotId === 'matin' ? LodgeUpgrades.morningBonusHours(lodgeUpgrades) : 0) - penalty);
+    const cap = Math.max(0, GameRules.slotCapacity(slotId, slots) + (slotId === 'matin' ? LodgeUpgrades.morningBonusHours(lodgeUpgrades) : 0) + (slotId === 'soir' ? ScenarioRules.soirExtraHours(scenarioId) : 0) - penalty);
     if (day > currentDay) return Math.max(0, cap - used);
     if (day < currentDay) return 0;
     const clockLeft = BalanceRules.slotClockRemaining(nowHour, slotId, slots);
@@ -57,11 +59,12 @@ export class BalanceRules {
     nowHour: number,
     slots: PlanningSlotDef[] = CONFIG.planningSlots,
     overtimePenaltyDays: number[] = [],
-    lodgeUpgrades: string[] = []
+    lodgeUpgrades: string[] = [],
+    scenarioId = 'lilas_classic'
   ): boolean {
     if (day < currentDay) return false;
     if (day === currentDay && BalanceRules.slotClockRemaining(nowHour, slotId, slots) <= 0) return false;
-    return hours <= 0 || BalanceRules.slotEffectiveRemaining(schedule, day, slotId, currentDay, nowHour, slots, overtimePenaltyDays, lodgeUpgrades) >= hours;
+    return hours <= 0 || BalanceRules.slotEffectiveRemaining(schedule, day, slotId, currentDay, nowHour, slots, overtimePenaltyDays, lodgeUpgrades, scenarioId) >= hours;
   }
 
   /**
