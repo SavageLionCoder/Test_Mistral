@@ -10,7 +10,8 @@ export const ROOT_HTML = `<div id="bubbles-layer"></div>
           <div class="gauge" id="g-upkeep" role="progressbar" aria-label="Entretien de l’immeuble" aria-valuemin="0" aria-valuemax="100" aria-valuenow="100"><div class="fill"></div><div class="label"></div><div class="trend"></div></div>
         </div>
         <div class="hud-meta">
-          <div id="day-pill" title="Heure de l’immeuble"><span id="clock">${decoIcon('night', 'ico-sm')} 06h00</span><span id="tier-badge">Niv. 1</span></div>
+          <div id="day-pill" title="Jour et heure de l’immeuble"><span id="clock">${decoIcon('night', 'ico-sm')} J1 · 06h00</span><span id="tier-badge">Niv. 1</span></div>
+          <button id="btn-skip-night" class="skip-night-btn hidden" type="button" title="Avancer directement au matin (06h30)">${decoIcon('dawn', 'ico-xs')} Passer la nuit</button>
         </div>
       </div>
       <div id="lobby">

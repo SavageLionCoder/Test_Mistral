@@ -11,21 +11,22 @@
     "choices": [
       {
         "label": "Organiser une mini-réunion de tri",
-        "money": -1,
+        "money": -4,
         "reputation": 4,
-        "result": "Chacun a son bac bien étiqueté. (-1 argent, +4 réputation)"
+        "result": "Chacun a son bac bien étiqueté. (-4 argent, +4 réputation)"
       },
       {
         "label": "Trier le bac de Karim vous-même",
         "money": 0,
-        "reputation": 3,
-        "result": "Bac corrigé, Karim gêné. (+3 réputation)"
+        "reputation": 1,
+        "result": "Bac corrigé, Karim gêné. (+1 réputation)"
       },
       {
         "label": "Laisser le bac faux",
         "money": 0,
         "reputation": -3,
-        "result": "Le concierge facturera le tri. (-3 réputation)"
+        "result": "Le concierge facturera le tri. (-3 réputation)",
+        "hours": 0
       }
     ],
     "urgence": 1,
@@ -45,20 +46,21 @@
       {
         "label": "Lui signaler gentiment",
         "money": 0,
-        "reputation": 4,
-        "result": "La canne retrouve un coin de palier. (+4 réputation)"
+        "reputation": 1,
+        "result": "La canne retrouve un coin de palier. (+1 réputation)"
       },
       {
         "label": "Installer un crochet à canne près de la porte du 2e",
-        "money": -3,
+        "money": -4,
         "reputation": 5,
-        "result": "Plus de canne dans le passage. (-3 argent, +5 réputation)"
+        "result": "Plus de canne dans le passage. (-4 argent, +5 réputation)"
       },
       {
         "label": "Rien",
         "money": 0,
         "reputation": -3,
-        "result": "Quelqu'un va se tordre la cheville. (-3 réputation)"
+        "result": "Quelqu'un va se tordre la cheville. (-3 réputation)",
+        "hours": 0
       }
     ],
     "urgence": 1,
@@ -80,20 +82,21 @@
       {
         "label": "Médier : rappeler les horaires de tranquillité",
         "money": 0,
-        "reputation": 5,
-        "result": "Les Martin baissent le volume. (+5 réputation)"
+        "reputation": 1,
+        "result": "Les Martin baissent le volume. (+1 réputation)"
       },
       {
         "label": "Leur prêter un tapis insonorisant de la loge",
-        "money": -3,
+        "money": -4,
         "reputation": 4,
-        "result": "Le plafond vibre moins. (-3 argent, +4 réputation)"
+        "result": "Le plafond vibre moins. (-4 argent, +4 réputation)"
       },
       {
         "label": "Laisser la soirée se terminer",
         "money": 0,
         "reputation": -4,
-        "result": "Une plainte arrive au syndic. (-4 réputation)"
+        "result": "Une plainte arrive au syndic. (-4 réputation)",
+        "hours": 0
       }
     ],
     "next": "martin_arc1_p2",
@@ -117,20 +120,22 @@
       {
         "label": "Monter les voir avec le sourire",
         "money": 0,
-        "reputation": 4,
-        "result": "Ils baissent d'un cran, gênés. (+4 réputation)"
+        "reputation": 2,
+        "result": "Ils baissent d'un cran, gênés. (+2 réputation)"
       },
       {
         "label": "Envoyer un mot au palier du dessous",
         "money": 0,
-        "reputation": 2,
-        "result": "Le mot est bien reçu. (+2 réputation)"
+        "reputation": 1,
+        "result": "Le mot est bien reçu. (+2 réputation)",
+        "hours": 0
       },
       {
         "label": "Ignorer",
         "money": 0,
         "reputation": -3,
-        "result": "Les frappes redoublent. (-3 réputation)"
+        "result": "Les frappes redoublent. (-3 réputation)",
+        "hours": 0
       }
     ],
     "next": "martin_arc1_p3",
@@ -152,21 +157,22 @@
     "choices": [
       {
         "label": "Distribuer le rappel porte à porte",
-        "money": -1,
+        "money": -4,
         "reputation": 5,
-        "result": "Tout le palier a le texte sous les yeux. (-1 argent, +5 réputation)"
+        "result": "Tout le palier a le texte sous les yeux. (-4 argent, +5 réputation)"
       },
       {
         "label": "L'afficher seulement au hall",
         "money": 0,
-        "reputation": 3,
-        "result": "Ceux du haut ne l'ont pas vu. (+3 réputation)"
+        "reputation": 1,
+        "result": "Ceux du haut ne l'ont pas vu. (+1 réputation)"
       },
       {
         "label": "Ne rien afficher",
         "money": 0,
         "reputation": -3,
-        "result": "La dispute continue. (-3 réputation)"
+        "result": "La dispute continue. (-3 réputation)",
+        "hours": 0
       }
     ],
     "next": "martin_arc1_p4",
@@ -190,20 +196,22 @@
       {
         "label": "Valider l'accord au hall",
         "money": 0,
-        "reputation": 5,
-        "result": "Accord signé : 22h, on baisse. (+5 réputation)"
+        "reputation": 2,
+        "result": "Accord signé : 22h, on baisse. (+2 réputation)"
       },
       {
         "label": "Laisser traîner sans valider",
         "money": 0,
         "reputation": -4,
-        "result": "Les voisins du dessous perdent patience. (-4 réputation)"
+        "result": "Les voisins du dessous perdent patience. (-4 réputation)",
+        "hours": 0
       },
       {
         "label": "Imposer 21h à tout le monde",
         "money": 0,
         "reputation": -3,
-        "result": "Les Martin se sentent visés. (-3 réputation)"
+        "result": "Les Martin se sentent visés. (-3 réputation)",
+        "hours": 0
       }
     ],
     "next": "martin_arc1_p5",
@@ -226,14 +234,15 @@
       {
         "label": "Féliciter les Martin",
         "money": 0,
-        "reputation": 4,
-        "result": "Ils sont soulagés eux aussi. (+4 réputation)"
+        "reputation": 2,
+        "result": "Ils sont soulagés eux aussi. (+2 réputation)"
       },
       {
         "label": "Rédiger un « protocole soirée » affiché au hall",
         "money": 0,
-        "reputation": 5,
-        "result": "Protocole affiché : chacun sait quoi faire. (+5 réputation)"
+        "reputation": 1,
+        "result": "Protocole affiché : chacun sait quoi faire. (+2 réputation)",
+        "hours": 0
       },
       {
         "label": "Rien, c'est réglé",
@@ -262,20 +271,22 @@
       {
         "label": "Leur rappeler que l'escalier doit rester libre",
         "money": 0,
-        "reputation": 4,
-        "result": "Ils commencent à tout descendre. (+4 réputation)"
+        "reputation": 2,
+        "result": "Ils commencent à tout descendre. (+2 réputation)"
       },
       {
         "label": "Proposer de stocker temporairement à la cave",
         "money": 0,
-        "reputation": 3,
-        "result": "La cave étant une partie commune, accord du concierge. (+3 réputation)"
+        "reputation": 1,
+        "result": "La cave étant une partie commune, accord du concierge. (+2 réputation)",
+        "hours": 0
       },
       {
         "label": "Ignorer",
         "money": 0,
         "reputation": -3,
-        "result": "Les cartons s'entassent. (-3 réputation)"
+        "result": "Les cartons s'entassent. (-3 réputation)",
+        "hours": 0
       }
     ],
     "next": "martin_arc2_p2",
@@ -297,21 +308,22 @@
     "choices": [
       {
         "label": "Dégager la sortie immédiatement",
-        "money": -1,
+        "money": -4,
         "reputation": 5,
-        "result": "Sortie de secours de nouveau libre. (-1 argent, +5 réputation)"
+        "result": "Sortie de secours de nouveau libre. (-4 argent, +5 réputation)"
       },
       {
         "label": "Signaler au syndic",
-        "money": -2,
-        "reputation": 3,
-        "result": "Le syndic rappelle la règle par écrit. (-2 argent, +3 réputation)"
+        "money": -4,
+        "reputation": 4,
+        "result": "Le syndic rappelle la règle par écrit. (-4 argent, +4 réputation)"
       },
       {
         "label": "Attendre la fin du déménagement",
         "money": 0,
         "reputation": -5,
-        "result": "Risque en cas d'incendie. (-5 réputation)"
+        "result": "Risque en cas d'incendie. (-5 réputation)",
+        "hours": 0
       }
     ],
     "next": "martin_arc2_p3",
@@ -334,21 +346,22 @@
     "choices": [
       {
         "label": "Faire une ronde pour vérifier chaque palier",
-        "money": -1,
+        "money": -4,
         "reputation": 4,
-        "result": "Tous les paliers sont contrôlés. (-1 argent, +4 réputation)"
+        "result": "Tous les paliers sont contrôlés. (-4 argent, +4 réputation)"
       },
       {
         "label": "Afficher le rappel au hall",
         "money": 0,
-        "reputation": 3,
-        "result": "Rappel visible de tous. (+3 réputation)"
+        "reputation": 1,
+        "result": "Rappel visible de tous. (+1 réputation)"
       },
       {
         "label": "Rien",
         "money": 0,
         "reputation": -3,
-        "result": "Le carton reste. (-3 réputation)"
+        "result": "Le carton reste. (-3 réputation)",
+        "hours": 0
       }
     ],
     "next": "martin_arc2_p4",
@@ -371,14 +384,15 @@
       {
         "label": "Vérifier et remercier",
         "money": 0,
-        "reputation": 5,
-        "result": "Palier nickel, les Martin sont reconnaissants. (+5 réputation)"
+        "reputation": 2,
+        "result": "Palier nickel, les Martin sont reconnaissants. (+2 réputation)"
       },
       {
         "label": "Constater et noter dans le registre de la loge",
         "money": 0,
-        "reputation": 3,
-        "result": "Incident noté, tout est en règle. (+3 réputation)"
+        "reputation": 1,
+        "result": "Incident noté, tout est en règle. (+2 réputation)",
+        "hours": 0
       },
       {
         "label": "Rien",
@@ -407,14 +421,15 @@
       {
         "label": "Féliciter les Martin",
         "money": 0,
-        "reputation": 4,
-        "result": "Fin du déménagement en beauté. (+4 réputation)"
+        "reputation": 2,
+        "result": "Fin du déménagement en beauté. (+2 réputation)"
       },
       {
         "label": "Noter l'incident à l'ordre du jour du conseil",
         "money": 0,
-        "reputation": 2,
-        "result": "Le conseil en parlera. (+2 réputation)"
+        "reputation": 1,
+        "result": "Le conseil en parlera. (+2 réputation)",
+        "hours": 0
       },
       {
         "label": "Rien, c'est réglé",
@@ -440,20 +455,21 @@
       {
         "label": "Baisser le volume après 22h",
         "money": 0,
-        "reputation": 4,
-        "result": "Accord trouvé avec les Martin. (+4 réputation)"
+        "reputation": 1,
+        "result": "Accord trouvé avec les Martin. (+1 réputation)"
       },
       {
         "label": "Les inviter à écouter un morceau",
-        "money": -2,
+        "money": -4,
         "reputation": 5,
-        "result": "Les Martin deviennent fans. (-2 argent, +5 réputation)"
+        "result": "Les Martin deviennent fans. (-4 argent, +5 réputation)"
       },
       {
         "label": "Monter le volume",
         "money": 0,
         "reputation": -5,
-        "result": "Les Martin appellent le syndic. (-5 réputation)"
+        "result": "Les Martin appellent le syndic. (-5 réputation)",
+        "hours": 0
       }
     ],
     "urgence": 2,
@@ -474,20 +490,21 @@
       {
         "label": "Leur proposer des horaires de travaux",
         "money": 0,
-        "reputation": 4,
-        "result": "Perceuse autorisée après 10h le samedi. (+4 réputation)"
+        "reputation": 1,
+        "result": "Perceuse autorisée après 10h le samedi. (+1 réputation)"
       },
       {
         "label": "Mettre mes boules Quiès",
-        "money": -2,
-        "reputation": 1,
-        "result": "Efficace. (-2 argent, +1 réputation)"
+        "money": -4,
+        "reputation": 4,
+        "result": "Efficace. (-4 argent, +4 réputation)"
       },
       {
         "label": "Percer aussi à 8h le dimanche",
         "money": 0,
         "reputation": -4,
-        "result": "Guerre des perceuses. (-4 réputation)"
+        "result": "Guerre des perceuses. (-4 réputation)",
+        "hours": 0
       }
     ],
     "urgence": 1,
@@ -508,20 +525,21 @@
       {
         "label": "La décoller et rappeler la règle",
         "money": 0,
-        "reputation": 4,
-        "result": "Hall propre, règle rappelée. (+4 réputation)"
+        "reputation": 1,
+        "result": "Hall propre, règle rappelée. (+1 réputation)"
       },
       {
         "label": "La laisser, c'est pratique pour tout le monde",
         "money": 0,
         "reputation": -2,
-        "result": "Le syndic n'est pas d'accord. (-2 réputation)"
+        "result": "Le syndic n'est pas d'accord. (-2 réputation)",
+        "hours": 0
       },
       {
         "label": "Prévenir le syndic",
-        "money": -1,
-        "reputation": 2,
-        "result": "Lettre envoyée, affiche partie quand même. (-1 argent, +2 réputation)"
+        "money": -4,
+        "reputation": 4,
+        "result": "Lettre envoyée, affiche partie quand même. (-4 argent, +4 réputation)"
       }
     ],
     "urgence": 1,
@@ -540,21 +558,22 @@
     "choices": [
       {
         "label": "Instaurer un registre de prêt",
-        "money": -2,
+        "money": -4,
         "reputation": 4,
-        "result": "Outils notés et rendus propres. (-2 argent, +4 réputation)"
+        "result": "Outils notés et rendus propres. (-4 argent, +4 réputation)"
       },
       {
         "label": "Mettre la caisse à outils sous clé",
         "money": 0,
-        "reputation": 3,
-        "result": "Plus d'emprunt sans le concierge. (+3 réputation)"
+        "reputation": 1,
+        "result": "Plus d'emprunt sans le concierge. (+1 réputation)"
       },
       {
         "label": "Laisser faire",
         "money": 0,
         "reputation": -3,
-        "result": "La caisse se vide mystérieusement. (-3 réputation)"
+        "result": "La caisse se vide mystérieusement. (-3 réputation)",
+        "hours": 0
       }
     ],
     "urgence": 1,
@@ -574,8 +593,8 @@
       {
         "label": "Démonter la multiprise et rappeler la règle",
         "money": 0,
-        "reputation": 5,
-        "result": "Prise du couloir libérée. (+5 réputation)"
+        "reputation": 1,
+        "result": "Prise du couloir libérée. (+1 réputation)"
       },
       {
         "label": "Prévenir le syndic pour un contrôle électrique",
@@ -587,7 +606,8 @@
         "label": "Laisser brancher",
         "money": 0,
         "reputation": -6,
-        "result": "Un jour, le disjoncteur du palier saute. (-6 réputation)"
+        "result": "Un jour, le disjoncteur du palier saute. (-6 réputation)",
+        "hours": 0
       }
     ],
     "urgence": 3,
@@ -614,14 +634,15 @@
       {
         "label": "Monter lui en parler",
         "money": 0,
-        "reputation": 3,
-        "result": "Elle décale le linge. (+3 réputation)"
+        "reputation": 1,
+        "result": "Elle décale le linge. (+1 réputation)"
       },
       {
         "label": "Laisser sécher vos affaires mouillées",
         "money": 0,
         "reputation": -2,
-        "result": "Vos vêtements sentent le savon du 2B. (-2 réputation)"
+        "result": "Vos vêtements sentent le savon du 2B. (-2 réputation)",
+        "hours": 0
       }
     ],
     "urgence": 1,

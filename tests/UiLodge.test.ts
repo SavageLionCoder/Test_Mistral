@@ -405,7 +405,7 @@ describe('LodgeView (loge du concierge)', () => {
     (q('ag-contract').children[0] as HTMLElement).click();
     expect(cb.onContractChoose).toHaveBeenCalledWith('c1');
     ui.setContract({ offered: [], active: { def: c1, progress: 1 } });
-    expect(q('ag-contract').querySelector('.contract-progress')!.textContent).toBe('Progression : 1 / 2');
+    expect(q('ag-contract').querySelector('.contract-progress')!.textContent).toBe('Progression : 1 / 2 · Fin : J4');
     ui.setContract({ offered: [], active: null });
     expect(q('ag-contract').textContent).toContain('Aucun contrat');
   });

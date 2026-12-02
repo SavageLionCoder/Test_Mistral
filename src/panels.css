@@ -85,7 +85,7 @@
   border: 1px solid transparent;
 }
 .trust-pill.neu { background: rgba(20, 42, 39, 0.12); border-color: rgba(20, 42, 39, 0.34); color: #22302d; }
-.trust-pill.pos { background: rgba(24, 117, 86, 0.14); border-color: rgba(24, 117, 86, 0.35); color: #0f5c41; }
+.trust-pill.pos { background: rgba(18, 92, 68, 0.22); border-color: rgba(14, 78, 57, 0.55); color: #0a422f; }
 .trust-pill.neg { background: rgba(184, 34, 48, 0.14); border-color: rgba(184, 34, 48, 0.35); color: #961a26; }
 .gauge-row { display: flex; align-items: center; gap: 0.35rem; margin-top: 0.1rem; }
 .gauge-ic { font-size: 0.78rem; }
@@ -171,6 +171,7 @@
 .delta.pos { color: #0f6344; }
 .delta.neg { color: #9e1b26; }
 .delta.pa { color: #7a4d12; background: rgba(212, 173, 82, 0.26); }
+.delta.dip { color: #1a3d5c; background: rgba(47, 122, 163, 0.14); border-color: rgba(47, 122, 163, 0.35); }
 #btn-investigate {
   display: block;
   width: 100%;

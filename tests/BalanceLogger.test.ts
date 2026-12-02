@@ -39,15 +39,19 @@ describe('BalanceLogger (journal d’équilibrage pour IA)', () => {
 
     const report = logger.stop(gm, 0, '00h05', 'night');
     expect(logger.isRecording()).toBe(false);
-    expect(report.schema).toBe('le-concierge-balance-log/v1');
+    expect(report.schema).toBe('le-concierge-balance-log/v2');
     expect(report.aiInstructions).toContain('Le Concierge');
     expect(report.session.daysPlayed).toEqual({ from: 1, to: 2, count: 2 });
+    expect(report.initialBuilding360).toBeDefined();
+    expect(report.finalBuilding360).toBeDefined();
     expect(report.balanceMetrics.netDeltas.money).toBe(3);
     expect(report.balanceMetrics.netDeltas.reputation).toBe(5);
     expect(report.balanceMetrics.quests.spawned).toBe(1);
     expect(report.balanceMetrics.quests.resolved).toBe(1);
     expect(report.balanceMetrics.economy.earnedFromQuests).toBe(15);
     expect(report.balanceMetrics.economy.spentOnSpecialists).toBe(12);
+    expect(report.balanceMetrics.choiceDistribution.freeChoicesPicked).toBe(1);
+    expect(report.balanceMetrics.schedulePressure.dailyCapacityHours).toBeGreaterThan(0);
     expect(report.events.length).toBe(6); // start + 4 events + stop
   });
 });

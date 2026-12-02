@@ -81,7 +81,7 @@ beforeEach(() => {
     firstFree: () => apts.find((a) => !a.activeQuest) ?? null
   } as unknown as Building;
   qs = new QuestSystem(building);
-  gm.quests = [quest('q1'), quest('q2')];
+  gm.quests = [quest('q1', { residentId: 'r1' }), quest('q2', { residentId: 'r2' })];
   gm.poolQuests = gm.quests;
   vi.spyOn(Math, 'random').mockReturnValue(0);
 });
@@ -106,7 +106,7 @@ describe('QuestSystem (spawn des quêtes)', () => {
   });
 
   it('le délai entre deux spawns suit le tirage aléatoire (random=0.99 -> ~150 % du créneau journée)', () => {
-    gm.quests = ['q1', 'q2'].map((id) => quest(id));
+    gm.quests = [quest('q1', { residentId: 'r1' }), quest('q2', { residentId: 'r2' })];
     gm.poolQuests = gm.quests;
     const slot = Math.max(CONFIG.questInterval, CONFIG.dayDuration / CONFIG.maxQueue);
     vi.spyOn(Math, 'random').mockReturnValue(0.99);
@@ -119,7 +119,7 @@ describe('QuestSystem (spawn des quêtes)', () => {
   });
 
   it('onNewDay : le prochain spawn du pool est reprogrammé au hasard (rien dès la 1re seconde du jour)', () => {
-    gm.quests = [quest('q1'), quest('q2')];
+    gm.quests = [quest('q1', { residentId: 'r1' }), quest('q2', { residentId: 'r2' })];
     gm.poolQuests = gm.quests;
     qs.update(CONFIG.questInterval); // q1
     expect(qs.queue.length).toBe(1);
@@ -132,7 +132,7 @@ describe('QuestSystem (spawn des quêtes)', () => {
   });
 
   it('émet onFirstQuest une seule fois et onQueueChanged à chaque spawn', () => {
-    gm.quests = [quest('q1'), quest('q2'), quest('q3')];
+    gm.quests = [quest('q1', { residentId: 'r1' }), quest('q2', { residentId: 'r2' }), quest('q3', { residentId: 'r3' })];
     gm.poolQuests = gm.quests;
     const first = vi.fn();
     const changed = vi.fn();
@@ -147,7 +147,7 @@ describe('QuestSystem (spawn des quêtes)', () => {
 
   it('file plafonnée à maxQueue (6) : les spawns au-delà sont ignorés', () => {
     expect(CONFIG.maxQueue).toBe(6);
-    gm.quests = ['q1', 'q2', 'q3', 'q4', 'q5', 'q6', 'q7'].map((id) => quest(id));
+    gm.quests = ['q1', 'q2', 'q3', 'q4', 'q5', 'q6', 'q7'].map((id, i) => quest(id, { residentId: 'r' + (i + 1) }));
     gm.poolQuests = gm.quests;
     for (let i = 0; i < 10; i++) qs.update(CONFIG.questInterval);
     expect(qs.queue.length).toBe(CONFIG.maxQueue);
@@ -163,11 +163,16 @@ describe('QuestSystem (spawn des quêtes)', () => {
     expect(qs.queue.length).toBe(0);
   });
 
-  it('retombe sur un appartement libre si celui du voisin est déjà occupé', () => {
+  it('n’attribue jamais une quête nominative au mauvais voisin ; les tâches d’entretien retombent sur un appartement libre', () => {
+    gm.quests = [quest('q1', { residentId: 'r1' }), quest('q2', { residentId: 'r1' })];
+    gm.poolQuests = gm.quests;
     qs.update(CONFIG.questInterval);
     qs.update(CONFIG.questInterval);
+    expect(qs.queue.length).toBe(1); // q2 de r1 ne déborde pas chez r2
     expect(qs.queue[0].apartment).toBe(apts[0]);
-    expect(qs.queue[1].apartment).toBe(apts[1]);
+    qs.spawnQuest(quest('m1', { residentId: 'r1', maintenance: 'balayer' }));
+    expect(qs.queue.length).toBe(2);
+    expect(qs.queue[1].apartment).toBe(apts[1]); // tâche d'entretien autorisée sur un autre appartement présent
   });
 });
 
@@ -179,13 +184,13 @@ describe('QuestSystem (résolution et escalade)', () => {
     const p = qs.queue[0];
     qs.resolveChoice(p, p.data.choices[0]);
     expect(gm.money).toBe(CONFIG.startMoney + 5);
-    expect(gm.reputation).toBe(CONFIG.startReputation + 5 + CONFIG.speedBonusByDelay[0]); // +5 choix, +3 vitesse jour même
+    expect(gm.reputation).toBe(CONFIG.startReputation + 5 + CONFIG.speedBonusByDelay[0]); // +5 choix, +1 vitesse jour même
     expect(gm.questsResolved).toBe(1);
     expect(gm.getTrust('r1')).toBe(1);
     expect(qs.queue.length).toBe(0);
     expect(apts[0].activeQuest).toBeNull();
     expect(apts[0].residentObj.setMood).toHaveBeenCalledWith('happy');
-    expect(uiBridgeMock.toast).toHaveBeenCalledWith('ok');
+    expect(uiBridgeMock.toast).toHaveBeenCalledWith('ok [+1 vitesse]');
     qs.update(0.1);
     expect(qs.queue.length).toBe(1);
     expect(qs.queue[0].data.id).toBe('q2');
@@ -216,7 +221,12 @@ describe('QuestSystem (résolution et escalade)', () => {
 
 describe('QuestSystem (anti-répétition : 1 quête/jour, arc unique, max 2 quêtes d\'arc/jour)', () => {
   it('une même quête ne spawn pas deux fois le même jour (tirage + spawn forcé bloqués)', () => {
-    gm.quests = [quest('q1'), quest('q2'), quest('q3'), quest('q4')];
+    gm.quests = [
+      quest('q1', { residentId: 'r1' }),
+      quest('q2', { residentId: 'r2' }),
+      quest('q3', { residentId: 'r3' }),
+      quest('q4', { residentId: 'r4' })
+    ];
     gm.poolQuests = gm.quests;
     for (let i = 0; i < 6; i++) qs.update(CONFIG.questInterval);
     const ids = qs.queue.map((p) => p.data.id);
@@ -242,7 +252,7 @@ describe('QuestSystem (anti-répétition : 1 quête/jour, arc unique, max 2 quê
   });
 
   it('arc unique : la partie 1 d\'un arc déjà lancé n\'est plus tirée au sort', () => {
-    gm.quests = [quest('a_p1', { chain: 'arcA', part: 1, parts: 5 }), quest('b1'), quest('b2')];
+    gm.quests = [quest('a_p1', { chain: 'arcA', part: 1, parts: 5 }), quest('b1', { residentId: 'r1' }), quest('b2', { residentId: 'r2' })];
     gm.poolQuests = gm.quests;
     gm.arcsStarted.push('arcA');
     qs.update(CONFIG.questInterval);
@@ -303,7 +313,7 @@ describe('QuestSystem (anti-répétition : 1 quête/jour, arc unique, max 2 quê
   });
 
   it('repli de spawn : jamais sur un appartement vacant ou en vacances', () => {
-    gm.quests = [quest('q1'), quest('q2')];
+    gm.quests = [quest('q1', { residentId: 'r1' }), quest('q2', { residentId: 'r1', maintenance: 'balayer' })];
     gm.poolQuests = gm.quests;
     for (let i = 1; i < apts.length; i++) gm.setApartmentStatus(i, i === 2 ? 'vacation' : 'vacant', 3);
     qs.update(CONFIG.questInterval); // q1 -> apts[0]

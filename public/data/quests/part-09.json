@@ -14,20 +14,22 @@
       {
         "label": "Valider le créneau et l'afficher au hall",
         "money": 0,
-        "reputation": 5,
-        "result": "Créneau officiel, toit bien tenu. (+5 réputation)"
+        "reputation": 2,
+        "result": "Créneau officiel, toit bien tenu. (+2 réputation)"
       },
       {
         "label": "Refuser tout créneau",
         "money": 0,
         "reputation": -3,
-        "result": "Célestine observe depuis son balcon, tant pis. (-3 réputation)"
+        "result": "Célestine observe depuis son balcon, tant pis. (-3 réputation)",
+        "hours": 0
       },
       {
         "label": "Laisser sans règles",
         "money": 0,
         "reputation": -2,
-        "result": "Le toit sera vite en bazar. (-2 réputation)"
+        "result": "Le toit sera vite en bazar. (-2 réputation)",
+        "hours": 0
       }
     ],
     "next": "celeste_arc2_p5",
@@ -51,14 +53,15 @@
       {
         "label": "La féliciter",
         "money": 0,
-        "reputation": 4,
-        "result": "Elle est aux anges. (+4 réputation)"
+        "reputation": 2,
+        "result": "Elle est aux anges. (+2 réputation)"
       },
       {
         "label": "Officialiser le créneau hebdomadaire au hall",
         "money": 0,
-        "reputation": 5,
-        "result": "Le toit a son créneau officiel. (+5 réputation)"
+        "reputation": 1,
+        "result": "Le toit a son créneau officiel. (+2 réputation)",
+        "hours": 0
       },
       {
         "label": "Rien, c'est réglé",
@@ -85,20 +88,21 @@
       {
         "label": "Médier un horaire de tranquillité",
         "money": 0,
-        "reputation": 5,
-        "result": "Essais avant 22h, tout le monde dort. (+5 réputation)"
+        "reputation": 1,
+        "result": "Essais avant 22h, tout le monde dort. (+1 réputation)"
       },
       {
         "label": "Déplacer les tests à la cave",
-        "money": -3,
+        "money": -4,
         "reputation": 4,
-        "result": "La cave insonorise un peu. (-3 argent, +4 réputation)"
+        "result": "La cave insonorise un peu. (-4 argent, +4 réputation)"
       },
       {
         "label": "Continuer comme avant",
         "money": 0,
         "reputation": -5,
-        "result": "Nouvelle plainte au syndic. (-5 réputation)"
+        "result": "Nouvelle plainte au syndic. (-5 réputation)",
+        "hours": 0
       }
     ],
     "urgence": 2,
@@ -124,14 +128,15 @@
       {
         "label": "Les signaler pour les faire ranger",
         "money": 0,
-        "reputation": 4,
-        "result": "Câbles relevés. (+4 réputation)"
+        "reputation": 1,
+        "result": "Câbles relevés. (+1 réputation)"
       },
       {
         "label": "Enjamber les câbles",
         "money": 0,
         "reputation": -3,
-        "result": "Un jour, quelqu'un tombera. (-3 réputation)"
+        "result": "Un jour, quelqu'un tombera. (-3 réputation)",
+        "hours": 0
       }
     ],
     "urgence": 1,
@@ -151,20 +156,21 @@
       {
         "label": "Aller la récupérer avec un mot de la loge",
         "money": 0,
-        "reputation": 4,
-        "result": "Échelle rendue. (+4 réputation)"
+        "reputation": 1,
+        "result": "Échelle rendue. (+1 réputation)"
       },
       {
         "label": "En racheter une pour la loge",
-        "money": -8,
+        "money": -10,
         "reputation": 4,
-        "result": "Loge ré-équipée. (-8 argent, +4 réputation)"
+        "result": "Loge ré-équipée. (-10 argent, +4 réputation)"
       },
       {
         "label": "Laisser filer",
         "money": 0,
         "reputation": -3,
-        "result": "La loge n'a plus d'échelle. (-3 réputation)"
+        "result": "La loge n'a plus d'échelle. (-3 réputation)",
+        "hours": 0
       }
     ],
     "urgence": 1,
@@ -183,21 +189,22 @@
     "choices": [
       {
         "label": "Passer en lumière rouge, moins gênante",
-        "money": -2,
+        "money": -4,
         "reputation": 4,
-        "result": "Céleste peut observer, vous travaillez. (-2 argent, +4 réputation)"
+        "result": "Céleste peut observer, vous travaillez. (-4 argent, +4 réputation)"
       },
       {
         "label": "Éteindre après 23h",
         "money": 0,
-        "reputation": 3,
-        "result": "Nuits noires pour Céleste. (+3 réputation)"
+        "reputation": 1,
+        "result": "Nuits noires pour Céleste. (+1 réputation)"
       },
       {
         "label": "Laisser la lumière bleue toute la nuit",
         "money": 0,
         "reputation": -3,
-        "result": "Céleste filme votre fenêtre comme un « OVNI ». (-3 réputation)"
+        "result": "Céleste filme votre fenêtre comme un « OVNI ». (-3 réputation)",
+        "hours": 0
       }
     ],
     "urgence": 1,
@@ -218,8 +225,8 @@
       {
         "label": "Faire débrancher la prise du palier",
         "money": 0,
-        "reputation": 4,
-        "result": "Disjoncteur réarmé, prise libre. (+4 réputation)"
+        "reputation": 1,
+        "result": "Disjoncteur réarmé, prise libre. (+1 réputation)"
       },
       {
         "label": "Prévenir le syndic pour un contrôle électrique",
@@ -231,7 +238,8 @@
         "label": "Rebrancher et ignorer",
         "money": 0,
         "reputation": -4,
-        "result": "Ça resaute la nuit prochaine. (-4 réputation)"
+        "result": "Ça resaute la nuit prochaine. (-4 réputation)",
+        "hours": 0
       }
     ],
     "urgence": 1,
@@ -251,8 +259,8 @@
       {
         "label": "Souffler à souder après 9h désormais",
         "money": 0,
-        "reputation": 4,
-        "result": "Céleste dort, vous soudez. (+4 réputation)"
+        "reputation": 1,
+        "result": "Céleste dort, vous soudez. (+1 réputation)"
       },
       {
         "label": "Lui offrir un masque anti-bruit",
@@ -264,7 +272,8 @@
         "label": "Souder quand même à 7h",
         "money": 0,
         "reputation": -4,
-        "result": "Céleste frappe au mur mitoyen. (-4 réputation)"
+        "result": "Céleste frappe au mur mitoyen. (-4 réputation)",
+        "hours": 0
       }
     ],
     "urgence": 1,
@@ -283,21 +292,22 @@
     "choices": [
       {
         "label": "Fournir une pile neuve de la loge",
-        "money": -2,
+        "money": -4,
         "reputation": 5,
-        "result": "Détecteur de nouveau opérationnel. (-2 argent, +5 réputation)"
+        "result": "Détecteur de nouveau opérationnel. (-4 argent, +5 réputation)"
       },
       {
         "label": "Prévenir Célestine de remplacer la pile",
         "money": 0,
-        "reputation": 4,
-        "result": "Elle s'en occupe. (+4 réputation)"
+        "reputation": 1,
+        "result": "Elle s'en occupe. (+1 réputation)"
       },
       {
         "label": "Ignorer",
         "money": 0,
         "reputation": -4,
-        "result": "En cas d'incendie, personne n'est alerté. (-4 réputation)"
+        "result": "En cas d'incendie, personne n'est alerté. (-4 réputation)",
+        "hours": 0
       }
     ],
     "urgence": 1,
@@ -316,21 +326,22 @@
     "choices": [
       {
         "label": "Lui installer un détecteur chez vous aussi",
-        "money": -6,
+        "money": -7,
         "reputation": 4,
-        "result": "Deux détecteurs, zéro alerte. (-6 argent, +4 réputation)"
+        "result": "Deux détecteurs, zéro alerte. (-7 argent, +4 réputation)"
       },
       {
         "label": "Aérer l'atelier après chaque test",
         "money": 0,
-        "reputation": 3,
-        "result": "Plus de fumée, plus d'alerte. (+3 réputation)"
+        "reputation": 1,
+        "result": "Plus de fumée, plus d'alerte. (+1 réputation)"
       },
       {
         "label": "Ignorer le détecteur",
         "money": 0,
         "reputation": -4,
-        "result": "L'alerte sonne toutes les nuits. (-4 réputation)"
+        "result": "L'alerte sonne toutes les nuits. (-4 réputation)",
+        "hours": 0
       }
     ],
     "urgence": 2,
@@ -350,20 +361,21 @@
       {
         "label": "Faire une ronde dans la cour",
         "money": 0,
-        "reputation": 4,
-        "result": "Rien à signaler, mais la cour est surveillée. (+4 réputation)"
+        "reputation": 1,
+        "result": "Rien à signaler, mais la cour est surveillée. (+1 réputation)"
       },
       {
         "label": "Prévenir le syndic",
-        "money": -1,
-        "reputation": 2,
-        "result": "Le syndic note l'incident. (-1 argent, +2 réputation)"
+        "money": -4,
+        "reputation": 4,
+        "result": "Le syndic note l'incident. (-4 argent, +4 réputation)"
       },
       {
         "label": "Ignorer, c'était juste un drone",
         "money": 0,
         "reputation": -3,
-        "result": "Et si c'était un rôdeur ? (-3 réputation)"
+        "result": "Et si c'était un rôdeur ? (-3 réputation)",
+        "hours": 0
       }
     ],
     "urgence": 1,
@@ -383,20 +395,22 @@
       {
         "label": "Consulter le règlement et trancher",
         "money": 0,
-        "reputation": 5,
-        "result": "Article 9 : tranquillité après 22h, essais discrets autorisés avant. (+5 réputation)"
+        "reputation": 2,
+        "result": "Article 9 : tranquillité après 22h, essais discrets autorisés avant. (+2 réputation)"
       },
       {
         "label": "Interdire toute expérience après 21h",
         "money": 0,
         "reputation": -3,
-        "result": "Léo râle, Célestine aussi. (-3 réputation)"
+        "result": "Léo râle, Célestine aussi. (-3 réputation)",
+        "hours": 0
       },
       {
         "label": "Autoriser sans limite d'horaire",
         "money": 0,
         "reputation": -4,
-        "result": "Tout le palier en souffre. (-4 réputation)"
+        "result": "Tout le palier en souffre. (-4 réputation)",
+        "hours": 0
       }
     ],
     "urgence": 1,
@@ -418,21 +432,22 @@
     "choices": [
       {
         "label": "L'attraper avec un filet",
-        "money": -2,
+        "money": -4,
         "reputation": 4,
-        "result": "Robot capturé, café offert en récompense. (-2 argent, +4 réputation)"
+        "result": "Robot capturé, café offert en récompense. (-4 argent, +4 réputation)"
       },
       {
         "label": "Le guider vers sa porte",
         "money": 0,
-        "reputation": 3,
-        "result": "Il rentre tout seul, fier. (+3 réputation)"
+        "reputation": 1,
+        "result": "Il rentre tout seul, fier. (+1 réputation)"
       },
       {
         "label": "Le laisser courir",
         "money": 0,
         "reputation": -4,
-        "result": "Il renverse une poubelle. (-4 réputation)"
+        "result": "Il renverse une poubelle. (-4 réputation)",
+        "hours": 0
       }
     ],
     "next": "leon_arc1_p2",
@@ -454,9 +469,9 @@
     "choices": [
       {
         "label": "Sécher le courrier au sèche-cheveux du concierge",
-        "money": -2,
+        "money": -4,
         "reputation": 5,
-        "result": "Courrier sauvé, tout le monde admire l'effort. (-2 argent, +5 réputation)"
+        "result": "Courrier sauvé, tout le monde admire l'effort. (-4 argent, +5 réputation)"
       },
       {
         "label": "Prévenir les voisins de ne pas lire",
@@ -468,7 +483,8 @@
         "label": "Laisser le courrier sécher seul",
         "money": 0,
         "reputation": -4,
-        "result": "Le courrier est illisible. (-4 réputation)"
+        "result": "Le courrier est illisible. (-4 réputation)",
+        "hours": 0
       }
     ],
     "next": "leon_arc1_p3",
@@ -491,20 +507,21 @@
       {
         "label": "L'aider à se relever et nettoyer",
         "money": 0,
-        "reputation": 5,
-        "result": "Céleste va bien, elle rit de la mésaventure. (+5 réputation)"
+        "reputation": 1,
+        "result": "Céleste va bien, elle rit de la mésaventure. (+1 réputation)"
       },
       {
         "label": "Mettre un panneau « sol glissant »",
-        "money": -1,
-        "reputation": 3,
-        "result": "Panneau posé, plus de chute. (-1 argent, +3 réputation)"
+        "money": -4,
+        "reputation": 4,
+        "result": "Panneau posé, plus de chute. (-4 argent, +4 réputation)"
       },
       {
         "label": "Nier que c'était son robot",
         "money": 0,
         "reputation": -5,
-        "result": "Céleste sait que c'est lui. (-5 réputation)"
+        "result": "Céleste sait que c'est lui. (-5 réputation)",
+        "hours": 0
       }
     ],
     "next": "leon_arc1_p4",
@@ -527,20 +544,22 @@
       {
         "label": "Aller le récupérer et s'excuser",
         "money": 0,
-        "reputation": 4,
-        "result": "Céleste garde le café, Léo est confus. (+4 réputation)"
+        "reputation": 2,
+        "result": "Céleste garde le café, Léo est confus. (+2 réputation)"
       },
       {
         "label": "Le laisser finir son café chez elle",
         "money": 0,
-        "reputation": 3,
-        "result": "Céleste boit un café gratuit, un peu gênée. (+3 réputation)"
+        "reputation": 1,
+        "result": "Céleste boit un café gratuit, un peu gênée. (+2 réputation)",
+        "hours": 0
       },
       {
         "label": "Le récupérer de force",
         "money": 0,
         "reputation": -2,
-        "result": "Le robot résiste, petite bagarre mécanique. (-2 réputation)"
+        "result": "Le robot résiste, petite bagarre mécanique. (-2 réputation)",
+        "hours": 0
       }
     ],
     "next": "leon_arc1_p5",
@@ -562,21 +581,21 @@
     "choices": [
       {
         "label": "Inaugurer le « café du palier »",
-        "money": -3,
+        "money": -4,
         "reputation": 6,
-        "result": "Rituel du matin, tout le 3e étage attend son café. (-3 argent, +6 réputation)"
+        "result": "Rituel du matin, tout le 3e étage attend son café. (-4 argent, +6 réputation)"
       },
       {
         "label": "Offrir un café à Céleste chaque matin",
-        "money": -2,
+        "money": -4,
         "reputation": 5,
-        "result": "Amitié scellée autour du robot. (-2 argent, +5 réputation)"
+        "result": "Amitié scellée autour du robot. (-4 argent, +5 réputation)"
       },
       {
         "label": "Rien, c'est réparé",
         "money": 0,
-        "reputation": 3,
-        "result": "Le palier sent bon le café. (+3 réputation)"
+        "reputation": 1,
+        "result": "Le palier sent bon le café. (+1 réputation)"
       }
     ],
     "urgence": 1,
@@ -598,20 +617,22 @@
       {
         "label": "Aller voir le test",
         "money": 0,
-        "reputation": 3,
-        "result": "Bulles géantes, tout le monde rit. (+3 réputation)"
+        "reputation": 2,
+        "result": "Bulles géantes, tout le monde rit. (+2 réputation)"
       },
       {
         "label": "Lui demander de tester dehors",
         "money": 0,
-        "reputation": 2,
-        "result": "Il teste sur le trottoir. (+2 réputation)"
+        "reputation": 1,
+        "result": "Il teste sur le trottoir. (+2 réputation)",
+        "hours": 0
       },
       {
         "label": "Fuir avant l'explosion de bulles",
         "money": 0,
         "reputation": -1,
-        "result": "Trop tard. (-1 réputation)"
+        "result": "Trop tard. (-1 réputation)",
+        "hours": 0
       }
     ],
     "next": "leon_arc2_p2",

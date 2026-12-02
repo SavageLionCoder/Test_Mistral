@@ -19,15 +19,16 @@
       },
       {
         "label": "Contacter le vendeur",
-        "money": -1,
-        "reputation": 3,
-        "result": "Le vendeur renvoie un colis. (-1 argent, +3 réputation)"
+        "money": -4,
+        "reputation": 4,
+        "result": "Le vendeur renvoie un colis. (-4 argent, +4 réputation)"
       },
       {
         "label": "Laisser tomber",
         "money": 0,
         "reputation": -3,
-        "result": "Lucas attend encore. (-3 réputation)"
+        "result": "Lucas attend encore. (-3 réputation)",
+        "hours": 0
       }
     ],
     "next": "lucas_arc2_p2",
@@ -51,20 +52,21 @@
       {
         "label": "Demander au concierge du hall",
         "money": 0,
-        "reputation": 3,
-        "result": "Rien vu. Le doute s'installe. (+3 réputation)"
+        "reputation": 1,
+        "result": "Rien vu. Le doute s'installe. (+1 réputation)"
       },
       {
         "label": "Fouiller la cage à vélos",
-        "money": -1,
+        "money": -4,
         "reputation": 4,
-        "result": "Colis retrouvé derrière un vélo. (-1 argent, +4 réputation)"
+        "result": "Colis retrouvé derrière un vélo. (-4 argent, +4 réputation)"
       },
       {
         "label": "Accuser le livreur",
         "money": 0,
         "reputation": -3,
-        "result": "Le livreur nie en bloc. (-3 réputation)"
+        "result": "Le livreur nie en bloc. (-3 réputation)",
+        "hours": 0
       }
     ],
     "next": "lucas_arc2_p3",
@@ -88,20 +90,22 @@
       {
         "label": "Monter voir Karim",
         "money": 0,
-        "reputation": 4,
-        "result": "Karim rend le colis, confus. (+4 réputation)"
+        "reputation": 2,
+        "result": "Karim rend le colis, confus. (+2 réputation)"
       },
       {
         "label": "Laisser le colis chez Karim",
         "money": 0,
         "reputation": -2,
-        "result": "Lucas récupère son colis 3 jours plus tard. (-2 réputation)"
+        "result": "Lucas récupère son colis 3 jours plus tard. (-2 réputation)",
+        "hours": 0
       },
       {
         "label": "Se disputer avec Karim",
         "money": 0,
         "reputation": -4,
-        "result": "Fausse piste, le colis était ailleurs. (-4 réputation)"
+        "result": "Fausse piste, le colis était ailleurs. (-4 réputation)",
+        "hours": 0
       }
     ],
     "next": "lucas_arc2_p4",
@@ -125,20 +129,22 @@
       {
         "label": "Le rendre à Lucas avec le sourire",
         "money": 0,
-        "reputation": 5,
-        "result": "Lucas est hilare et gêné. (+5 réputation)"
+        "reputation": 2,
+        "result": "Lucas est hilare et gêné. (+2 réputation)"
       },
       {
         "label": "Dire que c'est le livreur",
         "money": 0,
         "reputation": -2,
-        "result": "Le livreur sera innocenté plus tard. (-2 réputation)"
+        "result": "Le livreur sera innocenté plus tard. (-2 réputation)",
+        "hours": 0
       },
       {
         "label": "Garder le colis « par erreur »",
         "money": 0,
         "reputation": -6,
-        "result": "Vol caractérisé. Lucas vous déteste. (-6 réputation)"
+        "result": "Vol caractérisé. Lucas vous déteste. (-6 réputation)",
+        "hours": 0
       }
     ],
     "next": "lucas_arc2_p5",
@@ -161,21 +167,22 @@
     "choices": [
       {
         "label": "Offrir le café vous-même",
-        "money": -2,
+        "money": -4,
         "reputation": 5,
-        "result": "Table ronde au hall, tout le monde est invité. (-2 argent, +5 réputation)"
+        "result": "Table ronde au hall, tout le monde est invité. (-4 argent, +5 réputation)"
       },
       {
         "label": "Féliciter Lucas",
         "money": 0,
-        "reputation": 3,
-        "result": "Lucas rayonne. (+3 réputation)"
+        "reputation": 1,
+        "result": "Lucas rayonne. (+1 réputation)"
       },
       {
         "label": "Rien faire",
         "money": 0,
         "reputation": 1,
-        "result": "Petit moment sympa quand même. (+1 réputation)"
+        "result": "Petit moment sympa quand même. (+1 réputation)",
+        "hours": 0
       }
     ],
     "urgence": 1,
@@ -195,20 +202,21 @@
       {
         "label": "Aller frapper chez Karim",
         "money": 0,
-        "reputation": 3,
-        "result": "Le volume baisse. (+3 réputation)"
+        "reputation": 1,
+        "result": "Le volume baisse. (+1 réputation)"
       },
       {
         "label": "Offrir un casque à Karim",
-        "money": -8,
+        "money": -10,
         "reputation": 5,
-        "result": "Rose dort, Karim mixe au casque. (-8 argent, +5 réputation)"
+        "result": "Rose dort, Karim mixe au casque. (-10 argent, +5 réputation)"
       },
       {
         "label": "Subir en silence",
         "money": 0,
         "reputation": -4,
-        "result": "Trois nuits blanches pour les Martin. (-4 réputation)"
+        "result": "Trois nuits blanches pour les Martin. (-4 réputation)",
+        "hours": 0
       }
     ],
     "urgence": 2,
@@ -228,21 +236,21 @@
     "choices": [
       {
         "label": "Lui offrir un casque TV sans fil",
-        "money": -6,
+        "money": -9,
         "reputation": 5,
-        "result": "Mamie adore, elle vous adore. (-6 argent, +5 réputation)"
+        "result": "Mamie adore, elle vous adore. (-9 argent, +5 réputation)"
       },
       {
         "label": "Lui demander de baisser",
         "money": 0,
-        "reputation": 3,
-        "result": "Volume réduit, feuilletons toujours audibles. (+3 réputation)"
+        "reputation": 1,
+        "result": "Volume réduit, feuilletons toujours audibles. (+1 réputation)"
       },
       {
         "label": "Monter avec Rose pour la distraire",
-        "money": -1,
+        "money": -4,
         "reputation": 4,
-        "result": "Mamie adore Rose. Soirée paisible. (-1 argent, +4 réputation)"
+        "result": "Mamie adore Rose. Soirée paisible. (-4 argent, +4 réputation)"
       }
     ],
     "urgence": 1,
@@ -262,21 +270,22 @@
     "choices": [
       {
         "label": "Instaurer un registre de prêt",
-        "money": -2,
+        "money": -4,
         "reputation": 4,
-        "result": "Prêts notés, perceuse toujours disponible. (-2 argent, +4 réputation)"
+        "result": "Prêts notés, perceuse toujours disponible. (-4 argent, +4 réputation)"
       },
       {
         "label": "Ranger la perceuse sous clé",
         "money": 0,
-        "reputation": 3,
-        "result": "Elle ne sort plus sans le concierge. (+3 réputation)"
+        "reputation": 1,
+        "result": "Elle ne sort plus sans le concierge. (+1 réputation)"
       },
       {
         "label": "Laisser faire",
         "money": 0,
         "reputation": -3,
-        "result": "Un jour, la loge n'aura plus de perceuse. (-3 réputation)"
+        "result": "Un jour, la loge n'aura plus de perceuse. (-3 réputation)",
+        "hours": 0
       }
     ],
     "urgence": 1,
@@ -295,21 +304,22 @@
     "choices": [
       {
         "label": "Installer un griffoir dans le hall",
-        "money": -5,
+        "money": -7,
         "reputation": 4,
-        "result": "Minou adopte le griffoir du hall. (-5 argent, +4 réputation)"
+        "result": "Minou adopte le griffoir du hall. (-7 argent, +4 réputation)"
       },
       {
         "label": "Prévenir Mamie de fermer sa fenêtre la nuit",
         "money": 0,
-        "reputation": 3,
-        "result": "Minou reste dehors. (+3 réputation)"
+        "reputation": 1,
+        "result": "Minou reste dehors. (+1 réputation)"
       },
       {
         "label": "Chasser Minou à chaque passage",
         "money": 0,
         "reputation": -2,
-        "result": "Il revient, plus tôt. (-2 réputation)"
+        "result": "Il revient, plus tôt. (-2 réputation)",
+        "hours": 0
       }
     ],
     "urgence": 1,
@@ -329,20 +339,22 @@
       {
         "label": "Rendre le colis à Karim",
         "money": 0,
-        "reputation": 3,
-        "result": "Colis rendu, Karim s'excuse. (+3 réputation)"
+        "reputation": 2,
+        "result": "Colis rendu, Karim s'excuse. (+2 réputation)"
       },
       {
         "label": "Garder le colis en attendant",
         "money": 0,
         "reputation": -2,
-        "result": "Le colis moisit dans l'entrée. (-2 réputation)"
+        "result": "Le colis moisit dans l'entrée. (-2 réputation)",
+        "hours": 0
       },
       {
         "label": "Refuser le prochain colis",
         "money": 0,
         "reputation": -3,
-        "result": "Le livreur laisse le colis sur le trottoir. (-3 réputation)"
+        "result": "Le livreur laisse le colis sur le trottoir. (-3 réputation)",
+        "hours": 0
       }
     ],
     "urgence": 1,
@@ -363,21 +375,22 @@
     "choices": [
       {
         "label": "Lui offrir un bac de récupération",
-        "money": -3,
+        "money": -4,
         "reputation": 4,
-        "result": "Plus une goutte sur le balcon. (-3 argent, +4 réputation)"
+        "result": "Plus une goutte sur le balcon. (-4 argent, +4 réputation)"
       },
       {
         "label": "Monter lui en parler",
         "money": 0,
-        "reputation": 3,
-        "result": "Elle arrose le matin, moins d'eau. (+3 réputation)"
+        "reputation": 1,
+        "result": "Elle arrose le matin, moins d'eau. (+1 réputation)"
       },
       {
         "label": "Laisser sécher",
         "money": 0,
         "reputation": -3,
-        "result": "Le linge des Martin est trempé. (-3 réputation)"
+        "result": "Le linge des Martin est trempé. (-3 réputation)",
+        "hours": 0
       }
     ],
     "urgence": 1,
@@ -396,21 +409,22 @@
     "choices": [
       {
         "label": "Les inviter à regarder avec eux",
-        "money": -3,
+        "money": -4,
         "reputation": 5,
-        "result": "Soirée foot réussie, Rose dort dans le salon. (-3 argent, +5 réputation)"
+        "result": "Soirée foot réussie, Rose dort dans le salon. (-4 argent, +5 réputation)"
       },
       {
         "label": "Leur demander de baisser",
         "money": 0,
-        "reputation": 3,
-        "result": "Match audible mais supportable. (+3 réputation)"
+        "reputation": 1,
+        "result": "Match audible mais supportable. (+1 réputation)"
       },
       {
         "label": "Mettre la télé plus fort",
         "money": 0,
         "reputation": -3,
-        "result": "Guerre des décibels. (-3 réputation)"
+        "result": "Guerre des décibels. (-3 réputation)",
+        "hours": 0
       }
     ],
     "urgence": 1,
@@ -431,20 +445,22 @@
       {
         "label": "Monter voir ce que c'est",
         "money": 0,
-        "reputation": 4,
-        "result": "C'est sa canne qu'elle pose trop fort. Mamie fait attention. (+4 réputation)"
+        "reputation": 2,
+        "result": "C'est sa canne qu'elle pose trop fort. Mamie fait attention. (+2 réputation)"
       },
       {
         "label": "S'y habituer",
         "money": 0,
         "reputation": 1,
-        "result": "Rose se réveille quand même. (+1 réputation)"
+        "result": "Rose se réveille quand même. (+1 réputation)",
+        "hours": 0
       },
       {
         "label": "Se plaindre par écrit",
         "money": 0,
         "reputation": -2,
-        "result": "Mamie est vexée, le bruit continue. (-2 réputation)"
+        "result": "Mamie est vexée, le bruit continue. (-2 réputation)",
+        "hours": 0
       }
     ],
     "urgence": 1,

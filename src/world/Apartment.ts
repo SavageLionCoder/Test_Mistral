@@ -603,7 +603,7 @@ export class Apartment {
 
   tickCriticality(dt: number): void {
     if (!this.activeQuest) return;
-    this.criticality = Math.min(1, this.criticality + dt / 35);
+    this.criticality = Math.min(1, this.criticality + dt / 55);
     if (this.criticality > 0.7 && !this.activeQuest.mystery) {
       this.questRimMat.color.setHex(0xff5252);
     }

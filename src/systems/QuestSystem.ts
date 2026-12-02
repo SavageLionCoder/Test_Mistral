@@ -168,7 +168,8 @@ export class QuestSystem {
 
   /** Le résident est-il disponible pour une quête du tirage aléatoire maintenant ? */
   private residentAvailable(residentId: string, urgence: number): boolean {
-    if (!this.building.apartmentOfResident(residentId)) return false;
+    const apt = this.building.apartmentOfResident(residentId);
+    if (!apt || apt.activeQuest) return false;
     if (this.onResidentCooldown(residentId)) return false;
     return !this.blocksSpawnNow(residentId, urgence);
   }
@@ -191,7 +192,7 @@ export class QuestSystem {
     const candidates = pool.filter(
       (q) =>
         GameRules.questAllowedInPhase(q, this.phase) &&
-        this.residentAvailable(q.residentId, q.urgence ?? 1) &&
+        ((q.maintenance !== undefined && !!this.firstFreePresent()) || this.residentAvailable(q.residentId, q.urgence ?? 1)) &&
         GameRules.canSpawnPoolQuest(q, {
           day: gm.day,
           spawnedOn: gm.questSpawnedOn,
@@ -211,8 +212,13 @@ export class QuestSystem {
 
   private spawn(q: QuestData): boolean {
     if (this.queue.length >= CONFIG.maxQueue) return false;
-    let apt = this.building.apartmentOfResident(q.residentId);
-    if (!apt || apt.activeQuest || this.blocksSpawnNow(q.residentId, q.urgence ?? 1)) apt = this.firstFreePresent();
+    const ownerApt = this.building.apartmentOfResident(q.residentId);
+    let apt: Apartment | null = ownerApt;
+    if (q.maintenance !== undefined || !ownerApt) {
+      if (!apt || apt.activeQuest || this.blocksSpawnNow(q.residentId, q.urgence ?? 1)) apt = this.firstFreePresent();
+    } else if (ownerApt.activeQuest || this.blocksSpawnNow(q.residentId, q.urgence ?? 1)) {
+      return false;
+    }
     if (!apt) return false;
     return this.spawnAt(q, apt);
   }
@@ -259,10 +265,22 @@ export class QuestSystem {
       id: q.id,
       title: q.title,
       residentId: resId,
+      residentName: who,
+      apartment: GameRules.apartmentLabel(apt.floor, apt.column),
+      involves: q.involves ?? null,
+      specialist: q.specialist ?? null,
+      xpTrack: q.xpTrack ?? null,
       mystery: q.mystery,
       urgence: q.urgence ?? 1,
       hours: GameRules.questHours(q),
-      maintenance: q.maintenance ?? null
+      maintenance: q.maintenance ?? null,
+      availableChoices: q.choices.map((ch, idx) => ({
+        index: idx,
+        label: ch.label,
+        money: ch.money,
+        reputation: ch.reputation,
+        hours: GameRules.choiceHours(q, ch)
+      }))
     });
     this.onQueueChanged?.();
     return true;
@@ -352,14 +370,20 @@ export class QuestSystem {
     }
     let rep = c.reputation;
     if (opts.selfDone) rep = GameRules.selfDoneReputation(rep);
+    const baseRepAfterSelf = rep;
     rep = GameRules.reputationAfterDelay(rep, opts.daysDelayed ?? 0);
+    const speedBonus = rep - baseRepAfterSelf;
     const eff = { ...c, reputation: rep };
     let money = eff.money;
-    if (money < 0 && (p.data.xpTrack ?? 'bricolage') === 'bricolage' && gm.skillLevel('bricolage') >= 1) money += 1;
+    const bricoSaved = money < 0 && (p.data.xpTrack ?? 'bricolage') === 'bricolage' && gm.skillLevel('bricolage') >= 1 ? 1 : 0;
+    if (bricoSaved) money += bricoSaved;
     gm.applyDeltas(money, eff.reputation);
     gm.questsResolved++;
     if (isMaintenanceDo) gm.registerMaintenanceDone();
-    if (p.data.xpTrack) gm.addXp(p.data.xpTrack, 1);
+    if (p.data.xpTrack) {
+      const xpGain = p.data.xpTrack === 'mediation' && p.data.involves ? 2 : 1;
+      gm.addXp(p.data.xpTrack, xpGain);
+    }
 
     const resId = p.apartment?.resident?.id;
     if (resId) {
@@ -376,17 +400,39 @@ export class QuestSystem {
     haptic(15);
     this.showDeltas({ ...eff, money });
     p.apartment?.residentObj?.setMood(eff.reputation < 0 ? 'angry' : 'happy');
-    callBridge('toast', eff.result);
+    const bonusNotes: string[] = [];
+    if (speedBonus > 0) bonusNotes.push('+' + speedBonus + ' vitesse');
+    if (bricoSaved > 0) bonusNotes.push('+1 F bricolage');
+    const toastMsg = bonusNotes.length ? eff.result + ' [' + bonusNotes.join(', ') + ']' : eff.result;
+    callBridge('toast', toastMsg);
     callBridge('hideSheet');
+    const chosenIndex = p.data.choices.findIndex((x) => x === c || x.label === c.label);
     this.onBalanceEvent?.('quest_resolved', {
       id: p.data.id,
       title: p.data.title,
       residentId: resId ?? p.data.residentId,
+      residentName: p.apartment?.resident?.name ?? null,
+      apartment: p.apartment ? GameRules.apartmentLabel(p.apartment.floor, p.apartment.column) : null,
+      involves: p.data.involves ?? null,
+      specialist: p.data.specialist ?? null,
+      xpTrack: p.data.xpTrack ?? null,
+      chosenIndex,
       choiceLabel: eff.label,
+      baseMoney: c.money,
       money,
+      baseReputation: c.reputation,
+      speedBonus,
       reputation: eff.reputation,
+      hours,
       selfDone: !!opts.selfDone,
-      daysDelayed: opts.daysDelayed ?? 0
+      daysDelayed: opts.daysDelayed ?? 0,
+      availableChoices: p.data.choices.map((ch, idx) => ({
+        index: idx,
+        label: ch.label,
+        money: ch.money,
+        reputation: ch.reputation,
+        hours: GameRules.choiceHours(p.data, ch)
+      }))
     });
     this.onQuestResolved?.(p, eff);
     this.finish(p);

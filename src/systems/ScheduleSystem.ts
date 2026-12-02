@@ -207,7 +207,8 @@ export class ScheduleSystem {
     const gm = GameManager.instance;
     const late = this.overdue();
     if (late.length) {
-      callBridge('toast', late.length + ' quête(s) planifiée(s) en retard : le bonus de réputation continue de fondre.');
+      const n = late.length;
+      callBridge('toast', n + (n > 1 ? ' quêtes planifiées en retard' : ' quête planifiée en retard') + ' : le bonus de réputation continue de fondre.');
     }
     gm.emit('schedule');
   }

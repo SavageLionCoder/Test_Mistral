@@ -228,11 +228,11 @@ describe('V3 : myst\u00e8re global et comp\u00e9tences', () => {
   });
 
   it('skillLevel suit les seuils de CONFIG', () => {
-    expect(CONFIG.skillXpThresholds).toEqual([5, 12, 20]);
+    expect(CONFIG.skillXpThresholds).toEqual([8, 18, 32]);
     expect(GameRules.skillLevel(0)).toBe(0);
-    expect(GameRules.skillLevel(5)).toBe(1);
-    expect(GameRules.skillLevel(12)).toBe(2);
-    expect(GameRules.skillLevel(20)).toBe(3);
+    expect(GameRules.skillLevel(8)).toBe(1);
+    expect(GameRules.skillLevel(18)).toBe(2);
+    expect(GameRules.skillLevel(32)).toBe(3);
     expect(GameRules.skillLevel(99)).toBe(3);
   });
 

@@ -173,10 +173,10 @@ describe('UI.build/init + HUD', () => {
 
   it('setClock / refreshPause / refreshSpeed / refreshMysteries / setHudVisible / setEmpty', () => {
     ui.setClock(0.25, 'day');
-    expect(q('clock').textContent?.trim()).toBe('12h00');
+    expect(q('clock').textContent?.trim()).toBe('J1 · 12h00');
     expect(q('clock').querySelector('svg')).not.toBeNull();
-    ui.setClock(0.8, 'night');
-    expect(q('clock').textContent?.trim()).toBe('01h12');
+    ui.setClock(0.8, 'night', 5);
+    expect(q('clock').textContent?.trim()).toBe('J5 · 01h12');
     expect(q('clock').querySelector('svg')).not.toBeNull();
     expect(q('day')).toBeNull();
     expect(q('tier-badge')).not.toBeNull();

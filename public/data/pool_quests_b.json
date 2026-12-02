@@ -13,9 +13,26 @@
     "when": "day",
     "xpTrack": "mediation",
     "choices": [
-      {"label":"Cadrer la visite avec Nina à l'avance","money":0,"reputation":4,"result":"Vidéo montage impeccable. (+4 réputation)"},
-      {"label":"Laisser Nina filmer librement","money":0,"reputation":1,"result":"Nina poste tout, même le règlement. (+1 réputation)"},
-      {"label":"Interdire la caméra","money":0,"reputation":-3,"result":"Nina boude et poste quand même. (-3 réputation)"}
+      {
+        "label": "Cadrer la visite avec Nina à l'avance",
+        "money": 0,
+        "reputation": 2,
+        "result": "Vidéo montage impeccable. (+2 réputation)"
+      },
+      {
+        "label": "Laisser Nina filmer librement",
+        "money": 0,
+        "reputation": 1,
+        "result": "Nina poste tout, même le règlement. (+1 réputation)",
+        "hours": 0
+      },
+      {
+        "label": "Interdire la caméra",
+        "money": 0,
+        "reputation": -3,
+        "result": "Nina boude et poste quand même. (-3 réputation)",
+        "hours": 0
+      }
     ]
   },
   {
@@ -32,9 +49,25 @@
     "when": "day",
     "xpTrack": "mediation",
     "choices": [
-      {"label":"Rédiger un projet de révision avec Mme Dubois","money":-3,"reputation":5,"result":"Projet commun présenté au conseil. (-3 argent, +5 réputation)"},
-      {"label":"Lire les articles anciens à voix haute dans le hall","money":0,"reputation":2,"result":"Séance de lecture historique. (+2 réputation)"},
-      {"label":"Laisser le règlement tel quel","money":0,"reputation":-2,"result":"Certaines règles datent d'avant les ascenseurs. (-2 réputation)"}
+      {
+        "label": "Rédiger un projet de révision avec Mme Dubois",
+        "money": -4,
+        "reputation": 5,
+        "result": "Projet commun présenté au conseil. (-4 argent, +5 réputation)"
+      },
+      {
+        "label": "Lire les articles anciens à voix haute dans le hall",
+        "money": 0,
+        "reputation": 2,
+        "result": "Séance de lecture historique. (+2 réputation)"
+      },
+      {
+        "label": "Laisser le règlement tel quel",
+        "money": 0,
+        "reputation": -2,
+        "result": "Certaines règles datent d'avant les ascenseurs. (-2 réputation)",
+        "hours": 0
+      }
     ]
   },
   {
@@ -51,9 +84,25 @@
     "when": "day",
     "xpTrack": "mediation",
     "choices": [
-      {"label":"Organiser l'expo avec Mamie","money":-2,"reputation":4,"result":"Le hall a son musée, Mamie adore. (-2 argent, +4 réputation)"},
-      {"label":"Accrocher les clichés seul au mur","money":-1,"reputation":2,"result":"Expo sauvage mais jolie. (-1 argent, +2 réputation)"},
-      {"label":"Garder les clichés chez lui","money":0,"reputation":-1,"result":"Dommage pour le hall. (-1 réputation)"}
+      {
+        "label": "Organiser l'expo avec Mamie",
+        "money": -4,
+        "reputation": 4,
+        "result": "Le hall a son musée, Mamie adore. (-4 argent, +4 réputation)"
+      },
+      {
+        "label": "Accrocher les clichés seul au mur",
+        "money": -4,
+        "reputation": 4,
+        "result": "Expo sauvage mais jolie. (-4 argent, +4 réputation)"
+      },
+      {
+        "label": "Garder les clichés chez lui",
+        "money": 0,
+        "reputation": -1,
+        "result": "Dommage pour le hall. (-1 réputation)",
+        "hours": 0
+      }
     ]
   },
   {
@@ -70,9 +119,26 @@
     "when": "day",
     "xpTrack": "mediation",
     "choices": [
-      {"label":"Déposer le pain sans bruit, sous la porte","money":0,"reputation":4,"result":"Mme Dubois n'a rien entendu. (+4 réputation)"},
-      {"label":"Prévenir les voisins la veille","money":0,"reputation":2,"result":"Prévenus, ils apprécient. (+2 réputation)"},
-      {"label":"Passer à 6h pile quand même","money":0,"reputation":-3,"result":"Mme Dubois n'a pas dormi. (-3 réputation)"}
+      {
+        "label": "Déposer le pain sans bruit, sous la porte",
+        "money": 0,
+        "reputation": 2,
+        "result": "Mme Dubois n'a rien entendu. (+2 réputation)"
+      },
+      {
+        "label": "Prévenir les voisins la veille",
+        "money": 0,
+        "reputation": 1,
+        "result": "Prévenus, ils apprécient. (+2 réputation)",
+        "hours": 0
+      },
+      {
+        "label": "Passer à 6h pile quand même",
+        "money": 0,
+        "reputation": -3,
+        "result": "Mme Dubois n'a pas dormi. (-3 réputation)",
+        "hours": 0
+      }
     ]
   },
   {
@@ -89,9 +155,25 @@
     "when": "night",
     "xpTrack": "bricolage",
     "choices": [
-      {"label":"Décaler le groupe et isoler les vibrations avec Léo","money":-6,"reputation":5,"result":"La cave retrouve le silence. (-6 argent, +5 réputation)"},
-      {"label":"Débrancher le groupe la nuit","money":0,"reputation":2,"result":"Silence… et pain rassis. (+2 réputation)"},
-      {"label":"Laisser tourner","money":0,"reputation":-6,"result":"Tout le monde entend le compresseur. (-6 réputation)"}
+      {
+        "label": "Décaler le groupe et isoler les vibrations avec Léo",
+        "money": -7,
+        "reputation": 5,
+        "result": "La cave retrouve le silence. (-7 argent, +5 réputation)"
+      },
+      {
+        "label": "Débrancher le groupe la nuit",
+        "money": 0,
+        "reputation": 2,
+        "result": "Silence… et pain rassis. (+2 réputation)"
+      },
+      {
+        "label": "Laisser tourner",
+        "money": 0,
+        "reputation": -6,
+        "result": "Tout le monde entend le compresseur. (-6 réputation)",
+        "hours": 0
+      }
     ]
   },
   {
@@ -108,9 +190,25 @@
     "when": "day",
     "xpTrack": "bricolage",
     "choices": [
-      {"label":"Fabriquer l'étagère en bois avec Enzo","money":-3,"reputation":4,"result":"Étagère en bois massif, Enzo est fier. (-3 argent, +4 réputation)"},
-      {"label":"Acheter une étagère en kit","money":-5,"reputation":2,"result":"Étagère montée de travers. (-5 argent, +2 réputation)"},
-      {"label":"Pas d'étagère","money":0,"reputation":-2,"result":"Les pains finissent sur le banc. (-2 réputation)"}
+      {
+        "label": "Fabriquer l'étagère en bois avec Enzo",
+        "money": -4,
+        "reputation": 4,
+        "result": "Étagère en bois massif, Enzo est fier. (-4 argent, +4 réputation)"
+      },
+      {
+        "label": "Acheter une étagère en kit",
+        "money": -6,
+        "reputation": 4,
+        "result": "Étagère montée de travers. (-6 argent, +4 réputation)"
+      },
+      {
+        "label": "Pas d'étagère",
+        "money": 0,
+        "reputation": -2,
+        "result": "Les pains finissent sur le banc. (-2 réputation)",
+        "hours": 0
+      }
     ]
   },
   {
@@ -127,9 +225,26 @@
     "when": "day",
     "xpTrack": "mediation",
     "choices": [
-      {"label":"Répéter dans la cave, sur un tapis","money":-2,"reputation":4,"result":"Les Martin n'entendent plus rien. (-2 argent, +4 réputation)"},
-      {"label":"Jouer fenêtre ouverte, « pour le quartier »","money":0,"reputation":-2,"result":"Le bébé Rose pleure. (-2 réputation)"},
-      {"label":"Arrêter le violon","money":0,"reputation":-5,"result":"Sofia boude dans son appartement. (-5 réputation)"}
+      {
+        "label": "Répéter dans la cave, sur un tapis",
+        "money": -4,
+        "reputation": 4,
+        "result": "Les Martin n'entendent plus rien. (-4 argent, +4 réputation)"
+      },
+      {
+        "label": "Jouer fenêtre ouverte, « pour le quartier »",
+        "money": 0,
+        "reputation": -2,
+        "result": "Le bébé Rose pleure. (-2 réputation)",
+        "hours": 0
+      },
+      {
+        "label": "Arrêter le violon",
+        "money": 0,
+        "reputation": -5,
+        "result": "Sofia boude dans son appartement. (-5 réputation)",
+        "hours": 0
+      }
     ]
   },
   {
@@ -147,9 +262,24 @@
     "xpTrack": "enquete",
     "specialist": "detective",
     "choices": [
-      {"label":"Confier l'affaire à un détective","money":-15,"reputation":6,"result":"Le détective retrouve l'archet chez un brocanteur. (-15 argent, +6 réputation)"},
-      {"label":"Faire le tour des voisins soi-même","money":0,"reputation":3,"result":"Léo nie tout, l'archet reste introuvable. (+3 réputation)"},
-      {"label":"Racheter un archet","money":-10,"reputation":-2,"result":"Nouvel archet, mauvaise qualité. (-10 argent, -2 réputation)"}
+      {
+        "label": "Confier l'affaire à un détective",
+        "money": -15,
+        "reputation": 6,
+        "result": "Le détective retrouve l'archet chez un brocanteur. (-15 argent, +6 réputation)"
+      },
+      {
+        "label": "Faire le tour des voisins soi-même",
+        "money": 0,
+        "reputation": 1,
+        "result": "Léo nie tout, l'archet reste introuvable. (+1 réputation)"
+      },
+      {
+        "label": "Racheter un archet",
+        "money": -10,
+        "reputation": -2,
+        "result": "Nouvel archet, mauvaise qualité. (-10 argent, -2 réputation)"
+      }
     ]
   },
   {
@@ -166,9 +296,25 @@
     "when": "day",
     "xpTrack": "mediation",
     "choices": [
-      {"label":"Organiser avec Céleste et Nina","money":-3,"reputation":5,"result":"Toit plein à craquer, Céleste a compté 12 étoiles. (-3 argent, +5 réputation)"},
-      {"label":"Concert solo au crépuscule","money":0,"reputation":2,"result":"Joli mais peu de monde. (+2 réputation)"},
-      {"label":"Annuler, il va pleuvoir","money":0,"reputation":-2,"result":"Nina avait déjà posté l'événement. (-2 réputation)"}
+      {
+        "label": "Organiser avec Céleste et Nina",
+        "money": -4,
+        "reputation": 5,
+        "result": "Toit plein à craquer, Céleste a compté 12 étoiles. (-4 argent, +5 réputation)"
+      },
+      {
+        "label": "Concert solo au crépuscule",
+        "money": 0,
+        "reputation": 2,
+        "result": "Joli mais peu de monde. (+2 réputation)"
+      },
+      {
+        "label": "Annuler, il va pleuvoir",
+        "money": 0,
+        "reputation": -2,
+        "result": "Nina avait déjà posté l'événement. (-2 réputation)",
+        "hours": 0
+      }
     ]
   },
   {
@@ -185,9 +331,25 @@
     "when": "day",
     "xpTrack": "bricolage",
     "choices": [
-      {"label":"Arroser et rempoter avec Mamie","money":-3,"reputation":5,"result":"Hall verdoyant, Mamie a apporté ses arrosoirs. (-3 argent, +5 réputation)"},
-      {"label":"Juste arroser","money":-1,"reputation":2,"result":"Elles repartent doucement. (-1 argent, +2 réputation)"},
-      {"label":"Laisser faner","money":0,"reputation":-4,"result":"Le hall a l'air d'un cimetière. (-4 réputation)"}
+      {
+        "label": "Arroser et rempoter avec Mamie",
+        "money": -4,
+        "reputation": 5,
+        "result": "Hall verdoyant, Mamie a apporté ses arrosoirs. (-4 argent, +5 réputation)"
+      },
+      {
+        "label": "Juste arroser",
+        "money": -4,
+        "reputation": 4,
+        "result": "Elles repartent doucement. (-4 argent, +4 réputation)"
+      },
+      {
+        "label": "Laisser faner",
+        "money": 0,
+        "reputation": -4,
+        "result": "Le hall a l'air d'un cimetière. (-4 réputation)",
+        "hours": 0
+      }
     ]
   },
   {
@@ -204,9 +366,25 @@
     "when": "day",
     "xpTrack": "mediation",
     "choices": [
-      {"label":"Prévenir Mamie de le rentrer le soir","money":0,"reputation":4,"result":"Les plates-bandes sont épargnées. (+4 réputation)"},
-      {"label":"Installer un bac à litière dans la cour","money":-4,"reputation":4,"result":"Minou a son coin. (-4 argent, +4 réputation)"},
-      {"label":"Chasser Minou","money":0,"reputation":-2,"result":"Il revient chaque matin. (-2 réputation)"}
+      {
+        "label": "Prévenir Mamie de le rentrer le soir",
+        "money": 0,
+        "reputation": 1,
+        "result": "Les plates-bandes sont épargnées. (+1 réputation)"
+      },
+      {
+        "label": "Installer un bac à litière dans la cour",
+        "money": -4,
+        "reputation": 4,
+        "result": "Minou a son coin. (-4 argent, +4 réputation)"
+      },
+      {
+        "label": "Chasser Minou",
+        "money": 0,
+        "reputation": -2,
+        "result": "Il revient chaque matin. (-2 réputation)",
+        "hours": 0
+      }
     ]
   },
   {
@@ -223,9 +401,26 @@
     "when": "day",
     "xpTrack": "mediation",
     "choices": [
-      {"label":"Leur rappeler que le hall est commun","money":0,"reputation":4,"result":"Décor retiré. (+4 réputation)"},
-      {"label":"Autoriser une déco sobre, retirée le lendemain","money":0,"reputation":3,"result":"Mariage réussi, hall rendu propre. (+3 réputation)"},
-      {"label":"Tout arracher sans prévenir","money":0,"reputation":-3,"result":"Le couple est vexé. (-3 réputation)"}
+      {
+        "label": "Leur rappeler que le hall est commun",
+        "money": 0,
+        "reputation": 2,
+        "result": "Décor retiré. (+2 réputation)"
+      },
+      {
+        "label": "Autoriser une déco sobre, retirée le lendemain",
+        "money": 0,
+        "reputation": 1,
+        "result": "Mariage réussi, hall rendu propre. (+2 réputation)",
+        "hours": 0
+      },
+      {
+        "label": "Tout arracher sans prévenir",
+        "money": 0,
+        "reputation": -3,
+        "result": "Le couple est vexé. (-3 réputation)",
+        "hours": 0
+      }
     ]
   },
   {
@@ -242,9 +437,26 @@
     "when": "day",
     "xpTrack": "mediation",
     "choices": [
-      {"label":"Décaler à 11h et prévenir tout le monde","money":0,"reputation":4,"result":"Séance réussie, perceuse comprise. (+4 réputation)"},
-      {"label":"Crier « un, deux, trois » plus fort que la perceuse","money":0,"reputation":-2,"result":"Le couple du 2B sort en peignoir. (-2 réputation)"},
-      {"label":"Annuler la séance","money":0,"reputation":-3,"result":"Les voisins inscrits sont déçus. (-3 réputation)"}
+      {
+        "label": "Décaler à 11h et prévenir tout le monde",
+        "money": 0,
+        "reputation": 2,
+        "result": "Séance réussie, perceuse comprise. (+2 réputation)"
+      },
+      {
+        "label": "Crier « un, deux, trois » plus fort que la perceuse",
+        "money": 0,
+        "reputation": -2,
+        "result": "Le couple du 2B sort en peignoir. (-2 réputation)",
+        "hours": 0
+      },
+      {
+        "label": "Annuler la séance",
+        "money": 0,
+        "reputation": -3,
+        "result": "Les voisins inscrits sont déçus. (-3 réputation)",
+        "hours": 0
+      }
     ]
   },
   {
@@ -260,9 +472,25 @@
     "when": "day",
     "xpTrack": "bricolage",
     "choices": [
-      {"label":"Changer le carreau soi-même","money":-6,"reputation":5,"result":"Vitre neuve, imputée à personne. (-6 argent, +5 réputation)"},
-      {"label":"Déclarer à l'assurance de l'immeuble","money":0,"reputation":3,"result":"Dossier en cours. (+3 réputation)"},
-      {"label":"Laisser la vitre cassée","money":0,"reputation":-6,"result":"Courant d'air dans l'escalier. (-6 réputation)"}
+      {
+        "label": "Changer le carreau soi-même",
+        "money": -7,
+        "reputation": 5,
+        "result": "Vitre neuve, imputée à personne. (-7 argent, +5 réputation)"
+      },
+      {
+        "label": "Déclarer à l'assurance de l'immeuble",
+        "money": 0,
+        "reputation": 1,
+        "result": "Dossier en cours. (+1 réputation)"
+      },
+      {
+        "label": "Laisser la vitre cassée",
+        "money": 0,
+        "reputation": -6,
+        "result": "Courant d'air dans l'escalier. (-6 réputation)",
+        "hours": 0
+      }
     ]
   },
   {
@@ -279,9 +507,25 @@
     "when": "day",
     "xpTrack": "mediation",
     "choices": [
-      {"label":"Lui rappeler de viser la partie dégagée de la cour","money":0,"reputation":4,"result":"Plus de ballon sur les vitres. (+4 réputation)"},
-      {"label":"Prévoir un filet de protection sur la façade","money":-5,"reputation":5,"result":"Les fenêtres sont protégées. (-5 argent, +5 réputation)"},
-      {"label":"Laisser jouer","money":0,"reputation":-3,"result":"Un carreau finira par casser. (-3 réputation)"}
+      {
+        "label": "Lui rappeler de viser la partie dégagée de la cour",
+        "money": 0,
+        "reputation": 1,
+        "result": "Plus de ballon sur les vitres. (+1 réputation)"
+      },
+      {
+        "label": "Prévoir un filet de protection sur la façade",
+        "money": -6,
+        "reputation": 5,
+        "result": "Les fenêtres sont protégées. (-6 argent, +5 réputation)"
+      },
+      {
+        "label": "Laisser jouer",
+        "money": 0,
+        "reputation": -3,
+        "result": "Un carreau finira par casser. (-3 réputation)",
+        "hours": 0
+      }
     ]
   },
   {
@@ -298,9 +542,25 @@
     "when": "night",
     "xpTrack": "mediation",
     "choices": [
-      {"label":"Prévenir Céleste et baisser le ton après 21h","money":0,"reputation":4,"result":"Céleste dort mieux, elle remercie. (+4 réputation)"},
-      {"label":"Inviter Céleste à dîner pour négocier","money":-5,"reputation":5,"result":"Dîner mémorable, Céleste a adoré. (-5 argent, +5 réputation)"},
-      {"label":"Continuer à 22h comme avant","money":0,"reputation":-5,"result":"Céleste pointe son télescope vers sa fenêtre. (-5 réputation)"}
+      {
+        "label": "Prévenir Céleste et baisser le ton après 21h",
+        "money": 0,
+        "reputation": 1,
+        "result": "Céleste dort mieux, elle remercie. (+1 réputation)"
+      },
+      {
+        "label": "Inviter Céleste à dîner pour négocier",
+        "money": -6,
+        "reputation": 5,
+        "result": "Dîner mémorable, Céleste a adoré. (-6 argent, +5 réputation)"
+      },
+      {
+        "label": "Continuer à 22h comme avant",
+        "money": 0,
+        "reputation": -5,
+        "result": "Céleste pointe son télescope vers sa fenêtre. (-5 réputation)",
+        "hours": 0
+      }
     ]
   },
   {
@@ -317,9 +577,25 @@
     "when": "day",
     "xpTrack": "mediation",
     "choices": [
-      {"label":"Passer par le conseil syndical avec Mme Dubois","money":-4,"reputation":5,"result":"Autorisation votée, dîner organisé. (-4 argent, +5 réputation)"},
-      {"label":"Organiser sans demander","money":0,"reputation":-3,"result":"Mme Dubois rappelle le règlement. (-3 réputation)"},
-      {"label":"Louer un restaurant à la place","money":-10,"reputation":1,"result":"Chère soirée, personne du quartier. (-10 argent, +1 réputation)"}
+      {
+        "label": "Passer par le conseil syndical avec Mme Dubois",
+        "money": -4,
+        "reputation": 5,
+        "result": "Autorisation votée, dîner organisé. (-4 argent, +5 réputation)"
+      },
+      {
+        "label": "Organiser sans demander",
+        "money": 0,
+        "reputation": -3,
+        "result": "Mme Dubois rappelle le règlement. (-3 réputation)",
+        "hours": 0
+      },
+      {
+        "label": "Louer un restaurant à la place",
+        "money": -10,
+        "reputation": 4,
+        "result": "Chère soirée, personne du quartier. (-10 argent, +4 réputation)"
+      }
     ]
   },
   {
@@ -336,9 +612,25 @@
     "xpTrack": "bricolage",
     "specialist": "serrurier",
     "choices": [
-      {"label":"Appeler un serrurier en urgence","money":-14,"reputation":6,"result":"Ascenseur réparé dans l'heure. (-14 argent, +6 réputation)"},
-      {"label":"Forcer les portes avec Léo","money":-3,"reputation":2,"result":"Ça repart… avec une porte tordue. (-3 argent, +2 réputation)"},
-      {"label":"Prendre les escaliers et attendre","money":0,"reputation":-6,"result":"Mamie monte à pied, 4e étage. (-6 réputation)"}
+      {
+        "label": "Appeler un serrurier en urgence",
+        "money": -14,
+        "reputation": 6,
+        "result": "Ascenseur réparé dans l'heure. (-14 argent, +6 réputation)"
+      },
+      {
+        "label": "Forcer les portes avec Léo",
+        "money": -4,
+        "reputation": 4,
+        "result": "Ça repart… avec une porte tordue. (-4 argent, +4 réputation)"
+      },
+      {
+        "label": "Prendre les escaliers et attendre",
+        "money": 0,
+        "reputation": -6,
+        "result": "Mamie monte à pied, 4e étage. (-6 réputation)",
+        "hours": 0
+      }
     ]
   }
 ]

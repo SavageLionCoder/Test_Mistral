@@ -15,15 +15,16 @@
       },
       {
         "label": "Colmater vous-même",
-        "money": -2,
-        "reputation": 3,
-        "result": "Colmatage amateur... ça tient pour l'instant. (-2 argent, +3 réputation)"
+        "money": -4,
+        "reputation": 4,
+        "result": "Colmatage amateur... ça tient pour l'instant. (-4 argent, +4 réputation)"
       },
       {
         "label": "Ignorer pour l'instant",
         "money": 0,
         "reputation": -8,
-        "result": "L'eau continue de couler... (-8 réputation)"
+        "result": "L'eau continue de couler... (-8 réputation)",
+        "hours": 0
       }
     ],
     "urgence": 3,
@@ -50,7 +51,8 @@
         "label": "Ne rien faire",
         "money": 0,
         "reputation": -2,
-        "result": "Lucas n'est pas content. (-2 réputation)"
+        "result": "Lucas n'est pas content. (-2 réputation)",
+        "hours": 0
       },
       {
         "label": "Enquêter",
@@ -75,8 +77,8 @@
       {
         "label": "Médier calmement",
         "money": 0,
-        "reputation": 4,
-        "result": "Les deux voisins se sont serré la main. (+4 réputation)"
+        "reputation": 2,
+        "result": "Les deux voisins se sont serré la main. (+2 réputation)"
       },
       {
         "label": "Prendre parti pour les Martin",
@@ -88,7 +90,8 @@
         "label": "Laisser se débrouiller",
         "money": 0,
         "reputation": -4,
-        "result": "La dispute continue. (-4 réputation)"
+        "result": "La dispute continue. (-4 réputation)",
+        "hours": 0
       }
     ],
     "urgence": 2,
@@ -106,9 +109,9 @@
     "choices": [
       {
         "label": "Chercher le chat",
-        "money": -1,
+        "money": -4,
         "reputation": 5,
-        "result": "Minou retrouvé dans la cave ! Mamie est aux anges. (-1 argent, +5 réputation)"
+        "result": "Minou retrouvé dans la cave ! Mamie est aux anges. (-4 argent, +5 réputation)"
       },
       {
         "label": "Mettre une affiche",
@@ -120,7 +123,8 @@
         "label": "Ce n'est pas mon problème",
         "money": 0,
         "reputation": -3,
-        "result": "Mamie est déçue. (-3 réputation)"
+        "result": "Mamie est déçue. (-3 réputation)",
+        "hours": 0
       }
     ],
     "urgence": 3,
@@ -138,9 +142,9 @@
     "choices": [
       {
         "label": "Échelonner le paiement",
-        "money": -2,
+        "money": -4,
         "reputation": 4,
-        "result": "Un accord est trouvé. (-2 argent, +4 réputation)"
+        "result": "Un accord est trouvé. (-4 argent, +4 réputation)"
       },
       {
         "label": "Exiger le paiement immédiat",
@@ -150,9 +154,9 @@
       },
       {
         "label": "Offrir un geste commercial",
-        "money": -3,
+        "money": -4,
         "reputation": 6,
-        "result": "Karim vous recommande à tout le monde. (-3 argent, +6 réputation)"
+        "result": "Karim vous recommande à tout le monde. (-4 argent, +6 réputation)"
       }
     ],
     "urgence": 2,
@@ -170,9 +174,9 @@
     "choices": [
       {
         "label": "L'attraper avec un filet",
-        "money": -2,
+        "money": -4,
         "reputation": 6,
-        "result": "Automate capturé ! Léon vous offre un café parfait. (-2 argent, +6 réputation)"
+        "result": "Automate capturé ! Léon vous offre un café parfait. (-4 argent, +6 réputation)"
       },
       {
         "label": "Facturer les dégâts de vapeur",
@@ -184,7 +188,8 @@
         "label": "Le laisser tourner dans le hall",
         "money": 0,
         "reputation": -5,
-        "result": "L'automate a arrosé le courrier de café brûlant ! (-5 réputation)"
+        "result": "L'automate a arrosé le courrier de café brûlant ! (-5 réputation)",
+        "hours": 0
       }
     ],
     "urgence": 3,
@@ -224,9 +229,9 @@
     "choices": [
       {
         "label": "Lui demander de le rentrer",
-        "money": -1,
+        "money": -4,
         "reputation": 4,
-        "result": "Vélo rangé à la cave. Lucas jure que c'était temporaire. (-1 argent, +4 réputation)"
+        "result": "Vélo rangé à la cave. Lucas jure que c'était temporaire. (-4 argent, +4 réputation)"
       },
       {
         "label": "Rappel au règlement collé sur le vélo",
@@ -238,7 +243,8 @@
         "label": "Laisser le vélo là",
         "money": 0,
         "reputation": -4,
-        "result": "Le hall est encombré, tout le monde peste. (-4 réputation)"
+        "result": "Le hall est encombré, tout le monde peste. (-4 réputation)",
+        "hours": 0
       }
     ],
     "urgence": 1,
@@ -258,21 +264,22 @@
     "choices": [
       {
         "label": "Appeler un plombier pour les deux appartements",
-        "money": -8,
+        "money": -10,
         "reputation": 5,
-        "result": "Fuite réparée, Mme Dubois et les Martin sont soulagés. (-8 argent, +5 réputation)"
+        "result": "Fuite réparée, Mme Dubois et les Martin sont soulagés. (-10 argent, +5 réputation)"
       },
       {
         "label": "Monter voir les Martin d'abord",
-        "money": -2,
-        "reputation": 3,
-        "result": "Ils ont fermé le robinet en urgence. (-2 argent, +3 réputation)"
+        "money": -4,
+        "reputation": 4,
+        "result": "Ils ont fermé le robinet en urgence. (-4 argent, +4 réputation)"
       },
       {
         "label": "Laisser couler dans un seau",
         "money": 0,
         "reputation": -6,
-        "result": "Le seau déborde. Le plafond souffre. (-6 réputation)"
+        "result": "Le seau déborde. Le plafond souffre. (-6 réputation)",
+        "hours": 0
       }
     ],
     "urgence": 3,
@@ -291,9 +298,9 @@
     "choices": [
       {
         "label": "Toquer chez Lucas pour prévenir",
-        "money": -1,
+        "money": -4,
         "reputation": 4,
-        "result": "C'était ses pâtes. Lucas est gêné et offre un café. (-1 argent, +4 réputation)"
+        "result": "C'était ses pâtes. Lucas est gêné et offre un café. (-4 argent, +4 réputation)"
       },
       {
         "label": "Appeler les pompiers par précaution",
@@ -305,7 +312,8 @@
         "label": "Ouvrir la fenêtre et attendre",
         "money": 0,
         "reputation": -3,
-        "result": "L'odeur persiste toute la journée. (-3 réputation)"
+        "result": "L'odeur persiste toute la journée. (-3 réputation)",
+        "hours": 0
       }
     ],
     "urgence": 2,
@@ -324,9 +332,9 @@
     "choices": [
       {
         "label": "Monter leur parler calmement",
-        "money": -1,
+        "money": -4,
         "reputation": 4,
-        "result": "Les Martin ont acheté un tapis. Le calme revient. (-1 argent, +4 réputation)"
+        "result": "Les Martin ont acheté un tapis. Le calme revient. (-4 argent, +4 réputation)"
       },
       {
         "label": "Offrir un tapis épais aux Martin",
@@ -338,7 +346,8 @@
         "label": "Transmettre un constat au syndic",
         "money": 0,
         "reputation": -4,
-        "result": "Les Martin se sentent surveillés. (-4 réputation)"
+        "result": "Les Martin se sentent surveillés. (-4 réputation)",
+        "hours": 0
       }
     ],
     "urgence": 1,
@@ -359,20 +368,21 @@
       {
         "label": "Lui demander de l'enlever",
         "money": 0,
-        "reputation": 3,
-        "result": "Affiche retirée dans l'heure. (+3 réputation)"
+        "reputation": 1,
+        "result": "Affiche retirée dans l'heure. (+1 réputation)"
       },
       {
         "label": "L'autoriser avec un tampon officiel",
-        "money": -1,
+        "money": -4,
         "reputation": 4,
-        "result": "Affiche tamponnée « autorisé ». Lucas est ravi. (-1 argent, +4 réputation)"
+        "result": "Affiche tamponnée « autorisé ». Lucas est ravi. (-4 argent, +4 réputation)"
       },
       {
         "label": "Ignorer",
         "money": 0,
         "reputation": -3,
-        "result": "L'affiche reste trois semaines. (-3 réputation)"
+        "result": "L'affiche reste trois semaines. (-3 réputation)",
+        "hours": 0
       }
     ],
     "urgence": 1,
@@ -392,20 +402,21 @@
       {
         "label": "Leur rappeler le règlement et démonter avec eux",
         "money": 0,
-        "reputation": 4,
-        "result": "Étagère démontée, mur du palier rebouché. (+4 réputation)"
+        "reputation": 1,
+        "result": "Étagère démontée, mur du palier rebouché. (+1 réputation)"
       },
       {
         "label": "Prévenir le syndic sans rien toucher",
-        "money": -2,
-        "reputation": 2,
-        "result": "Lettre du syndic envoyée, l'étagère reste. (-2 argent, +2 réputation)"
+        "money": -4,
+        "reputation": 4,
+        "result": "Lettre du syndic envoyée, l'étagère reste. (-4 argent, +4 réputation)"
       },
       {
         "label": "Laisser l'étagère, elle est pratique",
         "money": 0,
         "reputation": -3,
-        "result": "Le palier est percé, le syndic râle. (-3 réputation)"
+        "result": "Le palier est percé, le syndic râle. (-3 réputation)",
+        "hours": 0
       }
     ],
     "urgence": 1,
@@ -426,20 +437,22 @@
       {
         "label": "Descendre frapper à sa porte",
         "money": 0,
-        "reputation": 3,
-        "result": "La musique baisse. Lucas grogne. (+3 réputation)"
+        "reputation": 2,
+        "result": "La musique baisse. Lucas grogne. (+2 réputation)"
       },
       {
         "label": "Rédiger un avertissement écrit",
         "money": 0,
-        "reputation": 4,
-        "result": "L'avertissement est signé et affiché. (+4 réputation)"
+        "reputation": 1,
+        "result": "L'avertissement est signé et affiché. (+2 réputation)",
+        "hours": 0
       },
       {
         "label": "Laisser faire",
         "money": 0,
         "reputation": -5,
-        "result": "Nuit blanche pour Mme Dubois. (-5 réputation)"
+        "result": "Nuit blanche pour Mme Dubois. (-5 réputation)",
+        "hours": 0
       }
     ],
     "urgence": 2,
@@ -460,20 +473,21 @@
       {
         "label": "Les ranger vous-même",
         "money": 0,
-        "reputation": 3,
-        "result": "Escalier dégagé, Rose retrouve ses voitures. (+3 réputation)"
+        "reputation": 1,
+        "result": "Escalier dégagé, Rose retrouve ses voitures. (+1 réputation)"
       },
       {
         "label": "Parler à Théo",
-        "money": -1,
+        "money": -4,
         "reputation": 4,
-        "result": "Un bac à jouets est installé en bas. (-1 argent, +4 réputation)"
+        "result": "Un bac à jouets est installé en bas. (-4 argent, +4 réputation)"
       },
       {
         "label": "Laisser traîner",
         "money": 0,
         "reputation": -3,
-        "result": "Quelqu'un trébuche. (-3 réputation)"
+        "result": "Quelqu'un trébuche. (-3 réputation)",
+        "hours": 0
       }
     ],
     "urgence": 1,
@@ -493,20 +507,21 @@
       {
         "label": "Aller la réclamer à Lucas",
         "money": 0,
-        "reputation": 3,
-        "result": "Échelle rendue à la loge. (+3 réputation)"
+        "reputation": 1,
+        "result": "Échelle rendue à la loge. (+1 réputation)"
       },
       {
         "label": "En racheter une pour la loge",
-        "money": -8,
+        "money": -10,
         "reputation": 4,
-        "result": "La loge est ré-équipée. (-8 argent, +4 réputation)"
+        "result": "La loge est ré-équipée. (-10 argent, +4 réputation)"
       },
       {
         "label": "Laisser filer",
         "money": 0,
         "reputation": -3,
-        "result": "Plus d'échelle à la loge pour les petits travaux. (-3 réputation)"
+        "result": "Plus d'échelle à la loge pour les petits travaux. (-3 réputation)",
+        "hours": 0
       }
     ],
     "urgence": 1,
@@ -526,20 +541,22 @@
       {
         "label": "Le déchirer et en discuter",
         "money": 0,
-        "reputation": 4,
-        "result": "Les Martin signent un accord de tranquillité. (+4 réputation)"
+        "reputation": 2,
+        "result": "Les Martin signent un accord de tranquillité. (+2 réputation)"
       },
       {
         "label": "Le transmettre au syndic",
         "money": 0,
         "reputation": -3,
-        "result": "Dossier instruit, ambiance glaciale. (-3 réputation)"
+        "result": "Dossier instruit, ambiance glaciale. (-3 réputation)",
+        "hours": 0
       },
       {
         "label": "Le garder en réserve",
         "money": 0,
         "reputation": 1,
-        "result": "Mme Dubois garde son constat au cas où. (+1 réputation)"
+        "result": "Mme Dubois garde son constat au cas où. (+1 réputation)",
+        "hours": 0
       }
     ],
     "urgence": 2,
@@ -562,20 +579,21 @@
       {
         "label": "L'enlever immédiatement",
         "money": 0,
-        "reputation": 3,
-        "result": "Hall propre, règlement respecté. (+3 réputation)"
+        "reputation": 1,
+        "result": "Hall propre, règlement respecté. (+1 réputation)"
       },
       {
         "label": "L'autoriser avec tampon",
-        "money": -1,
+        "money": -4,
         "reputation": 4,
-        "result": "Affiche tamponnée. Lucas exulte. (-1 argent, +4 réputation)"
+        "result": "Affiche tamponnée. Lucas exulte. (-4 argent, +4 réputation)"
       },
       {
         "label": "La laisser",
         "money": 0,
         "reputation": -3,
-        "result": "Deux autres affiches apparaissent. (-3 réputation)"
+        "result": "Deux autres affiches apparaissent. (-3 réputation)",
+        "hours": 0
       }
     ],
     "next": "mme_dubois_arc1_p2",
@@ -597,21 +615,22 @@
     "choices": [
       {
         "label": "Le recoller",
-        "money": -1,
-        "reputation": 2,
-        "result": "Recollé, mais tagué de « RÈGLEMENT » à côté. (-1 argent, +2 réputation)"
+        "money": -4,
+        "reputation": 4,
+        "result": "Recollé, mais tagué de « RÈGLEMENT » à côté. (-4 argent, +4 réputation)"
       },
       {
         "label": "Poser une caméra factice",
-        "money": -6,
-        "reputation": 3,
-        "result": "Plus d'affiche sauvage. (-6 argent, +3 réputation)"
+        "money": -9,
+        "reputation": 4,
+        "result": "Plus d'affiche sauvage. (-9 argent, +4 réputation)"
       },
       {
         "label": "Abandonner",
         "money": 0,
         "reputation": -3,
-        "result": "Le hall ressemble à un mur d'annonces. (-3 réputation)"
+        "result": "Le hall ressemble à un mur d'annonces. (-3 réputation)",
+        "hours": 0
       }
     ],
     "next": "mme_dubois_arc1_p3",

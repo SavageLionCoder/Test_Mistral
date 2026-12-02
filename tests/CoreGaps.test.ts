@@ -37,15 +37,15 @@ describe('GameManager (skills, alliances, indices, pause/vitesse, jour suivant)'
 
   it('addXp / skillLevel : niveaux selon les seuils CONFIG.skillXpThresholds', () => {
     const gm = new GameManager();
-    expect(CONFIG.skillXpThresholds).toEqual([5, 12, 20]);
+    expect(CONFIG.skillXpThresholds).toEqual([8, 18, 32]);
     expect(gm.skillLevel('bricolage')).toBe(0);
-    gm.addXp('bricolage', 5);
+    gm.addXp('bricolage', 8);
     expect(gm.skillLevel('bricolage')).toBe(1);
-    gm.addXp('bricolage', 7);
+    gm.addXp('bricolage', 10);
     expect(gm.skillLevel('bricolage')).toBe(2);
-    gm.addXp('enquete', 20);
+    gm.addXp('enquete', 32);
     expect(gm.skillLevel('enquete')).toBe(3);
-    expect(gm.skills.bricolage).toBe(12);
+    expect(gm.skills.bricolage).toBe(18);
   });
 
   it('useFreeSkillToday : une seule fois par jour', () => {

@@ -51,7 +51,7 @@ const contracts: ContractData[] = [
 ];
 
 const skills: SkillTrackData[] = [
-  { id: 'bricolage', name: 'Bricolage', icon: '🔧', levels: [{ xp: 5, label: 'Bricoleur' }, { xp: 12, label: 'Expert' }, { xp: 20, label: 'Maître' }] }
+  { id: 'bricolage', name: 'Bricolage', icon: '🔧', levels: [{ xp: 8, label: 'Bricoleur' }, { xp: 18, label: 'Expert' }, { xp: 32, label: 'Maître' }] }
 ];
 
 const maintenance: MaintenanceTaskData[] = [
@@ -93,7 +93,7 @@ function makeSnap(over: Partial<AdminSnapshot> = {}): AdminSnapshot {
     trust: { r1: 2, r2: -1 },
     council: { lastMeetingDay: 0, owned: ['p1', 'p2'], meetingsHeld: 1 },
     clues: ['indice x'],
-    skills: { bricolage: 6, mediation: 0, enquete: 0 },
+    skills: { bricolage: 9, mediation: 0, enquete: 0 },
     loan: { remaining: 9, perDay: 3 },
     apartments: { '1': { status: 'vacation', daysLeft: 2 } },
     contractOffered: ['ct1'],
@@ -274,8 +274,8 @@ describe('AdminStats — autres éléments', () => {
     expect(m.specialists[0].arrivalDay).toBe(8);
     expect(m.specialists[0].questId).toBe('q1');
     const brico = m.skills.find((s) => s.id === 'bricolage')!;
-    expect(brico.level).toBe(1); // 6 XP >= seuil 5
-    expect(brico.nextXp).toBe(12);
+    expect(brico.level).toBe(1); // 9 XP >= seuil 8
+    expect(brico.nextXp).toBe(18);
     expect(brico.nextLabel).toBe('Expert');
     expect(m.clues).toEqual(['indice x']);
     expect(m.contract.offered).toEqual(['ct1']);

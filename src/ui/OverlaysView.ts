@@ -55,14 +55,21 @@ export class OverlaysView {
     this.toastTimer = window.setTimeout(() => t.classList.add('hidden'), 3000);
   }
 
+  private floatActive = 0;
+
   floatText(text: string, cls: 'pos' | 'neg'): void {
     const layer = this.el['float-layer'];
+    const slot = this.floatActive++;
     const f = document.createElement('div');
     f.className = 'float-text ' + cls;
     f.textContent = text;
-    f.style.left = 50 + (Math.random() * 16 - 8) + '%';
+    f.style.left = 50 + ((slot % 3) - 1) * 8 + '%';
+    f.style.marginTop = (slot % 4) * 1.85 + 'rem';
     layer.appendChild(f);
-    window.setTimeout(() => f.remove(), 1200);
+    window.setTimeout(() => {
+      f.remove();
+      this.floatActive = Math.max(0, this.floatActive - 1);
+    }, 1200);
   }
 
   flash(color: string): void {

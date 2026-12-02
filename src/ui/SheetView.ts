@@ -172,6 +172,8 @@ export class SheetView {
     };
 
     const bricoDiscount = (q.xpTrack ?? 'bricolage') === 'bricolage' && gm.skillLevel('bricolage') >= 1;
+    const invRes = q.involves ? gm.residents.find((r) => r.id === q.involves) : null;
+    const shortName = (n: string) => n.split(' ').slice(0, 2).join(' ');
 
     if (!q.mystery) {
       q.choices.forEach((c, i) => {
@@ -186,6 +188,19 @@ export class SheetView {
           tag.className = 'delta pa';
           tag.textContent = '0h · immédiat';
           deltas.appendChild(tag);
+        } else if (ch !== hours && ch > 0) {
+          const tag = document.createElement('span');
+          tag.className = 'delta pa';
+          tag.textContent = ch + 'h (rapide)';
+          deltas.appendChild(tag);
+        }
+        if (invRes && c.reputation !== 0) {
+          const dip = document.createElement('span');
+          dip.className = 'delta dip';
+          dip.textContent = c.reputation > 0
+            ? shortName(who) + ' + · ' + shortName(invRes.name) + ' −'
+            : shortName(who) + ' − · ' + shortName(invRes.name) + ' +';
+          deltas.appendChild(dip);
         }
         addChoiceOption(String(i), c.label, deltas);
       });

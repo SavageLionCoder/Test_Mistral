@@ -152,17 +152,17 @@ describe('QuestSystem (coût PA avec skills, postpone, investigation)', () => {
   it('apCostFor : skill bricolage niv 2 => -1 PA (min 1), niv 3 => gratuit une fois/jour', () => {
     const q = quest('q1', { ap: 3 });
     expect(qs.apCostFor(q)).toBe(3);
-    gm.addXp('bricolage', 5); // niv 1 (seuil 5)
+    gm.addXp('bricolage', 8); // niv 1 (seuil 8)
     expect(qs.apCostFor(q)).toBe(3);
-    gm.addXp('bricolage', 7); // 12 xp => niv 2
+    gm.addXp('bricolage', 10); // 18 xp => niv 2
     expect(qs.apCostFor(q)).toBe(2);
-    gm.addXp('bricolage', 8); // 20 xp => niv 3
+    gm.addXp('bricolage', 14); // 32 xp => niv 3
     expect(qs.apCostFor(q)).toBe(0);
     expect(qs.apCostFor(q)).toBe(2); // compétence gratuite déjà utilisée aujourd'hui : reste le -1 du niv 2
   });
 
   it('apCostFor : les autres pistes (mediation/enquete) ne bénéficient pas du bonus bricolage', () => {
-    gm.addXp('bricolage', 20);
+    gm.addXp('bricolage', 32);
     expect(qs.apCostFor(quest('q1', { ap: 3, xpTrack: 'mediation' }))).toBe(3);
   });
 
@@ -189,7 +189,7 @@ describe('QuestSystem (coût PA avec skills, postpone, investigation)', () => {
   });
 
   it('postpone : skill mediation niv 3 permet de reporter sans confiance', () => {
-    gm.addXp('mediation', 20); // niv 3
+    gm.addXp('mediation', 32); // niv 3
     qs.update(CONFIG.questInterval);
     const p = qs.queue[0];
     qs.postpone(p);
@@ -228,16 +228,16 @@ describe('QuestSystem (coût PA avec skills, postpone, investigation)', () => {
 
   it('choiceCostFor : bonus bricolage conservé (niv 2 -> -1 PA min 0, niv 3 -> gratuit 1x/jour) — plus appliqué aux quêtes (heures à la place)', () => {
     const c = { label: '++', money: 4, reputation: 3, result: 'ok' };
-    gm.addXp('bricolage', 12); // niv 2
+    gm.addXp('bricolage', 18); // niv 2
     expect(qs.choiceCostFor(quest('q1'), c)).toBe(1);
-    gm.addXp('bricolage', 8); // niv 3
+    gm.addXp('bricolage', 14); // niv 3
     expect(qs.choiceCostFor(quest('q2'), c)).toBe(0); // compétence gratuite du jour
   });
 
   it('escalate avec cascade : la fuite se propage en dessous (followup lendemain) + mediation niv 2 adoucit', () => {
     gm.quests = [quest('q1', { cascade: 'fuite_propagee' })];
     gm.poolQuests = gm.quests;
-    gm.addXp('mediation', 12); // niv 2 => -5 + 2 = -3
+    gm.addXp('mediation', 18); // niv 2 => -5 + 2 = -3
     qs.update(CONFIG.questInterval);
     qs.escalate(apts[0]);
     expect(gm.reputation).toBe(CONFIG.startReputation - 3);

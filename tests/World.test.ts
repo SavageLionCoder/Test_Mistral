@@ -143,13 +143,13 @@ describe('Apartment', () => {
     expect(apt.marker.visible).toBe(false);
   });
 
-  it('tickCriticality : monte à 1 (35 s), teinte rouge au-delà de 0.7 ; animate fait pulser le marqueur', async () => {
+  it('tickCriticality : monte à 1 (55 s), teinte rouge au-delà de 0.7 ; animate fait pulser le marqueur', async () => {
     const apt = new Apartment(0, residentData('r1', 0), new THREE.Vector3(), 0, 0);
     await apt.init();
-    apt.tickCriticality(40);
+    apt.tickCriticality(60);
     expect(apt.criticality).toBe(0); // pas de quête active => inchangé
     await apt.setQuest(questData('q1'));
-    apt.tickCriticality(40);
+    apt.tickCriticality(60);
     expect(apt.criticality).toBe(1);
     expect((apt as any).questRimMat.color.getHex()).toBe(0xff5252);
     apt.animate(1, 0.016);

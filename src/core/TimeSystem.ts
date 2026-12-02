@@ -48,6 +48,13 @@ export class TimeSystem {
     return TimeSystem.computeCycleWeights(this.progress);
   }
 
+  /** Avance l'horloge jusqu'à 06h30 (déclenche le passage à minuit si appelé avant 00h). */
+  skipToMorning(): void {
+    const h = TimeSystem.hourAt(this.progress);
+    const hoursToWait = h >= 6.5 ? 24 - h + 6.5 : 6.5 - h;
+    this.update((hoursToWait / 24) * CONFIG.dayDuration);
+  }
+
   /** Heure de début de journée : p = 0 vaut 6h (aube), crépuscule à 18h (p = 0.5), minuit à 0h (p = 0.75). */
   static readonly DAY_START_HOUR = 6;
 

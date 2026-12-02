@@ -12,20 +12,21 @@
       {
         "label": "Lui demander de percer en semaine",
         "money": 0,
-        "reputation": 4,
-        "result": "Accord trouvé, elle dort le dimanche. (+4 réputation)"
+        "reputation": 1,
+        "result": "Accord trouvé, elle dort le dimanche. (+1 réputation)"
       },
       {
         "label": "Lui offrir des boules Quiès de compétition",
-        "money": -3,
+        "money": -4,
         "reputation": 4,
-        "result": "Elle dort malgré la perceuse. (-3 argent, +4 réputation)"
+        "result": "Elle dort malgré la perceuse. (-4 argent, +4 réputation)"
       },
       {
         "label": "Percer aussi à 8h pour se venger",
         "money": 0,
         "reputation": -4,
-        "result": "Guerre des perceuses cosmiques. (-4 réputation)"
+        "result": "Guerre des perceuses cosmiques. (-4 réputation)",
+        "hours": 0
       }
     ],
     "urgence": 2,
@@ -46,20 +47,22 @@
       {
         "label": "Lui demander de déplacer la machine",
         "money": 0,
-        "reputation": 3,
-        "result": "Vapeur redirigée. (+3 réputation)"
+        "reputation": 2,
+        "result": "Vapeur redirigée. (+2 réputation)"
       },
       {
         "label": "Fermer la fenêtre la nuit",
         "money": 0,
-        "reputation": 2,
-        "result": "Elle rouvre pour observer. (+2 réputation)"
+        "reputation": 1,
+        "result": "Elle rouvre pour observer. (+2 réputation)",
+        "hours": 0
       },
       {
         "label": "Subir la vapeur",
         "money": 0,
         "reputation": -3,
-        "result": "Ses cartes du ciel sont gondolées. (-3 réputation)"
+        "result": "Ses cartes du ciel sont gondolées. (-3 réputation)",
+        "hours": 0
       }
     ],
     "urgence": 2,
@@ -79,20 +82,21 @@
       {
         "label": "Lui demander une prise dédiée chez lui",
         "money": 0,
-        "reputation": 3,
-        "result": "Prise du couloir libérée. (+3 réputation)"
+        "reputation": 1,
+        "result": "Prise du couloir libérée. (+1 réputation)"
       },
       {
         "label": "Brancher son télescope sur batterie",
-        "money": -5,
-        "reputation": 3,
-        "result": "Autonomie retrouvée. (-5 argent, +3 réputation)"
+        "money": -6,
+        "reputation": 4,
+        "result": "Autonomie retrouvée. (-6 argent, +4 réputation)"
       },
       {
         "label": "Débrancher son câble « par erreur »",
         "money": 0,
         "reputation": -3,
-        "result": "Léo perd 3h de calculs. (-3 réputation)"
+        "result": "Léo perd 3h de calculs. (-3 réputation)",
+        "hours": 0
       }
     ],
     "urgence": 1,
@@ -119,8 +123,9 @@
       {
         "label": "Aller voir ce que c'est",
         "money": 0,
-        "reputation": 3,
-        "result": "C'est un ressort. Rien de cosmique. (+3 réputation)"
+        "reputation": 1,
+        "result": "C'est un ressort. Rien de cosmique. (+1 réputation)",
+        "hours": 0
       },
       {
         "label": "Appeler la police",
@@ -146,9 +151,9 @@
     "choices": [
       {
         "label": "Les ranger dans une boîte dédiée",
-        "money": -1,
-        "reputation": 3,
-        "result": "Couloir propre, Léo organisé. (-1 argent, +3 réputation)"
+        "money": -4,
+        "reputation": 4,
+        "result": "Couloir propre, Léo organisé. (-4 argent, +4 réputation)"
       },
       {
         "label": "Lui offrir un tapis de travail",
@@ -160,7 +165,8 @@
         "label": "Enjamber les pièces chaque jour",
         "money": 0,
         "reputation": -3,
-        "result": "Un engrenage a roulé sous son pied. (-3 réputation)"
+        "result": "Un engrenage a roulé sous son pied. (-3 réputation)",
+        "hours": 0
       }
     ],
     "urgence": 1,
@@ -180,20 +186,22 @@
       {
         "label": "Nettoyer tout de suite",
         "money": 0,
-        "reputation": 3,
-        "result": "Escalier propre. (+3 réputation)"
+        "reputation": 2,
+        "result": "Escalier propre. (+2 réputation)"
       },
       {
         "label": "Offrir un chiffon au robot",
         "money": 0,
-        "reputation": 2,
-        "result": "Le robot essuie... en étalant. (+2 réputation)"
+        "reputation": 1,
+        "result": "Le robot essuie... en étalant. (+2 réputation)",
+        "hours": 0
       },
       {
         "label": "Laisser sécher",
         "money": 0,
         "reputation": -3,
-        "result": "L'escalier colle. (-3 réputation)"
+        "result": "L'escalier colle. (-3 réputation)",
+        "hours": 0
       }
     ],
     "urgence": 2,
@@ -212,21 +220,22 @@
     "choices": [
       {
         "label": "Lui offrir des rideaux occultants pour son atelier",
-        "money": -6,
+        "money": -7,
         "reputation": 5,
-        "result": "Ciel noir retrouvé, Léo reconnaissant. (-6 argent, +5 réputation)"
+        "result": "Ciel noir retrouvé, Léo reconnaissant. (-7 argent, +5 réputation)"
       },
       {
         "label": "Observer avec des filtres adaptés",
-        "money": -3,
-        "reputation": 3,
-        "result": "Les filtres sauvent la soirée. (-3 argent, +3 réputation)"
+        "money": -4,
+        "reputation": 4,
+        "result": "Les filtres sauvent la soirée. (-4 argent, +4 réputation)"
       },
       {
         "label": "Subir la lumière bleue",
         "money": 0,
         "reputation": -3,
-        "result": "Ses photos de nébuleuse sont ratées. (-3 réputation)"
+        "result": "Ses photos de nébuleuse sont ratées. (-3 réputation)",
+        "hours": 0
       }
     ],
     "urgence": 1,
@@ -247,20 +256,21 @@
       {
         "label": "Lui demander de la déplacer sur son balcon",
         "money": 0,
-        "reputation": 4,
-        "result": "Façade dégagée. (+4 réputation)"
+        "reputation": 1,
+        "result": "Façade dégagée. (+1 réputation)"
       },
       {
         "label": "Prévenir le syndic : la façade est commune",
-        "money": -2,
-        "reputation": 3,
-        "result": "Le syndic tranche par écrit. (-2 argent, +3 réputation)"
+        "money": -4,
+        "reputation": 4,
+        "result": "Le syndic tranche par écrit. (-4 argent, +4 réputation)"
       },
       {
         "label": "Laisser, elle est discrète",
         "money": 0,
         "reputation": -3,
-        "result": "La façade est abîmée. (-3 réputation)"
+        "result": "La façade est abîmée. (-3 réputation)",
+        "hours": 0
       }
     ],
     "urgence": 1,
@@ -279,21 +289,22 @@
     "choices": [
       {
         "label": "Mettre un bac de récupération",
-        "money": -2,
-        "reputation": 3,
-        "result": "L'huile est contenue. (-2 argent, +3 réputation)"
+        "money": -4,
+        "reputation": 4,
+        "result": "L'huile est contenue. (-4 argent, +4 réputation)"
       },
       {
         "label": "Lui en parler",
         "money": 0,
-        "reputation": 4,
-        "result": "Léo répare le joint. (+4 réputation)"
+        "reputation": 1,
+        "result": "Léo répare le joint. (+1 réputation)"
       },
       {
         "label": "Glisser sur la flaque",
         "money": 0,
         "reputation": -3,
-        "result": "Vous êtes par terre, Léo s'excuse en panique. (-3 réputation)"
+        "result": "Vous êtes par terre, Léo s'excuse en panique. (-3 réputation)",
+        "hours": 0
       }
     ],
     "urgence": 3,
@@ -313,20 +324,22 @@
       {
         "label": "Venir voir la démo",
         "money": 0,
-        "reputation": 3,
-        "result": "Le robot fait le café, tout le monde applaudit. (+3 réputation)"
+        "reputation": 2,
+        "result": "Le robot fait le café, tout le monde applaudit. (+2 réputation)"
       },
       {
         "label": "Refuser, vous avez cours",
         "money": 0,
         "reputation": -1,
-        "result": "Dommage. (-1 réputation)"
+        "result": "Dommage. (-1 réputation)",
+        "hours": 0
       },
       {
         "label": "Critiquer la démo publiquement",
         "money": 0,
         "reputation": -4,
-        "result": "Léo est humilié. (-4 réputation)"
+        "result": "Léo est humilié. (-4 réputation)",
+        "hours": 0
       }
     ],
     "urgence": 1,
@@ -348,20 +361,21 @@
       {
         "label": "Pointer le télescope vers le palier",
         "money": 0,
-        "reputation": 3,
-        "result": "Elle voit Léo déplacer un ressort. (+3 réputation)"
+        "reputation": 1,
+        "result": "Elle voit Léo déplacer un ressort. (+1 réputation)"
       },
       {
         "label": "Enregistrer le bruit",
-        "money": -2,
-        "reputation": 3,
-        "result": "« Signal » archivé dans son journal. (-2 argent, +3 réputation)"
+        "money": -4,
+        "reputation": 4,
+        "result": "« Signal » archivé dans son journal. (-4 argent, +4 réputation)"
       },
       {
         "label": "Ignorer et se rendormir",
         "money": 0,
         "reputation": -2,
-        "result": "Le bruit revient le lendemain. (-2 réputation)"
+        "result": "Le bruit revient le lendemain. (-2 réputation)",
+        "hours": 0
       }
     ],
     "next": "celeste_arc1_p2",
@@ -385,20 +399,22 @@
       {
         "label": "Frapper chez Léo pour vérifier",
         "money": 0,
-        "reputation": 4,
-        "result": "C'est son prototype de bras robotique. (+4 réputation)"
+        "reputation": 2,
+        "result": "C'est son prototype de bras robotique. (+2 réputation)"
       },
       {
         "label": "Continuer à observer en secret",
         "money": 0,
         "reputation": -2,
-        "result": "Léo la surprend, gêné. (-2 réputation)"
+        "result": "Léo la surprend, gêné. (-2 réputation)",
+        "hours": 0
       },
       {
         "label": "Annoncer un « alien » au concierge",
         "money": 0,
         "reputation": -4,
-        "result": "Tout l'immeuble pense qu'elle délire. (-4 réputation)"
+        "result": "Tout l'immeuble pense qu'elle délire. (-4 réputation)",
+        "hours": 0
       }
     ],
     "next": "celeste_arc1_p3",
@@ -421,20 +437,22 @@
       {
         "label": "Rire avec Léo de la méprise",
         "money": 0,
-        "reputation": 4,
-        "result": "Elle baptise le robot « Spoutnik ». (+4 réputation)"
+        "reputation": 2,
+        "result": "Elle baptise le robot « Spoutnik ». (+2 réputation)"
       },
       {
         "label": "Garder le secret sur le « signal »",
         "money": 0,
-        "reputation": 2,
-        "result": "Elle continue de l'appeler « l'extraterrestre ». (+2 réputation)"
+        "reputation": 1,
+        "result": "Elle continue de l'appeler « l'extraterrestre ». (+2 réputation)",
+        "hours": 0
       },
       {
         "label": "Accuser quand même Léo d'espionnage",
         "money": 0,
         "reputation": -4,
-        "result": "Léo est vexé pour de vrai. (-4 réputation)"
+        "result": "Léo est vexé pour de vrai. (-4 réputation)",
+        "hours": 0
       }
     ],
     "next": "celeste_arc1_p4",
@@ -456,15 +474,15 @@
     "choices": [
       {
         "label": "L'aider à la régler scientifiquement",
-        "money": -3,
+        "money": -4,
         "reputation": 5,
-        "result": "L'antenne capte le café du 2B. (-3 argent, +5 réputation)"
+        "result": "L'antenne capte le café du 2B. (-4 argent, +5 réputation)"
       },
       {
         "label": "La démonter pour analyser",
-        "money": -5,
-        "reputation": 3,
-        "result": "Prototype démonté, Léo mécontent. (-5 argent, +3 réputation)"
+        "money": -6,
+        "reputation": 4,
+        "result": "Prototype démonté, Léo mécontent. (-6 argent, +4 réputation)"
       },
       {
         "label": "La laisser telle quelle",
@@ -493,20 +511,21 @@
       {
         "label": "Rédiger le pacte ensemble et l'afficher",
         "money": 0,
-        "reputation": 5,
-        "result": "Pacte signé, placardé dans le hall. (+5 réputation)"
+        "reputation": 1,
+        "result": "Pacte signé, placardé dans le hall. (+1 réputation)"
       },
       {
         "label": "Fêter ça autour d'un café",
-        "money": -2,
+        "money": -4,
         "reputation": 5,
-        "result": "Café détecté par l'antenne, pacte scellé. (-2 argent, +5 réputation)"
+        "result": "Café détecté par l'antenne, pacte scellé. (-4 argent, +5 réputation)"
       },
       {
         "label": "Poignée de main verbale",
         "money": 0,
-        "reputation": 3,
-        "result": "Le palier retrouve la paix. (+3 réputation)"
+        "reputation": 1,
+        "result": "Le palier retrouve la paix. (+1 réputation)",
+        "hours": 0
       }
     ],
     "urgence": 1,
@@ -528,20 +547,22 @@
       {
         "label": "Lui rappeler que le toit est une partie commune réglementée",
         "money": 0,
-        "reputation": 4,
-        "result": "Elle comprend la règle. (+4 réputation)"
+        "reputation": 2,
+        "result": "Elle comprend la règle. (+2 réputation)"
       },
       {
         "label": "Autoriser avec un règlement affiché",
         "money": 0,
-        "reputation": 5,
-        "result": "Usage encadré, tout le monde est prévenu. (+5 réputation)"
+        "reputation": 1,
+        "result": "Usage encadré, tout le monde est prévenu. (+2 réputation)",
+        "hours": 0
       },
       {
         "label": "Interdire purement et simplement",
         "money": 0,
         "reputation": -3,
-        "result": "Célestine boude. (-3 réputation)"
+        "result": "Célestine boude. (-3 réputation)",
+        "hours": 0
       }
     ],
     "next": "celeste_arc2_p2",
@@ -565,20 +586,22 @@
       {
         "label": "Monter voir avec elle et régler ça calmement",
         "money": 0,
-        "reputation": 3,
-        "result": "Le matériel est descendu en attendant. (+3 réputation)"
+        "reputation": 2,
+        "result": "Le matériel est descendu en attendant. (+2 réputation)"
       },
       {
         "label": "Laisser installé mais surveiller",
         "money": 0,
         "reputation": -2,
-        "result": "Le syndic n'apprécie pas. (-2 réputation)"
+        "result": "Le syndic n'apprécie pas. (-2 réputation)",
+        "hours": 0
       },
       {
         "label": "Faire tout démonter immédiatement",
         "money": 0,
-        "reputation": 2,
-        "result": "Toit rendu libre. (+2 réputation)"
+        "reputation": 1,
+        "result": "Toit rendu libre. (+2 réputation)",
+        "hours": 0
       }
     ],
     "next": "celeste_arc2_p3",
@@ -601,21 +624,22 @@
     "choices": [
       {
         "label": "Rédiger le règlement du toit avec Célestine",
-        "money": -1,
+        "money": -4,
         "reputation": 6,
-        "result": "Règles claires, signées des deux côtés. (-1 argent, +6 réputation)"
+        "result": "Règles claires, signées des deux côtés. (-4 argent, +6 réputation)"
       },
       {
         "label": "Afficher le rappel seul",
         "money": 0,
-        "reputation": 3,
-        "result": "Rappel visible. (+3 réputation)"
+        "reputation": 1,
+        "result": "Rappel visible. (+1 réputation)"
       },
       {
         "label": "Ne rien afficher",
         "money": 0,
         "reputation": -3,
-        "result": "Nouvelle installation sauvage demain. (-3 réputation)"
+        "result": "Nouvelle installation sauvage demain. (-3 réputation)",
+        "hours": 0
       }
     ],
     "next": "celeste_arc2_p4",

@@ -12,14 +12,15 @@
       {
         "label": "Leur rappeler de toujours fermer la porte",
         "money": 0,
-        "reputation": 4,
-        "result": "Ils font attention désormais. (+4 réputation)"
+        "reputation": 1,
+        "result": "Ils font attention désormais. (+1 réputation)",
+        "hours": 0
       },
       {
         "label": "Installer un ferme-porte sur la porte du hall",
-        "money": -6,
+        "money": -7,
         "reputation": 5,
-        "result": "La porte se ferme toute seule. (-6 argent, +5 réputation)"
+        "result": "La porte se ferme toute seule. (-7 argent, +5 réputation)"
       },
       {
         "label": "Laisser un mot sur la porte",
@@ -45,20 +46,21 @@
       {
         "label": "Prévenir Célestine du bruit",
         "money": 0,
-        "reputation": 4,
-        "result": "Elle cale la porte, la nuit est calme. (+4 réputation)"
+        "reputation": 1,
+        "result": "Elle cale la porte, la nuit est calme. (+1 réputation)"
       },
       {
         "label": "Faire régler le groom de la porte",
-        "money": -2,
+        "money": -4,
         "reputation": 4,
-        "result": "Plus de claquement. (-2 argent, +4 réputation)"
+        "result": "Plus de claquement. (-4 argent, +4 réputation)"
       },
       {
         "label": "Ignorer",
         "money": 0,
         "reputation": -3,
-        "result": "Le palier ne dort plus. (-3 réputation)"
+        "result": "Le palier ne dort plus. (-3 réputation)",
+        "hours": 0
       }
     ],
     "urgence": 1,
@@ -77,21 +79,22 @@
     "choices": [
       {
         "label": "Leur offrir un purificateur d'air",
-        "money": -8,
+        "money": -10,
         "reputation": 5,
-        "result": "Air purifié, Mamie respire. (-8 argent, +5 réputation)"
+        "result": "Air purifié, Mamie respire. (-10 argent, +5 réputation)"
       },
       {
         "label": "Aérer le palier toute la journée",
         "money": 0,
-        "reputation": 3,
-        "result": "L'odeur part lentement. (+3 réputation)"
+        "reputation": 1,
+        "result": "L'odeur part lentement. (+1 réputation)"
       },
       {
         "label": "Subir",
         "money": 0,
         "reputation": -3,
-        "result": "Mamie tousse. (-3 réputation)"
+        "result": "Mamie tousse. (-3 réputation)",
+        "hours": 0
       }
     ],
     "urgence": 1,
@@ -110,21 +113,21 @@
     "choices": [
       {
         "label": "Lui offrir des rideaux occultants",
-        "money": -5,
+        "money": -6,
         "reputation": 5,
-        "result": "Mamie dort dans le noir complet. (-5 argent, +5 réputation)"
+        "result": "Mamie dort dans le noir complet. (-6 argent, +5 réputation)"
       },
       {
         "label": "Lui demander d'éteindre après minuit",
         "money": 0,
-        "reputation": 3,
-        "result": "Elle éteint à 1h. (+3 réputation)"
+        "reputation": 1,
+        "result": "Elle éteint à 1h. (+1 réputation)"
       },
       {
         "label": "Dormir avec un masque",
-        "money": -2,
-        "reputation": 1,
-        "result": "Efficace. (-2 argent, +1 réputation)"
+        "money": -4,
+        "reputation": 4,
+        "result": "Efficace. (-4 argent, +4 réputation)"
       }
     ],
     "urgence": 1,
@@ -151,14 +154,15 @@
       {
         "label": "Leur signaler simplement",
         "money": 0,
-        "reputation": 4,
-        "result": "Chaussures rangées. (+4 réputation)"
+        "reputation": 1,
+        "result": "Chaussures rangées. (+1 réputation)"
       },
       {
         "label": "Enjamber les chaussures",
         "money": 0,
         "reputation": -2,
-        "result": "Un jour, chute assurée. (-2 réputation)"
+        "result": "Un jour, chute assurée. (-2 réputation)",
+        "hours": 0
       }
     ],
     "urgence": 1,
@@ -178,20 +182,22 @@
       {
         "label": "Le ranger contre le mur du 3e",
         "money": 0,
-        "reputation": 3,
-        "result": "Escalier sécurisé. (+3 réputation)"
+        "reputation": 2,
+        "result": "Escalier sécurisé. (+2 réputation)"
       },
       {
         "label": "Monter prévenir Céleste",
         "money": 0,
-        "reputation": 4,
-        "result": "Elle installe un crochet au plafond. (+4 réputation)"
+        "reputation": 1,
+        "result": "Elle installe un crochet au plafond. (+2 réputation)",
+        "hours": 0
       },
       {
         "label": "Laisser le trépied là",
         "money": 0,
         "reputation": -3,
-        "result": "Le prochain voisin trébuche. (-3 réputation)"
+        "result": "Le prochain voisin trébuche. (-3 réputation)",
+        "hours": 0
       }
     ],
     "urgence": 1,
@@ -213,21 +219,22 @@
     "choices": [
       {
         "label": "Chercher dans la cave",
-        "money": -1,
+        "money": -4,
         "reputation": 4,
-        "result": "Minou retrouvé derrière les vélos. (-1 argent, +4 réputation)"
+        "result": "Minou retrouvé derrière les vélos. (-4 argent, +4 réputation)"
       },
       {
         "label": "Mettre des affiches dans le hall",
         "money": 2,
-        "reputation": 3,
-        "result": "Des dizaines d'appels. (+2 argent, +3 réputation)"
+        "reputation": 1,
+        "result": "Des dizaines d'appels. (+2 argent, +1 réputation)"
       },
       {
         "label": "Attendre qu'il rentre seul",
         "money": 0,
         "reputation": -3,
-        "result": "Mamie passe la nuit à l'attendre. (-3 réputation)"
+        "result": "Mamie passe la nuit à l'attendre. (-3 réputation)",
+        "hours": 0
       }
     ],
     "next": "mamie_arc1_p2",
@@ -249,15 +256,16 @@
     "choices": [
       {
         "label": "Les laisser, mobiliser l'immeuble",
-        "money": -1,
+        "money": -4,
         "reputation": 5,
-        "result": "Tout le monde cherche Minou. (-1 argent, +5 réputation)"
+        "result": "Tout le monde cherche Minou. (-4 argent, +5 réputation)"
       },
       {
         "label": "Les retirer, c'est gênant",
         "money": 0,
         "reputation": -2,
-        "result": "Mamie insiste pour les garder. (-2 réputation)"
+        "result": "Mamie insiste pour les garder. (-2 réputation)",
+        "hours": 0
       },
       {
         "label": "En rajouter dans l'ascenseur",
@@ -286,14 +294,15 @@
       {
         "label": "Monter voir au 3e",
         "money": 0,
-        "reputation": 4,
-        "result": "Minou est sur le palier du 3e, affamé. (+4 réputation)"
+        "reputation": 1,
+        "result": "Minou est sur le palier du 3e, affamé. (+1 réputation)"
       },
       {
         "label": "Laisser le bol là encore une nuit",
         "money": 0,
         "reputation": -2,
-        "result": "Minou ne revient pas au bol. (-2 réputation)"
+        "result": "Minou ne revient pas au bol. (-2 réputation)",
+        "hours": 0
       },
       {
         "label": "Appeler la fourrière",
@@ -322,20 +331,22 @@
       {
         "label": "Remonter chercher Minou",
         "money": 0,
-        "reputation": 5,
-        "result": "Céleste rend Minou avec émotion. (+5 réputation)"
+        "reputation": 2,
+        "result": "Céleste rend Minou avec émotion. (+2 réputation)"
       },
       {
         "label": "Laisser Minou encore une nuit chez elle",
         "money": 0,
         "reputation": -3,
-        "result": "Minou adore le balcon... Mamie aussi. (-3 réputation)"
+        "result": "Minou adore le balcon... Mamie aussi. (-3 réputation)",
+        "hours": 0
       },
       {
         "label": "Accuser Céleste de voler Minou",
         "money": 0,
         "reputation": -5,
-        "result": "Fausse accusation, Céleste est furieuse. (-5 réputation)"
+        "result": "Fausse accusation, Céleste est furieuse. (-5 réputation)",
+        "hours": 0
       }
     ],
     "next": "mamie_arc1_p5",
@@ -357,21 +368,22 @@
     "choices": [
       {
         "label": "Organiser un goûter de remerciement",
-        "money": -3,
+        "money": -4,
         "reputation": 6,
-        "result": "Goûter au 3e, nouvelle amitié Mamie-Céleste. (-3 argent, +6 réputation)"
+        "result": "Goûter au 3e, nouvelle amitié Mamie-Céleste. (-4 argent, +6 réputation)"
       },
       {
         "label": "Remercier simplement Céleste",
         "money": 0,
-        "reputation": 4,
-        "result": "Céleste est touchée. (+4 réputation)"
+        "reputation": 1,
+        "result": "Céleste est touchée. (+1 réputation)"
       },
       {
         "label": "Garder Minou enfermé désormais",
         "money": 0,
         "reputation": -2,
-        "result": "Minou miaule toute la nuit. (-2 réputation)"
+        "result": "Minou miaule toute la nuit. (-2 réputation)",
+        "hours": 0
       }
     ],
     "urgence": 1,
@@ -392,21 +404,22 @@
     "choices": [
       {
         "label": "Passer la serpillière tout de suite",
-        "money": -1,
+        "money": -4,
         "reputation": 4,
-        "result": "Escalier sec en attendant. (-1 argent, +4 réputation)"
+        "result": "Escalier sec en attendant. (-4 argent, +4 réputation)"
       },
       {
         "label": "Mettre un panneau « sol glissant »",
-        "money": -1,
+        "money": -4,
         "reputation": 5,
-        "result": "Tout le monde fait attention. (-1 argent, +5 réputation)"
+        "result": "Tout le monde fait attention. (-4 argent, +5 réputation)"
       },
       {
         "label": "Ignorer",
         "money": 0,
         "reputation": -4,
-        "result": "La flaque s’étend. (-4 réputation)"
+        "result": "La flaque s’étend. (-4 réputation)",
+        "hours": 0
       }
     ],
     "next": "mamie_arc2_p2",
@@ -430,20 +443,22 @@
       {
         "label": "Monter voir d’où vient l’eau",
         "money": 0,
-        "reputation": 4,
-        "result": "La fuite vient du palier du 3e. (+4 réputation)"
+        "reputation": 2,
+        "result": "La fuite vient du palier du 3e. (+2 réputation)"
       },
       {
         "label": "Éponger en boucle",
         "money": 0,
-        "reputation": 2,
-        "result": "Ça revient toujours. (+2 réputation)"
+        "reputation": 1,
+        "result": "Ça revient toujours. (+2 réputation)",
+        "hours": 0
       },
       {
         "label": "Attendre",
         "money": 0,
         "reputation": -4,
-        "result": "L’escalier est trempé. (-4 réputation)"
+        "result": "L’escalier est trempé. (-4 réputation)",
+        "hours": 0
       }
     ],
     "next": "mamie_arc2_p3",
@@ -472,15 +487,16 @@
       },
       {
         "label": "Colmater provisoirement",
-        "money": -2,
-        "reputation": 3,
-        "result": "Ça tient en attendant le plombier. (-2 argent, +3 réputation)"
+        "money": -4,
+        "reputation": 4,
+        "result": "Ça tient en attendant le plombier. (-4 argent, +4 réputation)"
       },
       {
         "label": "Ne rien faire",
         "money": 0,
         "reputation": -6,
-        "result": "L’escalier est inondé. (-6 réputation)"
+        "result": "L’escalier est inondé. (-6 réputation)",
+        "hours": 0
       }
     ],
     "next": "mamie_arc2_p4",
@@ -504,14 +520,15 @@
       {
         "label": "Vérifier que tout est en ordre",
         "money": 0,
-        "reputation": 5,
-        "result": "Ronde de la loge OK. (+5 réputation)"
+        "reputation": 2,
+        "result": "Ronde de la loge OK. (+2 réputation)"
       },
       {
         "label": "Remercier les voisins qui ont aidé",
         "money": 0,
-        "reputation": 4,
-        "result": "Solidarité du palier. (+4 réputation)"
+        "reputation": 1,
+        "result": "Solidarité du palier. (+2 réputation)",
+        "hours": 0
       },
       {
         "label": "Rien",
@@ -540,14 +557,15 @@
       {
         "label": "Noter la réparation dans le registre de la loge",
         "money": 0,
-        "reputation": 3,
-        "result": "Incident tracé. (+3 réputation)"
+        "reputation": 2,
+        "result": "Incident tracé. (+2 réputation)"
       },
       {
         "label": "Féliciter Mamie d’avoir signalé",
         "money": 0,
-        "reputation": 4,
-        "result": "Signalement rapide, dégâts limités. (+4 réputation)"
+        "reputation": 1,
+        "result": "Signalement rapide, dégâts limités. (+2 réputation)",
+        "hours": 0
       },
       {
         "label": "Rien, c’est réglé",
@@ -574,20 +592,21 @@
       {
         "label": "Aller lui parler avec des chaussons",
         "money": 0,
-        "reputation": 4,
-        "result": "Mamie baisse le rythme des coups. (+4 réputation)"
+        "reputation": 1,
+        "result": "Mamie baisse le rythme des coups. (+1 réputation)"
       },
       {
         "label": "Poser un tapis épais",
-        "money": -5,
+        "money": -6,
         "reputation": 5,
-        "result": "Plus de bruit, Mamie est ravie. (-5 argent, +5 réputation)"
+        "result": "Plus de bruit, Mamie est ravie. (-6 argent, +5 réputation)"
       },
       {
         "label": "Faire encore plus de bruit",
         "money": 0,
         "reputation": -4,
-        "result": "Mamie frappe plus fort. (-4 réputation)"
+        "result": "Mamie frappe plus fort. (-4 réputation)",
+        "hours": 0
       }
     ],
     "urgence": 2,
@@ -607,20 +626,22 @@
       {
         "label": "Lui proposer de percer après 9h",
         "money": 0,
-        "reputation": 4,
-        "result": "Accord trouvé. (+4 réputation)"
+        "reputation": 2,
+        "result": "Accord trouvé. (+2 réputation)"
       },
       {
         "label": "Se coucher plus tard le samedi",
         "money": 0,
         "reputation": 1,
-        "result": "Vous dormez quand même mal. (+1 réputation)"
+        "result": "Vous dormez quand même mal. (+1 réputation)",
+        "hours": 0
       },
       {
         "label": "Percer vous-même à 7h aussi",
         "money": 0,
         "reputation": -3,
-        "result": "Duel de perceuses. (-3 réputation)"
+        "result": "Duel de perceuses. (-3 réputation)",
+        "hours": 0
       }
     ],
     "urgence": 1,

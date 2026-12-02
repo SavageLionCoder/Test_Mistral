@@ -570,7 +570,7 @@ export class GameRules {
     return Math.min(4, ap + ((q.urgence ?? 1) >= 3 ? 1 : 0));
   }
 
-  /** Durée effective d'une option précise : 0h pour une option passive/immédiate (ignorer, laisser, prévenir sans rien toucher…). */
+  /** Durée effective d'une option précise : 0h pour une option passive/immédiate ; gain de temps sur option payante déléguée. */
   static choiceHours(q: QuestData, c?: QuestChoice | null): number {
     if (!c) return GameRules.questHours(q);
     if (c.hours !== undefined) return Math.max(0, Math.min(4, Math.round(c.hours)));
@@ -581,7 +581,9 @@ export class GameRules {
     ) {
       return 0;
     }
-    return GameRules.questHours(q);
+    const base = GameRules.questHours(q);
+    if (c.money <= -6 && base >= 2) return Math.max(1, base - 1);
+    return base;
   }
 
   /** Créneau contenant l'heure de jeu donnée, null hors créneaux (nuit). */
@@ -644,14 +646,7 @@ export class GameRules {
   }
 
   /** Premier créneau à partir de (fromDay, fromSlot) pouvant accueillir `hours` sur l'horizon ; null si aucun (ou hours = 0). */
-  static findSlotFor(
-    schedule: ScheduledEntry[],
-    fromDay: number,
-    fromSlotId: PlanningSlotId | null,
-    hours: number,
-    horizon: number,
-    slots: PlanningSlotDef[] = CONFIG.planningSlots
-  ): { day: number; slot: PlanningSlotId } | null {
+  static findSlotFor(schedule: ScheduledEntry[], fromDay: number, fromSlotId: PlanningSlotId | null, hours: number, horizon: number, slots: PlanningSlotDef[] = CONFIG.planningSlots): { day: number; slot: PlanningSlotId } | null {
     if (hours <= 0) return null;
     for (const c of GameRules.slotSequence(fromDay, fromSlotId, horizon, slots)) {
       if (GameRules.canFitSlot(schedule, c.day, c.slot, hours, slots)) return c;

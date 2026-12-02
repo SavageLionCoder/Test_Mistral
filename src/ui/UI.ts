@@ -64,7 +64,7 @@ export class UI {
     root.insertAdjacentHTML('beforeend', ROOT_HTML);
 
     for (const id of [
-      'bubbles-layer', 'float-layer', 'flash', 'hud', 'g-money', 'g-rep', 'g-upkeep', 'clock', 'tier-badge',
+      'bubbles-layer', 'float-layer', 'flash', 'hud', 'g-money', 'g-rep', 'g-upkeep', 'clock', 'tier-badge', 'btn-skip-night',
       'btn-pause', 'btn-speed', 'btn-lodge-investigate', 'inv-lodge-text', 'inv-lodge-badge', 'lobby', 'empty-state', 'queue',
       'sheet-backdrop', 'sheet', 'btn-sheet-close', 'sh-portrait', 'sh-portrait-img', 'sh-name', 'sh-trust',
       'sh-morale-fill', 'sh-morale-val', 'sh-liked-fill', 'sh-liked-val', 'sh-life',
@@ -140,6 +140,7 @@ export class UI {
       this.showPauseMenu();
     };
     (this.el['btn-speed'] as HTMLButtonElement).onclick = () => cb.onSpeed();
+    (this.el['btn-skip-night'] as HTMLButtonElement).onclick = () => cb.onSkipNight?.();
     (this.el['btn-concierge'] as HTMLButtonElement).onclick = () => cb.onConcierge(this.lodge.openTab ?? 'agenda');
     (this.el['btn-planner-close'] as HTMLButtonElement).onclick = () => cb.onPlannerClose();
     this.el['planner-backdrop'].onclick = () => cb.onPlannerClose();
@@ -177,12 +178,17 @@ export class UI {
     g.setAttribute('aria-valuenow', String(Math.max(0, Math.min(100, Math.round(v)))));
     g.classList.toggle('critical', isGaugeCritical(v));
   }
-  setClock(p: number, phase: DayPhase = 'night'): void {
-    const txt = clockText(p);
+  setClock(p: number, phase: DayPhase = 'night', day?: number): void {
+    const d = day ?? GameManager.instance.day;
+    const txt = 'J' + d + ' · ' + clockText(p);
     const key = phase + '|' + txt;
     if (key === this.lastClockKey) return;
     this.lastClockKey = key;
     this.el['clock'].innerHTML = phaseIcon(phase) + txt;
+  }
+
+  refreshSkipNight(show: boolean): void {
+    this.el['btn-skip-night']?.classList.toggle('hidden', !show);
   }
 
   setTier(tier: BuildingTier): void {
@@ -341,29 +347,37 @@ export class UI {
       el.style.transform = `translate3d(${pos.x}px, ${pos.y}px, 0)`;
 
       const crit = apt.criticality;
-      // Quête planifiée dans le calendrier : le compte à rebours disparaît (travaux pris en compte).
-      const scheduled = GameManager.instance.schedule.some((e) => e.questId === p.data.id);
-      el.classList.toggle('planned', scheduled);
+      const gm = GameManager.instance;
+      const schedEntry = gm.schedule.find((e) => e.questId === p.data.id);
+      const scheduled = !!schedEntry;
+      const overdue = !!schedEntry && schedEntry.day < gm.day;
+      el.classList.toggle('planned', scheduled && !overdue);
+      el.classList.toggle('overdue', overdue);
       el.classList.toggle('urgent', !scheduled && isUrgentBubble(crit));
       if (p.cardEl) {
-        p.cardEl.classList.toggle('planned', scheduled);
+        p.cardEl.classList.toggle('planned', scheduled && !overdue);
+        p.cardEl.classList.toggle('overdue', overdue);
         p.cardEl.classList.toggle('urgent', !scheduled && isUrgentBubble(crit));
         let cb = p.cardEl.querySelector('.card-planned') as HTMLElement | null;
         if (scheduled && !cb) {
           cb = document.createElement('span');
           cb.className = 'card-planned';
-          cb.innerHTML = decoIcon('agenda', 'ico-xs');
-          cb.title = 'Planifiée dans l’agenda';
           p.cardEl.appendChild(cb);
         } else if (!scheduled && cb) {
           cb.remove();
+          cb = null;
+        }
+        if (cb) {
+          cb.innerHTML = overdue ? decoIcon('clock', 'ico-xs') : decoIcon('agenda', 'ico-xs');
+          cb.title = overdue ? 'En retard — ouvrez pour replanifier' : 'Planifiée dans l’agenda';
         }
       }
       const fill = el.querySelector('.qb-bar-fill') as HTMLElement | null;
       if (fill) fill.style.width = bubbleBarWidth(crit) + '%';
       const badge = el.querySelector('.qb-badge') as HTMLElement | null;
       if (badge) {
-        if (scheduled) badge.innerHTML = decoIcon('agenda', 'ico-xs');
+        if (overdue) badge.innerHTML = decoIcon('clock', 'ico-xs');
+        else if (scheduled) badge.innerHTML = decoIcon('agenda', 'ico-xs');
         else badge.textContent = bubbleBadgeText(crit, p.data.mystery);
       }
     }

@@ -12,20 +12,21 @@
       {
         "label": "Le récupérer chez les Martin",
         "money": 0,
-        "reputation": 3,
-        "result": "Colis rendu, les Martin s'excusent. (+3 réputation)"
+        "reputation": 1,
+        "result": "Colis rendu, les Martin s'excusent. (+1 réputation)"
       },
       {
         "label": "Changer l'adresse de livraison",
-        "money": -1,
+        "money": -4,
         "reputation": 4,
-        "result": "Plus d'erreur, livraison au point relais. (-1 argent, +4 réputation)"
+        "result": "Plus d'erreur, livraison au point relais. (-4 argent, +4 réputation)"
       },
       {
         "label": "Laisser le colis aux Martin",
         "money": 0,
         "reputation": -2,
-        "result": "Le colis attend une semaine. (-2 réputation)"
+        "result": "Le colis attend une semaine. (-2 réputation)",
+        "hours": 0
       }
     ],
     "urgence": 1,
@@ -46,20 +47,21 @@
       {
         "label": "Leur signaler de tout descendre",
         "money": 0,
-        "reputation": 4,
-        "result": "Le palier est dégagé dans la journée. (+4 réputation)"
+        "reputation": 1,
+        "result": "Le palier est dégagé dans la journée. (+1 réputation)"
       },
       {
         "label": "Proposer de les stocker à la cave",
-        "money": -2,
-        "reputation": 3,
-        "result": "Accord du concierge pour la cave commune. (-2 argent, +3 réputation)"
+        "money": -4,
+        "reputation": 4,
+        "result": "Accord du concierge pour la cave commune. (-4 argent, +4 réputation)"
       },
       {
         "label": "Ignorer",
         "money": 0,
         "reputation": -3,
-        "result": "On trébuche dans les cartons. (-3 réputation)"
+        "result": "On trébuche dans les cartons. (-3 réputation)",
+        "hours": 0
       }
     ],
     "urgence": 1,
@@ -79,20 +81,22 @@
       {
         "label": "La déplacer avec eux",
         "money": 0,
-        "reputation": 4,
-        "result": "Sortie de secours dégagée. (+4 réputation)"
+        "reputation": 2,
+        "result": "Sortie de secours dégagée. (+2 réputation)"
       },
       {
         "label": "Rappeler le règlement de sécurité",
         "money": 0,
-        "reputation": 3,
-        "result": "Ils comprennent. (+3 réputation)"
+        "reputation": 1,
+        "result": "Ils comprennent. (+2 réputation)",
+        "hours": 0
       },
       {
         "label": "La laisser là",
         "money": 0,
         "reputation": -4,
-        "result": "En cas d'évacuation, c'est bloqué. (-4 réputation)"
+        "result": "En cas d'évacuation, c'est bloqué. (-4 réputation)",
+        "hours": 0
       }
     ],
     "urgence": 1,
@@ -112,9 +116,9 @@
     "choices": [
       {
         "label": "Prévenir le couple du 2B",
-        "money": -1,
+        "money": -4,
         "reputation": 4,
-        "result": "Ils appellent le plombier. (-1 argent, +4 réputation)"
+        "result": "Ils appellent le plombier. (-4 argent, +4 réputation)"
       },
       {
         "label": "Mettre un seau",
@@ -126,7 +130,8 @@
         "label": "Ignorer",
         "money": 0,
         "reputation": -4,
-        "result": "Tache au plafond de Karim. (-4 réputation)"
+        "result": "Tache au plafond de Karim. (-4 réputation)",
+        "hours": 0
       }
     ],
     "urgence": 3,
@@ -148,20 +153,21 @@
       {
         "label": "Lui conseiller de tester au casque d'abord",
         "money": 0,
-        "reputation": 3,
-        "result": "Prochaine fois, casque. (+3 réputation)"
+        "reputation": 1,
+        "result": "Prochaine fois, casque. (+1 réputation)"
       },
       {
         "label": "Venir écouter chez lui",
-        "money": -1,
+        "money": -4,
         "reputation": 4,
-        "result": "Le mix est bon, vraiment bon. (-1 argent, +4 réputation)"
+        "result": "Le mix est bon, vraiment bon. (-4 argent, +4 réputation)"
       },
       {
         "label": "Appeler pour se plaindre du bruit",
         "money": 0,
         "reputation": -3,
-        "result": "Karim baisse tout, vexé. (-3 réputation)"
+        "result": "Karim baisse tout, vexé. (-3 réputation)",
+        "hours": 0
       }
     ],
     "next": "karim_arc1_p2",
@@ -185,20 +191,22 @@
       {
         "label": "Aller s'excuser et baisser le volume",
         "money": 0,
-        "reputation": 4,
-        "result": "Paix retrouvée, les Martin sourient. (+4 réputation)"
+        "reputation": 2,
+        "result": "Paix retrouvée, les Martin sourient. (+2 réputation)"
       },
       {
         "label": "Frapper en retour",
         "money": 0,
         "reputation": -4,
-        "result": "Échange de coups de mur jusqu'à 1h. (-4 réputation)"
+        "result": "Échange de coups de mur jusqu'à 1h. (-4 réputation)",
+        "hours": 0
       },
       {
         "label": "Monter le volume encore",
         "money": 0,
         "reputation": -5,
-        "result": "Les Martin menacent d'appeler le syndic. (-5 réputation)"
+        "result": "Les Martin menacent d'appeler le syndic. (-5 réputation)",
+        "hours": 0
       }
     ],
     "next": "karim_arc1_p3",
@@ -220,21 +228,23 @@
     "choices": [
       {
         "label": "Prévenir les voisins vous-même",
-        "money": -2,
+        "money": -4,
         "reputation": 5,
-        "result": "Tout le palier est prévenu, soirée réussie. (-2 argent, +5 réputation)"
+        "result": "Tout le palier est prévenu, soirée réussie. (-4 argent, +5 réputation)"
       },
       {
         "label": "Laisser la surprise",
         "money": 0,
         "reputation": -3,
-        "result": "Les Martin arrivent en pyjama. (-3 réputation)"
+        "result": "Les Martin arrivent en pyjama. (-3 réputation)",
+        "hours": 0
       },
       {
         "label": "Annuler la soirée",
         "money": 0,
         "reputation": -2,
-        "result": "Karim est déçu mais comprend. (-2 réputation)"
+        "result": "Karim est déçu mais comprend. (-2 réputation)",
+        "hours": 0
       }
     ],
     "next": "karim_arc1_p4",
@@ -256,21 +266,22 @@
     "choices": [
       {
         "label": "Médier avant sanction",
-        "money": -3,
+        "money": -4,
         "reputation": 5,
-        "result": "Accord à l'amiable, plainte retirée. (-3 argent, +5 réputation)"
+        "result": "Accord à l'amiable, plainte retirée. (-4 argent, +5 réputation)"
       },
       {
         "label": "Payer l'amende du DJ",
         "money": -10,
-        "reputation": 3,
-        "result": "Amende payée, Karim est reconnaissant. (-10 argent, +3 réputation)"
+        "reputation": 4,
+        "result": "Amende payée, Karim est reconnaissant. (-10 argent, +4 réputation)"
       },
       {
         "label": "Contester la plainte",
         "money": 0,
         "reputation": -4,
-        "result": "Dossier qui traîne, ambiance froide. (-4 réputation)"
+        "result": "Dossier qui traîne, ambiance froide. (-4 réputation)",
+        "hours": 0
       }
     ],
     "next": "karim_arc1_p5",
@@ -298,15 +309,15 @@
       },
       {
         "label": "Célébrer le retour du calme",
-        "money": -2,
+        "money": -4,
         "reputation": 4,
-        "result": "Petite fête du voisinage, tout le monde sourit. (-2 argent, +4 réputation)"
+        "result": "Petite fête du voisinage, tout le monde sourit. (-4 argent, +4 réputation)"
       },
       {
         "label": "Rien, c'est réglé",
         "money": 0,
-        "reputation": 3,
-        "result": "Nuits paisibles pour tous. (+3 réputation)"
+        "reputation": 1,
+        "result": "Nuits paisibles pour tous. (+1 réputation)"
       }
     ],
     "urgence": 1,
@@ -333,15 +344,16 @@
       },
       {
         "label": "L'attacher dehors, bien cadenasé",
-        "money": -3,
-        "reputation": 3,
-        "result": "Vélo dehors, escalier dégagé. (-3 argent, +3 réputation)"
+        "money": -4,
+        "reputation": 4,
+        "result": "Vélo dehors, escalier dégagé. (-4 argent, +4 réputation)"
       },
       {
         "label": "Le laisser là",
         "money": 0,
         "reputation": -3,
-        "result": "Quelqu'un trébuche dessus. (-3 réputation)"
+        "result": "Quelqu'un trébuche dessus. (-3 réputation)",
+        "hours": 0
       }
     ],
     "next": "karim_arc2_p2",
@@ -364,8 +376,8 @@
       {
         "label": "Déplacer le vélo immédiatement",
         "money": 0,
-        "reputation": 4,
-        "result": "Sortie dégagée, inspection passée. (+4 réputation)"
+        "reputation": 1,
+        "result": "Sortie dégagée, inspection passée. (+1 réputation)"
       },
       {
         "label": "Installer un rack à vélos dans la cour",
@@ -377,7 +389,8 @@
         "label": "Ignorer l'alerte",
         "money": 0,
         "reputation": -5,
-        "result": "Risque réel en cas d'incendie. (-5 réputation)"
+        "result": "Risque réel en cas d'incendie. (-5 réputation)",
+        "hours": 0
       }
     ],
     "next": "karim_arc2_p3",
@@ -400,20 +413,21 @@
       {
         "label": "Organiser un tour de vélo",
         "money": 0,
-        "reputation": 3,
-        "result": "Chacun déplace son vélo à tour de rôle. (+3 réputation)"
+        "reputation": 1,
+        "result": "Chacun déplace son vélo à tour de rôle. (+1 réputation)"
       },
       {
         "label": "Agrandir le rack",
-        "money": -8,
+        "money": -10,
         "reputation": 5,
-        "result": "Deux places de plus, problème réglé. (-8 argent, +5 réputation)"
+        "result": "Deux places de plus, problème réglé. (-10 argent, +5 réputation)"
       },
       {
         "label": "Laisser le chaos",
         "money": 0,
         "reputation": -4,
-        "result": "L'escalier redevient un parking. (-4 réputation)"
+        "result": "L'escalier redevient un parking. (-4 réputation)",
+        "hours": 0
       }
     ],
     "next": "karim_arc2_p4",
@@ -436,20 +450,22 @@
       {
         "label": "Le récupérer avec le sourire",
         "money": 0,
-        "reputation": 4,
-        "result": "Vélo rendu, ils s'excusent avec une tarte. (+4 réputation)"
+        "reputation": 2,
+        "result": "Vélo rendu, ils s'excusent avec une tarte. (+2 réputation)"
       },
       {
         "label": "Porter plainte pour vol",
         "money": 0,
         "reputation": -3,
-        "result": "Dossier lourd pour un emprunt. (-3 réputation)"
+        "result": "Dossier lourd pour un emprunt. (-3 réputation)",
+        "hours": 0
       },
       {
         "label": "Leur prêter officiellement le vélo",
         "money": 0,
-        "reputation": 3,
-        "result": "Vélo partagé, règle écrite. (+3 réputation)"
+        "reputation": 1,
+        "result": "Vélo partagé, règle écrite. (+2 réputation)",
+        "hours": 0
       }
     ],
     "next": "karim_arc2_p5",
@@ -471,21 +487,22 @@
     "choices": [
       {
         "label": "Manger les crêpes avec tout le palier",
-        "money": -2,
+        "money": -4,
         "reputation": 6,
-        "result": "Crêpes partagées, amitié scellée. (-2 argent, +6 réputation)"
+        "result": "Crêpes partagées, amitié scellée. (-4 argent, +6 réputation)"
       },
       {
         "label": "Rédiger la règle du vélo partagé",
         "money": 0,
-        "reputation": 4,
-        "result": "Règle affichée dans le hall. (+4 réputation)"
+        "reputation": 1,
+        "result": "Règle affichée dans le hall. (+1 réputation)"
       },
       {
         "label": "Rien, c'est fini",
         "money": 0,
-        "reputation": 3,
-        "result": "Tout le monde a bien ri. (+3 réputation)"
+        "reputation": 1,
+        "result": "Tout le monde a bien ri. (+1 réputation)",
+        "hours": 0
       }
     ],
     "urgence": 1,
@@ -505,14 +522,15 @@
       {
         "label": "Leur proposer de percer après 10h",
         "money": 0,
-        "reputation": 4,
-        "result": "Accord trouvé, sieste sauvée. (+4 réputation)"
+        "reputation": 1,
+        "result": "Accord trouvé, sieste sauvée. (+1 réputation)",
+        "hours": 0
       },
       {
         "label": "Mettre mes boules Quiès",
-        "money": -2,
-        "reputation": 1,
-        "result": "La perceuse résonne quand même. (-2 argent, +1 réputation)"
+        "money": -4,
+        "reputation": 4,
+        "result": "La perceuse résonne quand même. (-4 argent, +4 réputation)"
       },
       {
         "label": "Aller dormir chez Minou, dans la cave",
@@ -539,20 +557,21 @@
       {
         "label": "Monter voir Célestine et sécuriser le balcon",
         "money": 0,
-        "reputation": 4,
-        "result": "Le télescope est bien arrimé. (+4 réputation)"
+        "reputation": 1,
+        "result": "Le télescope est bien arrimé. (+1 réputation)"
       },
       {
         "label": "Mettre un panneau « chute d'objets » en dessous",
-        "money": -2,
+        "money": -4,
         "reputation": 5,
-        "result": "Le palier est protégé. (-2 argent, +5 réputation)"
+        "result": "Le palier est protégé. (-4 argent, +5 réputation)"
       },
       {
         "label": "Rien",
         "money": 0,
         "reputation": -4,
-        "result": "La prochaine chute sera pire. (-4 réputation)"
+        "result": "La prochaine chute sera pire. (-4 réputation)",
+        "hours": 0
       }
     ],
     "urgence": 1,
@@ -572,20 +591,21 @@
       {
         "label": "Leur demander de le rentrer",
         "money": 0,
-        "reputation": 3,
-        "result": "Landau dans leur appartement. (+3 réputation)"
+        "reputation": 1,
+        "result": "Landau dans leur appartement. (+1 réputation)"
       },
       {
         "label": "Installer un parking à landaux",
-        "money": -6,
+        "money": -7,
         "reputation": 5,
-        "result": "Espace dédié, tout le monde passe. (-6 argent, +5 réputation)"
+        "result": "Espace dédié, tout le monde passe. (-7 argent, +5 réputation)"
       },
       {
         "label": "Passer par la porte de service",
         "money": 0,
         "reputation": -2,
-        "result": "C'est long et ça râle. (-2 réputation)"
+        "result": "C'est long et ça râle. (-2 réputation)",
+        "hours": 0
       }
     ],
     "urgence": 1,
@@ -605,14 +625,15 @@
       {
         "label": "Monter voir à 3h du matin",
         "money": 0,
-        "reputation": 3,
-        "result": "C'est Céleste qui déplace son trépied. (+3 réputation)"
+        "reputation": 1,
+        "result": "C'est Céleste qui déplace son trépied. (+1 réputation)"
       },
       {
         "label": "Mettre un coton dans les oreilles",
         "money": 0,
         "reputation": 1,
-        "result": "Elle dort quand même mieux. (+1 réputation)"
+        "result": "Elle dort quand même mieux. (+1 réputation)",
+        "hours": 0
       },
       {
         "label": "Appeler la police pour tapage nocturne",

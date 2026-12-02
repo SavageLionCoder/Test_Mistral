@@ -13,9 +13,25 @@
     "when": "day",
     "xpTrack": "mediation",
     "choices": [
-      {"label":"Déplacer le caddie avec elle","money":0,"reputation":4,"result":"Le facteur repasse normalement. (+4 réputation)"},
-      {"label":"Installer un coin caddie au hall","money":-3,"reputation":5,"result":"Plus de caddie dans le passage. (-3 argent, +5 réputation)"},
-      {"label":"Laisser le facteur râler","money":0,"reputation":-3,"result":"Le courrier s'accumule. (-3 réputation)"}
+      {
+        "label": "Déplacer le caddie avec elle",
+        "money": 0,
+        "reputation": 1,
+        "result": "Le facteur repasse normalement. (+1 réputation)"
+      },
+      {
+        "label": "Installer un coin caddie au hall",
+        "money": -4,
+        "reputation": 5,
+        "result": "Plus de caddie dans le passage. (-4 argent, +5 réputation)"
+      },
+      {
+        "label": "Laisser le facteur râler",
+        "money": 0,
+        "reputation": -3,
+        "result": "Le courrier s'accumule. (-3 réputation)",
+        "hours": 0
+      }
     ]
   },
   {
@@ -33,9 +49,26 @@
     "xpTrack": "enquete",
     "specialist": "detective",
     "choices": [
-      {"label":"Signaler au syndic et poser une affiche","money":0,"reputation":4,"result":"Affiche posée, le syndic est prévenu. (+4 réputation)"},
-      {"label":"Interroger Karim, dernier vu dans le hall","money":0,"reputation":2,"result":"Karim nie en bloc mais se sent visé. (+2 réputation)"},
-      {"label":"Ne rien faire","money":0,"reputation":-4,"result":"Elle perd sa caméra. (-4 réputation)"}
+      {
+        "label": "Signaler au syndic et poser une affiche",
+        "money": 0,
+        "reputation": 2,
+        "result": "Affiche posée, le syndic est prévenu. (+2 réputation)"
+      },
+      {
+        "label": "Interroger Karim, dernier vu dans le hall",
+        "money": 0,
+        "reputation": 1,
+        "result": "Karim nie en bloc mais se sent visé. (+2 réputation)",
+        "hours": 0
+      },
+      {
+        "label": "Ne rien faire",
+        "money": 0,
+        "reputation": -4,
+        "result": "Elle perd sa caméra. (-4 réputation)",
+        "hours": 0
+      }
     ]
   },
   {
@@ -52,9 +85,25 @@
     "when": "day",
     "xpTrack": "mediation",
     "choices": [
-      {"label":"Demander l'accord de chaque voisin","money":-2,"reputation":4,"result":"Lucas adore l'idée, la vidéo cartonne. (-2 argent, +4 réputation)"},
-      {"label":"Filmer seulement les volontaires","money":0,"reputation":2,"result":"Une vidéo partielle mais sans conflit. (+2 réputation)"},
-      {"label":"Tourner sans demander","money":0,"reputation":-5,"result":"Trois voisins réclament le droit à l'image. (-5 réputation)"}
+      {
+        "label": "Demander l'accord de chaque voisin",
+        "money": -4,
+        "reputation": 4,
+        "result": "Lucas adore l'idée, la vidéo cartonne. (-4 argent, +4 réputation)"
+      },
+      {
+        "label": "Filmer seulement les volontaires",
+        "money": 0,
+        "reputation": 2,
+        "result": "Une vidéo partielle mais sans conflit. (+2 réputation)"
+      },
+      {
+        "label": "Tourner sans demander",
+        "money": 0,
+        "reputation": -5,
+        "result": "Trois voisins réclament le droit à l'image. (-5 réputation)",
+        "hours": 0
+      }
     ]
   },
   {
@@ -71,9 +120,25 @@
     "when": "night",
     "xpTrack": "enquete",
     "choices": [
-      {"label":"Appeler la police et surveiller la cour","money":-3,"reputation":6,"result":"La police fait une ronde, Roger est rassuré. (-3 argent, +6 réputation)"},
-      {"label":"Noter la plaque et prévenir le syndic","money":0,"reputation":4,"result":"Plaque notée, le syndic ouvre un dossier. (+4 réputation)"},
-      {"label":"Garder ça pour soi","money":0,"reputation":-3,"result":"L'immeuble trouve qu'il exagère. (-3 réputation)"}
+      {
+        "label": "Appeler la police et surveiller la cour",
+        "money": -4,
+        "reputation": 6,
+        "result": "La police fait une ronde, Roger est rassuré. (-4 argent, +6 réputation)"
+      },
+      {
+        "label": "Noter la plaque et prévenir le syndic",
+        "money": 0,
+        "reputation": 1,
+        "result": "Plaque notée, le syndic ouvre un dossier. (+1 réputation)"
+      },
+      {
+        "label": "Garder ça pour soi",
+        "money": 0,
+        "reputation": -3,
+        "result": "L'immeuble trouve qu'il exagère. (-3 réputation)",
+        "hours": 0
+      }
     ]
   },
   {
@@ -89,9 +154,25 @@
     "when": "day",
     "xpTrack": "bricolage",
     "choices": [
-      {"label":"Le réparer lui-même","money":-4,"reputation":5,"result":"Banc réparé proprement. (-4 argent, +5 réputation)"},
-      {"label":"Faire valider un devis par la copropriété","money":0,"reputation":3,"result":"Devis accepté, réparation prévue. (+3 réputation)"},
-      {"label":"Laisser comme ça","money":0,"reputation":-3,"result":"Mamie ne peut plus s'asseoir. (-3 réputation)"}
+      {
+        "label": "Le réparer lui-même",
+        "money": -4,
+        "reputation": 5,
+        "result": "Banc réparé proprement. (-4 argent, +5 réputation)"
+      },
+      {
+        "label": "Faire valider un devis par la copropriété",
+        "money": 0,
+        "reputation": 1,
+        "result": "Devis accepté, réparation prévue. (+1 réputation)"
+      },
+      {
+        "label": "Laisser comme ça",
+        "money": 0,
+        "reputation": -3,
+        "result": "Mamie ne peut plus s'asseoir. (-3 réputation)",
+        "hours": 0
+      }
     ]
   },
   {
@@ -107,9 +188,25 @@
     "when": "day",
     "xpTrack": "mediation",
     "choices": [
-      {"label":"Le déplacer dans la cour","money":0,"reputation":4,"result":"Accès secours dégagé. (+4 réputation)"},
-      {"label":"Prévenir l'association pour un autre stationnement","money":-1,"reputation":3,"result":"Nouveau créneau convenu. (-1 argent, +3 réputation)"},
-      {"label":"Laisser, c'est temporaire","money":0,"reputation":-4,"result":"En cas d'urgence, c'est grave. (-4 réputation)"}
+      {
+        "label": "Le déplacer dans la cour",
+        "money": 0,
+        "reputation": 1,
+        "result": "Accès secours dégagé. (+1 réputation)"
+      },
+      {
+        "label": "Prévenir l'association pour un autre stationnement",
+        "money": -4,
+        "reputation": 4,
+        "result": "Nouveau créneau convenu. (-4 argent, +4 réputation)"
+      },
+      {
+        "label": "Laisser, c'est temporaire",
+        "money": 0,
+        "reputation": -4,
+        "result": "En cas d'urgence, c'est grave. (-4 réputation)",
+        "hours": 0
+      }
     ]
   },
   {
@@ -126,9 +223,26 @@
     "when": "day",
     "xpTrack": "mediation",
     "choices": [
-      {"label":"Prévenir Mme Dubois et respecter le règlement","money":0,"reputation":4,"result":"Mme Dubois accepte à contrecœur. (+4 réputation)"},
-      {"label":"Animer quand même à 18h pile","money":0,"reputation":1,"result":"Deux voisins participent, Mme Dubois fulmine. (+1 réputation)"},
-      {"label":"Déplacer à minuit sur le toit","money":0,"reputation":-5,"result":"Personne ne vient, c'est glauque. (-5 réputation)"}
+      {
+        "label": "Prévenir Mme Dubois et respecter le règlement",
+        "money": 0,
+        "reputation": 2,
+        "result": "Mme Dubois accepte à contrecœur. (+2 réputation)"
+      },
+      {
+        "label": "Animer quand même à 18h pile",
+        "money": 0,
+        "reputation": 1,
+        "result": "Deux voisins participent, Mme Dubois fulmine. (+1 réputation)",
+        "hours": 0
+      },
+      {
+        "label": "Déplacer à minuit sur le toit",
+        "money": 0,
+        "reputation": -5,
+        "result": "Personne ne vient, c'est glauque. (-5 réputation)",
+        "hours": 0
+      }
     ]
   },
   {
@@ -145,9 +259,25 @@
     "when": "day",
     "xpTrack": "mediation",
     "choices": [
-      {"label":"Les décoller et rappeler la règle","money":0,"reputation":4,"result":"Hall propre, règle rappelée. (+4 réputation)"},
-      {"label":"Les laisser, c'est de la pub utile","money":0,"reputation":-2,"result":"Le syndic n'est pas d'accord. (-2 réputation)"},
-      {"label":"Prévenir le syndic","money":-2,"reputation":2,"result":"Lettre envoyée. (-2 argent, +2 réputation)"}
+      {
+        "label": "Les décoller et rappeler la règle",
+        "money": 0,
+        "reputation": 1,
+        "result": "Hall propre, règle rappelée. (+1 réputation)"
+      },
+      {
+        "label": "Les laisser, c'est de la pub utile",
+        "money": 0,
+        "reputation": -2,
+        "result": "Le syndic n'est pas d'accord. (-2 réputation)",
+        "hours": 0
+      },
+      {
+        "label": "Prévenir le syndic",
+        "money": -4,
+        "reputation": 4,
+        "result": "Lettre envoyée. (-4 argent, +4 réputation)"
+      }
     ]
   },
   {
@@ -164,9 +294,25 @@
     "when": "day",
     "xpTrack": "mediation",
     "choices": [
-      {"label":"Organiser la séance avec Céleste","money":-2,"reputation":5,"result":"Séance mémorable, Céleste a vu une étoile filante. (-2 argent, +5 réputation)"},
-      {"label":"Méditation express de 20 minutes","money":0,"reputation":2,"result":"Court mais efficace. (+2 réputation)"},
-      {"label":"Annuler, le ciel est nuageux","money":0,"reputation":-2,"result":"Tout le monde attendait ça. (-2 réputation)"}
+      {
+        "label": "Organiser la séance avec Céleste",
+        "money": -4,
+        "reputation": 5,
+        "result": "Séance mémorable, Céleste a vu une étoile filante. (-4 argent, +5 réputation)"
+      },
+      {
+        "label": "Méditation express de 20 minutes",
+        "money": 0,
+        "reputation": 2,
+        "result": "Court mais efficace. (+2 réputation)"
+      },
+      {
+        "label": "Annuler, le ciel est nuageux",
+        "money": 0,
+        "reputation": -2,
+        "result": "Tout le monde attendait ça. (-2 réputation)",
+        "hours": 0
+      }
     ]
   },
   {
@@ -183,9 +329,26 @@
     "when": "day",
     "xpTrack": "mediation",
     "choices": [
-      {"label":"Expliquer que c'est interdit dans les parties communes","money":0,"reputation":4,"result":"Règle comprise, hall propre. (+4 réputation)"},
-      {"label":"Proposer une gamelle dans la cour","money":0,"reputation":3,"result":"Minou mange dehors. (+3 réputation)"},
-      {"label":"Laisser faire","money":0,"reputation":-3,"result":"Des chats et des odeurs dans le hall. (-3 réputation)"}
+      {
+        "label": "Expliquer que c'est interdit dans les parties communes",
+        "money": 0,
+        "reputation": 2,
+        "result": "Règle comprise, hall propre. (+2 réputation)"
+      },
+      {
+        "label": "Proposer une gamelle dans la cour",
+        "money": 0,
+        "reputation": 1,
+        "result": "Minou mange dehors. (+2 réputation)",
+        "hours": 0
+      },
+      {
+        "label": "Laisser faire",
+        "money": 0,
+        "reputation": -3,
+        "result": "Des chats et des odeurs dans le hall. (-3 réputation)",
+        "hours": 0
+      }
     ]
   },
   {
@@ -202,9 +365,25 @@
     "xpTrack": "bricolage",
     "specialist": "plombier",
     "choices": [
-      {"label":"Appeler un plombier","money":-12,"reputation":6,"result":"Réparé en deux heures. (-12 argent, +6 réputation)"},
-      {"label":"Colmater avec du scotch","money":-2,"reputation":3,"result":"Ça tient… pour l'instant. (-2 argent, +3 réputation)"},
-      {"label":"Laisser couler","money":0,"reputation":-8,"result":"Le voisin du dessous proteste. (-8 réputation)"}
+      {
+        "label": "Appeler un plombier",
+        "money": -12,
+        "reputation": 6,
+        "result": "Réparé en deux heures. (-12 argent, +6 réputation)"
+      },
+      {
+        "label": "Colmater avec du scotch",
+        "money": -4,
+        "reputation": 4,
+        "result": "Ça tient… pour l'instant. (-4 argent, +4 réputation)"
+      },
+      {
+        "label": "Laisser couler",
+        "money": 0,
+        "reputation": -8,
+        "result": "Le voisin du dessous proteste. (-8 réputation)",
+        "hours": 0
+      }
     ]
   },
   {
@@ -221,9 +400,26 @@
     "when": "night",
     "xpTrack": "mediation",
     "choices": [
-      {"label":"Refuser : le hall n'est pas une salle des fêtes","money":0,"reputation":5,"result":"Hall réservé aux passages, Karim compris. (+5 réputation)"},
-      {"label":"Autoriser avec volume limité et fin à 22h","money":0,"reputation":3,"result":"Soirée encadrée. (+3 réputation)"},
-      {"label":"Laisser faire","money":0,"reputation":-5,"result":"Plaintes du palier dès 21h. (-5 réputation)"}
+      {
+        "label": "Refuser : le hall n'est pas une salle des fêtes",
+        "money": 0,
+        "reputation": 2,
+        "result": "Hall réservé aux passages, Karim compris. (+2 réputation)"
+      },
+      {
+        "label": "Autoriser avec volume limité et fin à 22h",
+        "money": 0,
+        "reputation": 1,
+        "result": "Soirée encadrée. (+2 réputation)",
+        "hours": 0
+      },
+      {
+        "label": "Laisser faire",
+        "money": 0,
+        "reputation": -5,
+        "result": "Plaintes du palier dès 21h. (-5 réputation)",
+        "hours": 0
+      }
     ]
   },
   {
@@ -240,9 +436,25 @@
     "when": "day",
     "xpTrack": "mediation",
     "choices": [
-      {"label":"Contrôler les 8 appartements en entier","money":-3,"reputation":5,"result":"Rapport impeccable, Mme Dubois satisfaite. (-3 argent, +5 réputation)"},
-      {"label":"Contrôler seulement le hall et la cave","money":0,"reputation":2,"result":"Rapport partiel. (+2 réputation)"},
-      {"label":"Oublier le rapport","money":0,"reputation":-4,"result":"Le syndic rappelle à l'ordre. (-4 réputation)"}
+      {
+        "label": "Contrôler les 8 appartements en entier",
+        "money": -4,
+        "reputation": 5,
+        "result": "Rapport impeccable, Mme Dubois satisfaite. (-4 argent, +5 réputation)"
+      },
+      {
+        "label": "Contrôler seulement le hall et la cave",
+        "money": 0,
+        "reputation": 2,
+        "result": "Rapport partiel. (+2 réputation)"
+      },
+      {
+        "label": "Oublier le rapport",
+        "money": 0,
+        "reputation": -4,
+        "result": "Le syndic rappelle à l'ordre. (-4 réputation)",
+        "hours": 0
+      }
     ]
   },
   {
@@ -259,9 +471,25 @@
     "when": "night",
     "xpTrack": "bricolage",
     "choices": [
-      {"label":"Désactiver l'alarme et recalibrer les capteurs de Léo","money":-5,"reputation":5,"result":"Léo promet de surveiller ses prototypes. (-5 argent, +5 réputation)"},
-      {"label":"Monter voir Léo en pleine nuit","money":0,"reputation":2,"result":"Léo ronchonne mais baisse le volume. (+2 réputation)"},
-      {"label":"Laisser l'alarme sonner","money":0,"reputation":-7,"result":"Tout l'immeuble est réveillé. (-7 réputation)"}
+      {
+        "label": "Désactiver l'alarme et recalibrer les capteurs de Léo",
+        "money": -6,
+        "reputation": 5,
+        "result": "Léo promet de surveiller ses prototypes. (-6 argent, +5 réputation)"
+      },
+      {
+        "label": "Monter voir Léo en pleine nuit",
+        "money": 0,
+        "reputation": 2,
+        "result": "Léo ronchonne mais baisse le volume. (+2 réputation)"
+      },
+      {
+        "label": "Laisser l'alarme sonner",
+        "money": 0,
+        "reputation": -7,
+        "result": "Tout l'immeuble est réveillé. (-7 réputation)",
+        "hours": 0
+      }
     ]
   },
   {
@@ -278,9 +506,25 @@
     "when": "day",
     "xpTrack": "mediation",
     "choices": [
-      {"label":"Organiser la session avec Roger","money":-3,"reputation":5,"result":"Dix voisins formés, Roger mène les exercices. (-3 argent, +5 réputation)"},
-      {"label":"Juste coller des affiches","money":0,"reputation":2,"result":"Trois inscrits. (+2 réputation)"},
-      {"label":"Annuler la session","money":0,"reputation":-2,"result":"Roger comptait dessus. (-2 réputation)"}
+      {
+        "label": "Organiser la session avec Roger",
+        "money": -4,
+        "reputation": 5,
+        "result": "Dix voisins formés, Roger mène les exercices. (-4 argent, +5 réputation)"
+      },
+      {
+        "label": "Juste coller des affiches",
+        "money": 0,
+        "reputation": 2,
+        "result": "Trois inscrits. (+2 réputation)"
+      },
+      {
+        "label": "Annuler la session",
+        "money": 0,
+        "reputation": -2,
+        "result": "Roger comptait dessus. (-2 réputation)",
+        "hours": 0
+      }
     ]
   },
   {
@@ -297,9 +541,25 @@
     "when": "day",
     "xpTrack": "mediation",
     "choices": [
-      {"label":"Soigner Mamie et appeler le médecin si besoin","money":-4,"reputation":7,"result":"Cheville bandée, Mamie vous doit une fiente. (-4 argent, +7 réputation)"},
-      {"label":"L'accompagner à l'infirmerie","money":-2,"reputation":4,"result":"Rien de grave, Mamie rassurée. (-2 argent, +4 réputation)"},
-      {"label":"Dire que ce n'est pas grave","money":0,"reputation":-6,"result":"Mamie boîte toute la semaine. (-6 réputation)"}
+      {
+        "label": "Soigner Mamie et appeler le médecin si besoin",
+        "money": -4,
+        "reputation": 7,
+        "result": "Cheville bandée, Mamie vous doit une fiente. (-4 argent, +7 réputation)"
+      },
+      {
+        "label": "L'accompagner à l'infirmerie",
+        "money": -4,
+        "reputation": 4,
+        "result": "Rien de grave, Mamie rassurée. (-4 argent, +4 réputation)"
+      },
+      {
+        "label": "Dire que ce n'est pas grave",
+        "money": 0,
+        "reputation": -6,
+        "result": "Mamie boîte toute la semaine. (-6 réputation)",
+        "hours": 0
+      }
     ]
   },
   {
@@ -316,9 +576,25 @@
     "when": "night",
     "xpTrack": "mediation",
     "choices": [
-      {"label":"Faire vérifier l'installation par un électricien","money":-8,"reputation":5,"result":"Installation refaite aux normes. (-8 argent, +5 réputation)"},
-      {"label":"Lui demander de brancher ailleurs","money":0,"reputation":4,"result":"Il branche sur une autre ligne. (+4 réputation)"},
-      {"label":"Ignorer","money":0,"reputation":-6,"result":"Tout le palier dans le noir régulièrement. (-6 réputation)"}
+      {
+        "label": "Faire vérifier l'installation par un électricien",
+        "money": -10,
+        "reputation": 5,
+        "result": "Installation refaite aux normes. (-10 argent, +5 réputation)"
+      },
+      {
+        "label": "Lui demander de brancher ailleurs",
+        "money": 0,
+        "reputation": 1,
+        "result": "Il branche sur une autre ligne. (+1 réputation)"
+      },
+      {
+        "label": "Ignorer",
+        "money": 0,
+        "reputation": -6,
+        "result": "Tout le palier dans le noir régulièrement. (-6 réputation)",
+        "hours": 0
+      }
     ]
   },
   {
@@ -335,9 +611,25 @@
     "when": "day",
     "xpTrack": "bricolage",
     "choices": [
-      {"label":"Acheter et installer la boîte avec Paul","money":-6,"reputation":5,"result":"Boîte installée, tout le monde rassuré. (-6 argent, +5 réputation)"},
-      {"label":"Juste une liste de numéros utiles","money":0,"reputation":2,"result":"Affichée au hall. (+2 réputation)"},
-      {"label":"Inutile, chacun a sa pharmacie","money":0,"reputation":-2,"result":"Mamie aurait aimé. (-2 réputation)"}
+      {
+        "label": "Acheter et installer la boîte avec Paul",
+        "money": -7,
+        "reputation": 5,
+        "result": "Boîte installée, tout le monde rassuré. (-7 argent, +5 réputation)"
+      },
+      {
+        "label": "Juste une liste de numéros utiles",
+        "money": 0,
+        "reputation": 2,
+        "result": "Affichée au hall. (+2 réputation)"
+      },
+      {
+        "label": "Inutile, chacun a sa pharmacie",
+        "money": 0,
+        "reputation": -2,
+        "result": "Mamie aurait aimé. (-2 réputation)",
+        "hours": 0
+      }
     ]
   }
 ]

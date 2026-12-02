@@ -252,7 +252,8 @@ async function init(): Promise<void> {
     onRefuse: (p) => questSystem.refuse(p),
     onAdmin: () => openAdmin(true),
     onAdminClose: () => closeAdmin(),
-    onToggleBalanceLog: () => void balance.toggle((m) => ui.toast(m))
+    onToggleBalanceLog: () => void balance.toggle((m) => ui.toast(m)),
+    onSkipNight: () => { time.skipToMorning(); balance.record('skip_night', { day: gm.day }); }
   });
   ui.onSheetOpened = () => {
     tutorial.onSheetOpened();
@@ -635,7 +636,7 @@ async function init(): Promise<void> {
     gm.setPaused(false);
     syncEvolution();
     ui.refreshGauges(gm);
-    ui.setClock(time.progress, time.cycleWeights.phase);
+    ui.setClock(time.progress, time.cycleWeights.phase, gm.day);
     ui.refreshPause(gm);
     ui.refreshSpeed(gm);
     ui.refreshMysteries(0);
@@ -652,13 +653,13 @@ async function init(): Promise<void> {
     flushApkToast();
   }
 
-  let lastSlot: PlanningSlotId | null = null;
   let lastFiredSlot = '';
 
   function animate(): void {
     requestAnimationFrame(animate);
     const dt = Math.min(world.clock.getDelta(), 0.1);
     const elapsed = world.clock.elapsedTime;
+    const realHour = TimeSystem.hourAt(time.progress);
     if (started && hasModalOpen() && !gm.paused) { gm.setPaused(true); ui.refreshPause(gm); }
     if (!gm.paused && !gm.gameOver) {
       const sdt = dt * gm.speed;
@@ -666,7 +667,7 @@ async function init(): Promise<void> {
       questSystem.update(sdt, time.cycleWeights.phase);
       incidentSystem.update(sdt);
       occupancy.updatePhase(time.cycleWeights.phase);
-      lifeSim.update(sdt);
+      lifeSim.update(sdt, realHour);
     }
     world.cam.update(dt);
     building.animate(elapsed, dt);
@@ -675,13 +676,13 @@ async function init(): Promise<void> {
     world.updateCycle(w, settings.reducedMotion, elapsed);
     building.setCycleLighting(w.day, w.dusk, w.night);
 
-    ui.setClock(time.progress, w.phase);
+    ui.setClock(time.progress, w.phase, gm.day);
+    ui.refreshSkipNight(w.phase === 'night' && !questSystem.queue.some((p) => !gm.schedule.some((e) => e.questId === p.data.id)));
 
     ui.updateBubbles(questSystem.queue, world.cam.camera, world.renderer.domElement);
-    ui.refreshAgendaProgress(time.progress, time.cycleWeights.phase, gm.day);
-    scheduler.setNow(gm.day, TimeSystem.hourAt(time.progress));
+    ui.refreshAgendaProgress(time.progress, w.phase, gm.day);
+    scheduler.setNow(gm.day, realHour);
     const slotNow = GameRules.currentSlotId(time.progress);
-    if (slotNow !== lastSlot) lastSlot = slotNow;
     // Chaque (jour, créneau) n'est exécuté qu'une fois, même si la transition a eu lieu en pause.
     if (slotNow && !gm.paused && !gm.gameOver && lastFiredSlot !== gm.day + ':' + slotNow) {
       lastFiredSlot = gm.day + ':' + slotNow;

@@ -60,7 +60,7 @@ export class InvestigationController {
     const resId = this.current.apartment?.resident?.id;
     if (resId) gm.adjustTrust(resId, ok ? 2 : -1);
     if (resId) gm.adjustMorale(resId, ok ? CONFIG.moraleInvestigationGood : -CONFIG.moraleInvestigationBad);
-    if (this.current.data.xpTrack) gm.addXp(this.current.data.xpTrack, 1);
+    if (this.current.data.xpTrack) gm.addXp(this.current.data.xpTrack, ok ? 3 : 1);
     if (ok && c) {
       sfx.win();
       haptic(30);
@@ -68,7 +68,13 @@ export class InvestigationController {
       callBridge('floatText', '+' + dm + ' F  +' + dr + ' rép.', 'pos');
       callBridge('toast', c.success);
       this.current.apartment?.residentObj?.setMood('happy');
-      if (c.clue) gm.addClue(c.clue + (c.cluePointsTo?.length ? ' (pointe vers ' + c.cluePointsTo.join(' & ') + ', disculpe ' + (c.clueExonerates ?? '?') + ')' : ''));
+      const resName = (id: string) => gm.residents.find((r) => r.id === id)?.name ?? id;
+      if (c.clue) {
+        const who = c.cluePointsTo?.length
+          ? ' (pointe vers ' + c.cluePointsTo.map(resName).join(' & ') + ', disculpe ' + (c.clueExonerates ? resName(c.clueExonerates) : '?') + ')'
+          : '';
+        gm.addClue(c.clue + who);
+      }
     } else {
       sfx.error();
       haptic([60, 40, 60]);

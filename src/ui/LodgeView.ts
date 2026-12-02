@@ -238,7 +238,8 @@ export class LodgeView {
       bar.appendChild(fill);
       const prog = document.createElement('div');
       prog.className = 'contract-progress';
-      prog.textContent = 'Progression : ' + c.progress + ' / ' + c.def.target.value;
+      const deadline = GameRules.nextCouncilDay(GameManager.instance.day);
+      prog.textContent = 'Progression : ' + c.progress + ' / ' + c.def.target.value + ' · Fin : J' + deadline;
       card.append(t, d, bar, prog);
       box.appendChild(card);
     } else if (vm.offered.length) {

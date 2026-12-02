@@ -11,21 +11,22 @@
     "choices": [
       {
         "label": "Lui proposer un coin pour le caddie",
-        "money": -2,
+        "money": -4,
         "reputation": 4,
-        "result": "Caddie rangé, hall dégagé. (-2 argent, +4 réputation)"
+        "result": "Caddie rangé, hall dégagé. (-4 argent, +4 réputation)"
       },
       {
         "label": "Lui le signaler",
         "money": 0,
-        "reputation": 3,
-        "result": "Caddie déplacé. (+3 réputation)"
+        "reputation": 1,
+        "result": "Caddie déplacé. (+1 réputation)"
       },
       {
         "label": "L'enjamber",
         "money": 0,
         "reputation": -2,
-        "result": "Le hall reste encombré. (-2 réputation)"
+        "result": "Le hall reste encombré. (-2 réputation)",
+        "hours": 0
       }
     ],
     "urgence": 1,
@@ -45,20 +46,22 @@
       {
         "label": "Lui demander de décaler la machine",
         "money": 0,
-        "reputation": 3,
-        "result": "Vapeur à heures fixes, prévisible. (+3 réputation)"
+        "reputation": 2,
+        "result": "Vapeur à heures fixes, prévisible. (+2 réputation)"
       },
       {
         "label": "Aérer l'escalier en grand",
         "money": 0,
-        "reputation": 2,
-        "result": "Ça aide un peu. (+2 réputation)"
+        "reputation": 1,
+        "result": "Ça aide un peu. (+2 réputation)",
+        "hours": 0
       },
       {
         "label": "Subir la vapeur",
         "money": 0,
         "reputation": -3,
-        "result": "Le palier sent le repassage. (-3 réputation)"
+        "result": "Le palier sent le repassage. (-3 réputation)",
+        "hours": 0
       }
     ],
     "urgence": 1,
@@ -78,20 +81,21 @@
       {
         "label": "Aller débloquer le bouton",
         "money": 0,
-        "reputation": 4,
-        "result": "Sonnette réparée en deux minutes. (+4 réputation)"
+        "reputation": 1,
+        "result": "Sonnette réparée en deux minutes. (+1 réputation)"
       },
       {
         "label": "Appeler un électricien",
-        "money": -6,
-        "reputation": 3,
-        "result": "Intervention facturée à l'immeuble. (-6 argent, +3 réputation)"
+        "money": -7,
+        "reputation": 4,
+        "result": "Intervention facturée à l'immeuble. (-7 argent, +4 réputation)"
       },
       {
         "label": "Ignorer, ça s'arrêtera tout seul",
         "money": 0,
         "reputation": -3,
-        "result": "Ça sonne encore le lendemain. (-3 réputation)"
+        "result": "Ça sonne encore le lendemain. (-3 réputation)",
+        "hours": 0
       }
     ],
     "urgence": 1,
@@ -111,20 +115,22 @@
       {
         "label": "Lui demander d'arrêter dans le couloir",
         "money": 0,
-        "reputation": 4,
-        "result": "Bulles confinées à son appartement. (+4 réputation)"
+        "reputation": 2,
+        "result": "Bulles confinées à son appartement. (+2 réputation)"
       },
       {
         "label": "S'amuser avec les bulles une fois",
         "money": 0,
-        "reputation": 2,
-        "result": "C'était fun, une fois. (+2 réputation)"
+        "reputation": 1,
+        "result": "C'était fun, une fois. (+2 réputation)",
+        "hours": 0
       },
       {
         "label": "Glisser et tomber dans la mousse",
         "money": 0,
         "reputation": -3,
-        "result": "Vous êtes trempé, Léo s'excuse. (-3 réputation)"
+        "result": "Vous êtes trempé, Léo s'excuse. (-3 réputation)",
+        "hours": 0
       }
     ],
     "urgence": 1,
@@ -144,8 +150,8 @@
       {
         "label": "Lui rappeler le règlement",
         "money": 0,
-        "reputation": 4,
-        "result": "Le linge retourne dans son appartement. (+4 réputation)"
+        "reputation": 1,
+        "result": "Le linge retourne dans son appartement. (+1 réputation)"
       },
       {
         "label": "Lui installer un étendoir dans la cour",
@@ -157,7 +163,8 @@
         "label": "Rien",
         "money": 0,
         "reputation": -3,
-        "result": "La cage d'escalier sent le linge mouillé. (-3 réputation)"
+        "result": "La cage d'escalier sent le linge mouillé. (-3 réputation)",
+        "hours": 0
       }
     ],
     "urgence": 1,
@@ -177,20 +184,22 @@
       {
         "label": "Lui demander de percer ailleurs",
         "money": 0,
-        "reputation": 3,
-        "result": "Tableau stabilisé. (+3 réputation)"
+        "reputation": 2,
+        "result": "Tableau stabilisé. (+2 réputation)"
       },
       {
         "label": "Déplacer le tableau",
         "money": 0,
-        "reputation": 2,
-        "result": "Solution temporaire. (+2 réputation)"
+        "reputation": 1,
+        "result": "Solution temporaire. (+2 réputation)",
+        "hours": 0
       },
       {
         "label": "Visser aussi de votre côté",
         "money": 0,
         "reputation": -3,
-        "result": "Le mur entier vibre. (-3 réputation)"
+        "result": "Le mur entier vibre. (-3 réputation)",
+        "hours": 0
       }
     ],
     "urgence": 1,
@@ -210,20 +219,21 @@
       {
         "label": "Prévenir Mamie de fermer sa fenêtre la nuit",
         "money": 0,
-        "reputation": 4,
-        "result": "Minou ne rode plus dans le hall. (+4 réputation)"
+        "reputation": 1,
+        "result": "Minou ne rode plus dans le hall. (+1 réputation)"
       },
       {
         "label": "Installer un griffoir près de la loge",
-        "money": -5,
+        "money": -6,
         "reputation": 4,
-        "result": "Minou griffe le griffoir, pas la porte. (-5 argent, +4 réputation)"
+        "result": "Minou griffe le griffoir, pas la porte. (-6 argent, +4 réputation)"
       },
       {
         "label": "Chasser Minou",
         "money": 0,
         "reputation": -2,
-        "result": "Il revient dès qu'on a le dos tourné. (-2 réputation)"
+        "result": "Il revient dès qu'on a le dos tourné. (-2 réputation)",
+        "hours": 0
       }
     ],
     "urgence": 1,
@@ -243,20 +253,21 @@
       {
         "label": "Monter voir ce que c'est",
         "money": 0,
-        "reputation": 3,
-        "result": "C'est son « réveil musical » expérimental. (+3 réputation)"
+        "reputation": 1,
+        "result": "C'est son « réveil musical » expérimental. (+1 réputation)"
       },
       {
         "label": "Se rendormir avec des boules Quiès",
-        "money": -2,
-        "reputation": 1,
-        "result": "Efficace. (-2 argent, +1 réputation)"
+        "money": -4,
+        "reputation": 4,
+        "result": "Efficace. (-4 argent, +4 réputation)"
       },
       {
         "label": "Frapper au plafond en retour",
         "money": 0,
         "reputation": -3,
-        "result": "Léo frappe plus fort le lendemain. (-3 réputation)"
+        "result": "Léo frappe plus fort le lendemain. (-3 réputation)",
+        "hours": 0
       }
     ],
     "urgence": 2,
@@ -279,20 +290,21 @@
       {
         "label": "Leur rappeler les horaires de travaux",
         "money": 0,
-        "reputation": 3,
-        "result": "Perceuse repoussée à 10h. (+3 réputation)"
+        "reputation": 1,
+        "result": "Perceuse repoussée à 10h. (+1 réputation)"
       },
       {
         "label": "Participer aux travaux",
-        "money": -2,
+        "money": -4,
         "reputation": 4,
-        "result": "Mur monté ensemble, fierté partagée. (-2 argent, +4 réputation)"
+        "result": "Mur monté ensemble, fierté partagée. (-4 argent, +4 réputation)"
       },
       {
         "label": "Se plaindre au syndic",
         "money": 0,
         "reputation": -3,
-        "result": "Dossier ouvert, ambiance tendue. (-3 réputation)"
+        "result": "Dossier ouvert, ambiance tendue. (-3 réputation)",
+        "hours": 0
       }
     ],
     "next": "couple1a_arc1_p2",
@@ -316,20 +328,21 @@
       {
         "label": "Arrêter immédiatement et discuter",
         "money": 0,
-        "reputation": 4,
-        "result": "Nouvel horaire négocié : 10h-12h et 14h-17h. (+4 réputation)"
+        "reputation": 1,
+        "result": "Nouvel horaire négocié : 10h-12h et 14h-17h. (+1 réputation)"
       },
       {
         "label": "Continuer à fond",
         "money": 0,
         "reputation": -4,
-        "result": "Mamie appelle le syndic. (-4 réputation)"
+        "result": "Mamie appelle le syndic. (-4 réputation)",
+        "hours": 0
       },
       {
         "label": "Proposer un café à Mamie pour négocier",
-        "money": -2,
+        "money": -4,
         "reputation": 5,
-        "result": "Café + horaires validés. (-2 argent, +5 réputation)"
+        "result": "Café + horaires validés. (-4 argent, +5 réputation)"
       }
     ],
     "next": "couple1a_arc1_p3",
@@ -351,21 +364,22 @@
     "choices": [
       {
         "label": "Inclure Léo dans la négociation",
-        "money": -1,
+        "money": -4,
         "reputation": 5,
-        "result": "Tous les voisins signent l'accord d'horaires. (-1 argent, +5 réputation)"
+        "result": "Tous les voisins signent l'accord d'horaires. (-4 argent, +5 réputation)"
       },
       {
         "label": "Ignorer Léo",
         "money": 0,
         "reputation": -3,
-        "result": "Léo visse un absorbeur de vibrations dans le mur. (-3 réputation)"
+        "result": "Léo visse un absorbeur de vibrations dans le mur. (-3 réputation)",
+        "hours": 0
       },
       {
         "label": "Arrêter les travaux le week-end",
         "money": 0,
-        "reputation": 3,
-        "result": "Travaux en semaine uniquement. (+3 réputation)"
+        "reputation": 1,
+        "result": "Travaux en semaine uniquement. (+1 réputation)"
       }
     ],
     "next": "couple1a_arc1_p4",
@@ -388,20 +402,21 @@
       {
         "label": "Le respecter à la lettre",
         "money": 0,
-        "reputation": 4,
-        "result": "Aucun conflit pendant un mois. (+4 réputation)"
+        "reputation": 1,
+        "result": "Aucun conflit pendant un mois. (+1 réputation)"
       },
       {
         "label": "L'enlever discrètement",
         "money": 0,
         "reputation": -2,
-        "result": "Les voisins râlent de nouveau. (-2 réputation)"
+        "result": "Les voisins râlent de nouveau. (-2 réputation)",
+        "hours": 0
       },
       {
         "label": "Ajouter « + apéro le vendredi »",
-        "money": -3,
+        "money": -4,
         "reputation": 5,
-        "result": "Apéro travaux chaque vendredi, nouvelle tradition. (-3 argent, +5 réputation)"
+        "result": "Apéro travaux chaque vendredi, nouvelle tradition. (-4 argent, +5 réputation)"
       }
     ],
     "next": "couple1a_arc1_p5",
@@ -423,21 +438,22 @@
     "choices": [
       {
         "label": "Venir avec un cadeau et un discours",
-        "money": -5,
+        "money": -6,
         "reputation": 6,
-        "result": "Crémaillère mémorable, tout le monde applaudit. (-5 argent, +6 réputation)"
+        "result": "Crémaillère mémorable, tout le monde applaudit. (-6 argent, +6 réputation)"
       },
       {
         "label": "Venir juste pour l'apéro",
         "money": 0,
-        "reputation": 4,
-        "result": "Belle soirée, nouveaux murs impeccables. (+4 réputation)"
+        "reputation": 1,
+        "result": "Belle soirée, nouveaux murs impeccables. (+1 réputation)"
       },
       {
         "label": "Ne pas venir",
         "money": 0,
         "reputation": -2,
-        "result": "Le couple est un peu déçu. (-2 réputation)"
+        "result": "Le couple est un peu déçu. (-2 réputation)",
+        "hours": 0
       }
     ],
     "urgence": 1,
@@ -459,20 +475,22 @@
       {
         "label": "L'admirer",
         "money": 0,
-        "reputation": 3,
-        "result": "Sarah est ravie. (+3 réputation)"
+        "reputation": 2,
+        "result": "Sarah est ravie. (+2 réputation)"
       },
       {
         "label": "Vérifier la fixation",
         "money": 0,
-        "reputation": 4,
-        "result": "Deux chevilles, ça tient. (+4 réputation)"
+        "reputation": 1,
+        "result": "Deux chevilles, ça tient. (+2 réputation)",
+        "hours": 0
       },
       {
         "label": "Dire que c'est moche",
         "money": 0,
         "reputation": -3,
-        "result": "Sarah est vexée. (-3 réputation)"
+        "result": "Sarah est vexée. (-3 réputation)",
+        "hours": 0
       }
     ],
     "next": "couple1a_arc2_p2",
@@ -495,20 +513,21 @@
       {
         "label": "Le redresser tout de suite",
         "money": 0,
-        "reputation": 4,
-        "result": "Tableau droit, danger écarté. (+4 réputation)"
+        "reputation": 1,
+        "result": "Tableau droit, danger écarté. (+1 réputation)"
       },
       {
         "label": "Mettre une cale en attendant",
-        "money": -1,
-        "reputation": 3,
-        "result": "Cale en bois, temporaire. (-1 argent, +3 réputation)"
+        "money": -4,
+        "reputation": 4,
+        "result": "Cale en bois, temporaire. (-4 argent, +4 réputation)"
       },
       {
         "label": "Attendre le week-end",
         "money": 0,
         "reputation": -3,
-        "result": "Le tableau penche encore plus. (-3 réputation)"
+        "result": "Le tableau penche encore plus. (-3 réputation)",
+        "hours": 0
       }
     ],
     "next": "couple1a_arc2_p3",
@@ -531,20 +550,22 @@
       {
         "label": "Vérifier que tout le monde va bien",
         "money": 0,
-        "reputation": 5,
-        "result": "Personne n'est blessé, tout le monde est soulagé. (+5 réputation)"
+        "reputation": 2,
+        "result": "Personne n'est blessé, tout le monde est soulagé. (+2 réputation)"
       },
       {
         "label": "Rire de la situation",
         "money": 0,
-        "reputation": 2,
-        "result": "Fracas mémorable mais sans gravité. (+2 réputation)"
+        "reputation": 1,
+        "result": "Fracas mémorable mais sans gravité. (+2 réputation)",
+        "hours": 0
       },
       {
         "label": "Laisser le tableau par terre",
         "money": 0,
         "reputation": -3,
-        "result": "Le salon est en désordre. (-3 réputation)"
+        "result": "Le salon est en désordre. (-3 réputation)",
+        "hours": 0
       }
     ],
     "next": "couple1a_arc2_p4",
@@ -568,20 +589,22 @@
       {
         "label": "Accepter le thé de Mamie",
         "money": 0,
-        "reputation": 5,
-        "result": "Thé réparateur, Mamie est une sainte. (+5 réputation)"
+        "reputation": 2,
+        "result": "Thé réparateur, Mamie est une sainte. (+2 réputation)"
       },
       {
         "label": "Refuser poliment",
         "money": 0,
         "reputation": -2,
-        "result": "Mamie insiste quand même. (-2 réputation)"
+        "result": "Mamie insiste quand même. (-2 réputation)",
+        "hours": 0
       },
       {
         "label": "Rester seuls pour ranger",
         "money": 0,
         "reputation": -1,
-        "result": "Le thé attend. (-1 réputation)"
+        "result": "Le thé attend. (-1 réputation)",
+        "hours": 0
       }
     ],
     "next": "couple1a_arc2_p5",
@@ -603,15 +626,16 @@
     "choices": [
       {
         "label": "Fêter ça avec Mamie",
-        "money": -2,
+        "money": -4,
         "reputation": 5,
-        "result": "Petit goûter, tableau solide pour la vie. (-2 argent, +5 réputation)"
+        "result": "Petit goûter, tableau solide pour la vie. (-4 argent, +5 réputation)"
       },
       {
         "label": "Vérifier une dernière fois",
         "money": 0,
-        "reputation": 3,
-        "result": "Triple fixation, zéro risque. (+3 réputation)"
+        "reputation": 1,
+        "result": "Triple fixation, zéro risque. (+1 réputation)",
+        "hours": 0
       },
       {
         "label": "Rien, c'est bon",

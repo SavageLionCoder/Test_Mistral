@@ -13,9 +13,9 @@
     "choices": [
       {
         "label": "Organiser une médiation",
-        "money": -2,
+        "money": -4,
         "reputation": 5,
-        "result": "Les deux affiches sont retirées, place à un vrai débat. (-2 argent, +5 réputation)"
+        "result": "Les deux affiches sont retirées, place à un vrai débat. (-4 argent, +5 réputation)"
       },
       {
         "label": "Sanctionner Lucas",
@@ -27,7 +27,8 @@
         "label": "Laisser la guerre des affiches",
         "money": 0,
         "reputation": -4,
-        "result": "Le mur du hall est couvert de papier. (-4 réputation)"
+        "result": "Le mur du hall est couvert de papier. (-4 réputation)",
+        "hours": 0
       }
     ],
     "next": "mme_dubois_arc1_p4",
@@ -49,21 +50,22 @@
     "choices": [
       {
         "label": "Nettoyer et repeindre",
-        "money": -5,
-        "reputation": 3,
-        "result": "Tableau neuf, mais le tagueur rode. (-5 argent, +3 réputation)"
+        "money": -7,
+        "reputation": 4,
+        "result": "Tableau neuf, mais le tagueur rode. (-7 argent, +4 réputation)"
       },
       {
         "label": "Installer un vrai tableau verrouillé",
-        "money": -8,
+        "money": -10,
         "reputation": 5,
-        "result": "Fini les tags. (-8 argent, +5 réputation)"
+        "result": "Fini les tags. (-10 argent, +5 réputation)"
       },
       {
         "label": "Ignorer le tag",
         "money": 0,
         "reputation": -4,
-        "result": "Le tag s'étend à tout le mur. (-4 réputation)"
+        "result": "Le tag s'étend à tout le mur. (-4 réputation)",
+        "hours": 0
       }
     ],
     "next": "mme_dubois_arc1_p5",
@@ -85,21 +87,23 @@
     "choices": [
       {
         "label": "Rédiger le règlement à plusieurs",
-        "money": -3,
+        "money": -4,
         "reputation": 6,
-        "result": "Règlement co-écrit et voté à l'unanimité. (-3 argent, +6 réputation)"
+        "result": "Règlement co-écrit et voté à l'unanimité. (-4 argent, +6 réputation)"
       },
       {
         "label": "Imposer le sien",
         "money": 0,
         "reputation": -3,
-        "result": "Règlement imposé, trois voisins mécontents. (-3 réputation)"
+        "result": "Règlement imposé, trois voisins mécontents. (-3 réputation)",
+        "hours": 0
       },
       {
         "label": "Annuler la réunion",
         "money": 0,
         "reputation": -2,
-        "result": "Le conflit couve toujours. (-2 réputation)"
+        "result": "Le conflit couve toujours. (-2 réputation)",
+        "hours": 0
       }
     ],
     "urgence": 1,
@@ -121,9 +125,9 @@
     "choices": [
       {
         "label": "Prévenir les Martin",
-        "money": -1,
-        "reputation": 3,
-        "result": "Ils vérifient leur machine à laver. (-1 argent, +3 réputation)"
+        "money": -4,
+        "reputation": 4,
+        "result": "Ils vérifient leur machine à laver. (-4 argent, +4 réputation)"
       },
       {
         "label": "Mettre un seau",
@@ -135,7 +139,8 @@
         "label": "Ignorer",
         "money": 0,
         "reputation": -3,
-        "result": "La goutte grossit. (-3 réputation)"
+        "result": "La goutte grossit. (-3 réputation)",
+        "hours": 0
       }
     ],
     "next": "mme_dubois_arc2_p2",
@@ -158,21 +163,22 @@
     "choices": [
       {
         "label": "Appeler le plombier",
-        "money": -8,
+        "money": -10,
         "reputation": 4,
-        "result": "Fuite colmatée provisoirement. (-8 argent, +4 réputation)"
+        "result": "Fuite colmatée provisoirement. (-10 argent, +4 réputation)"
       },
       {
         "label": "Monter frapper chez les Martin",
-        "money": -1,
-        "reputation": 3,
-        "result": "Ils ferment le robinet général. (-1 argent, +3 réputation)"
+        "money": -4,
+        "reputation": 4,
+        "result": "Ils ferment le robinet général. (-4 argent, +4 réputation)"
       },
       {
         "label": "Éponger et attendre",
         "money": 0,
         "reputation": -4,
-        "result": "Le parquet gondole. (-4 réputation)"
+        "result": "Le parquet gondole. (-4 réputation)",
+        "hours": 0
       }
     ],
     "next": "mme_dubois_arc2_p3",
@@ -195,9 +201,9 @@
     "choices": [
       {
         "label": "Exiger une réparation immédiate",
-        "money": -3,
+        "money": -4,
         "reputation": 4,
-        "result": "Les Martin appellent un professionnel. (-3 argent, +4 réputation)"
+        "result": "Les Martin appellent un professionnel. (-4 argent, +4 réputation)"
       },
       {
         "label": "Peindre par-dessus",
@@ -209,7 +215,8 @@
         "label": "Partir en week-end et laisser couler",
         "money": 0,
         "reputation": -5,
-        "result": "À son retour, la salle de bain est inondée. (-5 réputation)"
+        "result": "À son retour, la salle de bain est inondée. (-5 réputation)",
+        "hours": 0
       }
     ],
     "next": "mme_dubois_arc2_p4",
@@ -232,9 +239,9 @@
     "choices": [
       {
         "label": "Relancer et monter sur place",
-        "money": -2,
+        "money": -4,
         "reputation": 4,
-        "result": "Le plombier arrive enfin, en retard. (-2 argent, +4 réputation)"
+        "result": "Le plombier arrive enfin, en retard. (-4 argent, +4 réputation)"
       },
       {
         "label": "Payer un plombier en urgence",
@@ -246,7 +253,8 @@
         "label": "Attendre encore",
         "money": 0,
         "reputation": -6,
-        "result": "Le plafond menace de s'effondrer. (-6 réputation)"
+        "result": "Le plafond menace de s'effondrer. (-6 réputation)",
+        "hours": 0
       }
     ],
     "next": "mme_dubois_arc2_p5",
@@ -275,15 +283,15 @@
       },
       {
         "label": "Offrir la réparation",
-        "money": -6,
+        "money": -9,
         "reputation": 5,
-        "result": "Les Martin sont reconnaissants et signent le règlement. (-6 argent, +5 réputation)"
+        "result": "Les Martin sont reconnaissants et signent le règlement. (-9 argent, +5 réputation)"
       },
       {
         "label": "Rédiger l'article 12 bis",
         "money": 0,
-        "reputation": 4,
-        "result": "Tout l'immeuble vote la nouvelle règle. (+4 réputation)"
+        "reputation": 1,
+        "result": "Tout l'immeuble vote la nouvelle règle. (+1 réputation)"
       }
     ],
     "urgence": 3,
@@ -303,20 +311,21 @@
       {
         "label": "Aller lui parler gentiment",
         "money": 0,
-        "reputation": 3,
-        "result": "Elle décale ses horaires. (+3 réputation)"
+        "reputation": 1,
+        "result": "Elle décale ses horaires. (+1 réputation)"
       },
       {
         "label": "Se rendormir avec des boules Quiès",
-        "money": -2,
-        "reputation": 1,
-        "result": "Efficace mais cher. (-2 argent, +1 réputation)"
+        "money": -4,
+        "reputation": 4,
+        "result": "Efficace mais cher. (-4 argent, +4 réputation)"
       },
       {
         "label": "Se plaindre au concierge",
         "money": 0,
         "reputation": -2,
-        "result": "Mme Dubois prend ça comme une attaque. (-2 réputation)"
+        "result": "Mme Dubois prend ça comme une attaque. (-2 réputation)",
+        "hours": 0
       }
     ],
     "urgence": 2,
@@ -337,20 +346,21 @@
       {
         "label": "Monter lui demander de baisser",
         "money": 0,
-        "reputation": 4,
-        "result": "Karim baisse le volume, un peu vexé. (+4 réputation)"
+        "reputation": 1,
+        "result": "Karim baisse le volume, un peu vexé. (+1 réputation)"
       },
       {
         "label": "Lui offrir des cours de mixage en échange",
-        "money": -3,
+        "money": -4,
         "reputation": 5,
-        "result": "Deal : il mixe le jour, vous dormez la nuit. (-3 argent, +5 réputation)"
+        "result": "Deal : il mixe le jour, vous dormez la nuit. (-4 argent, +5 réputation)"
       },
       {
         "label": "Mettre sa propre musique plus fort",
         "money": 0,
         "reputation": -4,
-        "result": "Duel sonore jusqu'à 4h. (-4 réputation)"
+        "result": "Duel sonore jusqu'à 4h. (-4 réputation)",
+        "hours": 0
       }
     ],
     "urgence": 1,
@@ -371,20 +381,22 @@
       {
         "label": "Lui rappeler que la loge est un local commun",
         "money": 0,
-        "reputation": 4,
-        "result": "Elle enlève le mot, un peu vexée. (+4 réputation)"
+        "reputation": 2,
+        "result": "Elle enlève le mot, un peu vexée. (+2 réputation)"
       },
       {
         "label": "Coller un mot « BONJOUR ! » en réponse",
         "money": 0,
-        "reputation": 2,
-        "result": "Échange de mots musclé mais courtois. (+2 réputation)"
+        "reputation": 1,
+        "result": "Échange de mots musclé mais courtois. (+2 réputation)",
+        "hours": 0
       },
       {
         "label": "Ignorer",
         "money": 0,
         "reputation": -2,
-        "result": "Les mots s'accumulent sur la loge. (-2 réputation)"
+        "result": "Les mots s'accumulent sur la loge. (-2 réputation)",
+        "hours": 0
       }
     ],
     "urgence": 1,
@@ -417,7 +429,8 @@
         "label": "Se plaindre officiellement",
         "money": 0,
         "reputation": -3,
-        "result": "Karim se sent surveillé. (-3 réputation)"
+        "result": "Karim se sent surveillé. (-3 réputation)",
+        "hours": 0
       }
     ],
     "urgence": 1,
@@ -436,21 +449,22 @@
     "choices": [
       {
         "label": "Instaurer un registre de prêt à la loge",
-        "money": -2,
+        "money": -4,
         "reputation": 5,
-        "result": "Chaque emprunt est noté, plus de retard. (-2 argent, +5 réputation)"
+        "result": "Chaque emprunt est noté, plus de retard. (-4 argent, +5 réputation)"
       },
       {
         "label": "Ranger la perceuse sous clé",
         "money": 0,
-        "reputation": 3,
-        "result": "Elle ne sort plus sans le concierge. (+3 réputation)"
+        "reputation": 1,
+        "result": "Elle ne sort plus sans le concierge. (+1 réputation)"
       },
       {
         "label": "Laisser courir",
         "money": 0,
         "reputation": -3,
-        "result": "La perceuse disparaît parfois des journées entières. (-3 réputation)"
+        "result": "La perceuse disparaît parfois des journées entières. (-3 réputation)",
+        "hours": 0
       }
     ],
     "urgence": 1,
@@ -470,20 +484,21 @@
       {
         "label": "Lui demander de le déplacer",
         "money": 0,
-        "reputation": 3,
-        "result": "Vélo déplacé contre le mur. (+3 réputation)"
+        "reputation": 1,
+        "result": "Vélo déplacé contre le mur. (+1 réputation)"
       },
       {
         "label": "L'attacher ailleurs vous-même",
-        "money": -1,
-        "reputation": 2,
-        "result": "Solution temporaire. (-1 argent, +2 réputation)"
+        "money": -4,
+        "reputation": 4,
+        "result": "Solution temporaire. (-4 argent, +4 réputation)"
       },
       {
         "label": "Laisser traîner",
         "money": 0,
         "reputation": -3,
-        "result": "Quelqu'un se fait mal. (-3 réputation)"
+        "result": "Quelqu'un se fait mal. (-3 réputation)",
+        "hours": 0
       }
     ],
     "urgence": 1,
@@ -504,20 +519,22 @@
       {
         "label": "Lui montrer le guide de tri",
         "money": 0,
-        "reputation": 4,
-        "result": "Elle trie parfaitement désormais. (+4 réputation)"
+        "reputation": 2,
+        "result": "Elle trie parfaitement désormais. (+2 réputation)"
       },
       {
         "label": "Trier encore mieux que le guide",
         "money": 0,
-        "reputation": 5,
-        "result": "Son bac est exemplaire. (+5 réputation)"
+        "reputation": 1,
+        "result": "Son bac est exemplaire. (+2 réputation)",
+        "hours": 0
       },
       {
         "label": "Continuer comme avant",
         "money": 0,
         "reputation": -3,
-        "result": "Nouvel avertissement collé sur le bac. (-3 réputation)"
+        "result": "Nouvel avertissement collé sur le bac. (-3 réputation)",
+        "hours": 0
       }
     ],
     "urgence": 2,
@@ -537,8 +554,8 @@
       {
         "label": "Aller le récupérer chez Karim",
         "money": 0,
-        "reputation": 3,
-        "result": "Colis récupéré, Karim s'excuse. (+3 réputation)"
+        "reputation": 2,
+        "result": "Colis récupéré, Karim s'excuse. (+2 réputation)"
       },
       {
         "label": "Se plaindre au livreur",
@@ -550,7 +567,8 @@
         "label": "Laisser le colis chez Karim",
         "money": 0,
         "reputation": -4,
-        "result": "Le colis attend trois jours. (-4 réputation)"
+        "result": "Le colis attend trois jours. (-4 réputation)",
+        "hours": 0
       }
     ],
     "urgence": 1,
@@ -571,20 +589,22 @@
       {
         "label": "Vérifier le règlement affiché au hall",
         "money": 0,
-        "reputation": 4,
-        "result": "Article 9 : tranquillité après 22h, invités autorisés s'ils restent discrets. (+4 réputation)"
+        "reputation": 2,
+        "result": "Article 9 : tranquillité après 22h, invités autorisés s'ils restent discrets. (+2 réputation)"
       },
       {
         "label": "Demander à Mme Dubois de montrer l'article",
         "money": 0,
-        "reputation": 2,
-        "result": "Elle ne le trouve pas... (+2 réputation)"
+        "reputation": 1,
+        "result": "Elle ne le trouve pas... (+2 réputation)",
+        "hours": 0
       },
       {
         "label": "Faire la fête quand même à 23h",
         "money": 0,
         "reputation": -4,
-        "result": "Mme Dubois appelle le syndic. (-4 réputation)"
+        "result": "Mme Dubois appelle le syndic. (-4 réputation)",
+        "hours": 0
       }
     ],
     "urgence": 1,
@@ -604,20 +624,21 @@
       {
         "label": "Lui demander de percer ailleurs",
         "money": 0,
-        "reputation": 3,
-        "result": "Étagère déplacée, mur sauvé. (+3 réputation)"
+        "reputation": 1,
+        "result": "Étagère déplacée, mur sauvé. (+1 réputation)"
       },
       {
         "label": "Lui offrir des chevilles anti-vibration",
-        "money": -3,
+        "money": -4,
         "reputation": 4,
-        "result": "Plus aucune vibration. (-3 argent, +4 réputation)"
+        "result": "Plus aucune vibration. (-4 argent, +4 réputation)"
       },
       {
         "label": "Visser aussi de votre côté",
         "money": 0,
         "reputation": -3,
-        "result": "Le mur devient une caisse de résonance. (-3 réputation)"
+        "result": "Le mur devient une caisse de résonance. (-3 réputation)",
+        "hours": 0
       }
     ],
     "urgence": 1,

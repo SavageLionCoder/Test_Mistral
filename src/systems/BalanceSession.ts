@@ -22,10 +22,7 @@ export class BalanceSession {
     this.quests.onBalanceEvent = (type, detail) => this.record(type, detail);
     this.gm.on('day', () =>
       this.record('new_day', {
-        day: this.gm.day,
-        loanRemaining: this.gm.loan?.remaining ?? 0,
-        specialists: this.gm.specialists.length,
-        commonAreas: { ...this.gm.commonAreas }
+        ...BalanceLogger.snapshot360(this.gm)
       })
     );
     this.gm.on('level', () => this.record('building_level_up', { level: this.gm.buildingLevel }));

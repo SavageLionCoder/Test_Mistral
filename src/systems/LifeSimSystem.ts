@@ -33,7 +33,7 @@ export class LifeSimSystem {
     this.lastTick = -1;
   }
 
-  update(dt: number): void {
+  update(dt: number, realHour?: number): void {
     const gm = GameManager.instance;
     if (gm.paused || gm.gameOver) return;
     this.simT += dt;
@@ -41,7 +41,9 @@ export class LifeSimSystem {
     const tick = Math.floor(this.simT / hourDur);
     while (this.lastTick < tick) {
       this.lastTick++;
-      const hour = (TimeSystem.DAY_START_HOUR + this.lastTick) % 24;
+      const hour = realHour !== undefined
+        ? Math.floor(((realHour % 24) + 24) % 24)
+        : (TimeSystem.DAY_START_HOUR + this.lastTick) % 24;
       this.hourlyTick(hour);
     }
   }
@@ -89,7 +91,7 @@ export class LifeSimSystem {
     return status === 'vacant' || status === 'locked';
   }
 
-  /** Bilan de carrière une fois par jour et par résident (à l'heure de son activité). */
+  /** Bilan de carrière au plus une fois tous les lifeCareerCooldownDays jours par résident (aux heures ouvrées). */
   private careerCheck(apt: Apartment, hour: number): void {
     const gm = GameManager.instance;
     const res = apt.resident;
@@ -98,7 +100,8 @@ export class LifeSimSystem {
     const kind = life.career <= -2 ? 'unemployed' : res.occupation?.kind ?? 'home';
     const checkHour =
       kind === 'study' ? CONFIG.lifeStudyCheckHour : kind === 'unemployed' ? CONFIG.lifeRehireCheckHour : CONFIG.lifeWorkCheckHour;
-    if (hour !== checkHour || this.careerDay[res.id] === gm.day) return;
+    const lastDay = this.careerDay[res.id] ?? -99;
+    if (hour !== checkHour || gm.day - lastDay < CONFIG.lifeCareerCooldownDays) return;
     this.careerDay[res.id] = gm.day;
     const noise = gm.life.building.noise[String(apt.index)] ?? 0;
     const perf = LifeRules.performanceOf(life.rest, gm.getMorale(res.id), noise);
@@ -108,8 +111,13 @@ export class LifeSimSystem {
     const next = gm.getResidentLife(res.id);
     const name = res.name;
     if (event === 'promotion') {
-      callBridge('toast', name + ' décroche une promotion !');
-      this.quests.spawnSpecial(next.career >= 2 ? 'voiture_neuve' : 'promotion', apt, res.id);
+      if (kind === 'study') {
+        callBridge('toast', name + ' réussit brillamment ses examens !');
+        this.quests.spawnSpecial('promotion', apt, res.id);
+      } else {
+        callBridge('toast', name + ' décroche une promotion !');
+        this.quests.spawnSpecial(next.career >= 2 ? 'voiture_neuve' : 'promotion', apt, res.id);
+      }
       sfx.win();
     } else if (event === 'warning') {
       callBridge('toast', name + ' a fait une erreur au travail/études (nuits agitées ?) : avertissement.');
